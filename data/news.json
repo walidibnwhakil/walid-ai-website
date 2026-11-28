@@ -1,20 +1,13 @@
 {
   "kind": "news",
-  "updatedAt": "2026-11-28T17:56:11.985534+00:00",
+  "updatedAt": "2026-11-28T23:25:56.886266+00:00",
   "status": "ok",
   "items": [
     {
       "title": "Argentina's bid to stop Falklands oil drilling rejected",
       "url": "https://www.bbc.co.uk/news/articles/c84gnq3qq9rno?at_medium=RSS&at_campaign=rss",
       "source": "BBC World",
-      "publishedAt": "2026-11-28T17:11:37+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Two vehicles set on fire in separate areas of the capital",
-      "url": "https://en.prothomalo.com/bangladesh/crime-and-law/3rxrt28sz6",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-11-28T16:55:50+00:00",
+      "publishedAt": "2026-11-28T18:01:05+00:00",
       "category": "World"
     },
     {
@@ -25,45 +18,10 @@
       "category": "Bangladesh"
     },
     {
-      "title": "Former AL MP Habibur&#39;s house in Sylhet vandalised and set on fire",
-      "url": "https://en.prothomalo.com/bangladesh/politics/ym7bq4u26w",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-11-28T16:44:07+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Malaysian PM Anwar Ibrahim postpones Dhaka visit",
-      "url": "https://en.prothomalo.com/bangladesh/9lnq2vjfwc",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-11-28T16:26:03+00:00",
-      "category": "Bangladesh"
-    },
-    {
-      "title": "Hatirjheel comes alive with boat races",
-      "url": "https://en.prothomalo.com/photo/4gd057ow2u",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-11-28T16:17:57+00:00",
-      "category": "World"
-    },
-    {
-      "title": "It is not our concern who is doing what across border: Home Minister",
-      "url": "https://en.prothomalo.com/bangladesh/ulo8y2f6o1",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-11-28T14:22:09+00:00",
-      "category": "World"
-    },
-    {
       "title": "Afghanistan explosion kills 10 students and injures more than 100, official says",
       "url": "https://www.bbc.co.uk/news/articles/ckp80jyz6dl8o?at_medium=RSS&at_campaign=rss",
       "source": "BBC World",
       "publishedAt": "2026-11-28T14:10:01+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Sweden Aslam remanded for five more days",
-      "url": "https://en.prothomalo.com/bangladesh/crime-and-law/lxuwfio6tv",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-11-28T13:57:24+00:00",
       "category": "World"
     },
     {
@@ -141,7 +99,7 @@
       "name": "Prothom Alo English",
       "url": "https://en.prothomalo.com/feed/",
       "host": "en.prothomalo.com",
-      "ok": true
+      "ok": false
     },
     {
       "name": "BBC World",

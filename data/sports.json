@@ -1,13 +1,104 @@
 {
   "kind": "sports",
-  "updatedAt": "2026-11-28T17:56:12.507860+00:00",
+  "updatedAt": "2026-11-28T23:25:57.097820+00:00",
   "status": "ok",
   "items": [
     {
-      "title": "Ipswich Town v Aston Villa: Premier League – live",
-      "url": "https://www.theguardian.com/football/live/2026/nov/28/ipswich-town-v-aston-villa-premier-league-live",
+      "title": "Match of the Day",
+      "url": "https://www.bbc.co.uk/iplayer/episode/m00351f4?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-29T09:00:00+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Jude Bellingham sent off for diving as Real Madrid slip to shock loss against Alavés",
+      "url": "https://www.theguardian.com/football/2026/nov/28/jude-bellingham-sent-off-for-diving-real-madrid-alaves-la-liga",
       "source": "The Guardian Football",
-      "publishedAt": "2026-11-28T17:49:34+00:00",
+      "publishedAt": "2026-11-28T22:35:08+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Watch Saturday's Scottish Premiership highlights",
+      "url": "https://www.bbc.co.uk/sport/videos/cq0k6ndr73zko?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-28T22:28:25+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "England's inability to switch attack tracks exposed by savvy All Blacks",
+      "url": "https://www.bbc.co.uk/sport/rugby-union/articles/crq8le31gj98o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-28T21:27:40+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Chelsea eye Estevao swap with Barca - Sunday's gossip",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c6jre5ypznleo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-28T21:26:08+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "City and co all huffing and puffing to keep pace with the Arsenal title juggernaut | Jonathan Wilson",
+      "url": "https://www.theguardian.com/football/2026/nov/28/city-and-co-all-huffing-and-puffing-to-keep-pace-with-the-arsenal-title-juggernaut",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-11-28T20:00:48+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Pochettino's Man Utd in crisis after Brentford battering",
+      "url": "https://www.bbc.co.uk/sport/football/videos/ckj05yl2lzgmo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-28T20:00:15+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Ipswich and Villa extend winless runs with draw",
+      "url": "https://www.bbc.co.uk/sport/football/videos/c65y1ee1qzx7o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-28T20:00:03+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "European football: Kimmich red card for hair pull in goalless draw caps Bayern’s bad week",
+      "url": "https://www.theguardian.com/football/2026/nov/28/european-football-hamburg-bayern-munich-lazio-inter-real-madrid-psg",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-11-28T19:59:41+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Brentford aim for 'special things' after ending 89-year Old Trafford wait",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cm782446d9n6o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-28T19:39:15+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Davis earns Ipswich vital point as they recover twice to draw with Aston Villa",
+      "url": "https://www.theguardian.com/football/2026/nov/28/ipswich-aston-villa-premier-league-match-report",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-11-28T19:37:19+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "A defence fit for relegation - no Man Utd honeymoon for Pochettino",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cq62pz0ew2kno?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-28T19:36:59+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Russell beats champion Antonelli to Qatar pole",
+      "url": "https://www.bbc.co.uk/sport/formula1/articles/ckz74rr521xpo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-28T19:17:57+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Manchester United need it to be their darkest hour to avoid the unthinkable | Jonathan Wilson",
+      "url": "https://www.theguardian.com/football/2026/nov/28/manchester-united-mauricio-pochettino-brentford-relegation-threat",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-11-28T18:44:38+00:00",
       "category": "Sports"
     },
     {
@@ -25,24 +116,10 @@
       "category": "Sports"
     },
     {
-      "title": "European football: Kimmich red card for hair pull in goalless draw caps Bayern’s bad week",
-      "url": "https://www.theguardian.com/football/2026/nov/28/european-football-hamburg-bayern-munich-lazio-inter-real-madrid-psg",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-11-28T17:12:21+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Whose Man Utd days look numbered? Player ratings",
+      "title": "Whose Man Utd days look numbered? Player ratings v Brentford",
       "url": "https://www.bbc.co.uk/sport/football/articles/c6x2wjegj9nko?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
       "publishedAt": "2026-11-28T17:04:43+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Manchester United mauled by Brentford in Pochettino’s ugly Old Trafford debut",
-      "url": "https://www.theguardian.com/football/2026/nov/28/manchester-united-brentford-premier-league-match-report",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-11-28T17:03:40+00:00",
       "category": "Sports"
     },
     {
@@ -53,34 +130,6 @@
       "category": "Sports"
     },
     {
-      "title": "Steelers overcome Rodgers drama with win over Broncos",
-      "url": "https://www.bbc.co.uk/sport/american-football/videos/c69vw7dyr9v3o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-28T16:32:33+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Farrell says low Twickenham crowd for Ireland win 'a shame'",
-      "url": "https://www.bbc.co.uk/sport/rugby-union/articles/crn4kw7yp8jko?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-28T16:17:22+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Wales 40-10 Japan - highlights",
-      "url": "https://www.bbc.co.uk/sport/rugby-union/videos/cw987djzvdmjo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-28T15:53:51+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Favourite Wendigo wins Gold Cup thriller at Newbury",
-      "url": "https://www.bbc.co.uk/sport/horse-racing/articles/cmze7wyxy9yjo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-28T15:44:17+00:00",
-      "category": "Sports"
-    },
-    {
       "title": "Ashley Cole holds talks with Bristol Rovers for first management job in England",
       "url": "https://www.theguardian.com/football/2026/nov/28/ashley-cole-bristol-rovers-manager-steve-evans-league-two",
       "source": "The Guardian Football",
@@ -88,38 +137,10 @@
       "category": "Sports"
     },
     {
-      "title": "Wales end Nations Championship with hearty win over Japan",
-      "url": "https://www.bbc.co.uk/sport/rugby-union/articles/cm7021z6xze6o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-28T15:26:10+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Alcaraz sends Spain into Davis Cup final with dominant win against Fery",
-      "url": "https://www.bbc.co.uk/sport/tennis/videos/cmp3vqkkyvd7o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-28T14:51:07+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "'Best in world' Alcaraz stars for Spain as GB miss out on Davis Cup final",
-      "url": "https://www.bbc.co.uk/sport/tennis/articles/cr0jxq709ngxo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-28T14:43:43+00:00",
-      "category": "Sports"
-    },
-    {
       "title": "Jørgen Strand Larsen: ‘Dad and I have been best mates since I was a kid – that’s not going to change’",
       "url": "https://www.theguardian.com/football/2026/nov/28/jorgen-strand-larsen-cancer-crystal-place-father-norway",
       "source": "The Guardian Football",
       "publishedAt": "2026-11-28T12:15:28+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Will 2024 version of Palmer ever re-emerge for Chelsea?",
-      "url": "https://www.bbc.co.uk/sport/football/articles/cwzd9yj44190o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-28T11:53:00+00:00",
       "category": "Sports"
     },
     {
@@ -137,38 +158,17 @@
       "category": "Sports"
     },
     {
-      "title": "How a football team rebuilt after 19 players died in plane crash",
-      "url": "https://www.bbc.co.uk/sport/football/articles/ck0ev91zlwgpo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-28T06:30:34+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Are these three brothers British skiing's next family dynasty?",
-      "url": "https://www.bbc.co.uk/sport/articles/c61wrqxgyd2no?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-28T06:17:50+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Gibbs-White and Igor Jesus fire Nottingham Forest past shaky Chelsea",
-      "url": "https://www.theguardian.com/football/2026/nov/27/nottingham-forest-chelsea-premier-league-match-report",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-11-27T22:10:35+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Why have things started to go wrong for Manchester City under Enzo Maresca?",
-      "url": "https://www.theguardian.com/football/2026/nov/27/why-things-started-go-wrong-manchester-city-under-enzo-maresca",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-11-27T20:00:19+00:00",
-      "category": "Sports"
-    },
-    {
       "title": "Nations Championship finale, Merseyside derby and Qatar GP – follow with us",
       "url": "https://www.theguardian.com/sport/2026/nov/27/nations-championship-finale-merseyside-derby-and-qatar-gp-follow-with-us",
       "source": "The Guardian Football",
       "publishedAt": "2026-11-27T16:29:04+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "New Zealand v India - second Test scorecard",
+      "url": "https://www.bbc.co.uk/sport/cricket/scorecard/e-242119?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-26T00:00:00+00:00",
       "category": "Sports"
     }
   ],
@@ -284,13 +284,13 @@
           "id": "83247",
           "homeTeam": "VfB Stuttgart",
           "awayTeam": "Eintracht Frankfurt",
-          "homeScore": null,
-          "awayScore": null,
-          "winner": null,
+          "homeScore": 2,
+          "awayScore": 2,
+          "winner": "Draw",
           "competition": "1. Fußball-Bundesliga 2026/2027",
           "startTime": "2026-11-28T17:30:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "finished",
           "source": "OpenLigaDB",
           "homeCountry": "Germany",
           "awayCountry": "Germany",

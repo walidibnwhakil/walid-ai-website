@@ -1,97 +1,90 @@
 {
   "kind": "news",
-  "updatedAt": "2026-11-28T09:46:27.476976+00:00",
+  "updatedAt": "2026-11-28T17:56:11.985534+00:00",
   "status": "ok",
   "items": [
     {
-      "title": "PM urges principals to introspect on education quality, shun factionalism",
-      "url": "https://en.prothomalo.com/bangladesh/government/0kwn0gxlc6",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-11-28T09:39:47+00:00",
+      "title": "Argentina's bid to stop Falklands oil drilling rejected",
+      "url": "https://www.bbc.co.uk/news/articles/c84gnq3qq9rno?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-11-28T17:11:37+00:00",
       "category": "World"
     },
     {
-      "title": "1,545 seats available for Class One admission at Viqarunnisa",
-      "url": "https://en.prothomalo.com/youth/education/zoxsc52r9j",
+      "title": "Two vehicles set on fire in separate areas of the capital",
+      "url": "https://en.prothomalo.com/bangladesh/crime-and-law/3rxrt28sz6",
       "source": "Prothom Alo English",
-      "publishedAt": "2026-11-28T09:38:44+00:00",
-      "category": "Technology"
+      "publishedAt": "2026-11-28T16:55:50+00:00",
+      "category": "World"
     },
     {
-      "title": "Gold weighing 2,000 bhori stolen from Dhaka jewellery shop after guards fed ‘morog pulao’",
-      "url": "https://en.prothomalo.com/bangladesh/city/ns3lifm9hm",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-11-28T09:32:11+00:00",
+      "title": "Dozens killed in Myanmar military strikes on wedding venue and school",
+      "url": "https://www.bbc.co.uk/news/articles/cm752q30q5leo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-11-28T16:53:20+00:00",
       "category": "Bangladesh"
     },
     {
-      "title": "Petrol bomb hurled at BNP MP MA Malique's house in Sylhet",
-      "url": "https://en.prothomalo.com/bangladesh/local-news/lk53zp62q8",
+      "title": "Former AL MP Habibur&#39;s house in Sylhet vandalised and set on fire",
+      "url": "https://en.prothomalo.com/bangladesh/politics/ym7bq4u26w",
       "source": "Prothom Alo English",
-      "publishedAt": "2026-11-28T08:40:25+00:00",
+      "publishedAt": "2026-11-28T16:44:07+00:00",
       "category": "World"
     },
     {
-      "title": "Drug smuggling: 106 border routes marked vulnerable, entering via waterways too",
-      "url": "https://en.prothomalo.com/bangladesh/crime-and-law/7hgptds7le",
+      "title": "Malaysian PM Anwar Ibrahim postpones Dhaka visit",
+      "url": "https://en.prothomalo.com/bangladesh/9lnq2vjfwc",
       "source": "Prothom Alo English",
-      "publishedAt": "2026-11-28T08:17:25+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Gold price rises above Tk 200,000 per bhori again, increased by Tk 4,724 in 3 days",
-      "url": "https://en.prothomalo.com/business/local/1j2wwndy40",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-11-28T08:08:57+00:00",
-      "category": "Technology"
-    },
-    {
-      "title": "Rise Above All 10X draws 5,000+ young people in Dhaka",
-      "url": "https://en.prothomalo.com/corporate/local/p6m38w1mzm",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-11-28T07:49:31+00:00",
+      "publishedAt": "2026-11-28T16:26:03+00:00",
       "category": "Bangladesh"
     },
     {
-      "title": "Saint Martin’s Island: Tourist dies with breathing difficulties ‘after eating prawns’",
-      "url": "https://en.prothomalo.com/bangladesh/local-news/9fo8lo0c3c",
+      "title": "Hatirjheel comes alive with boat races",
+      "url": "https://en.prothomalo.com/photo/4gd057ow2u",
       "source": "Prothom Alo English",
-      "publishedAt": "2026-11-28T07:47:42+00:00",
+      "publishedAt": "2026-11-28T16:17:57+00:00",
+      "category": "World"
+    },
+    {
+      "title": "It is not our concern who is doing what across border: Home Minister",
+      "url": "https://en.prothomalo.com/bangladesh/ulo8y2f6o1",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-11-28T14:22:09+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Afghanistan explosion kills 10 students and injures more than 100, official says",
+      "url": "https://www.bbc.co.uk/news/articles/ckp80jyz6dl8o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-11-28T14:10:01+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Sweden Aslam remanded for five more days",
+      "url": "https://en.prothomalo.com/bangladesh/crime-and-law/lxuwfio6tv",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-11-28T13:57:24+00:00",
+      "category": "World"
+    },
+    {
+      "title": "OpenAI counter-sues Apple over alleged theft of trade secrets",
+      "url": "https://www.bbc.co.uk/news/articles/cm15ekqvlezeo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-11-28T11:35:34+00:00",
       "category": "Technology"
+    },
+    {
+      "title": "Two staff killed in Israeli strike on Gaza medical clinic, MSF says",
+      "url": "https://www.bbc.co.uk/news/articles/cm5y10yydln3o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-11-28T10:34:58+00:00",
+      "category": "World"
     },
     {
       "title": "Australian wrestler Bronson Reed dies aged 38, WWE says",
       "url": "https://www.bbc.co.uk/news/articles/cvwy08g70ldko?at_medium=RSS&at_campaign=rss",
       "source": "BBC World",
       "publishedAt": "2026-11-28T07:31:14+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Child of jailed Jubo Mohila League leader dies, mother to see body at prison gate",
-      "url": "https://en.prothomalo.com/bangladesh/1ivc6xowv0",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-11-28T07:26:51+00:00",
-      "category": "Technology"
-    },
-    {
-      "title": "270 seats added to govt medical colleges, including 3 newly approved institutions",
-      "url": "https://en.prothomalo.com/youth/education/lb9acbkvu4",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-11-28T07:07:21+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Medical admission test to be held on 18 Dec; MBBS-BDS admission policy published",
-      "url": "https://en.prothomalo.com/youth/education/byvxx3687m",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-11-28T06:26:41+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Jamaat wants to join talks with PM as 11-party alliance, not separately; govt also positive",
-      "url": "https://en.prothomalo.com/bangladesh/politics/ztsnxr2zcl",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-11-28T06:18:01+00:00",
       "category": "World"
     },
     {
@@ -109,6 +102,13 @@
       "category": "World"
     },
     {
+      "title": "Two American Airlines planes clip wings before takeoff at Reagan airport",
+      "url": "https://www.bbc.co.uk/news/articles/cqkgr4g5nrnlo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-11-28T01:31:28+00:00",
+      "category": "Technology"
+    },
+    {
       "title": "'Poison seller' Kenneth Law apologises in court to the families of his victims",
       "url": "https://www.bbc.co.uk/news/articles/cmx2898wq2qjo?at_medium=RSS&at_campaign=rss",
       "source": "BBC World",
@@ -123,52 +123,10 @@
       "category": "World"
     },
     {
-      "title": "'We couldn't give up that easily': Marching bands scramble to cover costs after Thanksgiving parade rearranged",
-      "url": "https://www.bbc.co.uk/news/articles/ckd71ypy9e8eo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-11-27T20:06:31+00:00",
-      "category": "World"
-    },
-    {
       "title": "Zelensky criticises 'strange' Trump-Putin friendship in BBC interview",
       "url": "https://www.bbc.co.uk/news/articles/c820q9wgrpyyo?at_medium=RSS&at_campaign=rss",
       "source": "BBC World",
       "publishedAt": "2026-11-27T18:00:40+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Kenyan doomsday cult leader convicted over further 123 deaths",
-      "url": "https://www.bbc.co.uk/news/articles/cmy49de4xx1zo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-11-27T17:19:31+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Canada's top court largely upholds Quebec ban on religious symbols for public servants",
-      "url": "https://www.bbc.co.uk/news/articles/cq3dgpy9lem3o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-11-27T16:53:46+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Rare turtles found inside baggage at Amsterdam airport",
-      "url": "https://www.bbc.co.uk/news/articles/cm5y1380q3vgo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-11-27T13:38:07+00:00",
-      "category": "Technology"
-    },
-    {
-      "title": "Millions of wives in South Asia unprotected from marital rape - study",
-      "url": "https://www.bbc.co.uk/news/articles/cw074p95ye5do?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-11-27T08:13:43+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Italy's former police chief rejected mafia inquiry allegations before death",
-      "url": "https://www.bbc.co.uk/news/articles/c69q8yjj1v0po?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-11-27T07:28:10+00:00",
       "category": "World"
     }
   ],

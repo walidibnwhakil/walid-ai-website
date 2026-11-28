@@ -1,27 +1,125 @@
 {
   "kind": "sports",
-  "updatedAt": "2026-11-28T09:46:27.641139+00:00",
+  "updatedAt": "2026-11-28T17:56:12.507860+00:00",
   "status": "ok",
   "items": [
     {
-      "title": "Manchester United v Brentford buildup, Premier League news and more – matchday live",
-      "url": "https://www.theguardian.com/football/live/2026/nov/28/manchester-united-v-brentford-buildup-premier-league-news-and-more-matchday-live",
+      "title": "Ipswich Town v Aston Villa: Premier League – live",
+      "url": "https://www.theguardian.com/football/live/2026/nov/28/ipswich-town-v-aston-villa-premier-league-live",
       "source": "The Guardian Football",
-      "publishedAt": "2026-11-28T09:44:37+00:00",
+      "publishedAt": "2026-11-28T17:49:34+00:00",
       "category": "Sports"
     },
     {
-      "title": "'I was trying to be someone I wasn't' – Steward on All Blacks shot",
-      "url": "https://www.bbc.co.uk/sport/rugby-union/articles/c67420k9jyxgo?at_medium=RSS&at_campaign=rss",
+      "title": "Difficult to be positive after Brentford loss - Pochettino",
+      "url": "https://www.bbc.co.uk/sport/football/videos/cmlyd70nd775o?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
-      "publishedAt": "2026-11-28T09:11:50+00:00",
+      "publishedAt": "2026-11-28T17:42:12+00:00",
       "category": "Sports"
     },
     {
-      "title": "Ranking the Premier League's ultimate free-kick specialists",
-      "url": "https://www.bbc.co.uk/sport/football/articles/cjzx97dz149qo?at_medium=RSS&at_campaign=rss",
+      "title": "Championship roundup: West Ham end winless run but lose Bowen to injury",
+      "url": "https://www.theguardian.com/football/2026/nov/28/championship-roundup-norwichs-clement-sent-off-in-bad-tempered-preston-draw",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-11-28T17:32:46+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "European football: Kimmich red card for hair pull in goalless draw caps Bayern’s bad week",
+      "url": "https://www.theguardian.com/football/2026/nov/28/european-football-hamburg-bayern-munich-lazio-inter-real-madrid-psg",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-11-28T17:12:21+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Whose Man Utd days look numbered? Player ratings",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c6x2wjegj9nko?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
-      "publishedAt": "2026-11-28T08:14:24+00:00",
+      "publishedAt": "2026-11-28T17:04:43+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Manchester United mauled by Brentford in Pochettino’s ugly Old Trafford debut",
+      "url": "https://www.theguardian.com/football/2026/nov/28/manchester-united-brentford-premier-league-match-report",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-11-28T17:03:40+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Sean Longstaff double fires Leeds past overwhelmed Coventry",
+      "url": "https://www.theguardian.com/football/2026/nov/28/leeds-coventry-premier-league-match-report",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-11-28T16:54:51+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Steelers overcome Rodgers drama with win over Broncos",
+      "url": "https://www.bbc.co.uk/sport/american-football/videos/c69vw7dyr9v3o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-28T16:32:33+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Farrell says low Twickenham crowd for Ireland win 'a shame'",
+      "url": "https://www.bbc.co.uk/sport/rugby-union/articles/crn4kw7yp8jko?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-28T16:17:22+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Wales 40-10 Japan - highlights",
+      "url": "https://www.bbc.co.uk/sport/rugby-union/videos/cw987djzvdmjo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-28T15:53:51+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Favourite Wendigo wins Gold Cup thriller at Newbury",
+      "url": "https://www.bbc.co.uk/sport/horse-racing/articles/cmze7wyxy9yjo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-28T15:44:17+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Ashley Cole holds talks with Bristol Rovers for first management job in England",
+      "url": "https://www.theguardian.com/football/2026/nov/28/ashley-cole-bristol-rovers-manager-steve-evans-league-two",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-11-28T15:29:35+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Wales end Nations Championship with hearty win over Japan",
+      "url": "https://www.bbc.co.uk/sport/rugby-union/articles/cm7021z6xze6o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-28T15:26:10+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Alcaraz sends Spain into Davis Cup final with dominant win against Fery",
+      "url": "https://www.bbc.co.uk/sport/tennis/videos/cmp3vqkkyvd7o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-28T14:51:07+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "'Best in world' Alcaraz stars for Spain as GB miss out on Davis Cup final",
+      "url": "https://www.bbc.co.uk/sport/tennis/articles/cr0jxq709ngxo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-28T14:43:43+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Jørgen Strand Larsen: ‘Dad and I have been best mates since I was a kid – that’s not going to change’",
+      "url": "https://www.theguardian.com/football/2026/nov/28/jorgen-strand-larsen-cancer-crystal-place-father-norway",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-11-28T12:15:28+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Will 2024 version of Palmer ever re-emerge for Chelsea?",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cwzd9yj44190o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-28T11:53:00+00:00",
       "category": "Sports"
     },
     {
@@ -39,27 +137,6 @@
       "category": "Sports"
     },
     {
-      "title": "How dad's embarrassment was making of Gross at Brighton",
-      "url": "https://www.bbc.co.uk/sport/football/articles/cm3egnw0y0d0o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-28T07:25:04+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Who am I? Plus today's other quizzes",
-      "url": "https://www.bbc.co.uk/sport/football/articles/c35y1kgn2l90o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-28T07:04:56+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "'It doesn't come from me' - Eckert irked by Southampton jibes at Boro",
-      "url": "https://www.bbc.co.uk/sport/football/articles/cq8e0xrk2gwno?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-28T06:54:09+00:00",
-      "category": "Sports"
-    },
-    {
       "title": "How a football team rebuilt after 19 players died in plane crash",
       "url": "https://www.bbc.co.uk/sport/football/articles/ck0ev91zlwgpo?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
@@ -74,66 +151,10 @@
       "category": "Sports"
     },
     {
-      "title": "Columbus Crew eliminate Messi and Inter Miami from MLS playoffs with stoppage-time strike",
-      "url": "https://www.theguardian.com/football/2026/nov/27/inter-miami-columbus-crew-mls-playoffs-lionel-messi",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-11-28T03:53:14+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Farrell senses 'shift' as Ireland end year strongly with Wallabies win",
-      "url": "https://www.bbc.co.uk/sport/rugby-union/articles/c6879ezd5r5qo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-28T00:05:10+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Wilshere v Ramsey - Arsenal legends treading similar managerial paths",
-      "url": "https://www.bbc.co.uk/sport/football/articles/cm1dvn9w1px4o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-27T22:58:49+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Arteta sets Arsenal 100-point Premier League target to emulate Manchester City",
-      "url": "https://www.theguardian.com/football/2026/nov/27/arteta-sets-arsenal-100-point-premier-league-target-to-emulate-manchester-city",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-11-27T22:30:22+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "‘My Tottenham was born’: De Zerbi harks back to opening defeat for Sunderland return",
-      "url": "https://www.theguardian.com/football/2026/nov/27/roberto-de-zerbi-tottenham-sunderland",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-11-27T22:30:22+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Spygate tensions erupt at Southampton after Finn Azaz’s cry-baby celebration riles Boro",
-      "url": "https://www.theguardian.com/football/2026/nov/27/southampton-middlesbrough-championship-match-report-spygate-finn-azaz",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-11-27T22:11:28+00:00",
-      "category": "Sports"
-    },
-    {
       "title": "Gibbs-White and Igor Jesus fire Nottingham Forest past shaky Chelsea",
       "url": "https://www.theguardian.com/football/2026/nov/27/nottingham-forest-chelsea-premier-league-match-report",
       "source": "The Guardian Football",
       "publishedAt": "2026-11-27T22:10:35+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "'You're not welcome here' - fans turn on Fofana as Chelsea lose again",
-      "url": "https://www.bbc.co.uk/sport/football/articles/cmqlqeqd4wg5o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-27T21:31:54+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Champions League to be a factor in Paz move - Saturday's gossip",
-      "url": "https://www.bbc.co.uk/sport/football/articles/cqvg23jg6x78o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-27T21:19:27+00:00",
       "category": "Sports"
     },
     {
@@ -144,31 +165,10 @@
       "category": "Sports"
     },
     {
-      "title": "Decline of deities - the long game the All Blacks cannot afford to lose",
-      "url": "https://www.bbc.co.uk/sport/rugby-union/articles/cmkgkl7de60go?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-27T18:42:05+00:00",
-      "category": "Sports"
-    },
-    {
       "title": "Nations Championship finale, Merseyside derby and Qatar GP – follow with us",
       "url": "https://www.theguardian.com/sport/2026/nov/27/nations-championship-finale-merseyside-derby-and-qatar-gp-follow-with-us",
       "source": "The Guardian Football",
       "publishedAt": "2026-11-27T16:29:04+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Ross County have 102 goals and British football’s best start but is it a fairytale?",
-      "url": "https://www.theguardian.com/football/2026/nov/27/ross-county-british-football-best-start-102-goals",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-11-27T12:00:10+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Tarik Muharemovic: ‘Dad is at every Leeds game. I sometimes hear him shouting from the stands’",
-      "url": "https://www.theguardian.com/football/2026/nov/27/tarik-muharemovic-leeds-bosnia-dad-parents",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-11-27T09:57:44+00:00",
       "category": "Sports"
     }
   ],
@@ -216,13 +216,13 @@
           "id": "83250",
           "homeTeam": "1. FSV Mainz 05",
           "awayTeam": "1. FC Union Berlin",
-          "homeScore": null,
-          "awayScore": null,
-          "winner": null,
+          "homeScore": 2,
+          "awayScore": 1,
+          "winner": "1. FSV Mainz 05",
           "competition": "1. Fußball-Bundesliga 2026/2027",
           "startTime": "2026-11-28T14:30:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "finished",
           "source": "OpenLigaDB",
           "homeCountry": "Germany",
           "awayCountry": "Germany",
@@ -233,13 +233,13 @@
           "id": "83251",
           "homeTeam": "Hamburger SV",
           "awayTeam": "FC Bayern München",
-          "homeScore": null,
-          "awayScore": null,
-          "winner": null,
+          "homeScore": 0,
+          "awayScore": 0,
+          "winner": "Draw",
           "competition": "1. Fußball-Bundesliga 2026/2027",
           "startTime": "2026-11-28T14:30:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "finished",
           "source": "OpenLigaDB",
           "homeCountry": "Germany",
           "awayCountry": "Germany",
@@ -250,13 +250,13 @@
           "id": "83252",
           "homeTeam": "1. FC Köln",
           "awayTeam": "SV 07 Elversberg",
-          "homeScore": null,
-          "awayScore": null,
-          "winner": null,
+          "homeScore": 5,
+          "awayScore": 0,
+          "winner": "1. FC Köln",
           "competition": "1. Fußball-Bundesliga 2026/2027",
           "startTime": "2026-11-28T14:30:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "finished",
           "source": "OpenLigaDB",
           "homeCountry": "Germany",
           "awayCountry": "Germany",
@@ -267,13 +267,13 @@
           "id": "83254",
           "homeTeam": "SC Paderborn 07",
           "awayTeam": "FC Schalke 04",
-          "homeScore": null,
-          "awayScore": null,
-          "winner": null,
+          "homeScore": 8,
+          "awayScore": 1,
+          "winner": "SC Paderborn 07",
           "competition": "1. Fußball-Bundesliga 2026/2027",
           "startTime": "2026-11-28T14:30:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "finished",
           "source": "OpenLigaDB",
           "homeCountry": "Germany",
           "awayCountry": "Germany",
@@ -3875,35 +3875,6 @@
       "coverage": "available",
       "source": "CricketData",
       "matches": [
-        {
-          "id": "7842c1c6-cf1d-4a79-8063-27df6a6ddfdc",
-          "homeTeam": "Bihar Rising",
-          "awayTeam": "Andhra Warriors",
-          "homeScore": 52,
-          "awayScore": 55,
-          "innings": [
-            {
-              "team": "Bihar Rising Inning 1",
-              "runs": 52,
-              "wickets": 10,
-              "overs": 8.4
-            },
-            {
-              "team": "Andhra Warriors Inning 1",
-              "runs": 55,
-              "wickets": 1,
-              "overs": 4.5
-            }
-          ],
-          "winner": "Andhra Warriors",
-          "resultText": "Andhra Warriors won by 9 wkts",
-          "competition": "Bihar Rising vs Andhra Warriors, 1st Match, Group B, Indian Softball Cricket League 2026",
-          "matchType": "t20",
-          "startTime": "2026-11-25T14:00:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "source": "CricketData"
-        },
         {
           "id": "444b7a54-20d3-4a47-9e22-de5024e0f00c",
           "homeTeam": "UP Kings",

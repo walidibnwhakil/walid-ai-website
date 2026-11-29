@@ -12,7 +12,7 @@ import { PERSONAL_FACTS, PERSONAL_QUESTION_IDS } from "./personal-facts.js?v=rid
 import { NARRATIVE_QUESTIONS, NARRATIVE_FACTS } from "./narrative-facts.js";
 import { EVERYDAY_QUESTIONS, EVERYDAY_OBJECTS, EVERYDAY_FACTS, EVERYDAY_FAMILY_IDS } from "./everyday-facts.js?v=riddlex-71";
 import { RECOGNITION_QUESTIONS, RECOGNITION_FACTS, RECOGNITION_SPECIFIC_IDS, RECOGNITION_PROFILE_FACTS } from "./recognition-facts.js?v=riddlex-71";
-import { HYPOTHESIS_FACTS } from "./hypothesis-facts.js?v=riddlex-60";
+import { HYPOTHESIS_FACTS } from "./hypothesis-facts.js?v=corpus-round-20261129";
 import { IDENTITY_FACTS, IDENTITY_DISTINCTIVE_IDS, EXTRA_IDENTITY_QUESTIONS, EXTRA_IDENTITY_PEOPLE } from "./identity-facts.js";
 import { DOMAIN_QUESTIONS, DOMAIN_FACTS, DOMAIN_PROFILE_FACTS } from "./domain-facts.js?v=riddlex-60";
 import { BROAD_QUESTIONS, BROAD_FACTS, BROAD_PROFILE_FACTS } from "./broad-facts.js?v=riddlex-73";

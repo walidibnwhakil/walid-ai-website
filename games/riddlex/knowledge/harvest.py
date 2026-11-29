@@ -497,6 +497,15 @@ def load_animals():
         for flag, ids in members.items():
             if key in ids:
                 yes.add(flag)
+        # Reptilia may include birds in phylogenetic source data; the
+        # game uses non-avian reptiles as its separate everyday category.
+        classes = {"mammal", "bird", "fish", "reptile", "insect"}
+        hits = yes & classes
+        if hits == {"bird", "reptile"}:
+            yes.discard("reptile")
+            no.add("reptile")
+        elif len(hits) > 1:
+            yes.difference_update(classes)
         if "mammal" in yes:
             no.update(("bird", "fish", "reptile", "insect"))
         if "bird" in yes:

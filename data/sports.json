@@ -1,15 +1,8 @@
 {
   "kind": "sports",
-  "updatedAt": "2026-11-28T23:25:57.097820+00:00",
+  "updatedAt": "2026-11-29T05:34:43.319424+00:00",
   "status": "ok",
   "items": [
-    {
-      "title": "Match of the Day",
-      "url": "https://www.bbc.co.uk/iplayer/episode/m00351f4?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-29T09:00:00+00:00",
-      "category": "Sports"
-    },
     {
       "title": "Jude Bellingham sent off for diving as Real Madrid slip to shock loss against Alavés",
       "url": "https://www.theguardian.com/football/2026/nov/28/jude-bellingham-sent-off-for-diving-real-madrid-alaves-la-liga",
@@ -18,10 +11,10 @@
       "category": "Sports"
     },
     {
-      "title": "Watch Saturday's Scottish Premiership highlights",
-      "url": "https://www.bbc.co.uk/sport/videos/cq0k6ndr73zko?at_medium=RSS&at_campaign=rss",
+      "title": "Selby, Williams and Wilson progress at UK Championship",
+      "url": "https://www.bbc.co.uk/sport/snooker/articles/ckpqr55y9yj0o?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
-      "publishedAt": "2026-11-28T22:28:25+00:00",
+      "publishedAt": "2026-11-28T22:33:50+00:00",
       "category": "Sports"
     },
     {
@@ -53,6 +46,13 @@
       "category": "Sports"
     },
     {
+      "title": "Longstaff scores twice as Leeds stay in hunt for Europe",
+      "url": "https://www.bbc.co.uk/sport/football/videos/cq5y1pn7j72ro?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-28T20:00:12+00:00",
+      "category": "Sports"
+    },
+    {
       "title": "Ipswich and Villa extend winless runs with draw",
       "url": "https://www.bbc.co.uk/sport/football/videos/c65y1ee1qzx7o?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
@@ -64,13 +64,6 @@
       "url": "https://www.theguardian.com/football/2026/nov/28/european-football-hamburg-bayern-munich-lazio-inter-real-madrid-psg",
       "source": "The Guardian Football",
       "publishedAt": "2026-11-28T19:59:41+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Brentford aim for 'special things' after ending 89-year Old Trafford wait",
-      "url": "https://www.bbc.co.uk/sport/football/articles/cm782446d9n6o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-28T19:39:15+00:00",
       "category": "Sports"
     },
     {
@@ -95,7 +88,7 @@
       "category": "Sports"
     },
     {
-      "title": "Manchester United need it to be their darkest hour to avoid the unthinkable | Jonathan Wilson",
+      "title": "Manchester United need it to be their darkest hour on the pitch to avoid unthinkable | Jonathan Wilson",
       "url": "https://www.theguardian.com/football/2026/nov/28/manchester-united-mauricio-pochettino-brentford-relegation-threat",
       "source": "The Guardian Football",
       "publishedAt": "2026-11-28T18:44:38+00:00",
@@ -123,6 +116,13 @@
       "category": "Sports"
     },
     {
+      "title": "Manchester United mauled by Brentford in Pochettino’s ugly Old Trafford debut",
+      "url": "https://www.theguardian.com/football/2026/nov/28/manchester-united-brentford-premier-league-match-report",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-11-28T17:03:40+00:00",
+      "category": "Sports"
+    },
+    {
       "title": "Sean Longstaff double fires Leeds past overwhelmed Coventry",
       "url": "https://www.theguardian.com/football/2026/nov/28/leeds-coventry-premier-league-match-report",
       "source": "The Guardian Football",
@@ -134,6 +134,13 @@
       "url": "https://www.theguardian.com/football/2026/nov/28/ashley-cole-bristol-rovers-manager-steve-evans-league-two",
       "source": "The Guardian Football",
       "publishedAt": "2026-11-28T15:29:35+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Work in progress but Liverpool find belief again with Iraola",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cmn4k7vdqx4vo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-28T12:36:26+00:00",
       "category": "Sports"
     },
     {
@@ -155,13 +162,6 @@
       "url": "https://www.theguardian.com/football/2026/nov/28/renee-slegers-arsenal-womens-super-league",
       "source": "The Guardian Football",
       "publishedAt": "2026-11-28T08:00:33+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Nations Championship finale, Merseyside derby and Qatar GP – follow with us",
-      "url": "https://www.theguardian.com/sport/2026/nov/27/nations-championship-finale-merseyside-derby-and-qatar-gp-follow-with-us",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-11-27T16:29:04+00:00",
       "category": "Sports"
     },
     {
@@ -4206,6 +4206,22 @@
           "competition": "South Africa A vs England Lions, 1st Unofficial ODI, England Lions tour of South Africa, 2026",
           "matchType": "",
           "startTime": "2026-12-01T08:00:00Z",
+          "finishedAt": null,
+          "status": "scheduled",
+          "source": "CricketData"
+        },
+        {
+          "id": "af203c06-3bd3-45e2-ad6a-bcb16dfd3b38",
+          "homeTeam": "Punjab Titans",
+          "awayTeam": "Delhi Royals",
+          "homeScore": null,
+          "awayScore": null,
+          "innings": [],
+          "winner": null,
+          "resultText": null,
+          "competition": "Punjab Titans vs Delhi Royals, 1st Match, Super 90 Cricket League",
+          "matchType": "t20",
+          "startTime": "2026-12-03T11:00:00Z",
           "finishedAt": null,
           "status": "scheduled",
           "source": "CricketData"

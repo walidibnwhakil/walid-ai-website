@@ -16,8 +16,8 @@ test("the learn form keeps its name field when the language changes", () => {
 
 test("a failed or empty teach shows a message and does not hide the form", () => {
   assert.match(app, /needName/);
-  assert.match(app, /showLearnMessage\(text\(\)\.failedSave\)/);
-  const failure = app.slice(app.indexOf("showLearnMessage(text().failedSave)"));
+  assert.match(app, /showLearnMessage\("failedSave"\)/);
+  const failure = app.slice(app.indexOf('showLearnMessage("failedSave")'));
   assert.doesNotMatch(failure, /learnForm\.hidden = true/);
 });
 
@@ -40,4 +40,12 @@ test("a saved name ends on a short thank-you in both languages", () => {
   assert.match(i18n, /saved: "Thank you\."/);
   assert.match(i18n, /saved: "ধন্যবাদ।"/);
   assert.doesNotMatch(i18n, /approv|review|pending|মালিক|অনুমোদন/i);
+});
+
+ test("language switching re-renders learn status and note even after submission", () => {
+  assert.match(app,/let learnStatusKey = "defeat"/);
+  assert.match(app,/setStatus\(text\(\)\[learnStatusKey\]\)/);
+  assert.match(app,/note\.textContent = learnNoteKey \? text\(\)\[learnNoteKey\] : ""/);
+  assert.match(app,/else if \(mode === "learn"\) \{[\s\S]*?renderLearnMessage\(\)/);
+  assert.doesNotMatch(app,/mode === "learn" && !learnForm\.hidden && !\$\("learn-note"\)\.textContent/);
 });

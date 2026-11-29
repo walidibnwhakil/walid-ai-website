@@ -41,7 +41,7 @@
     });
   }
   async function modules(){
-    if(!shared)shared=Promise.all([import(ROOT+"admin-catalog.js?v=76"),import(ROOT+"owner-records.js?v=riddlex-76")])
+    if(!shared)shared=Promise.all([import(ROOT+"admin-catalog.js?v=corpus-taxonomy-20261129"),import(ROOT+"owner-records.js?v=riddlex-76")])
       .then(([cat,records])=>({cat,records})).catch(e=>{shared=null;throw e});
     const m=await shared;
     if(!source){source=await m.cat.catalogSource();questionMap=new Map(source.manifest.questions.map(q=>[q.id,q]));}

@@ -118,8 +118,13 @@ async function exercise(browser, width, height){
   await page.locator('#enter').click();
   await page.locator('#workspace-shell').waitFor({state:'visible'});
   assert.equal(await page.locator('#auth-screen').isVisible(),false,'sign-in card hidden after login');
+  assert.equal(await page.locator('#dashboard').isVisible(),true,'Original Analytics remains default');
+  assert.equal(await page.locator('#office-workspace').isVisible(),false,'3D stays inside Office');
+  assert.equal(await page.locator('[data-admin-tab="office"]').count(),0,'No extra Office menu');
+  await page.locator('#sidebar-toggle').click();
+  await page.locator('[data-admin-tab="staff"]').click();
   await page.locator('#hq-canvas').waitFor({state:'visible'});
-  assert.equal(await page.locator('#dashboard').isVisible(),false,'3D Office is default');
+  assert.equal(await page.locator('#dashboard').isVisible(),false,'Analytics remains separate from Office');
   assert.equal(await page.locator('#office-workspace .hq-brand img').getAttribute('src'),'/walid-ai-approved-logo.png');
   assert.equal(await page.locator('#hq-roster button').count(),11);
   const scene=page.locator('#hq-canvas');
@@ -136,8 +141,7 @@ async function exercise(browser, width, height){
   assert.match(await page.locator('#hq-detail').textContent(),/no independent AI agent/);
   assert.equal(await page.locator('#hq-check').isVisible(),false);
   await page.locator('#hq-reset').click();
-  await page.locator('#sidebar-toggle').click();
-  await page.locator('[data-admin-tab="dashboard"]').click();
+  await page.locator('#hq-analytics').click();
   assert.equal(await page.locator('#dashboard').isVisible(),true);
   const headButton=page.locator('#manager-chat-head');
   assert.equal(await headButton.isVisible(),true,'independent robot chat head is available after sign-in');
@@ -336,6 +340,7 @@ async function exercise(browser, width, height){
   assert.equal(await page.locator('#sidebar-details').isVisible(),false,'menu collapses when section chosen');
   assert.equal(await page.locator('#dashboard').isVisible(),false,'analytics hidden in staff tab');
   assert.equal(await page.locator('#staff-workspace').isVisible(),true);
+  await page.locator('#hq-legacy-toggle').click();
   assert.equal(await page.locator('#riddlex-workspace').isVisible(),false);
   assert.equal(new URL(page.url()).pathname,'/admin/','menu must not change URL');
   assert.equal(new URL(page.url()).hash,'','no section hash');

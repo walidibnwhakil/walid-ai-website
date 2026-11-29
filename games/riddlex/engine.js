@@ -248,6 +248,7 @@ export function createState(pool, options = {}) {
     sinceGuess: 0,
     opening: options.opening || null,
     category: options.category || null,
+    minQuestionsBeforeGuess: Math.max(0, options.minQuestionsBeforeGuess || 0),
     weights: new Float64Array(pool.count),
     alive: [],
   };
@@ -3487,7 +3488,21 @@ export function displayName(entity, lang) {
 }
 
 export function decide(state) {
-  const decision=decideBase(state);
+  let decision=decideBase(state);
+  // Apply the live-round minimum at the final decision boundary, including
+  // specialist shortcuts that bypass shouldGuess(). Never invent questions
+  // or repeat already answered evidence to satisfy a numeric target.
+  const minimum=state.minQuestionsBeforeGuess || 0;
+  if(minimum && decision.type!=="ask") {
+    const tooEarly=decision.type==="guess" && state.guesses===0 && state.answers.length<minimum;
+    const tooSoon=decision.type==="guess" && state.guesses>0 && state.sinceGuess<5;
+    if(tooEarly || tooSoon || decision.type==="defeat") {
+      const leader=decision.type==="guess"?decision.index:topTwo(state).best;
+      const qid=chooseConfirmationQuestion(state,leader) || firstAllowedQuestion(state);
+      if(qid)return {type:"ask",qid};
+      if(tooEarly || tooSoon)return {type:"defeat"};
+    }
+  }
   if(decision.type!=="guess"||state.answers.length<5)return decision;
   const custom=state.pool.questions.filter(q=>q.ownerQuestion);
   if(!custom.length||state.answers.filter(a=>a.qid.startsWith("ownerq_")).length>=3)return decision;

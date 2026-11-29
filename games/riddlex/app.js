@@ -278,7 +278,7 @@ async function loadNamed(entries, token, begin) {
     }
     if (started || !begin) return;
     started = true;
-    state = createState(pool, { opening: "real", category });
+    state = createState(pool, { opening: "real", category, minQuestionsBeforeGuess: 10 });
     loadEvent("state.created", state?.pool?.count);
     mode = "ask";
     step();
@@ -542,9 +542,17 @@ async function onLearnSubmit(event) {
     showLearnMessage(text().saved);
     learnForm.hidden = true;
     $("learn-again").hidden = false;
-  } catch {
+  } catch (error) {
     if (session !== loadToken || mode !== "learn") return;
-    showLearnMessage(text().failedSave);
+    // Log only a bounded error code, not the player's name, answers or image.
+    const code=String(error?.code || error?.message || "").toLowerCase();
+    const reason=/permission|unauthorized|operation-not-allowed/.test(code)?"permission":
+      /(^|\/)rate$|resource-exhausted/.test(code)?"rate":
+      /unavailable|network|deadline|timeout/.test(code)?"network":"other";
+    console.warn("Riddlex submission failed:",reason);
+    if(reason==="permission")showLearnMessage(text().savePermission);
+    else if(reason==="rate")showLearnMessage(text().saveRate);
+    else showLearnMessage(text().failedSave);
     if (save) save.disabled = false;
   }
 }

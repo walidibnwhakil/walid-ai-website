@@ -182,6 +182,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px;text
 .agent-card-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.agent-card-copy strong{font-size:.85rem}.agent-card-copy small{font-size:.76rem;color:#b3c8d5;overflow-wrap:anywhere}
 .agent-card-state[data-state="running"]{color:#93c5fd}.agent-card-state[data-state="completed"],.agent-card-state[data-state="ok"]{color:#86efac}.agent-card-state[data-state="failed"],.agent-card-state[data-state="needs_attention"],.agent-card-state[data-state="blocked"]{color:#f5cb85}
 </style>
+<link rel="stylesheet" href="/admin-office-3d.css?v=20261130-1">
 </head>
 <body class="admin-locked">
 <main>
@@ -202,7 +203,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px;text
   <div id="sidebar-details" class="sidebar-details">
     <h2 class="side-heading">Operations Center</h2>
     <nav aria-label="Admin sections">
-      <button type="button" data-admin-tab="dashboard" aria-current="page">Analytics</button>
+      <button type="button" data-admin-tab="office" aria-current="page">Private Office</button>
+      <button type="button" data-admin-tab="dashboard">Analytics</button>
       <button type="button" data-admin-tab="staff">AI Staff &amp; Manager</button>
       <button type="button" data-admin-tab="riddlex">Riddlex Database</button>
     </nav>
@@ -241,6 +243,30 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px;text
     <section class="panel"><h2>Audience region</h2><p class="muted">Coarse estimates only. VPNs and blocked lookups affect accuracy. Views are not unique people.</p><div id="regions"></div><div id="automation-summary" class="audience-automation" aria-label="Possible automated traffic"></div></section>
     <section class="panel"><h2>API usage and quota</h2><p class="muted">Requests may include retries and failures. Provider quota snapshots are not guaranteed account balances.</p><div id="api"></div></section>
     <section class="panel"><h2>Recent help messages</h2><p class="muted notice">Protected inbox; reports are retained for up to 30 days.</p><div id="helpInbox"></div></section>
+  </section>
+  <section id="office-workspace" class="hidden" aria-label="Interactive private office">
+    <div class="hq-wrap">
+      <header class="hq-top">
+        <div class="hq-brand"><img src="/walid-ai-approved-logo.png" alt="Walid AI official logo"><div><strong>Private Headquarters</strong><small>Interactive office view</small></div></div>
+        <span id="hq-state" class="hq-state" role="status">Task feed unavailable</span>
+        <button id="hq-full" type="button">Full screen</button>
+      </header>
+      <div class="hq-scene">
+        <canvas id="hq-canvas" tabindex="0" aria-label="3D office. Drag to look around, use arrow keys to move, select a staff member to greet."></canvas>
+        <div id="hq-clock" class="hq-clock">Dhaka time</div>
+        <div class="hq-controls" aria-label="Office navigation">
+          <button id="hq-reset" type="button">Overview</button><button id="hq-plus" type="button" aria-label="Zoom in">+</button><button id="hq-minus" type="button" aria-label="Zoom out">−</button>
+          <button data-hq-move="a" type="button" aria-label="Move left">←</button><button data-hq-move="w" type="button" aria-label="Move forward">↑</button><button data-hq-move="s" type="button" aria-label="Move back">↓</button><button data-hq-move="d" type="button" aria-label="Move right">→</button>
+        </div>
+        <section id="hq-selection" class="hq-selection" hidden aria-live="polite">
+          <button id="hq-close" class="hq-dismiss" type="button" aria-label="Close staff selection">×</button>
+          <h3 id="hq-name"></h3><p id="hq-greeting"></p><p id="hq-detail"></p>
+          <div class="hq-actions"><button id="hq-chat" type="button">Open conversation</button><button id="hq-check" type="button">Request report</button></div>
+        </section>
+      </div>
+      <div id="hq-roster" class="hq-roster" aria-label="Select office staff"></div>
+      <p class="hq-note">Drag to look around · Scroll or +/− to zoom · Arrow keys / touch arrows to move. Ambient office movements are illustrative; Working status reflects authenticated tasks. Support characters do not run independent AI tasks.</p>
+    </div>
   </section>
   <section id="staff-workspace" class="hidden" aria-label="AI staff workspace">
     <!-- Render the exact original Virtual AI Office in its own style context.
@@ -340,7 +366,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px;text
 <script src="/admin-analytics-catalog.js?v=20261122-sections"></script>
 <script src="/admin-section-metrics.js?v=20261122-context-columns"></script>
 <script src="/admin-usage.js?v=20261129-fast-auth"></script>
-<script src="/admin-ops.js?v=20261130-agent-threads"></script>
+<script src="/admin-office-3d.js?v=20261130-1"></script>
+<script src="/admin-ops.js?v=20261130-office-3d"></script>
 <script src="/admin-approvals.js?v=20261125-custom-question"></script>
 <footer class="legal-footer"><nav aria-label="Site information"><a href="/about-us/">About Us</a><span aria-hidden="true">·</span><a href="/contact-us/">Contact Us</a><span aria-hidden="true">·</span><a href="/privacy-policy/">Privacy Policy</a><span aria-hidden="true">·</span><a href="/terms-of-service/">Terms of Service</a></nav><p>© 2026 Walid AI. All rights reserved.</p></footer>
 </body></html>

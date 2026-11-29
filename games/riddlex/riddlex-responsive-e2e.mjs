@@ -251,7 +251,10 @@ try {
     console.log("DESKTOP_NO_POLISH_PASS",JSON.stringify({responseNo,polish}));
     // Verify every actual desktop face separately. These crops use the current
     // scene, not obsolete portrait or legacy detective images.
-    await page.waitForFunction(()=>window.__riddlex.expression().desktopMotion.poses.length===9);
+    await page.waitForFunction(()=>window.__riddlex.expression().desktopMotion.poses.length===8);
+    const eyeGuards=await page.evaluate(()=>window.__riddlex.expression().desktopMotion.eyeGuardViolations);
+    assert.equal(Object.keys(eyeGuards).length,6);
+    for(const [key,count] of Object.entries(eyeGuards))assert.equal(count,0,"protected eye pixels must remain unmodified: "+key);
     const seenFaces=new Set();
     for(const key of ["happy","serious","sad","worried","confused","surprised"]){
       await page.evaluate(key=>window.__riddlex.setMood(key),key);
@@ -269,7 +272,7 @@ try {
       seenFaces.add(hash);
       if(shotFolder)await page.screenshot({path:join(shotFolder,"desktop-expression-"+key+".png")});
       await page.evaluate(()=>window.__riddlex.setMood("curious"));
-      await page.waitForFunction(()=>["","blink"].includes(window.__riddlex.expression().desktopMotion.activePose),null,{timeout:10000});
+      await page.waitForFunction(()=>window.__riddlex.expression().desktopMotion.activePose==="",null,{timeout:10000});
     }
     // Capture the same neutral portrait without an active reaction, to
     // allow actual visual comparison with all six expression screenshots.

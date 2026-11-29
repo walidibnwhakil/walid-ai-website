@@ -463,6 +463,7 @@ SELECT ?item ?links ?en (SAMPLE(?bnLab) AS ?bnOut) (GROUP_CONCAT(DISTINCT STR(?p
 WHERE {
   ?item wdt:P31 wd:Q16521 .
   ?item wdt:P105 wd:Q7432 .
+  ?item wdt:P171+ wd:Q729 .
   ?item wikibase:sitelinks ?links .
   FILTER(?links >= 20)
   ?item rdfs:label ?en . FILTER(LANG(?en)="en")
@@ -493,7 +494,7 @@ SELECT ?item WHERE {{
 
 def load_animals():
     members = {flag: class_members(class_id, flag) for class_id, flag in CLASSES.items()}
-    rows = parse_tsv(cached_query("animals", animal_query(), timeout=180))
+    rows = parse_tsv(cached_query("animals-metazoa-v2", animal_query(), timeout=180))
     found = {}
     for row in rows:
         key = qid_of(row.get("?item", ""))
@@ -508,14 +509,12 @@ def load_animals():
             no.update(("bird", "fish", "reptile", "insect"))
         if "bird" in yes:
             no.update(("mammal", "fish", "reptile", "insect"))
-            yes.add("can_fly")
+            # Aves includes flightless birds; flight requires independent evidence.
         if "fish" in yes:
             no.update(("mammal", "bird", "reptile", "insect", "can_fly"))
             yes.add("water_life")
-        if "is_cat" in yes and key not in {"Q146"}:
-            yes.update(("wild",)); no.add("pet")
-        if "is_dog" in yes and key not in {"Q144"}:
-            yes.add("wild"); no.add("pet")
+        # Taxonomic membership alone does not establish whether an animal
+        # lives in the wild or is commonly kept as a pet.
         if key == "Q146":
             yes.update(("is_cat", "mammal", "pet")); no.update(("wild", "bigger_than_person"))
         if key == "Q144":

@@ -1797,6 +1797,46 @@ function objectAnimalSignatureQuestion(state, candidate) {
 // confirming category fact is still mandatory; shared traits alone never
 // identify a person, animal or object.
 const ANCHORED_ANIMAL_QUESTIONS = new Set(["is_dog", "is_mouse"]);
+// Morphology questions are shared across species. A combination of two
+// affirmed observations plus a verified class is useful, but neither alone
+// identifies an animal. Sparse/unknown records never count as proof.
+const MORPHOLOGY_QUESTIONS = [
+  "animal_long_limbless_body", "animal_dry_scales",
+  "animal_hard_shell", "animal_swallow_whole",
+];
+function animalMorphologyCandidate(state) {
+  if(state.category!=="animal" || state.answers.length<5 ||
+     state.sinceGuess<questionsBeforeRetry(state))return -1;
+  const confirmed=state.answers.filter(row=>row.value==="yes" &&
+    MORPHOLOGY_QUESTIONS.includes(row.qid));
+  if(confirmed.length<2)return -1;
+  const classes=state.answers.filter(row=>row.value==="yes" &&
+    ["reptile","mammal","bird","fish","insect"].includes(row.qid));
+  if(!classes.length)return -1;
+  let found=-1;
+  for(const i of state.alive) {
+    if(!eligibleForIdentityQuestion(state,i) ||
+       !classes.some(row=>factBit(state.pool,i,row.qi)===2) ||
+       confirmed.filter(row=>factBit(state.pool,i,row.qi)===2).length<2)continue;
+    if(found>=0)return -1; // never resolve equal morphology with popularity
+    found=i;
+  }
+  return found;
+}
+function animalMorphologyQuestion(state) {
+  if(state.category!=="animal" || !said(state,"reptile",["yes","probably"]))return null;
+  const asked=new Set(state.answers.map(row=>row.qid));
+  const rows=state.alive.length>7000?sampleAlive(state,6000):state.alive;
+  const cache=new Map();
+  for(const qid of MORPHOLOGY_QUESTIONS) {
+    const qi=state.pool.qIndex.get(qid);
+    if(qi==null||asked.has(qid))continue;
+    const q=state.pool.questions[qi];
+    if(blockedQuestion(state,q,rows,cache)||!gated(state,q,rows))continue;
+    if(rows.some(i=>eligibleForIdentityQuestion(state,i)&&factBit(state.pool,i,qi)===2))return qid;
+  }
+  return null;
+}
 const FICTION_PAIR = ["from_game", "detective_role"];
 const ANCHOR_SCREEN_QUESTIONS = new Set(SCREEN_IDENTITY_QUESTIONS);
 const ANCHOR_IDENTITY_QUESTIONS = new Set(IDENTITY_DISTINCTIVE_IDS);
@@ -3358,6 +3398,10 @@ function decideBase(state) {
   }
   // Broad career/physical-purpose questions have higher player value than
   // obscure title trivia, popularity priors and unrelated generic followups.
+  const morphologyCandidate=animalMorphologyCandidate(state);
+  if(morphologyCandidate>=0)return {type:"guess",index:morphologyCandidate};
+  const morphology=animalMorphologyQuestion(state);
+  if(morphology)return {type:"ask",qid:morphology};
   const everydayCandidate=everydayEvidenceCandidate(state);
   if(everydayCandidate>=0)return {type:"guess",index:everydayCandidate};
   const everyday=everydayDiscoveryQuestion(state);

@@ -84,3 +84,25 @@ test("normalize the actual legacy animal corpus and count every repaired overlap
   assert.equal(remaining,0);
   console.log("ANIMAL_TAXONOMY_AUDIT",JSON.stringify({combinations,...stats,remaining,unknown}));
 });
+
+test("source-reclassified nature records are in the Object shard, with bilingual taxonomy questions",async()=>{
+  const raw=JSON.parse(readFileSync(new URL("./kb/manifest.json",import.meta.url),"utf8"));
+  assert.equal(raw.taxonomyReconciliation.reclassified_plant,4094);
+  assert.equal(raw.taxonomyReconciliation.reclassified_fungus,457);
+  assert.equal(raw.counts.animal,15836);
+  assert.ok(raw.groups.object.includes("objects-nature.bin"));
+  const {TAXONOMY_QUESTIONS,sourceTaxonomyBit}=await import("./taxonomy-questions.js");
+  assert.equal(TAXONOMY_QUESTIONS.length,7);
+  assert.ok(TAXONOMY_QUESTIONS.every(q=>q.en&&q.bn));
+  const {SOURCE_TAXONOMY}=await import("./source-taxonomy-facts.js");
+  const file=readFileSync(new URL("./kb/objects-nature.bin",import.meta.url));
+  const shard=decodeShard(file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength),raw.questions);
+  assert.equal(shard.count,4551);
+  const read=(i,id)=>{const qi=shard.qIndex.get(id);return (shard.attrs[i*shard.attrBytes+(qi>>2)]>>((qi&3)*2))&3;};
+  for(let i=0;i<shard.count;i++){
+    assert.equal(read(i,"object"),2);
+    assert.equal(read(i,"animal"),1);
+    assert.ok(["plant","fungus"].includes(SOURCE_TAXONOMY[shard.ids[i]]));
+    assert.equal(sourceTaxonomyBit(shard.ids[i],SOURCE_TAXONOMY[shard.ids[i]]==="plant"?"obj_plant":"obj_fungus"),2);
+  }
+});

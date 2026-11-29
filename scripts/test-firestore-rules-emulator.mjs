@@ -3,7 +3,7 @@
  * Runs only in CI against the emulator, never the production project.
  */
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
-import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { doc, getDoc, getDocs, collection, query, limit, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
 
 const projectId = "demo-walid-ai-rules";
 const env = await initializeTestEnvironment({
@@ -98,6 +98,25 @@ try {
   await assertFails(getDoc(doc(anon,"riddlex_owner_records","Q123","history","1")));
   await assertFails(updateDoc(history,{revision:5}));
   await assertFails(updateDoc(entry,{answers:[{q:"real",a:"no"}],confirmations:2,confirmers:["riddlex-ci-player","other-user"],updatedAt:serverTimestamp()}));
+  // Reproduce the exact live failure: anonymous Firebase Auth user, owner
+  // collection query, known animal ID, no photo, and independent pending path.
+  const guest=env.authenticatedContext("riddlex-anonymous-snake",{
+    firebase:{sign_in_provider:"anonymous"}
+  }).firestore();
+  await assertSucceeds(getDocs(query(collection(guest,"riddlex_owner_records"),limit(1))));
+  const animalHour=Math.floor(Date.now()/3600000);
+  const snakeId="ci-snake-name-only";
+  await assertSucceeds(setDoc(doc(guest,"riddlex_slots","riddlex-anonymous-snake~"+animalHour+"~0"),{slug:snakeId}));
+  const snake=doc(guest,"riddlex_suggestions",snakeId);
+  await assertSucceeds(setDoc(snake,{nameEn:"Snake",nameBn:"সাপ",adult:false,category:"animal",
+    answers:[{q:"reptile",a:"yes"},{q:"mammal",a:"no"},{q:"bird",a:"no"}],
+    knownIds:["c-snake"],status:"pending",createdBy:"riddlex-anonymous-snake",
+    slot:0,createdAt:serverTimestamp()}));
+  const stored=await assertSucceeds(getDoc(snake));
+  if(stored.data().status!=="pending")throw Error("Known name must remain pending");
+  await assertFails(updateDoc(snake,{status:"approved",reviewedAt:serverTimestamp()}));
+  await assertSucceeds(getDoc(doc(owner,"riddlex_suggestions",snakeId)));
+  console.log("ANONYMOUS_KNOWN_ANIMAL_NAME_ONLY_PASS");
   console.log("FIRESTORE_SECURITY_RULES_PASS: independent paths, owner-only approval and corrections, public reviewed facts, private revision history");
 } finally {
   await env.cleanup();

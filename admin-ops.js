@@ -329,11 +329,11 @@
     for(const item of messageItems){
       if(item.type==='notice'){
         const notice=item.notice;
+        cardsFor(host,notice.daily_delegations,{noticeId:notice.id});
         const bubble=appendChat(host,'answer',
           (notice.kind==='daily_report'
             ?String(notice.message||'').replace(/\\n/g,'\n')
             :notice.message)||'একটি নতুন অফিস বার্তা এসেছে।',notice.created_at);
-        cardsFor(host,notice.daily_delegations,{noticeId:notice.id});
         bubble.classList.add('manager-chat-notice');
         if(notice.kind==='alert')bubble.classList.add('manager-chat-alert');
         if(typeof notice.source_url==='string'&&/^https:\/\/github\.com\/walidibnwhakil\/walid-ai-(?:website|backend)\/actions\/runs\/\d+$/.test(notice.source_url)){
@@ -346,7 +346,10 @@
       appendChat(host,'question',task.instruction||task.title||'',task.created_at);
       const result=task.result||{};
       cardsFor(host,result.delegations,{taskId:task.id});
-      const bubble=appendChat(host,'answer',result.answer||(['queued','running'].includes(task.status)?'Response pending…':'এই অনুরোধের যাচাইকৃত উত্তর পাওয়া যায়নি।'),result.checked_at||task.updated_at);
+      if(['queued','running'].includes(task.status)&&!result.answer){
+        const pending=document.createElement('div');pending.className='manager-typing';pending.textContent=result.delegations?.length?'Manager is working…':'Manager is responding…';host.append(pending);continue;
+      }
+      const bubble=appendChat(host,'answer',result.answer||'এই অনুরোধের যাচাইকৃত উত্তর পাওয়া যায়নি।',result.checked_at||task.updated_at);
       // Private Help text stays in this owner's session and appears only when
       // the owner actually requested Help; no technical storage disclaimer.
       const recentHelp=transientHelp.get(task.id)||[];

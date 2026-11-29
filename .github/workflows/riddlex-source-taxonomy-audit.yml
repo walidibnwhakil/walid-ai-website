@@ -1,0 +1,94 @@
+name: Riddlex source taxonomy reconciliation (read only)
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/riddlex-source-taxonomy-audit.yml"
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconcile every packed animal with source taxonomy without inferring missing facts
+        run: |
+          python3 - <<'PY'
+          import collections,csv,io,json,pathlib,struct,urllib.request,urllib.parse
+          root=pathlib.Path("games/riddlex/kb")
+          manifest=json.loads((root/"manifest.json").read_text())
+          qi={q["id"]:i for i,q in enumerate(manifest["questions"])}
+          packed=(root/"animals.bin").read_bytes()
+          magic,version,width,count=struct.unpack_from("<4sHHI",packed)
+          assert magic==b"RXKB" and version==1
+          records={}
+          p=12
+          for _ in range(count):
+              qid,=struct.unpack_from("<I",packed,p);p+=4
+              if qid:
+                  ident="Q"+str(qid)
+              else:
+                  n=packed[p];p+=1;ident=packed[p:p+n].decode();p+=n
+              _,flags,n=struct.unpack_from("<HBH",packed,p);p+=5
+              p+=n
+              n,=struct.unpack_from("<H",packed,p);p+=2+n
+              attrs=packed[p:p+width];p+=width
+              if flags&2:
+                  for _ in range(2):
+                      n,=struct.unpack_from("<H",packed,p);p+=2+n
+              def bit(name):
+                  i=qi[name]
+                  return (attrs[i//4]>>(2*(i%4)))&3
+              records[ident]={k:bit(k) for k in ("mammal","bird","fish","reptile","insect")}
+          assert p==len(packed)
+          classes={
+            "Q729":"animalia","Q7377":"mammal","Q5113":"bird",
+            "Q152":"fish","Q10811":"reptile","Q1390":"insect",
+            "Q10908":"amphibian","Q1358":"arachnid","Q25326":"mollusc",
+            "Q25364":"crustacean","Q25522":"annelid",
+            "Q756":"plant","Q764":"fungus"
+          }
+          roots=" ".join("wd:"+q for q in classes)
+          query="""PREFIX wd: <http://www.wikidata.org/entity/>
+          PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+          PREFIX wikibase: <http://wikiba.se/ontology#>
+          SELECT DISTINCT ?item ?group WHERE {
+            VALUES ?group { """+roots+""" }
+            ?item wdt:P31 wd:Q16521 .
+            ?item wdt:P105 wd:Q7432 .
+            ?item wikibase:sitelinks ?links .
+            FILTER(?links >= 20)
+            ?item wdt:P171* ?group .
+          }"""
+          request=urllib.request.Request("https://qlever.dev/api/wikidata",
+            data=urllib.parse.urlencode({"query":query}).encode(),
+            headers={"Accept":"text/tab-separated-values","User-Agent":"WalidAI-Riddlex/1.0 (https://walid-ai.com; taxonomy reconciliation)"})
+          with urllib.request.urlopen(request,timeout=240) as res:
+              payload=res.read().decode()
+          membership=collections.defaultdict(set)
+          for row in csv.DictReader(io.StringIO(payload),delimiter="\t"):
+              item=row.get("?item","").strip("<>").rsplit("/",1)[-1]
+              group=row.get("?group","").strip("<>").rsplit("/",1)[-1]
+              if item in records and group in classes:membership[item].add(classes[group])
+          assert membership,"No matching source rows; do not interpret failure as negative evidence"
+          report=collections.Counter()
+          facts={}
+          for ident,old in records.items():
+              tags=membership.get(ident,set())
+              if not tags:report["source_unresolved"]+=1;continue
+              if "animalia" in tags:report["confirmed_animal"]+=1
+              if tags & {"plant","fungus"}:
+                  report["source_nonanimal_or_conflict"]+=1
+              if {"bird","reptile"}<=tags:tags=tags-{"reptile"}
+              if all(v==0 for v in old.values()):
+                  report["previously_unknown_matched"]+=1
+                  for tag in tags:report["previously_unknown_"+tag]+=1
+              facts[ident]=sorted(tags)
+          result={"source":"Wikidata P171 taxonomic ancestry via QLever","packed_count":count,
+                  "matched":len(membership),"findings":dict(report),"memberships":facts}
+          pathlib.Path("riddlex-source-taxonomy.json").write_text(json.dumps(result,separators=(",",":")))
+          print("RIDDLEX_SOURCE_TAXONOMY",json.dumps({k:v for k,v in result.items() if k!="memberships"}))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: source-taxonomy-reconciliation
+          path: riddlex-source-taxonomy.json

@@ -61,7 +61,7 @@ try{
   assert.equal(await name.isVisible(),true);
   await p.evaluate(()=>window.__qaSubmissionMode="success");
   await p.locator("#learn-save").click();
-  await p.waitForFunction(()=>document.getElementById("learn-form").hidden);
+  await p.waitForFunction(()=>document.getElementById("learn").hidden);
   await lang("en");
   assert.equal(await p.evaluate(()=>window.__riddlex.state().status),"Thank you.");
   await lang("bn");

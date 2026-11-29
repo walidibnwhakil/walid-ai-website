@@ -1,7 +1,7 @@
 import { setGameInProgress } from "../refresh-guard.mjs";
-import { answer as applyAnswer, canPrint, createState, decide, displayName, entityView, factBit, recompute, rejectIndex, rewind } from "./engine.js?v=corpus-round-20261129";
-import { UI, guessFont } from "./i18n.js?v=corpus-round-20261129";
-import { appendShard, categoryShards, imageSrc, loadManifest, loadShards, mergePools, planShardLoads, poolFromEntries, inheritCreditedPortraits, traffic } from "./kb.js?v=corpus-taxonomy-20261129";
+import { answer as applyAnswer, canPrint, createState, decide, displayName, entityView, factBit, recompute, rejectIndex, rewind } from "./engine.js?v=source-taxonomy-20261130";
+import { UI, guessFont } from "./i18n.js?v=source-taxonomy-20261130";
+import { appendShard, categoryShards, imageSrc, loadManifest, loadShards, mergePools, planShardLoads, poolFromEntries, inheritCreditedPortraits, traffic } from "./kb.js?v=source-taxonomy-20261130";
 import { PERSONAL_RELATIONS, RIDDLEX_CHARACTER } from "./personal-facts.js?v=riddlex-62";
 import { EXTRA_IDENTITY_PEOPLE } from "./identity-facts.js";
 import { DOMAIN_PEOPLE } from "./domain-facts.js?v=riddlex-60";
@@ -545,9 +545,9 @@ async function onLearnSubmit(event) {
   const session = loadToken;
   if (save) save.disabled = true;
   try {
-    await submitLearning({
+    const result = await submitLearning({
       name,
-      nameBn: lang === "bn" ? name : "",
+      nameBn: /[\u0980-\u09ff]/u.test(name) ? name : "",
       file,
       adult,
       answers: state?.answers || [],
@@ -555,6 +555,11 @@ async function onLearnSubmit(event) {
       knownIds: exactRecordIds(pool,name),
     });
     if (session !== loadToken || mode !== "learn") return;
+    if(result?.stored===false){
+      showLearnMessage("saveInvalid");
+      if(save)save.disabled=false;
+      return;
+    }
     showLearnMessage("saved");
     learnForm.hidden = true;
     $("learn-again").hidden = false;

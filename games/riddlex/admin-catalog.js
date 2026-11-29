@@ -1,5 +1,5 @@
-import {loadManifest,decodeShard,normalizeAnimalTaxonomy,attachManifest,poolFromEntries,appendShard,inheritCreditedPortraits} from "./kb.js?v=corpus-taxonomy-20261129";
-import {factBit,entityView} from "./engine.js?v=riddlex-76";
+import {loadManifest,decodeShard,normalizeAnimalTaxonomy,attachManifest,poolFromEntries,appendShard,inheritCreditedPortraits} from "./kb.js?v=source-taxonomy-20261130";
+import {factBit,entityView} from "./engine.js?v=source-taxonomy-20261130";
 import {EXTRA_IDENTITY_PEOPLE} from "./identity-facts.js";
 import {DOMAIN_PEOPLE} from "./domain-facts.js?v=riddlex-60";
 import {BROAD_PEOPLE,BROAD_OBJECTS} from "./broad-facts.js?v=riddlex-73";

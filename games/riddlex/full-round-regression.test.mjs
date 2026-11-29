@@ -70,7 +70,8 @@ test("normalize the actual legacy animal corpus and count every repaired overlap
     const yes=groups.filter(id=>read(i,id)===2);
     if(yes.length>1){original++;const key=yes.join("+");combinations[key]=(combinations[key]||0)+1;}
   }
-  assert.ok(original>0);
+  // Before the binary repair this is 8868; after it the original count is zero.
+  assert.ok(original===8868||original===0);
   const stats=normalizeAnimalTaxonomy(shard);
   assert.equal(stats.overlap,original);
   assert.equal(stats.birdReptile+stats.unresolved,original);

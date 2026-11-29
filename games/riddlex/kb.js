@@ -11,6 +11,7 @@ import { BROAD_QUESTIONS } from "./broad-facts.js?v=riddlex-73";
 import { NARRATIVE_QUESTIONS } from "./narrative-facts.js";
 import { EVERYDAY_QUESTIONS } from "./everyday-facts.js?v=riddlex-71";
 import { RECOGNITION_QUESTIONS } from "./recognition-facts.js?v=riddlex-71";
+import { TAXONOMY_QUESTIONS } from "./taxonomy-questions.js?v=source-20261130";
 import { ownerBengaliFallback } from "./owner-bengali-labels.js";
 
 // The legacy binary shards store 28 attribute bytes while newer supported
@@ -356,8 +357,8 @@ async function fetchKnowledge(url, read, firstMs = 18000, secondMs = 30000) {
 }
 
 export async function loadManifest(base = "./kb") {
-  const manifest = await fetchKnowledge(`${base}/manifest.json?v=riddlex-73`, response => response.json(), 10000, 20000);
-  for (const question of [...EXTRA_SCREEN_QUESTIONS, ...EXTRA_HYPOTHESIS_QUESTIONS, ...EXTRA_POLITICS_QUESTIONS, ...EXTRA_IDENTITY_QUESTIONS, ...DOMAIN_QUESTIONS, ...BROAD_QUESTIONS, ...NARRATIVE_QUESTIONS, ...EVERYDAY_QUESTIONS, ...RECOGNITION_QUESTIONS, ...PERSONAL_QUESTIONS]) {
+  const manifest = await fetchKnowledge(`${base}/manifest.json?v=source-20261130`, response => response.json(), 10000, 20000);
+  for (const question of [...EXTRA_SCREEN_QUESTIONS, ...EXTRA_HYPOTHESIS_QUESTIONS, ...EXTRA_POLITICS_QUESTIONS, ...EXTRA_IDENTITY_QUESTIONS, ...DOMAIN_QUESTIONS, ...BROAD_QUESTIONS, ...NARRATIVE_QUESTIONS, ...EVERYDAY_QUESTIONS, ...RECOGNITION_QUESTIONS, ...PERSONAL_QUESTIONS, ...TAXONOMY_QUESTIONS]) {
     if (!manifest.questions.some((row) => row.id === question.id)) {
       manifest.questions.push({ ...question });
     }

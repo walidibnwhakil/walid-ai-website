@@ -17,6 +17,8 @@ import { IDENTITY_FACTS, IDENTITY_DISTINCTIVE_IDS, EXTRA_IDENTITY_QUESTIONS, EXT
 import { DOMAIN_QUESTIONS, DOMAIN_FACTS, DOMAIN_PROFILE_FACTS } from "./domain-facts.js?v=riddlex-60";
 import { BROAD_QUESTIONS, BROAD_FACTS, BROAD_PROFILE_FACTS } from "./broad-facts.js?v=riddlex-73";
 
+import { sourceTaxonomyBit } from "./taxonomy-questions.js?v=source-20261130";
+
 export const ANSWERS = ["yes", "probably", "probably_not", "no", "unknown"];
 
 const MATCH = {
@@ -156,6 +158,8 @@ export function factBit(pool, index, qi) {
   const id = pool.questions[qi]?.id;
   const override=pool._ownerFacts?.get(pool.ids[index]);
   if(override?.has(id))return override.get(id);
+  const taxonomyBit=sourceTaxonomyBit(pool.ids[index],id);
+  if(taxonomyBit!==undefined)return taxonomyBit;
   if(pool.questions[qi]?.ownerQuestion)return 0; // no fact recorded means unknown
   if (PERSONAL_QUESTION_IDS.has(id)) return PERSONAL_FACTS[pool.ids[index]]?.[id] || 0;
   if (NARRATIVE_FACTS[id]) return NARRATIVE_FACTS[id][pool.ids[index]] || 0;

@@ -1,8 +1,99 @@
 {
   "kind": "sports",
-  "updatedAt": "2026-11-29T05:34:43.319424+00:00",
+  "updatedAt": "2026-11-29T15:01:51.127503+00:00",
   "status": "ok",
   "items": [
+    {
+      "title": "Brighton v Newcastle, Sunderland v Tottenham, and more: Premier League – live",
+      "url": "https://www.theguardian.com/football/live/2026/nov/29/brighton-v-newcastle-sunderland-v-tottenham-and-more-premier-league-live",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-11-29T14:50:14+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Everton battle back to draw with Liverpool in frantic Merseyside derby",
+      "url": "https://www.theguardian.com/football/2026/nov/29/everton-liverpool-premier-league-match-report",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-11-29T14:08:52+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Swansea soar to take south Wales derby spoils and leave Cardiff flagging",
+      "url": "https://www.theguardian.com/football/2026/nov/29/swansea-cardiff-championship-match-report",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-11-29T14:05:34+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Who had a game to forget? - player ratings for Everton v Liverpool",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cv62pzkpdklgo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-29T13:53:50+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "England hold nerve to seal T20 series victory",
+      "url": "https://www.bbc.co.uk/sport/cricket/articles/c8752qglyp5xo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-29T12:48:26+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Arsenal keeper Raya awaits medical clearance to face Man City",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cwdd1mvgv188o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-29T11:54:40+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "GB's Smith ends 'dream' captaincy as likely successor emerges",
+      "url": "https://www.bbc.co.uk/sport/tennis/articles/cqlym4j2g7evo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-29T09:01:32+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Humbling defeat will help England's continued progress",
+      "url": "https://www.bbc.co.uk/sport/rugby-union/articles/cqx2wjpxj3gpo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-29T08:46:35+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Ramsey and Wilshere reunite to see Luton and Oxford deliver breathless draw",
+      "url": "https://www.theguardian.com/football/2026/nov/29/jack-wilshere-aaron-ramsey-luton-oxford-league-one",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-11-29T07:55:03+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Why counter-attacks will be crucial for Man City against Arsenal - Pulis",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c60md827w38mo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-29T06:51:26+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Arsenal v Man City: The title showdown that probably doesn't matter",
+      "url": "https://www.bbc.co.uk/sport/football/articles/ck9q8yj9893do?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-29T06:25:57+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "What Farke is doing right at Leeds United",
+      "url": "https://www.bbc.co.uk/sport/football/videos/cq7420v0ene3o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-29T00:02:04+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "How 'clever' Damsgaard picked apart Man Utd",
+      "url": "https://www.bbc.co.uk/sport/football/videos/crlyeqw8ve0lo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-29T00:02:01+00:00",
+      "category": "Sports"
+    },
     {
       "title": "Jude Bellingham sent off for diving as Real Madrid slip to shock loss against Alavés",
       "url": "https://www.theguardian.com/football/2026/nov/28/jude-bellingham-sent-off-for-diving-real-madrid-alaves-la-liga",
@@ -11,24 +102,10 @@
       "category": "Sports"
     },
     {
-      "title": "Selby, Williams and Wilson progress at UK Championship",
-      "url": "https://www.bbc.co.uk/sport/snooker/articles/ckpqr55y9yj0o?at_medium=RSS&at_campaign=rss",
+      "title": "'Sundays have been pretty rubbish' - Russell eyes Qatar win from pole",
+      "url": "https://www.bbc.co.uk/sport/formula1/articles/cm4gn96zpv81o?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
-      "publishedAt": "2026-11-28T22:33:50+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "England's inability to switch attack tracks exposed by savvy All Blacks",
-      "url": "https://www.bbc.co.uk/sport/rugby-union/articles/crq8le31gj98o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-28T21:27:40+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Chelsea eye Estevao swap with Barca - Sunday's gossip",
-      "url": "https://www.bbc.co.uk/sport/football/articles/c6jre5ypznleo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-28T21:26:08+00:00",
+      "publishedAt": "2026-11-28T22:13:20+00:00",
       "category": "Sports"
     },
     {
@@ -43,20 +120,6 @@
       "url": "https://www.bbc.co.uk/sport/football/videos/ckj05yl2lzgmo?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
       "publishedAt": "2026-11-28T20:00:15+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Longstaff scores twice as Leeds stay in hunt for Europe",
-      "url": "https://www.bbc.co.uk/sport/football/videos/cq5y1pn7j72ro?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-28T20:00:12+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Ipswich and Villa extend winless runs with draw",
-      "url": "https://www.bbc.co.uk/sport/football/videos/c65y1ee1qzx7o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-28T20:00:03+00:00",
       "category": "Sports"
     },
     {
@@ -81,10 +144,10 @@
       "category": "Sports"
     },
     {
-      "title": "Russell beats champion Antonelli to Qatar pole",
-      "url": "https://www.bbc.co.uk/sport/formula1/articles/ckz74rr521xpo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-28T19:17:57+00:00",
+      "title": "‘Everyone feels the pressure’: Pochettino admits relegation fears affecting United",
+      "url": "https://www.theguardian.com/football/2026/nov/28/mauricio-pochettino-admits-relegation-fears-affecting-manchester-united-players",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-11-28T19:13:24+00:00",
       "category": "Sports"
     },
     {
@@ -95,55 +158,6 @@
       "category": "Sports"
     },
     {
-      "title": "Difficult to be positive after Brentford loss - Pochettino",
-      "url": "https://www.bbc.co.uk/sport/football/videos/cmlyd70nd775o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-28T17:42:12+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Championship roundup: West Ham end winless run but lose Bowen to injury",
-      "url": "https://www.theguardian.com/football/2026/nov/28/championship-roundup-norwichs-clement-sent-off-in-bad-tempered-preston-draw",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-11-28T17:32:46+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Whose Man Utd days look numbered? Player ratings v Brentford",
-      "url": "https://www.bbc.co.uk/sport/football/articles/c6x2wjegj9nko?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-28T17:04:43+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Manchester United mauled by Brentford in Pochettino’s ugly Old Trafford debut",
-      "url": "https://www.theguardian.com/football/2026/nov/28/manchester-united-brentford-premier-league-match-report",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-11-28T17:03:40+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Sean Longstaff double fires Leeds past overwhelmed Coventry",
-      "url": "https://www.theguardian.com/football/2026/nov/28/leeds-coventry-premier-league-match-report",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-11-28T16:54:51+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Ashley Cole holds talks with Bristol Rovers for first management job in England",
-      "url": "https://www.theguardian.com/football/2026/nov/28/ashley-cole-bristol-rovers-manager-steve-evans-league-two",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-11-28T15:29:35+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Work in progress but Liverpool find belief again with Iraola",
-      "url": "https://www.bbc.co.uk/sport/football/articles/cmn4k7vdqx4vo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-28T12:36:26+00:00",
-      "category": "Sports"
-    },
-    {
       "title": "Jørgen Strand Larsen: ‘Dad and I have been best mates since I was a kid – that’s not going to change’",
       "url": "https://www.theguardian.com/football/2026/nov/28/jorgen-strand-larsen-cancer-crystal-place-father-norway",
       "source": "The Guardian Football",
@@ -151,24 +165,10 @@
       "category": "Sports"
     },
     {
-      "title": "Basque to the future: Andoni Iraola fired up for first Merseyside derby",
-      "url": "https://www.theguardian.com/football/2026/nov/28/andoni-iraola-first-merseyside-derby-liverpool-everton-premier-league",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-11-28T08:00:34+00:00",
-      "category": "Sports"
-    },
-    {
       "title": "The Renéessance is over but Arsenal’s chaotic cycle will go on without further change | Suzanne Wrack",
       "url": "https://www.theguardian.com/football/2026/nov/28/renee-slegers-arsenal-womens-super-league",
       "source": "The Guardian Football",
       "publishedAt": "2026-11-28T08:00:33+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "New Zealand v India - second Test scorecard",
-      "url": "https://www.bbc.co.uk/sport/cricket/scorecard/e-242119?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-26T00:00:00+00:00",
       "category": "Sports"
     }
   ],
@@ -3875,122 +3875,6 @@
       "coverage": "available",
       "source": "CricketData",
       "matches": [
-        {
-          "id": "444b7a54-20d3-4a47-9e22-de5024e0f00c",
-          "homeTeam": "UP Kings",
-          "awayTeam": "Telangana Singhams",
-          "homeScore": 72,
-          "awayScore": 73,
-          "innings": [
-            {
-              "team": "UP Kings Inning 1",
-              "runs": 72,
-              "wickets": 8,
-              "overs": 9
-            },
-            {
-              "team": "Telangana Singhams Inning 1",
-              "runs": 73,
-              "wickets": 5,
-              "overs": 8
-            }
-          ],
-          "winner": "Telangana Singhams",
-          "resultText": "Telangana Singhams won by 5 wkts",
-          "competition": "UP Kings vs Telangana Singhams, 2nd Match, Group B, Indian Softball Cricket League 2026",
-          "matchType": "t20",
-          "startTime": "2026-11-26T09:30:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "source": "CricketData"
-        },
-        {
-          "id": "39dd6c08-96af-4a2d-9db6-b193a04c8787",
-          "homeTeam": "Sri Lanka A",
-          "awayTeam": "India A",
-          "homeScore": null,
-          "awayScore": null,
-          "innings": [
-            {
-              "team": "india a Inning 1",
-              "runs": 317,
-              "wickets": 8,
-              "overs": 50
-            },
-            {
-              "team": "Sri Lanka A,India A Inning 1",
-              "runs": 318,
-              "wickets": 2,
-              "overs": 41.3
-            }
-          ],
-          "winner": "Sri Lanka A",
-          "resultText": "Sri Lanka A won by 8 wkts",
-          "competition": "Sri Lanka A vs India A, 1st Semi-Final (A1 v B2), ACC Mens Asia Cup Rising Stars 2026",
-          "matchType": "odi",
-          "startTime": "2026-11-26T10:00:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "source": "CricketData"
-        },
-        {
-          "id": "2abf13c7-c314-4313-be7c-d99ad98d4aef",
-          "homeTeam": "Andaman Admirals",
-          "awayTeam": "Haryana Phoenix",
-          "homeScore": 70,
-          "awayScore": 109,
-          "innings": [
-            {
-              "team": "Haryana Phoenix Inning 1",
-              "runs": 109,
-              "wickets": 5,
-              "overs": 9
-            },
-            {
-              "team": "Andaman Admirals Inning 1",
-              "runs": 70,
-              "wickets": 7,
-              "overs": 9
-            }
-          ],
-          "winner": "Haryana Phoenix",
-          "resultText": "Haryana Phoenix won by 39 runs",
-          "competition": "Andaman Admirals vs Haryana Phoenix, 3rd Match, Group B, Indian Softball Cricket League 2026",
-          "matchType": "t20",
-          "startTime": "2026-11-26T11:30:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "source": "CricketData"
-        },
-        {
-          "id": "1f5bec9f-567f-430b-886d-05f1bad06179",
-          "homeTeam": "JK Northern Warriors",
-          "awayTeam": "Chandigarh Royal Strikers",
-          "homeScore": 86,
-          "awayScore": 105,
-          "innings": [
-            {
-              "team": "Chandigarh Royal Strikers Inning 1",
-              "runs": 105,
-              "wickets": 5,
-              "overs": 9
-            },
-            {
-              "team": "JK Northern Warriors Inning 1",
-              "runs": 86,
-              "wickets": 8,
-              "overs": 9
-            }
-          ],
-          "winner": "Chandigarh Royal Strikers",
-          "resultText": "Chandigarh Royal Strikers won by 19 runs",
-          "competition": "JK Northern Warriors vs Chandigarh Royal Strikers, 4th Match, Group B, Indian Softball Cricket League 2026",
-          "matchType": "t20",
-          "startTime": "2026-11-26T13:30:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "source": "CricketData"
-        },
         {
           "id": "03e96f7c-b12c-4fee-b32d-f385ab68e572",
           "homeTeam": "Andaman Admirals",

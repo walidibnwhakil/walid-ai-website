@@ -32,6 +32,9 @@ let catalog = null;
 let pool = null;
 let state = null;
 let mode = "menu";
+let learnStatusKey = "defeat";
+let learnNoteKey = null;
+let pickStatusKey = "pick";
 let currentQ = null;
 let guessIndex = -1;
 let loading = null;
@@ -128,7 +131,8 @@ function showLoadRetry() {
   showOnly("pick");
   const button = $("load-retry");
   if (button) button.hidden = false;
-  setStatus(text().failedLoad);
+  pickStatusKey = "failedLoad";
+  setStatus(text()[pickStatusKey]);
 }
 
 async function boot() {
@@ -223,7 +227,8 @@ async function openPlay() {
   setGameInProgress(true);
   hideLoadRetry();
   showOnly("pick");
-  setStatus(text().pick);
+  pickStatusKey = "pick";
+  setStatus(text()[pickStatusKey]);
   $("progress").textContent = "";
   $("confirm").hidden = true;
   scene.setMood("curious");
@@ -321,7 +326,8 @@ async function startGame(chosen) {
     return records.length>0;
   }).catch(()=>false);
   hideLoadRetry();
-  setStatus(text().loading);
+  pickStatusKey = "loading";
+  setStatus(text()[pickStatusKey]);
   try { await withTimeout(loading, LOAD_MS); }
   catch {
     if (token === loadToken) showLoadRetry();
@@ -481,6 +487,8 @@ async function onRetry() {
 
 async function beginDefeat() {
   mode = "learn";
+  learnStatusKey = "defeat";
+  learnNoteKey = null;
   scene.playDefeat();
   const personal = state?.answers.some((row) =>
     row.qid === "knows_you" &&
@@ -491,27 +499,35 @@ async function beginDefeat() {
     showOnly("learn");
     learnForm.hidden = true;
     $("learn-again").hidden = false;
-    setStatus(text().privatePeople);
+    learnStatusKey = "privatePeople";
+    renderLearnMessage();
     return;
   }
   const adult = answersImplyAdult(state?.answers || []);
-  setStatus(text().defeat);
+  setStatus(text()[learnStatusKey]);
   learnForm.hidden = false;
   $("learn-again").hidden = true;
   answers.hidden = true;
   guessBox.hidden = true;
   $("learn-photo-row").hidden = adult;
-  $("learn-note").textContent = adult ? text().noPhoto : "";
+  learnNoteKey = adult ? "noPhoto" : null;
+  renderLearnMessage();
   $("learn-photo").value = "";
   $("learn-name").value = "";
   // Players can correct an accidental answer even after an unsuccessful round.
   $("back").hidden = !state?.answers.length;
 }
 
-function showLearnMessage(message) {
-  setStatus(message);
+function renderLearnMessage() {
+  setStatus(text()[learnStatusKey]);
   const note = $("learn-note");
-  if (note) note.textContent = message;
+  if (note) note.textContent = learnNoteKey ? text()[learnNoteKey] : "";
+}
+
+function showLearnMessage(key) {
+  learnStatusKey = key;
+  learnNoteKey = key;
+  renderLearnMessage();
 }
 
 async function onLearnSubmit(event) {
@@ -519,7 +535,7 @@ async function onLearnSubmit(event) {
   const nameInput = $("learn-name");
   const name = nameInput?.value.trim() || "";
   if (!name) {
-    showLearnMessage(text().needName);
+    showLearnMessage("needName");
     nameInput?.focus();
     return;
   }
@@ -539,7 +555,7 @@ async function onLearnSubmit(event) {
       knownIds: exactRecordIds(pool,name),
     });
     if (session !== loadToken || mode !== "learn") return;
-    showLearnMessage(text().saved);
+    showLearnMessage("saved");
     learnForm.hidden = true;
     $("learn-again").hidden = false;
   } catch (error) {
@@ -550,9 +566,9 @@ async function onLearnSubmit(event) {
       /(^|\/)rate$|resource-exhausted/.test(code)?"rate":
       /unavailable|network|deadline|timeout/.test(code)?"network":"other";
     console.warn("Riddlex submission failed:",reason);
-    if(reason==="permission")showLearnMessage(text().savePermission);
-    else if(reason==="rate")showLearnMessage(text().saveRate);
-    else showLearnMessage(text().failedSave);
+    if(reason==="permission")showLearnMessage("savePermission");
+    else if(reason==="rate")showLearnMessage("saveRate");
+    else showLearnMessage("failedSave");
     if (save) save.disabled = false;
   }
 }
@@ -602,7 +618,7 @@ function setLanguage(next) {
     setStatus(lang === "bn" ? question.bn : question.en, state.answers.length + 1);
     $("progress").textContent = text().progress(state.answers.length + 1);
   } else if (mode === "pick") {
-    setStatus(text().pick);
+    setStatus(text()[pickStatusKey]);
     $("progress").textContent = "";
   } else if (mode === "solved") {
     setStatus(text().solvedLine);
@@ -617,8 +633,12 @@ function setLanguage(next) {
     if (mode === "reveal") setStatus(text().writing);
     if (mode === "wrong") setStatus(text().missed);
     if ($("credit").textContent && entity.credit) $("credit").textContent = `${text().credit}: ${entity.credit}`;
-  } else if (mode === "learn" && !learnForm.hidden && !$("learn-note").textContent) {
-    setStatus(text().defeat);
+  } else if (mode === "learn") {
+    // Re-render semantic keys even after a failed/successful submission
+    // or a private-person defeat. Keep the entered name and photo intact.
+    renderLearnMessage();
+  } else if (mode === "retry") {
+    setStatus(text().missed);
   }
 }
 

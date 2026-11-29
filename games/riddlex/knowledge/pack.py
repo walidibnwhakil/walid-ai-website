@@ -51,7 +51,10 @@ def apply_curated(records):
         if curated["id"] in by_id:
             target = by_id[curated["id"]]
         elif str(curated["id"]).startswith("c-"):
-            matches = by_name.get(norm(curated["en"])) or []
+            # Homonyms from different categories must never replace one
+            # another (e.g. a fictional character sharing an animal name).
+            matches = [row for row in by_name.get(norm(curated["en"]), [])
+                       if row.get("kind") == curated.get("kind")]
             if len(matches) == 1:
                 target = matches[0]
         if target is None:

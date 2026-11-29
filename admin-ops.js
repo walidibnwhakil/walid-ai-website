@@ -11,7 +11,7 @@
     {id:'mail', name:'Admin Staff', desc:'Read-only mail when authorized', icon:'✉'}
   ];
   const selected='manager';
-  let currentTab='dashboard', busy=false, ready=false, previousManagerFocus=null;
+  let currentTab='dashboard', busy=false, ready=false, previousManagerFocus=null,officePoll=null,officeFetching=false;
   // Private Help messages are displayed only for this session, never localStorage.
   const transientHelp=new Map();
   const CHAT_RETENTION_MS=3*24*60*60*1000;
@@ -134,9 +134,12 @@
       button.setAttribute('aria-current',on?'page':'false');
       button.setAttribute('aria-selected',String(on));
     });
+    window.WalidOffice3D?.active(tab==='staff'&&!$('#office-workspace').hidden);
+    if(tab==='staff'){void refreshOffice();if(!officePoll)officePoll=setInterval(refreshOffice,8000)}
+    else if(officePoll){clearInterval(officePoll);officePoll=null}
     if(tab==='staff'){
       const frame=$('#preserved-staff-office');
-      if(frame&&!frame.getAttribute('src'))frame.setAttribute('src',frame.dataset.src+'?embedded=20261122-footerfix');
+      if(!$('#hq-legacy').hidden&&frame&&!frame.getAttribute('src'))frame.setAttribute('src',frame.dataset.src+'?embedded=20261122-footerfix');
       void loadHistory();
     }
     if(tab==='riddlex')window.WalidAdminApprovals?.activate();
@@ -200,6 +203,7 @@
   function rememberTask(task){
     if(!task?.id)return;
     lastManagerTasks=[task,...lastManagerTasks.filter(t=>t.id!==task.id)];
+    window.WalidOffice3D?.setTasks(lastManagerTasks,true);
     if(chatView==='thread')renderStaffThread(selectedStaffRole);
   }
   function staffMessages(roleId){
@@ -382,6 +386,7 @@
       ]);
       if(!ready||busy)return;
       lastManagerTasks=data.tasks||[];
+      window.WalidOffice3D?.setTasks(lastManagerTasks,true);
       managerNotices=Array.isArray(brief.notices)?brief.notices:[];
       renderHistory(lastManagerTasks,managerNotices);
       if(chatView==='list')renderStaffList();
@@ -489,13 +494,22 @@
       input.value=instruction;fitComposer();
     }finally{polling=false;clearTimeout(timer);pending.remove();busy=false;$('#ops-send').disabled=false;if(ready&&token()===session)void loadHistory()}
   }
+  async function refreshOffice(){
+    if(!ready||currentTab!=='staff'||document.hidden||officeFetching||busy)return;
+    const session=token();officeFetching=true;
+    try{const data=await request('/api/admin/tasks?role=manager');if(ready&&token()===session&&!busy){lastManagerTasks=Array.isArray(data.tasks)?data.tasks:[];window.WalidOffice3D?.setTasks(lastManagerTasks,true)}}
+    catch{if(ready&&token()===session&&!busy)window.WalidOffice3D?.setTasks([],false)}
+    finally{officeFetching=false}
+  }
   function logout(){
+    if(officePoll){clearInterval(officePoll);officePoll=null}
+    window.WalidOffice3D?.clear();
     if(noticePollTimer){clearInterval(noticePollTimer);noticePollTimer=null}
     if(noticeRetryTimer){clearTimeout(noticeRetryTimer);noticeRetryTimer=null}
     closeManagerChat();
     transientHelp.clear();
     managerNotices=[];lastManagerTasks=[];lastNoticeDigest='';
-    ready=false;setSidebarOpen(false);
+    ready=false;currentTab='dashboard';$('#hq-legacy').hidden=true;$('#office-workspace').hidden=false;$('#hq-legacy-toggle').setAttribute('aria-expanded','false');$('#hq-legacy-toggle').textContent='Classic staff view';setSidebarOpen(false);
     $('#manager-chat-head').disabled=true;$('#staff-workspace').classList.add('hidden');$('#riddlex-workspace').classList.add('hidden');
     document.querySelectorAll('[data-admin-tab]').forEach(b=>b.disabled=true);
     window.WalidAdminApprovals?.signOut();
@@ -595,5 +609,6 @@
   addEventListener('focus',()=>{if(ready)void refreshNotices()});
   document.addEventListener('visibilitychange',()=>{if(ready&&!document.hidden)void refreshNotices()});
   setInterval(()=>{if(ready&&!document.hidden)void refreshNotices()},4*60*1000);
-  window.WalidAdminOps={activate:selectTab};
+  $('#hq-legacy-toggle')?.addEventListener('click',()=>{if(!ready)return;const legacy=$('#hq-legacy'),show=legacy.hidden;legacy.hidden=!show;$('#office-workspace').hidden=show;$('#hq-legacy-toggle').setAttribute('aria-expanded',String(show));$('#hq-legacy-toggle').textContent=show?'Return to 3D Office':'Classic staff view';selectTab('staff',false)});
+  window.WalidAdminOps={activate:selectTab,async officeAnalytics(){if(!ready)return;if(document.fullscreenElement)await document.exitFullscreen?.();selectTab('dashboard');},async officeChat(role){if(!ready||!roles.some(r=>r.id===role))return;if(document.fullscreenElement)await document.exitFullscreen?.();openManagerChat();if(role!=='manager')showChatView('thread',role)},async officeCheck(role){if(!ready||busy||!roles.some(r=>r.id===role))return;if(document.fullscreenElement)await document.exitFullscreen?.();openManagerChat();const prompts={manager:'পুরো অফিসের রিপোর্ট',monitor:'ওয়েবসাইট ও backend health status পরীক্ষা করো',security:'Security headers ও নিরাপত্তা সংকেত পরীক্ষা করো',code:'Which function has errors?',mail:'Help inbox-এর মেসেজ সংখ্যা পরীক্ষা করো'};$('#ops-input').value=prompts[role];fitComposer();void submit()}};
 })();

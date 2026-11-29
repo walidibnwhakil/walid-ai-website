@@ -352,14 +352,10 @@ def attributes_for_human(person, labels):
         person["adult"] = True
     else:
         person["adult"] = False
-        no.add("adult_ent")
     yes |= jobs
-    if person["pop"] >= 12 and person["occs"]:
-        for job in JOBS:
-            if job not in jobs and job != "all_rounder":
-                no.add(job)
-        if "cricketer" in jobs and "all_rounder" not in jobs:
-            no.add("all_rounder")
+    # Occupation statements are open-world. Missing occupation labels,
+    # or an incomplete list of occupations, do not prove a person never
+    # held another job. Likewise a missing all-rounder tag is not a NO.
     gender = person.get("gender")
     if gender == MALE:
         yes.add("male"); no.add("female")
@@ -372,11 +368,11 @@ def attributes_for_human(person, labels):
     countries = {COUNTRIES[item] for item in person["countries"] if item in COUNTRIES}
     if person["countries"]:
         yes |= countries
-        no.update(item for item in COUNTRIES.values() if item not in countries)
+        # Incomplete citizenship statements cannot exclude another country.
     if person.get("dead"):
         yes.add("dead"); no.add("alive")
-    elif person.get("year") is not None and person["year"] >= 1926:
-        yes.add("alive"); no.add("dead")
+    # Missing death metadata does not establish that a person is alive.
+    # Leave the life status unknown unless independently sourced.
     person["yes"] = sorted(yes)
     person["no"] = sorted(no - yes)
     person.pop("occs", None)
@@ -420,17 +416,13 @@ def load_fiction():
         for type_id, flag in TYPE_FLAGS.items():
             if type_id in types:
                 yes.add(flag)
-        origins = ["from_novel", "from_anime", "from_game", "from_comics", "from_film", "from_cartoon"]
-        if any(flag in yes for flag in ("from_novel", "from_anime", "from_game", "from_comics")):
-            no.update(flag for flag in origins if flag not in yes and flag not in ("from_film", "from_cartoon"))
-        no.add("from_bengali_lit")
+        # Fictional characters may appear across books, films, comics and
+        # games. A missing medium or creator statement is not a negative.
         for flag, creator in (("by_humayun", CREATORS.get("humayun")), ("by_zafar", CREATORS.get("zafar")), ("by_ray", CREATORS.get("ray"))):
             if creator and creator in creators:
                 yes.add(flag)
                 yes.add("from_bengali_lit")
                 no.discard("from_bengali_lit")
-            else:
-                no.add(flag)
         gender = qid_of(row.get("?genderOut", ""))
         if gender == MALE:
             yes.add("male"); no.add("female")

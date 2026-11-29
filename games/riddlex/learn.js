@@ -193,7 +193,13 @@ export async function submitLearning({name,nameBn,file,answers,adult,category,kn
   let slot=-1;
   for(let n=0;n<5;n++){
     try{await db.collection("riddlex_slots").doc(uid+"~"+hour+"~"+n).set({slug:ref.id});slot=n;break;}
-    catch{/* occupied slot */}
+    catch(error){
+      // A permission error can mean an existing slot OR a broken rule.
+      // Check the user's own slot rather than misreporting every denial as rate.
+      if(!isPermissionDenied(error))throw error;
+      const existing=await db.collection("riddlex_slots").doc(uid+"~"+hour+"~"+n).get();
+      if(!existing.exists)throw error;
+    }
   }
   if(slot<0)throw Error("rate");
   const payload={nameEn:verdict.name,nameBn:(nameBn||"").trim().slice(0,80),adult:!!adult,
@@ -234,8 +240,10 @@ async function submitLegacyLearning({ name, nameBn, file, answers, adult, alread
         await db.collection("riddlex_slots").doc(`${uid}~${hour}~${n}`).set({ slug });
         slot = n;
         break;
-      } catch {
-        // This hour's slot is taken. Try the next one.
+      } catch (error) {
+        if(!isPermissionDenied(error))throw error;
+        const existingSlot=await db.collection("riddlex_slots").doc(`${uid}~${hour}~${n}`).get();
+        if(!existingSlot.exists)throw error;
       }
     }
     if (slot < 0) throw new Error("rate");

@@ -362,6 +362,11 @@ export async function loadManifest(base = "./kb") {
       manifest.questions.push({ ...question });
     }
   }
+  const reptile=manifest.questions.find(question=>question.id==="reptile");
+  if(reptile){
+    reptile.en="Is it a reptile (not a bird)?";
+    reptile.bn="এটি কি সরীসৃপ (পাখি নয়)?";
+  }
   const named = manifest.questions.find(question => question.id === "named");
   if (named) {
     named.en = "Does this fictional character have a specific name in the story?";
@@ -501,17 +506,51 @@ function decodeOffThread(buffer, questions) {
   });
 }
 
+// The game's animal classes are the familiar mutually exclusive categories,
+// not evolutionary clades. In particular "reptile" means non-avian reptile.
+// https://doi.org/10.1002/9780470015902.a0029215
+// Normalize the already deployed legacy bytes, not just future harvests.
+// Unknown or genuinely inconsistent source data remains UNKNOWN.
+export function normalizeAnimalTaxonomy(shard) {
+  const classes=["mammal","bird","fish","reptile","insect"];
+  const qids=classes.map(id=>shard.qIndex.get(id));
+  if(qids.some(qi=>qi==null||qi>=shard.attrBytes*4))return {};
+  const stats={records:shard.count,overlap:0,birdReptile:0,unresolved:0};
+  for(let i=0;i<shard.count;i++){
+    const read=qi=>(shard.attrs[i*shard.attrBytes+(qi>>2)]>>((qi&3)*2))&3;
+    const write=(qi,val)=>{
+      const pos=i*shard.attrBytes+(qi>>2),shift=(qi&3)*2;
+      shard.attrs[pos]=(shard.attrs[pos]&~(3<<shift))|(val<<shift);
+    };
+    const yes=classes.filter((_,j)=>read(qids[j])===2);
+    if(yes.length<2)continue;
+    stats.overlap++;
+    if(yes.length===2&&yes.includes("bird")&&yes.includes("reptile")){
+      write(qids[3],1); // conventional non-avian reptile question
+      stats.birdReptile++;
+    }else{
+      // Do not select an arbitrary winner for unsupported conflicts.
+      for(const qi of qids)write(qi,0);
+      stats.unresolved++;
+    }
+  }
+  return stats;
+}
+
 async function fetchShard(base, name, questions) {
   const key = `${base}/${name}`;
   if (shardCache.has(key)) return shardCache.get(key);
   const pending = (async () => {
     const buffer = await fetchKnowledge(key, response => response.arrayBuffer());
     traffic.bytes += buffer.byteLength;
+    let shard;
     try {
-      return await decodeOffThread(buffer, questions);
+      shard=await decodeOffThread(buffer, questions);
     } catch {
-      return decodeShard(buffer, questions);
+      shard=decodeShard(buffer, questions);
     }
+    if(name==="animals.bin")shard.taxonomyRepair=normalizeAnimalTaxonomy(shard);
+    return shard;
   })();
   shardCache.set(key, pending);
   try {

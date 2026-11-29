@@ -203,19 +203,16 @@ jobs:
                     })),
                     new Promise(resolve => setTimeout(() => resolve({ registered: false }), 12000))
                   ]);
-                  if (registration.registered) {
-                    await new Promise(resolve => setTimeout(resolve, 600));
-                    location.reload();
-                  }
-                  return { supported: true, ...registration, controlledAfterReload: await new Promise(resolve => {
-                    const finish = () => resolve(Boolean(navigator.serviceWorker.controller));
-                    if (document.readyState === 'complete') setTimeout(finish, 500);
-                    else addEventListener('load', () => setTimeout(finish, 500), { once: true });
-                    setTimeout(() => resolve(Boolean(navigator.serviceWorker.controller)), 8000);
-                  }) };
-                } catch (error) { return { supported: true, registered: false, errorName: error.name, controlledAfterReload: false }; }
+                  return { supported: true, ...registration };
+                } catch (error) { return { supported: true, registered: false, errorName: error.name }; }
               });
-            } catch (error) { serviceWorker = { navigationError: error.name }; }
+              if (serviceWorker?.registered) {
+                await sw.page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
+                serviceWorker.controlledAfterReload = await sw.page.evaluate(() => Boolean(navigator.serviceWorker.controller));
+              } else {
+                serviceWorker.controlledAfterReload = false;
+              }
+            } catch (error) { serviceWorker = { navigationError: error.name, registered: false, controlledAfterReload: false }; }
             await sw.page.waitForTimeout(1200).catch(() => {});
             console.log('SERVICE_WORKER_AUDIT ' + JSON.stringify({ result: serviceWorker, violations: [...sw.violations].map(JSON.parse), networkErrors: [...sw.networkErrors].map(JSON.parse) }));
             if (!serviceWorker?.registered || !serviceWorker?.controlledAfterReload) failures.push('service worker was not registered and controlling the fresh context');

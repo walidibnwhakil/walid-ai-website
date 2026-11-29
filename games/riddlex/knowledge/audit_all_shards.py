@@ -36,6 +36,12 @@ for filename in names:
     stat = report[shard_group]
     stat["shards"] += 1
     stat["records"] += count
+    def decode_text(blob, field):
+        try:
+            return blob.decode("utf-8")
+        except UnicodeDecodeError:
+            stat["invalid_utf8_" + field] += 1
+            return blob.decode("utf-8", "replace")
     for _ in range(count):
         qid, = struct.unpack_from("<I", data, p)
         p += 4
@@ -44,17 +50,17 @@ for filename in names:
         else:
             size = data[p]
             p += 1
-            entity = data[p:p+size].decode("utf-8")
+            entity = decode_text(data[p:p+size], "id")
             p += size
         if entity in seen: stat["duplicate_id_within_shard"] += 1
         seen.add(entity)
         pop, flags, en_len = struct.unpack_from("<HBH", data, p)
         p += 5
-        en = data[p:p+en_len].decode("utf-8")
+        en = decode_text(data[p:p+en_len], "en")
         p += en_len
         bn_len, = struct.unpack_from("<H", data, p)
         p += 2
-        bn = data[p:p+bn_len].decode("utf-8")
+        bn = decode_text(data[p:p+bn_len], "bn")
         p += bn_len
         attrs = data[p:p+width]
         assert len(attrs) == width, filename
@@ -63,7 +69,7 @@ for filename in names:
             for _field in range(2):
                 size, = struct.unpack_from("<H", data, p)
                 p += 2
-                data[p:p+size].decode("utf-8")
+                decode_text(data[p:p+size], "image" if _field == 0 else "credit")
                 p += size
         if not en.strip(): stat["missing_en"] += 1
         if not bn.strip(): stat["missing_bn"] += 1
@@ -72,10 +78,14 @@ for filename in names:
             return (attrs[qi//4] >> (2*(qi%4))) & 3 if qi < width*4 else 0
         kinds = [q for q in ("real","fictional","animal","object") if bit(q) == 2]
         if not kinds: stat["no_category"] += 1
-        if len(kinds)>1: stat["multiple_categories"] += 1
+        # Fictional animals legitimately carry both traits but belong
+        # to Character, so do not mistake this overlap for corrupt data.
+        if len(kinds)>1 and set(kinds)!={"fictional","animal"}:
+            stat["multiple_categories"] += 1
         if shard_group in ("real","fiction","animal","object"):
             expected = "fictional" if shard_group == "fiction" else shard_group
-            if kinds != [expected]: stat["category_mismatch"] += 1
+            if kinds != [expected] and not (expected=="fictional" and set(kinds)=={"fictional","animal"}):
+                stat["category_mismatch"] += 1
         if bit("alive")==2 and bit("dead")==2: stat["life_conflict"] += 1
         if bit("male")==2 and bit("female")==2: stat["gender_conflict"] += 1
         if "animal" in kinds:
@@ -91,4 +101,5 @@ for filename in names:
     assert p == len(data), f"{filename}: trailing or truncated bytes"
 print(json.dumps({"scope":{"shards":len(names),"manifest_records":manifest["total"],"packed_question_count":len(ids)},
                   "structural_findings":report,"known_fact_coverage":coverage}, ensure_ascii=False,indent=2))
+# Report legacy encoding defects without stopping before scanning the rest.
 assert not any(r["invalid_attribute_encoding"] for r in report.values()), "reserved attribute value"

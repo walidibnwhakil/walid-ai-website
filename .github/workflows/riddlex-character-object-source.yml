@@ -1,0 +1,138 @@
+name: Riddlex all Character and Object source reconciliation
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/riddlex-character-object-source.yml"
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare all packed identity classifications and object traits to source
+        run: |
+          python3 - <<'PY'
+          import collections, csv, io, json, pathlib, struct, urllib.request, urllib.parse
+          root=pathlib.Path("games/riddlex/kb")
+          m=json.loads((root/"manifest.json").read_text())
+          ix=json.loads((root/"index.json").read_text())
+          qi={q["id"]:i for i,q in enumerate(m["questions"])}
+          files=set(m["shards"])|{x["file"] for x in ix["buckets"]}
+          chars={}; objects={}; synthetic=collections.Counter(); stats=collections.Counter()
+          jobs=("actor","singer","politician","writer","cricketer","footballer","athlete","scientist","musician","director","business","youtube","all_rounder")
+          object_flags=("food","vehicle","tool","music_item","clothing","furniture","electronic","kitchen","soft")
+          for filename in sorted(files):
+              data=(root/filename).read_bytes()
+              magic,version,w,count=struct.unpack_from("<4sHHI",data);assert magic==b"RXKB" and version==1
+              p=12
+              for _ in range(count):
+                  ident,=struct.unpack_from("<I",data,p);p+=4
+                  if not ident:
+                      n=data[p];p+=1+n
+                  _,flags,n=struct.unpack_from("<HBH",data,p);p+=5+n
+                  n,=struct.unpack_from("<H",data,p);p+=2+n
+                  raw=data[p:p+w];p+=w
+                  if flags&2:
+                      for _ in range(2):
+                          n,=struct.unpack_from("<H",data,p);p+=2+n
+                  def bit(q):
+                      i=qi[q];return (raw[i//4]>>((i%4)*2))&3
+                  if bit("real")==2:kind="real"
+                  elif bit("fictional")==2:kind="fictional"
+                  elif bit("object")==2:kind="object"
+                  else:continue
+                  stats["packed_"+kind]+=1
+                  if not ident:synthetic[kind]+=1;continue
+                  if kind=="object":
+                      objects[ident]=bytes(bit(q) for q in object_flags)
+                  else:
+                      # Compact one byte per entity for category and legacy life status.
+                      # Check positive/negative known-fact coverage without treating unknown as false.
+                      value=(1 if kind=="real" else 2)|(4 if bit("alive")==2 else 0)|(8 if bit("dead")==2 else 0)|(16 if bit("male")==2 else 0)|(32 if bit("female")==2 else 0)
+                      if ident in chars:stats["duplicate_character_qid"]+=1
+                      chars[ident]=value
+                      if kind=="real":
+                          if not any(bit(j)==2 for j in jobs):stats["real_without_positive_job"]+=1
+                          if any(bit(j)==1 for j in jobs):stats["real_with_negative_job"]+=1
+                  if kind=="object" and not any(bit(j)==2 for j in object_flags):stats["object_without_positive_function"]+=1
+              assert p==len(data),filename
+          print("PACKED_SCOPE",json.dumps(dict(stats)),flush=True)
+          prefix="""PREFIX wd: <http://www.wikidata.org/entity/>
+          PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+          PREFIX wikibase: <http://wikiba.se/ontology#>
+          """
+          failures=[]
+          def rows(name,body):
+              req=urllib.request.Request("https://qlever.dev/api/wikidata",
+                data=urllib.parse.urlencode({"query":prefix+body}).encode(),
+                headers={"Accept":"text/tab-separated-values","User-Agent":"WalidAI-Riddlex/1.0 (https://walid-ai.com; source audit)"})
+              try:
+                  with urllib.request.urlopen(req,timeout=240) as res:
+                      for row in csv.DictReader(io.TextIOWrapper(res,encoding="utf-8"),delimiter="\t"):
+                          yield row
+              except Exception as e:
+                  failures.append(name+":"+type(e).__name__)
+          def qnum(s):
+              s=(s or "").strip("<>").rsplit("/",1)[-1]
+              return int(s[1:]) if s.startswith("Q") and s[1:].isdigit() else 0
+          # Broad positive source evidence: human membership and known death.
+          # Query disjoint sitelink bands to avoid huge monolithic requests.
+          real_seen=set(); death_seen=set(); real_gender={}
+          for lo,hi in [(2,10),(10,20),(20,50),(50,None)]:
+              upper="" if hi is None else " && ?links < "+str(hi)
+              body="""SELECT ?item (SAMPLE(?gender) AS ?g) (SAMPLE(?death) AS ?d) WHERE {
+                ?item wdt:P31 wd:Q5 . ?item wikibase:sitelinks ?links .
+                FILTER(?links >= """+str(lo)+upper+""")
+                OPTIONAL { ?item wdt:P21 ?gender }
+                OPTIONAL { ?item wdt:P570 ?death }
+              } GROUP BY ?item"""
+              before=len(real_seen)
+              for row in rows("human-"+str(lo),body):
+                  n=qnum(row.get("?item"));v=chars.get(n,0)
+                  if not v:continue
+                  real_seen.add(n)
+                  if row.get("?d","").strip():death_seen.add(n)
+                  g=qnum(row.get("?g"))
+                  if g in (6581097,6581072):real_gender[n]=g
+              print("HUMAN_BAND",lo,hi,len(real_seen)-before,flush=True)
+          fiction_seen=set()
+          fiction_body="""SELECT DISTINCT ?item WHERE {
+            VALUES ?type { wd:Q95074 wd:Q15632617 wd:Q3658341 wd:Q80447738 wd:Q1569167 wd:Q1114461 }
+            ?item wdt:P31 ?type . ?item wikibase:sitelinks ?links . FILTER(?links>=2)
+          }"""
+          for row in rows("fiction",fiction_body):
+              n=qnum(row.get("?item"))
+              if n in chars:fiction_seen.add(n)
+          roots={"Q2095":"food","Q40050":"food","Q746549":"food","Q3314483":"food","Q11004":"food","Q42527":"food","Q42889":"vehicle","Q39546":"tool","Q34379":"music_item","Q11460":"clothing","Q14745":"furniture","Q212920":"appliance"}
+          root_values=" ".join("wd:"+x for x in roots)
+          obj_body="""SELECT DISTINCT ?item ?root WHERE {
+            VALUES ?root { """+root_values+""" }
+            ?item wdt:P279+ ?root . ?item wikibase:sitelinks ?links . FILTER(?links>=4)
+          }"""
+          obj_seen=collections.defaultdict(set)
+          for row in rows("object",obj_body):
+              n=qnum(row.get("?item"));q="Q"+str(qnum(row.get("?root")))
+              if n in objects and q in roots:obj_seen[n].add(roots[q])
+          conflicts={"real_with_source_death":[], "gender_conflict":[], "object_false_negative":[], "human_vs_fiction_positive_overlap":[]}
+          for n,v in chars.items():
+              if v&1 and v&4 and n in death_seen:conflicts["real_with_source_death"].append("Q"+str(n))
+              g=real_gender.get(n)
+              if (g==6581097 and v&32) or (g==6581072 and v&16):conflicts["gender_conflict"].append("Q"+str(n))
+              if n in real_seen and n in fiction_seen:conflicts["human_vs_fiction_positive_overlap"].append("Q"+str(n))
+          for n,types in obj_seen.items():
+              for t in types:
+                  if t in object_flags and objects[n][object_flags.index(t)]==1:
+                      conflicts["object_false_negative"].append(["Q"+str(n),t])
+          report={"packed":dict(stats),"synthetic":dict(synthetic),
+              "source_matches":{"real":sum(1 for n in real_seen if chars[n]&1),"fictional":sum(1 for n in fiction_seen if chars[n]&2),"object_roots":len(obj_seen)},
+              "source_query_failures":failures,"conflict_counts":{k:len(v) for k,v in conflicts.items()},
+              "unmatched_not_assumed_false":True,"conflicts":conflicts}
+          pathlib.Path("character-object-source-audit.json").write_text(json.dumps(report,separators=(",",":")))
+          print("CHARACTER_OBJECT_SOURCE_AUDIT",json.dumps({k:v for k,v in report.items() if k!="conflicts"}),flush=True)
+          assert not failures,"Some source queries failed; do not claim complete source coverage"
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: character-object-source-audit
+          path: character-object-source-audit.json

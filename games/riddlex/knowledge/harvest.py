@@ -352,14 +352,10 @@ def attributes_for_human(person, labels):
         person["adult"] = True
     else:
         person["adult"] = False
-        no.add("adult_ent")
     yes |= jobs
-    if person["pop"] >= 12 and person["occs"]:
-        for job in JOBS:
-            if job not in jobs and job != "all_rounder":
-                no.add(job)
-        if "cricketer" in jobs and "all_rounder" not in jobs:
-            no.add("all_rounder")
+    # Occupation statements are open-world. Missing occupation labels,
+    # or an incomplete list of occupations, do not prove a person never
+    # held another job. Likewise a missing all-rounder tag is not a NO.
     gender = person.get("gender")
     if gender == MALE:
         yes.add("male"); no.add("female")
@@ -372,11 +368,11 @@ def attributes_for_human(person, labels):
     countries = {COUNTRIES[item] for item in person["countries"] if item in COUNTRIES}
     if person["countries"]:
         yes |= countries
-        no.update(item for item in COUNTRIES.values() if item not in countries)
+        # Incomplete citizenship statements cannot exclude another country.
     if person.get("dead"):
         yes.add("dead"); no.add("alive")
-    elif person.get("year") is not None and person["year"] >= 1926:
-        yes.add("alive"); no.add("dead")
+    # Missing death metadata does not establish that a person is alive.
+    # Leave the life status unknown unless independently sourced.
     person["yes"] = sorted(yes)
     person["no"] = sorted(no - yes)
     person.pop("occs", None)
@@ -420,17 +416,13 @@ def load_fiction():
         for type_id, flag in TYPE_FLAGS.items():
             if type_id in types:
                 yes.add(flag)
-        origins = ["from_novel", "from_anime", "from_game", "from_comics", "from_film", "from_cartoon"]
-        if any(flag in yes for flag in ("from_novel", "from_anime", "from_game", "from_comics")):
-            no.update(flag for flag in origins if flag not in yes and flag not in ("from_film", "from_cartoon"))
-        no.add("from_bengali_lit")
+        # Fictional characters may appear across books, films, comics and
+        # games. A missing medium or creator statement is not a negative.
         for flag, creator in (("by_humayun", CREATORS.get("humayun")), ("by_zafar", CREATORS.get("zafar")), ("by_ray", CREATORS.get("ray"))):
             if creator and creator in creators:
                 yes.add(flag)
                 yes.add("from_bengali_lit")
                 no.discard("from_bengali_lit")
-            else:
-                no.add(flag)
         gender = qid_of(row.get("?genderOut", ""))
         if gender == MALE:
             yes.add("male"); no.add("female")
@@ -463,6 +455,7 @@ SELECT ?item ?links ?en (SAMPLE(?bnLab) AS ?bnOut) (GROUP_CONCAT(DISTINCT STR(?p
 WHERE {
   ?item wdt:P31 wd:Q16521 .
   ?item wdt:P105 wd:Q7432 .
+  ?item wdt:P171+ wd:Q729 .
   ?item wikibase:sitelinks ?links .
   FILTER(?links >= 20)
   ?item rdfs:label ?en . FILTER(LANG(?en)="en")
@@ -493,7 +486,7 @@ SELECT ?item WHERE {{
 
 def load_animals():
     members = {flag: class_members(class_id, flag) for class_id, flag in CLASSES.items()}
-    rows = parse_tsv(cached_query("animals", animal_query(), timeout=180))
+    rows = parse_tsv(cached_query("animals-metazoa-v2", animal_query(), timeout=180))
     found = {}
     for row in rows:
         key = qid_of(row.get("?item", ""))
@@ -504,18 +497,25 @@ def load_animals():
         for flag, ids in members.items():
             if key in ids:
                 yes.add(flag)
+        # Reptilia may include birds in phylogenetic source data; the
+        # game uses non-avian reptiles as its separate everyday category.
+        classes = {"mammal", "bird", "fish", "reptile", "insect"}
+        hits = yes & classes
+        if hits == {"bird", "reptile"}:
+            yes.discard("reptile")
+            no.add("reptile")
+        elif len(hits) > 1:
+            yes.difference_update(classes)
         if "mammal" in yes:
             no.update(("bird", "fish", "reptile", "insect"))
         if "bird" in yes:
             no.update(("mammal", "fish", "reptile", "insect"))
-            yes.add("can_fly")
+            # Aves includes flightless birds; flight requires independent evidence.
         if "fish" in yes:
             no.update(("mammal", "bird", "reptile", "insect", "can_fly"))
             yes.add("water_life")
-        if "is_cat" in yes and key not in {"Q146"}:
-            yes.update(("wild",)); no.add("pet")
-        if "is_dog" in yes and key not in {"Q144"}:
-            yes.add("wild"); no.add("pet")
+        # Taxonomic membership alone does not establish whether an animal
+        # lives in the wild or is commonly kept as a pet.
         if key == "Q146":
             yes.update(("is_cat", "mammal", "pet")); no.update(("wild", "bigger_than_person"))
         if key == "Q144":

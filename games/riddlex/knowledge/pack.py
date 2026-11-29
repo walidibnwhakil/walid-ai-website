@@ -51,7 +51,10 @@ def apply_curated(records):
         if curated["id"] in by_id:
             target = by_id[curated["id"]]
         elif str(curated["id"]).startswith("c-"):
-            matches = by_name.get(norm(curated["en"])) or []
+            # Homonyms from different categories must never replace one
+            # another (e.g. a fictional character sharing an animal name).
+            matches = [row for row in by_name.get(norm(curated["en"]), [])
+                       if row.get("kind") == curated.get("kind")]
             if len(matches) == 1:
                 target = matches[0]
         if target is None:
@@ -120,11 +123,11 @@ def close_world(record):
         no.update(("real", "fictional", "object", "named"))
     elif "fictional" in yes and "animal" not in yes:
         fill(ANIMAL_FLAGS + OBJECT_FLAGS)
-        fill(FICTION_FLAGS)
+        # A character may appear in several media. Missing media facts
+        # must remain unknown, not become invented negatives.
         no.update(("real", "object"))
     elif "fictional" in yes and "animal" in yes:
         fill(OBJECT_FLAGS + PERSON_FLAGS)
-        fill([flag for flag in FICTION_FLAGS if flag not in yes])
         no.discard("animal")
     record["yes"] = sorted(yes - no)
     record["no"] = sorted(no)
@@ -148,6 +151,11 @@ def attr_bytes(record, qindex, width):
     return raw
 
 
+def bounded_utf8(value, max_bytes):
+    # Never cut a multi-byte codepoint in names, URLs or attribution.
+    return str(value or "").encode("utf-8")[:max_bytes].decode("utf-8", "ignore").encode("utf-8")
+
+
 def write_shard(path, records, qindex, width):
     out = bytearray()
     out += b"RXKB"
@@ -157,7 +165,7 @@ def write_shard(path, records, qindex, width):
         number = int(sid[1:]) if sid.startswith("Q") and sid[1:].isdigit() and int(sid[1:]) <= 0xFFFFFFFF else 0
         out += struct.pack("<I", number)
         if number == 0:
-            ident = sid.encode()[:200]
+            ident = bounded_utf8(sid, 200)
             out += struct.pack("<B", len(ident)) + ident
         flags = 1 if record.get("adult") else 0
         image = "" if record.get("adult") else (record.get("image") or "")
@@ -165,14 +173,14 @@ def write_shard(path, records, qindex, width):
         if image:
             flags |= 2
         out += struct.pack("<HB", min(65535, int(record.get("pop") or 1)), flags)
-        en = (record.get("en") or "").encode()[:500]
-        bn = (record.get("bn") or "").encode()[:500]
+        en = bounded_utf8(record.get("en"), 500)
+        bn = bounded_utf8(record.get("bn"), 500)
         out += struct.pack("<H", len(en)) + en
         out += struct.pack("<H", len(bn)) + bn
         out += attr_bytes(record, qindex, width)
         if image:
-            ib = image.encode()[:300]
-            cb = credit.encode()[:180]
+            ib = bounded_utf8(image, 300)
+            cb = bounded_utf8(credit, 180)
             out += struct.pack("<H", len(ib)) + ib
             out += struct.pack("<H", len(cb)) + cb
     path.write_bytes(out)

@@ -31,9 +31,9 @@ ROOTS = {
     "Q42889": ["vehicle"],
     "Q39546": ["tool"],
     "Q34379": ["music_item"],
-    "Q11460": ["clothing", "soft"],
+    "Q11460": ["clothing"],
     "Q14745": ["furniture"],
-    "Q212920": ["electronic", "kitchen"],
+    "Q212920": [],             # home appliance: not necessarily electronic or kitchen
 }
 
 NEGATIVES = {
@@ -166,10 +166,8 @@ def main():
         yes.discard("named")
         no = {"real", "fictional", "animal", "named", "adult_ent"}
         yes.update(record["flags"])
-        for flag in list(yes):
-            for negative in NEGATIVES.get(flag, []):
-                if negative not in yes:
-                    no.add(negative)
+        # An object's function can overlap other classes. Preserve unknown
+        # instead of inferring negatives from absent or incomplete roots.
         record["yes"] = sorted(yes)
         record["no"] = sorted(no - yes)
         record.pop("flags", None)

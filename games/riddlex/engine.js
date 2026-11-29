@@ -12,10 +12,12 @@ import { PERSONAL_FACTS, PERSONAL_QUESTION_IDS } from "./personal-facts.js?v=rid
 import { NARRATIVE_QUESTIONS, NARRATIVE_FACTS } from "./narrative-facts.js";
 import { EVERYDAY_QUESTIONS, EVERYDAY_OBJECTS, EVERYDAY_FACTS, EVERYDAY_FAMILY_IDS } from "./everyday-facts.js?v=riddlex-71";
 import { RECOGNITION_QUESTIONS, RECOGNITION_FACTS, RECOGNITION_SPECIFIC_IDS, RECOGNITION_PROFILE_FACTS } from "./recognition-facts.js?v=riddlex-71";
-import { HYPOTHESIS_FACTS } from "./hypothesis-facts.js?v=riddlex-60";
+import { HYPOTHESIS_FACTS } from "./hypothesis-facts.js?v=corpus-round-20261129";
 import { IDENTITY_FACTS, IDENTITY_DISTINCTIVE_IDS, EXTRA_IDENTITY_QUESTIONS, EXTRA_IDENTITY_PEOPLE } from "./identity-facts.js";
 import { DOMAIN_QUESTIONS, DOMAIN_FACTS, DOMAIN_PROFILE_FACTS } from "./domain-facts.js?v=riddlex-60";
 import { BROAD_QUESTIONS, BROAD_FACTS, BROAD_PROFILE_FACTS } from "./broad-facts.js?v=riddlex-73";
+
+import { sourceTaxonomyBit } from "./taxonomy-questions.js?v=source-20261130";
 
 export const ANSWERS = ["yes", "probably", "probably_not", "no", "unknown"];
 
@@ -156,6 +158,8 @@ export function factBit(pool, index, qi) {
   const id = pool.questions[qi]?.id;
   const override=pool._ownerFacts?.get(pool.ids[index]);
   if(override?.has(id))return override.get(id);
+  const taxonomyBit=sourceTaxonomyBit(pool.ids[index],id);
+  if(taxonomyBit!==undefined)return taxonomyBit;
   if(pool.questions[qi]?.ownerQuestion)return 0; // no fact recorded means unknown
   if (PERSONAL_QUESTION_IDS.has(id)) return PERSONAL_FACTS[pool.ids[index]]?.[id] || 0;
   if (NARRATIVE_FACTS[id]) return NARRATIVE_FACTS[id][pool.ids[index]] || 0;
@@ -248,6 +252,7 @@ export function createState(pool, options = {}) {
     sinceGuess: 0,
     opening: options.opening || null,
     category: options.category || null,
+    minQuestionsBeforeGuess: Math.max(0, options.minQuestionsBeforeGuess || 0),
     weights: new Float64Array(pool.count),
     alive: [],
   };
@@ -1796,6 +1801,46 @@ function objectAnimalSignatureQuestion(state, candidate) {
 // confirming category fact is still mandatory; shared traits alone never
 // identify a person, animal or object.
 const ANCHORED_ANIMAL_QUESTIONS = new Set(["is_dog", "is_mouse"]);
+// Morphology questions are shared across species. A combination of two
+// affirmed observations plus a verified class is useful, but neither alone
+// identifies an animal. Sparse/unknown records never count as proof.
+const MORPHOLOGY_QUESTIONS = [
+  "animal_long_limbless_body", "animal_dry_scales",
+  "animal_hard_shell", "animal_swallow_whole",
+];
+function animalMorphologyCandidate(state) {
+  if(state.category!=="animal" || state.answers.length<5 ||
+     state.sinceGuess<questionsBeforeRetry(state))return -1;
+  const confirmed=state.answers.filter(row=>row.value==="yes" &&
+    MORPHOLOGY_QUESTIONS.includes(row.qid));
+  if(confirmed.length<2)return -1;
+  const classes=state.answers.filter(row=>row.value==="yes" &&
+    ["reptile","mammal","bird","fish","insect"].includes(row.qid));
+  if(!classes.length)return -1;
+  let found=-1;
+  for(const i of state.alive) {
+    if(!eligibleForIdentityQuestion(state,i) ||
+       !classes.some(row=>factBit(state.pool,i,row.qi)===2) ||
+       confirmed.filter(row=>factBit(state.pool,i,row.qi)===2).length<2)continue;
+    if(found>=0)return -1; // never resolve equal morphology with popularity
+    found=i;
+  }
+  return found;
+}
+function animalMorphologyQuestion(state) {
+  if(state.category!=="animal" || !said(state,"reptile",["yes","probably"]))return null;
+  const asked=new Set(state.answers.map(row=>row.qid));
+  const rows=state.alive.length>7000?sampleAlive(state,6000):state.alive;
+  const cache=new Map();
+  for(const qid of MORPHOLOGY_QUESTIONS) {
+    const qi=state.pool.qIndex.get(qid);
+    if(qi==null||asked.has(qid))continue;
+    const q=state.pool.questions[qi];
+    if(blockedQuestion(state,q,rows,cache)||!gated(state,q,rows))continue;
+    if(rows.some(i=>eligibleForIdentityQuestion(state,i)&&factBit(state.pool,i,qi)===2))return qid;
+  }
+  return null;
+}
 const FICTION_PAIR = ["from_game", "detective_role"];
 const ANCHOR_SCREEN_QUESTIONS = new Set(SCREEN_IDENTITY_QUESTIONS);
 const ANCHOR_IDENTITY_QUESTIONS = new Set(IDENTITY_DISTINCTIVE_IDS);
@@ -3357,6 +3402,10 @@ function decideBase(state) {
   }
   // Broad career/physical-purpose questions have higher player value than
   // obscure title trivia, popularity priors and unrelated generic followups.
+  const morphologyCandidate=animalMorphologyCandidate(state);
+  if(morphologyCandidate>=0)return {type:"guess",index:morphologyCandidate};
+  const morphology=animalMorphologyQuestion(state);
+  if(morphology)return {type:"ask",qid:morphology};
   const everydayCandidate=everydayEvidenceCandidate(state);
   if(everydayCandidate>=0)return {type:"guess",index:everydayCandidate};
   const everyday=everydayDiscoveryQuestion(state);
@@ -3487,7 +3536,21 @@ export function displayName(entity, lang) {
 }
 
 export function decide(state) {
-  const decision=decideBase(state);
+  let decision=decideBase(state);
+  // Apply the live-round minimum at the final decision boundary, including
+  // specialist shortcuts that bypass shouldGuess(). Never invent questions
+  // or repeat already answered evidence to satisfy a numeric target.
+  const minimum=state.minQuestionsBeforeGuess || 0;
+  if(minimum && decision.type!=="ask") {
+    const tooEarly=decision.type==="guess" && state.guesses===0 && state.answers.length<minimum;
+    const tooSoon=decision.type==="guess" && state.guesses>0 && state.sinceGuess<5;
+    if(tooEarly || tooSoon || decision.type==="defeat") {
+      const leader=decision.type==="guess"?decision.index:topTwo(state).best;
+      const qid=chooseConfirmationQuestion(state,leader) || firstAllowedQuestion(state);
+      if(qid)return {type:"ask",qid};
+      if(tooEarly || tooSoon)return {type:"defeat"};
+    }
+  }
   if(decision.type!=="guess"||state.answers.length<5)return decision;
   const custom=state.pool.questions.filter(q=>q.ownerQuestion);
   if(!custom.length||state.answers.filter(a=>a.qid.startsWith("ownerq_")).length>=3)return decision;

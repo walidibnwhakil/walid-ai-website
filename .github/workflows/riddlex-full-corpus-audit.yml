@@ -1,0 +1,33 @@
+name: Riddlex full packed corpus audit
+on:
+  pull_request:
+    paths:
+      - "games/riddlex/**"
+      - ".github/workflows/riddlex-full-corpus-audit.yml"
+  workflow_dispatch:
+jobs:
+  corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode all production records and report aggregate anomalies
+        run: |
+          python3 games/riddlex/knowledge/audit_all_shards.py > riddlex-corpus-audit.json
+          python3 -c 'import json; d=json.load(open("riddlex-corpus-audit.json")); print(json.dumps({k:d[k] for k in ("scope","structural_findings")},indent=2))'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: riddlex-corpus-audit
+          path: riddlex-corpus-audit.json
+  snake-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Play independent Snake round against the actual packed casebook
+        working-directory: games/riddlex
+        run: node --test full-round-regression.test.mjs

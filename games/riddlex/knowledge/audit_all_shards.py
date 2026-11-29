@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Read every shipped binary record, including all indexed long-tail shards.
+Structural coverage only: unknown is not false, and this is not a factual
+certification of the underlying entities. Prints aggregates, not player data.
+"""
+import collections
+import json
+import struct
+from pathlib import Path
+
+root = Path(__file__).resolve().parent.parent / "kb"
+manifest = json.loads((root / "manifest.json").read_text())
+index = json.loads((root / "index.json").read_text())
+questions = manifest["questions"]
+ids = [q["id"] for q in questions]
+assert len(ids) == len(set(ids)), "duplicate question IDs"
+assert all(q.get("en") and q.get("bn") and q.get("group") for q in questions), "missing bilingual question metadata"
+positions = {q: i for i, q in enumerate(ids)}
+names = sorted(set(manifest["shards"]) | {r["file"] for r in index["buckets"]} | {index["top"], index["fiction"]})
+disk = {str(p.relative_to(root)) for p in root.rglob("*.bin")}
+assert set(names) == disk, f"unindexed/missing shards: {sorted(set(names) ^ disk)[:20]}"
+report = collections.defaultdict(collections.Counter)
+coverage = collections.defaultdict(collections.Counter)
+for filename in names:
+    data = (root / filename).read_bytes()
+    magic, version, width, count = struct.unpack_from("<4sHHI", data)
+    assert magic == b"RXKB" and version == 1 and width > 0, filename
+    assert width * 4 <= len(ids), filename
+    p = 12
+    seen = set()
+    shard_group = ("animal" if filename.startswith("animal") else
+                   "object" if filename.startswith("object") else
+                   "real" if filename.startswith("ix/r-") else
+                   "fiction" if filename == index["fiction"] else
+                   "top" if filename == index["top"] else "mixed")
+    stat = report[shard_group]
+    stat["shards"] += 1
+    stat["records"] += count
+    for _ in range(count):
+        qid, = struct.unpack_from("<I", data, p)
+        p += 4
+        if qid:
+            entity = qid
+        else:
+            size = data[p]
+            p += 1
+            entity = data[p:p+size].decode("utf-8")
+            p += size
+        if entity in seen: stat["duplicate_id_within_shard"] += 1
+        seen.add(entity)
+        pop, flags, en_len = struct.unpack_from("<HBH", data, p)
+        p += 5
+        en = data[p:p+en_len].decode("utf-8")
+        p += en_len
+        bn_len, = struct.unpack_from("<H", data, p)
+        p += 2
+        bn = data[p:p+bn_len].decode("utf-8")
+        p += bn_len
+        attrs = data[p:p+width]
+        assert len(attrs) == width, filename
+        p += width
+        if flags & 2:
+            for _field in range(2):
+                size, = struct.unpack_from("<H", data, p)
+                p += 2
+                data[p:p+size].decode("utf-8")
+                p += size
+        if not en.strip(): stat["missing_en"] += 1
+        if not bn.strip(): stat["missing_bn"] += 1
+        def bit(q):
+            qi = positions.get(q, width*4)
+            return (attrs[qi//4] >> (2*(qi%4))) & 3 if qi < width*4 else 0
+        kinds = [q for q in ("real","fictional","animal","object") if bit(q) == 2]
+        if not kinds: stat["no_category"] += 1
+        if len(kinds)>1: stat["multiple_categories"] += 1
+        if shard_group in ("real","fiction","animal","object"):
+            expected = "fictional" if shard_group == "fiction" else shard_group
+            if kinds != [expected]: stat["category_mismatch"] += 1
+        if bit("alive")==2 and bit("dead")==2: stat["life_conflict"] += 1
+        if bit("male")==2 and bit("female")==2: stat["gender_conflict"] += 1
+        if "animal" in kinds:
+            if sum(bit(q)==2 for q in ("mammal","bird","fish","reptile","insect"))>1:
+                stat["animal_taxonomy_conflict"] += 1
+            if all(bit(q)==0 for q in ("mammal","bird","fish","reptile","insect")):
+                stat["animal_taxonomy_unknown"] += 1
+        # Record coverage of every packed question, not just a sample.
+        for qi in range(width*4):
+            val = (attrs[qi//4] >> (2*(qi%4))) & 3
+            if val == 3: stat["invalid_attribute_encoding"] += 1
+            if val in (1,2): coverage[shard_group][ids[qi]] += 1
+    assert p == len(data), f"{filename}: trailing or truncated bytes"
+print(json.dumps({"scope":{"shards":len(names),"manifest_records":manifest["total"],"packed_question_count":len(ids)},
+                  "structural_findings":report,"known_fact_coverage":coverage}, ensure_ascii=False,indent=2))
+assert not any(r["invalid_attribute_encoding"] for r in report.values()), "reserved attribute value"

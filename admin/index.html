@@ -161,6 +161,10 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px;text
   .manager-chat-panel .manager-chat-header-actions{gap:5px}
   .manager-chat-panel .manager-chat-identity{gap:7px}
 }
+.manager-typing{align-self:flex-start;color:#9cb8c9;font-size:.85rem;padding:8px 12px;font-style:italic}
+.manager-typing::before{content:'● ● ●';letter-spacing:2px;color:#8ce5f5;margin-right:8px;animation:manager-pulse 1.2s ease-in-out infinite alternate}
+@keyframes manager-pulse{from{opacity:.35}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.manager-typing::before{animation:none}}
 </style>
 </head>
 <body class="admin-locked">
@@ -319,8 +323,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px;text
 <script src="/backend-config.js"></script>
 <script src="/admin-analytics-catalog.js?v=20261122-sections"></script>
 <script src="/admin-section-metrics.js?v=20261122-context-columns"></script>
-<script src="/admin-usage.js?v=20261122-audience-clean"></script>
-<script src="/admin-ops.js?v=20261122-six-hour-manager-office"></script>
+<script src="/admin-usage.js?v=20261129-fast-auth"></script>
+<script src="/admin-ops.js?v=20261129-professional-chat"></script>
 <script src="/admin-approvals.js?v=20261125-custom-question"></script>
 <footer class="legal-footer"><nav aria-label="Site information"><a href="/about-us/">About Us</a><span aria-hidden="true">·</span><a href="/contact-us/">Contact Us</a><span aria-hidden="true">·</span><a href="/privacy-policy/">Privacy Policy</a><span aria-hidden="true">·</span><a href="/terms-of-service/">Terms of Service</a></nav><p>© 2026 Walid AI. All rights reserved.</p></footer>
 </body></html>

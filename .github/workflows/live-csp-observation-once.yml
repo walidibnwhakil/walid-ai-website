@@ -30,7 +30,12 @@ jobs:
           const cleanOrigin = raw => {
             try { return new URL(raw).origin; } catch { return ['inline','eval','wasm-eval','self',''].includes(raw) ? raw : '[other]'; }
           };
-          const errorCodes = value => [...new Set(String(value || '').match(/\b(?:auth|firestore|storage|functions|app)\/[a-z0-9-]+\b/g) || [])];
+          const errorCodes = value => {
+            const message = String(value || '');
+            const firebase = message.match(/\b(?:auth|firestore|storage|functions|app)\/[a-z0-9-]+\b/g) || [];
+            const errorNames = message.match(/\b(?:TypeError|ReferenceError|SyntaxError|NetworkError|NotAllowedError|SecurityError|AbortError|FirebaseError)\b/g) || [];
+            return [...new Set([...firebase, ...errorNames])];
+          };
           const safeNetCode = value => String(value || '').match(/\b(?:ERR_[A-Z_]+|NS_ERROR_[A-Z_]+)\b/)?.[0] || 'request-failed';
           const makePdf = label => {
             const content = `BT /F1 18 Tf 72 720 Td (${label}) Tj ET`;
@@ -180,6 +185,23 @@ jobs:
                     await run.page.waitForTimeout(300);
                     pageResults[pageResults.length - 1].loginDialogVisible = await run.page.locator('#loginModal').isVisible().catch(() => false);
                     pageResults[pageResults.length - 1].googleControlText = await run.page.locator('#googleButton').innerText().catch(() => '');
+                  pageResults[pageResults.length - 1].localPersistenceProbe = await run.page.evaluate(async () => {
+                    try {
+                      const auth = window.firebase.auth();
+                      await Promise.race([
+                        auth.setPersistence(window.firebase.auth.Auth.Persistence.LOCAL),
+                        new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error(), { code: 'probe-timeout' })), 8000))
+                      ]);
+                      return { status: 'resolved' };
+                    } catch (error) {
+                      const code = String(error?.code || '');
+                      return {
+                        status: 'rejected',
+                        errorCode: /^(?:auth\/[a-z0-9-]+|probe-timeout)$/.test(code) ? code : undefined,
+                        errorName: /^(?:TypeError|ReferenceError|SyntaxError|NetworkError|NotAllowedError|SecurityError|AbortError|FirebaseError)$/.test(error?.name) ? error.name : 'Error'
+                      };
+                    }
+                  });
                   }
                 }
               } catch (error) {

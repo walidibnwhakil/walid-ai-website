@@ -1,4 +1,4 @@
-import {loadManifest,decodeShard,attachManifest,poolFromEntries,appendShard,inheritCreditedPortraits} from "./kb.js?v=riddlex-73";
+import {loadManifest,decodeShard,normalizeAnimalTaxonomy,attachManifest,poolFromEntries,appendShard,inheritCreditedPortraits} from "./kb.js?v=corpus-taxonomy-20261129";
 import {factBit,entityView} from "./engine.js?v=riddlex-76";
 import {EXTRA_IDENTITY_PEOPLE} from "./identity-facts.js";
 import {DOMAIN_PEOPLE} from "./domain-facts.js?v=riddlex-60";
@@ -121,6 +121,7 @@ export class CatalogBrowser{
         let buffer;
         try{buffer=await response.arrayBuffer();}catch(error){if(error?.name==="AbortError")break;throw error;}
         this.pool=attachManifest(decodeShard(buffer,this.source.manifest.questions),this.source.manifest);
+        if(file==="animals.bin")normalizeAnimalTaxonomy(this.pool);
         this.fileIndex++;fetched++;bytes+=buffer.byteLength;
         this.currentFile=file;
       }

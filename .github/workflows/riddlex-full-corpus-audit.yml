@@ -1,0 +1,20 @@
+name: Riddlex full packed corpus audit
+on:
+  pull_request:
+    paths:
+      - "games/riddlex/**"
+      - ".github/workflows/riddlex-full-corpus-audit.yml"
+  workflow_dispatch:
+jobs:
+  corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode all production records and report aggregate anomalies
+        run: python3 games/riddlex/knowledge/audit_all_shards.py > riddlex-corpus-audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: riddlex-corpus-audit
+          path: riddlex-corpus-audit.json

@@ -165,7 +165,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px;text
 .manager-typing::before{content:'● ● ●';letter-spacing:2px;color:#8ce5f5;margin-right:8px;animation:manager-pulse 1.2s ease-in-out infinite alternate}
 @keyframes manager-pulse{from{opacity:.35}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.manager-typing::before{animation:none}}
-.manager-chat-transcript .ops-message,.manager-chat-thread .ops-message{position:relative;max-width:calc(100% - 40px);padding:9px 13px;margin-bottom:7px}
+.manager-chat-panel #ops-history .ops-message{position:relative;max-width:min(76%,calc(100% - 40px));padding:9px 13px;margin-bottom:7px}
+.manager-chat-panel #manager-staff-thread .ops-message{position:relative;max-width:min(68%,calc(100% - 70px));padding:9px 13px;margin-bottom:7px}
 .manager-chat-transcript .ops-message.answer,.manager-chat-thread .ops-message.answer{margin-left:35px}
 .manager-chat-thread .ops-message.question{margin-right:35px}
 .manager-chat-transcript .ops-message p,.manager-chat-thread .ops-message p{margin:0;line-height:1.55}

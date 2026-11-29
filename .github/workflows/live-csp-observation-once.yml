@@ -37,6 +37,42 @@ jobs:
             return [...new Set([...firebase, ...errorNames])];
           };
           const safeNetCode = value => String(value || '').match(/\b(?:ERR_[A-Z_]+|NS_ERROR_[A-Z_]+)\b/)?.[0] || 'request-failed';
+          let referenceReportOnlyPolicy = null;
+          const assertCspHeaders = (headers, label) => {
+            if (!headers.length) {
+              failures.push(`${label}: no document response headers were recorded`);
+              return;
+            }
+            for (const item of headers) {
+              const enforced = String(item.contentSecurityPolicy || '');
+              const reportOnly = String(item.contentSecurityPolicyReportOnly || '');
+              const directives = Object.fromEntries(enforced.split(';').map(value => value.trim()).filter(Boolean).map(value => {
+                const [name, ...sources] = value.split(/\s+/);
+                return [name.toLowerCase(), sources.join(' ')];
+              }));
+              const names = Object.keys(directives).sort().join(',');
+              if (names !== 'base-uri,frame-ancestors'
+                  || directives['base-uri'] !== "'self'"
+                  || directives['frame-ancestors'] !== "'self'") {
+                failures.push(`${label} ${item.path}: enforced CSP is not exactly base-uri/frame-ancestors self`);
+              }
+              if (!reportOnly) {
+                failures.push(`${label} ${item.path}: existing CSP Report-Only policy is missing`);
+              } else if (referenceReportOnlyPolicy === null) {
+                referenceReportOnlyPolicy = reportOnly;
+              } else if (reportOnly !== referenceReportOnlyPolicy) {
+                failures.push(`${label} ${item.path}: CSP Report-Only policy differs across documents`);
+              }
+            }
+          };
+          const cspDiagnostics = run => {
+            const events = [...run.violations].map(JSON.parse);
+            const enforced = events.filter(event => event.disposition === 'enforce');
+            const reportOnly = events.filter(event => event.disposition === 'report');
+            const unknown = events.filter(event => !['enforce', 'report'].includes(event.disposition));
+            if (enforced.length) failures.push(`enforced CSP violations on ${enforced[0].framePath}`);
+            return { enforced, reportOnly, unknown };
+          };
           const makePdf = label => {
             const content = `BT /F1 18 Tf 72 720 Td (${label}) Tj ET`;
             const objects = [
@@ -137,12 +173,14 @@ jobs:
               try {
                 const response = await run.page.goto(origin + path, { waitUntil: 'domcontentloaded', timeout: 30000 });
                 await run.page.waitForTimeout(2200);
+                assertCspHeaders(run.documentHeaders, path);
+                const pageCsp = cspDiagnostics(run);
                 const status = response?.status() ?? null;
                 const title = await run.page.title().catch(() => '');
                 pageResults.push({
                   path, status, titlePresent: Boolean(title),
                   documentHeaders: run.documentHeaders,
-                  violations: [...run.violations].map(JSON.parse),
+                  cspViolations: pageCsp,
                   adRequestHosts: [...run.adRequests],
                   networkErrors: [...run.networkErrors].map(JSON.parse)
                 });
@@ -236,7 +274,8 @@ jobs:
               }
             } catch (error) { serviceWorker = { navigationError: error.name, registered: false, controlledAfterReload: false }; }
             await sw.page.waitForTimeout(1200).catch(() => {});
-            console.log('SERVICE_WORKER_AUDIT ' + JSON.stringify({ result: serviceWorker, violations: [...sw.violations].map(JSON.parse), networkErrors: [...sw.networkErrors].map(JSON.parse) }));
+            assertCspHeaders(sw.documentHeaders, 'service worker flow');
+            console.log('SERVICE_WORKER_AUDIT ' + JSON.stringify({ result: serviceWorker, cspViolations: cspDiagnostics(sw), networkErrors: [...sw.networkErrors].map(JSON.parse) }));
             if (!serviceWorker?.registered || !serviceWorker?.controlledAfterReload) failures.push('service worker was not registered and controlling the fresh context');
             await sw.context.close();
 
@@ -260,7 +299,8 @@ jobs:
                 statusText: await pdf.page.locator('#status').innerText().catch(() => '')
               };
             } catch (error) { pdfResult = { processed: false, errorName: error.name }; failures.push('synthetic PDF merge/download did not complete'); }
-            console.log('PDF_WORKFLOW_AUDIT ' + JSON.stringify({ result: pdfResult, violations: [...pdf.violations].map(JSON.parse), networkErrors: [...pdf.networkErrors].map(JSON.parse) }));
+            assertCspHeaders(pdf.documentHeaders, 'PDF workflow');
+            console.log('PDF_WORKFLOW_AUDIT ' + JSON.stringify({ result: pdfResult, cspViolations: cspDiagnostics(pdf), networkErrors: [...pdf.networkErrors].map(JSON.parse) }));
             await pdf.context.close();
 
             const image = await freshPage();
@@ -295,7 +335,8 @@ jobs:
               }
               imageResult = { processed: true, resultPage, downloaded: download.started, filename: download.filename, fallback: Boolean(download.fallback) };
             } catch (error) { imageResult = { processed: false, errorName: error.name }; failures.push('synthetic image resize/download did not complete'); }
-            console.log('IMAGE_WORKFLOW_AUDIT ' + JSON.stringify({ result: imageResult, violations: [...image.violations].map(JSON.parse), networkErrors: [...image.networkErrors].map(JSON.parse) }));
+            assertCspHeaders(image.documentHeaders, 'image workflow');
+            console.log('IMAGE_WORKFLOW_AUDIT ' + JSON.stringify({ result: imageResult, cspViolations: cspDiagnostics(image), networkErrors: [...image.networkErrors].map(JSON.parse) }));
             await image.context.close();
 
             console.log('VERIFICATION_SUMMARY ' + JSON.stringify({ passed: failures.length === 0, failures }));

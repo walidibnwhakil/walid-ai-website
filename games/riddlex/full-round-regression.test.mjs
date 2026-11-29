@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { answer, createState, decide, rejectIndex } from "./engine.js";
-import { loadManifest, loadShards, appendShard, poolFromEntries } from "./kb.js";
+import { loadManifest, loadShards, appendShard, poolFromEntries, decodeShard, normalizeAnimalTaxonomy } from "./kb.js";
 import { EXTRA_HYPOTHESIS_ENTRIES } from "./hypothesis-facts.js";
 import { RECOGNITION_ANIMALS } from "./recognition-facts.js";
 
@@ -55,4 +55,31 @@ test("packed casebook identifies generic snake without premature defeat", async 
     }
     assert.fail(JSON.stringify(trace));
   } finally {globalThis.fetch=oldFetch;}
+});
+
+test("normalize the actual legacy animal corpus and count every repaired overlap",()=>{
+  const manifest=JSON.parse(readFileSync(new URL("./kb/manifest.json",import.meta.url),"utf8"));
+  const file=readFileSync(new URL("./kb/animals.bin",import.meta.url));
+  const shard=decodeShard(file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength),manifest.questions);
+  const groups=["mammal","bird","fish","reptile","insect"];
+  const read=(i,id)=>{const qi=shard.qIndex.get(id);
+    return (shard.attrs[i*shard.attrBytes+(qi>>2)]>>((qi&3)*2))&3;};
+  let original=0;
+  const combinations={};
+  for(let i=0;i<shard.count;i++){
+    const yes=groups.filter(id=>read(i,id)===2);
+    if(yes.length>1){original++;const key=yes.join("+");combinations[key]=(combinations[key]||0)+1;}
+  }
+  assert.ok(original>0);
+  const stats=normalizeAnimalTaxonomy(shard);
+  assert.equal(stats.overlap,original);
+  assert.equal(stats.birdReptile+stats.unresolved,original);
+  let remaining=0,unknown=0;
+  for(let i=0;i<shard.count;i++){
+    const yes=groups.filter(id=>read(i,id)===2);
+    if(yes.length>1)remaining++;
+    if(groups.every(id=>read(i,id)===0))unknown++;
+  }
+  assert.equal(remaining,0);
+  console.log("ANIMAL_TAXONOMY_AUDIT",JSON.stringify({combinations,...stats,remaining,unknown}));
 });

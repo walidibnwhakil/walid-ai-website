@@ -288,8 +288,7 @@
       appendMessage(host,'question','আপনি · '+fmt(task.created_at),task.instruction||task.title||'');
       const result=task.result||{};
       const bubble=appendMessage(host,'answer','Manager · '+fmt(result.checked_at||task.updated_at),
-        result.answer||(task.status==='running'?'আপনার নির্দেশ যাচাই করা হচ্ছে…':'এই অনুরোধের যাচাইকৃত উত্তর পাওয়া যায়নি।'),
-        ['queued','running'].includes(task.status)?'প্রক্রিয়াধীন':'');
+        result.answer||(['queued','running'].includes(task.status)?'Response pending…':'এই অনুরোধের যাচাইকৃত উত্তর পাওয়া যায়নি।'));
       // Private Help text stays in this owner's session and appears only when
       // the owner actually requested Help; no technical storage disclaimer.
       const recentHelp=transientHelp.get(task.id)||[];
@@ -314,12 +313,13 @@
     }finally{clearTimeout(timer)}
   }
   async function loadHistory(){
-    if(!ready)return;
+    if(!ready||busy)return;
     try{
       const [data,brief]=await Promise.all([
         request('/api/admin/tasks'),
         request('/api/admin/manager/notices').catch(()=>({notices:managerNotices})),
       ]);
+      if(!ready||busy)return;
       lastManagerTasks=data.tasks||[];
       managerNotices=Array.isArray(brief.notices)?brief.notices:[];
       renderHistory(lastManagerTasks,managerNotices);
@@ -341,7 +341,7 @@
       managerNotices=incoming;
       lastNoticeDigest=digest;
       updateNoticeHead();
-      if(changed&&$('#manager-chat-panel')?.classList.contains('is-open')){
+      if(changed&&!busy&&$('#manager-chat-panel')?.classList.contains('is-open')){
         renderHistory(lastManagerTasks,managerNotices);
         if(chatView==='list')renderStaffList();
         if(chatView==='thread')renderStaffThread(selectedStaffRole);
@@ -357,36 +357,56 @@
       }
     }catch{/* A monitoring outage must not interrupt the owner's conversation. */}
   }
+  async function typeReply(host,bubble,answer,session){
+    const p=bubble.querySelector('p');
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){p.textContent=answer;return}
+    const units=typeof Intl.Segmenter==='function'?Array.from(new Intl.Segmenter('bn',{granularity:'grapheme'}).segment(answer),x=>x.segment):Array.from(answer);
+    const chunk=Math.max(1,Math.ceil(units.length/110));
+    let shown='';
+    for(let i=0;i<units.length;i+=chunk){
+      if(!ready||token()!==session||!bubble.isConnected)return;
+      shown+=units.slice(i,i+chunk).join('');p.textContent=shown;
+      if(host.scrollHeight-host.scrollTop-host.clientHeight<100)host.scrollTop=host.scrollHeight;
+      await new Promise(resolve=>setTimeout(resolve,20));
+    }
+  }
   async function submit(){
     if(!ready||busy)return;
     const input=$('#ops-input'),instruction=input.value.trim();
     if(!instruction){status('Manager-কে একটি নির্দেশ লিখুন।',true);return}
     if(instruction.length>2000){status('প্রতি বার্তার সর্বোচ্চ দৈর্ঘ্য ২,০০০ অক্ষর।',true);return}
+    const session=token();
     busy=true;$('#ops-send').disabled=true;
     input.value='';fitComposer();
     const host=$('#ops-history');
     host.querySelector('.manager-chat-greeting')?.remove();
     appendMessage(host,'question','আপনি · '+fmt(new Date().toISOString()),instruction);
-    const pending=appendMessage(host,'answer','Manager','আপনার নির্দেশ যাচাই করা হচ্ছে…');
-    host.scrollTop=host.scrollHeight;
-    status('Manager যাচাই করছে…');
+    const pending=document.createElement('div');
+    pending.className='manager-typing';pending.setAttribute('role','status');
+    pending.textContent='Manager is responding…';host.append(pending);
+    host.scrollTop=host.scrollHeight;status('');
     try{
       const data=await request('/api/admin/tasks',{
         method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':crypto.randomUUID()},
         body:JSON.stringify({role:'manager',title:instruction.slice(0,100),instruction})
       });
+      if(!ready||token()!==session)return;
       const result=data.task?.result||{};
       if(data.task?.id&&Array.isArray(result.private_messages)&&result.private_messages.length){
         transientHelp.set(data.task.id,result.private_messages.slice(0,3));
         if(transientHelp.size>10)transientHelp.delete(transientHelp.keys().next().value);
       }
+      pending.remove();
+      const answer=result.answer||'এই অনুরোধের যাচাইকৃত উত্তর পাওয়া যায়নি।';
+      const reply=appendMessage(host,'answer','Manager · '+fmt(result.checked_at||new Date().toISOString()),' ');
+      await typeReply(host,reply,answer,session);
       status('');
-      await loadHistory();
     }catch(error){
-      pending.querySelector('p').textContent='নির্দেশটি সম্পন্ন হয়েছে বলে নিশ্চিত করা যায়নি।';
+      pending.remove();if(!ready||token()!==session)return;
+      appendMessage(host,'answer','Manager','নির্দেশটি সম্পন্ন হয়েছে বলে নিশ্চিত করা যায়নি।');
       status('সংযোগ/প্রক্রিয়াকরণ সমস্যা: '+error.message,true);
       input.value=instruction;fitComposer();
-    }finally{busy=false;$('#ops-send').disabled=false}
+    }finally{pending.remove();busy=false;$('#ops-send').disabled=false;if(ready&&token()===session)void loadHistory()}
   }
   function logout(){
     if(noticePollTimer){clearInterval(noticePollTimer);noticePollTimer=null}

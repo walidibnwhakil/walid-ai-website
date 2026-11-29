@@ -133,7 +133,7 @@ export function createScene(canvas) {
   // Coordinates are in the 700 x 487 approved character artwork.
   let portraitPoses = null, portraitPoseSource = null;
   let desktopPoses=null, desktopArtPromise=null;
-  let desktopActive="",desktopAlpha=0,desktopBlinkAt=3.8,desktopBlinkEnd=0;
+  let desktopActive="",desktopAlpha=0;
   let motionStats = {frames:0,smoke:0,face:0,idle:0,cat:0,activePose:""};
   const poseBounds={x:112,y:0,w:331,h:344};
   const catPoseBounds={x:414,y:324,w:286,h:151};
@@ -190,6 +190,15 @@ export function createScene(canvas) {
   // Desktop facial rig: the neutral head is tilted 18 degrees, so
   // displace individual brows/lids/lip contours in that coordinate system.
   // This is a pre-baked local patch, not a per-frame full-head stretch.
+  // Protect both complete eyes, the surrounding skin and glasses as one
+  // tilted region. No displaced sample may cross this region's boundary.
+  // In particular, brow motion must never pick up a second copy of an iris.
+  function desktopEyeGuardDistance(x,y){
+    const C=Math.cos(Math.PI/10),S=Math.sin(Math.PI/10);
+    const ax=x-730,ay=y-249;
+    const u=ax*C+ay*S,v=-ax*S+ay*C;
+    return Math.hypot(Math.max(0,-82-u,u-76),Math.max(0,-19-v,v-23));
+  }
   function bakeDesktopFace(source,bounds,controls,key){
     const {x,y,w,h}=bounds;
     const sheet=document.createElement("canvas");sheet.width=w;sheet.height=h;
@@ -214,18 +223,14 @@ export function createScene(canvas) {
         const k=Math.max(0,1-u*u-v*v)**2;
         dx+=(mx*C-my*S)*k;dy+=(mx*S+my*C)*k;
       }
-      // Opening a lid must not stretch the iris or pupil. Keep both
-      // measured iris centers pixel-stable, feathering the restriction
-      // into the surrounding eyelid. The original glints stay intact.
-      if(key==="surprised"||key==="worried"||key==="confused"){
-        let freedom=1;
-        for(const [cx,cy] of [[704,240],[755,258]]){
-          const r=Math.hypot(xx+x-cx,yy+y-cy);
-          const u=clamp((r-5.2)/5.8,0,1);
-          freedom=Math.min(freedom,u*u*(3-2*u));
-        }
-        dx*=freedom;dy*=freedom;
-      }
+      // Freeze the full eye/glasses band for every reaction, not merely
+      // two pupil centers. Feather outside and cap source displacement so
+      // no nearby destination can sample any protected eye pixels.
+      const distance=desktopEyeGuardDistance(xx+x,yy+y);
+      const t=clamp(distance/12,0,1);
+      const length=Math.hypot(dx,dy);
+      const freedom=Math.min(t*t*(3-2*t),length>0?.45*distance/length:1);
+      dx*=freedom;dy*=freedom;
       const p=(yy*w+xx)*4;
       for(let c=0;c<3;c++)warped[p+c]=sample(original,xx-dx,yy-dy,c);
       warped[p+3]=255;
@@ -279,29 +284,26 @@ export function createScene(canvas) {
       }
       // Unchanged pixels need no overlay. The outer face, hat, nose,
       // glasses bridge, pipe and room stay in the original artwork.
-      dst[p+3]=change>0?Math.round(255*Math.min(1,xx/6,yy/6,(w-1-xx)/6,(h-1-yy)/6)):0;
+      dst[p+3]=change>0&&desktopEyeGuardDistance(xx+x,yy+y)>0?Math.round(255*Math.min(1,xx/6,yy/6,(w-1-xx)/6,(h-1-yy)/6)):0;
     }
     g.putImageData(out,0,0);return sheet;
   }
   async function prepareDesktopPoses(source){
     const face={x:640,y:207,w:155,h:125},kitty={x:960,y:388,w:295,h:115};
     const C=Math.cos(Math.PI/10),S=Math.sin(Math.PI/10);
-    const eye=(cx,cy,amount)=>[
-      [cx+2*S,cy-4*C,16,7,0,-amount],
-      [cx-2*S,cy+4*C,16,7,0,amount*.6]
-    ];
+    // Eye/lid deformation is disabled on desktop until a dedicated,
+    // clean blink plate can be used. Mouth and safe brow motion remain.
     const mouth=(a,b,c)=>[[687,297,15,13,0,a],[704,302,18,12,0,b],[723,309,12,10,0,c]];
     // Deliberate, independently readable emotions: natural closed-lip smile,
     // lowered brows and narrowed eyes, downturned sad lips, raised inner
     // worried brows, one raised confused brow, wide-eyed open-mouth surprise.
     const build=[
-      ["happy",face,[[691,298,13,9,-1,-6],[707,303,16,9,0,1],[724,308,10,8,0,-1],...eye(703,239,-1.6),...eye(758,258,-1.6),[683,277,18,12,1,-3],[704,221,23,11,0,-2],[758,245,20,9,0,-2]]],
-      ["sad",face,[...mouth(7,-3,2),...eye(703,239,-2),...eye(758,258,-2),[718,225,14,10,0,-7],[747,243,13,9,0,-6]]],
-      ["serious",face,[...mouth(1,0,0),...eye(703,239,-4),...eye(758,258,-4),[716,225,15,10,2,7],[747,243,14,10,-2,7],[693,221,13,8,0,-1],[768,246,13,8,0,-1]]],
-      ["worried",face,[...mouth(3,1,0),...eye(703,239,2.4),...eye(758,258,2.4),[716,225,15,10,0,-9],[748,243,15,10,0,-9],[693,221,13,8,0,3],[768,246,13,8,0,3]]],
-      ["confused",face,[...mouth(2,1,-1),...eye(703,239,2),...eye(758,258,-2),[700,221,22,11,0,-8],[758,246,20,10,0,3]]],
-      ["surprised",face,[...eye(703,239,2.7),...eye(758,258,2.7),[703,222,24,12,0,-7],[758,244,22,12,0,-6]]],
-      ["blink",face,[...eye(703,239,-6),...eye(758,258,-6)]],
+      ["happy",face,[[691,298,13,9,-1,-6],[707,303,16,9,0,1],[724,308,10,8,0,-1],[683,277,18,12,1,-3],[704,221,23,11,0,-2],[758,245,20,9,0,-2]]],
+      ["sad",face,[...mouth(7,-3,2),[718,225,14,10,0,-7],[747,243,13,9,0,-6]]],
+      ["serious",face,[...mouth(1,0,0),[716,225,15,10,2,7],[747,243,14,10,-2,7],[693,221,13,8,0,-1],[768,246,13,8,0,-1]]],
+      ["worried",face,[...mouth(3,1,0),[716,225,15,10,0,-9],[748,243,15,10,0,-9],[693,221,13,8,0,3],[768,246,13,8,0,3]]],
+      ["confused",face,[...mouth(2,1,-1),[700,221,22,11,0,-8],[758,246,20,10,0,3]]],
+      ["surprised",face,[[703,222,24,12,0,-7],[758,244,22,12,0,-6]]],
       ["cat",kitty,[[1004,452,12,9,0,4],[1044,457,12,9,0,4]]],
       ["tail",kitty,[[1213,474,31,22,2,-3],[1241,478,20,17,-2,-3]]]
     ];
@@ -309,7 +311,14 @@ export function createScene(canvas) {
     for(const [key,bounds,controls] of build){
       await new Promise(resolve=>setTimeout(resolve,0));
       const image=bounds===face?bakeDesktopFace(source,bounds,controls,key):bakePose(source,bounds,controls);
-      result[key]={image,bounds};
+      let eyeGuardViolations=0;
+      if(bounds===face){
+        const pixels=image.getContext("2d").getImageData(0,0,bounds.w,bounds.h).data;
+        for(let y=0;y<bounds.h;y++)for(let x=0;x<bounds.w;x++){
+          if(desktopEyeGuardDistance(x+bounds.x,y+bounds.y)===0&&pixels[(y*bounds.w+x)*4+3]!==0)eyeGuardViolations++;
+        }
+      }
+      result[key]={image,bounds,eyeGuardViolations};
     }
     desktopPoses=result;
     desktopPlates=Object.fromEntries(Object.entries(result).filter(([key])=>!["blink","surprised"].includes(key)));
@@ -536,10 +545,6 @@ export function createScene(canvas) {
     else if(mood==="thinking"||mood==="worried")key="worried";
     else if(["serious","confused","surprised"].includes(mood))key=mood;
     else key="";
-    if(!key&&!reduce){
-      if(clock>=desktopBlinkAt){desktopBlinkEnd=clock+.22;desktopBlinkAt=clock+rand(3.2,5.8);}
-      if(clock<desktopBlinkEnd){key="blink";target=Math.sin(Math.PI*(desktopBlinkEnd-clock)/.22);}
-    }
     if(key!==desktopActive){
       desktopActive=key;desktopAlpha=reduce?1:0;
     }
@@ -547,7 +552,7 @@ export function createScene(canvas) {
     motionStats.activePose="";
     if(key&&paintDesktopPose(key,desktopAlpha)){
       motionStats.activePose=key;
-      if(key==="blink")motionStats.idle++;else motionStats.face++;
+      motionStats.face++;
     }
     if(!reduce){
       paintDesktopPose("cat",catLife.blink>0?blinkCover(catLife.blink):0);
@@ -1113,7 +1118,7 @@ export function createScene(canvas) {
       return {
         expression: faces.picture(),
         portraitMotion:{...motionStats,poses:Object.keys(portraitPoses||{}),reaction:portraitReaction.until>clock?portraitReaction.key:""},
-        desktopMotion:{activePose:desktopActive,alpha:desktopActive?desktopAlpha:0,poses:Object.keys(desktopPoses||{}),faceLayers:desktopActive&&desktopAlpha>0?1:0},
+        desktopMotion:{activePose:desktopActive,alpha:desktopActive?desktopAlpha:0,poses:Object.keys(desktopPoses||{}),eyeGuardViolations:Object.fromEntries(Object.entries(desktopPoses||{}).filter(([key])=>key!=="cat"&&key!=="tail").map(([key,pose])=>[key,pose.eyeGuardViolations])),faceLayers:desktopActive&&desktopAlpha>0?1:0},
         plates: Object.keys(images.overlays || {}),
         orient: images.baseOrient || "",
         portrait: portraitMode,

@@ -161,6 +161,26 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px;text
   .manager-chat-panel .manager-chat-header-actions{gap:5px}
   .manager-chat-panel .manager-chat-identity{gap:7px}
 }
+.manager-typing{align-self:flex-start;color:#9cb8c9;font-size:.85rem;padding:8px 12px;font-style:italic}
+.manager-typing::before{content:'● ● ●';letter-spacing:2px;color:#8ce5f5;margin-right:8px;animation:manager-pulse 1.2s ease-in-out infinite alternate}
+@keyframes manager-pulse{from{opacity:.35}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.manager-typing::before{animation:none}}
+.manager-chat-panel #ops-history .ops-message{position:relative;max-width:min(76%,calc(100% - 40px));padding:9px 13px;margin-bottom:7px}
+.manager-chat-panel #manager-staff-thread .ops-message{position:relative;max-width:min(68%,calc(100% - 70px));padding:9px 13px;margin-bottom:7px}
+.manager-chat-transcript .ops-message.answer,.manager-chat-thread .ops-message.answer{margin-left:35px}
+.manager-chat-thread .ops-message.question{margin-right:35px}
+.manager-chat-transcript .ops-message p,.manager-chat-thread .ops-message p{margin:0;line-height:1.55}
+.manager-message-avatar{position:absolute;left:-35px;bottom:2px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;color:#9ce9f5;background:#163e51}
+.manager-chat-thread .question .manager-message-avatar{left:auto;right:-35px}
+.manager-message-avatar[data-role="monitor"]{color:#86efac}.manager-message-avatar[data-role="security"]{color:#c4b5fd}.manager-message-avatar[data-role="code"]{color:#93c5fd}.manager-message-avatar[data-role="mail"]{color:#f5cb85}
+.manager-time-divider{text-align:center;color:#9cb8c9;font-size:.75rem;margin:14px 0 10px;align-self:stretch}
+.manager-agent-cards{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px 35px;max-width:calc(100% - 40px)}
+.manager-agent-cards[hidden]{display:none}
+.manager-agent-card{display:flex;align-items:center;gap:9px;text-align:left;border:1px solid #294352;background:#132b3c;color:#e3eff8;border-radius:12px;padding:9px;min-width:0;width:100%;cursor:pointer;font:inherit}
+.manager-agent-card:hover,.manager-agent-card:focus-visible{border-color:#9ce9f5;outline-offset:2px}
+.agent-card-icon{width:32px;height:32px;flex:none;border-radius:50%;background:#193645;color:#9ce9f5;display:grid;place-items:center}
+.agent-card-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.agent-card-copy strong{font-size:.85rem}.agent-card-copy small{font-size:.76rem;color:#b3c8d5;overflow-wrap:anywhere}
+.agent-card-state[data-state="running"]{color:#93c5fd}.agent-card-state[data-state="completed"],.agent-card-state[data-state="ok"]{color:#86efac}.agent-card-state[data-state="failed"],.agent-card-state[data-state="needs_attention"],.agent-card-state[data-state="blocked"]{color:#f5cb85}
 </style>
 </head>
 <body class="admin-locked">
@@ -319,8 +339,8 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px;text
 <script src="/backend-config.js"></script>
 <script src="/admin-analytics-catalog.js?v=20261122-sections"></script>
 <script src="/admin-section-metrics.js?v=20261122-context-columns"></script>
-<script src="/admin-usage.js?v=20261122-audience-clean"></script>
-<script src="/admin-ops.js?v=20261122-six-hour-manager-office"></script>
+<script src="/admin-usage.js?v=20261129-fast-auth"></script>
+<script src="/admin-ops.js?v=20261130-agent-threads"></script>
 <script src="/admin-approvals.js?v=20261125-custom-question"></script>
 <footer class="legal-footer"><nav aria-label="Site information"><a href="/about-us/">About Us</a><span aria-hidden="true">·</span><a href="/contact-us/">Contact Us</a><span aria-hidden="true">·</span><a href="/privacy-policy/">Privacy Policy</a><span aria-hidden="true">·</span><a href="/terms-of-service/">Terms of Service</a></nav><p>© 2026 Walid AI. All rights reserved.</p></footer>
 </body></html>

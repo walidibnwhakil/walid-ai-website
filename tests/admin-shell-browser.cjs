@@ -2,6 +2,7 @@
    collapsed sidebar by default, and original staff artwork preserved. */
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
+const {createHash}=require('node:crypto');
 
 const root='http://127.0.0.1:8765';
 const usage={
@@ -51,18 +52,21 @@ async function exercise(browser, width, height){
     id:'expired-mock',role:'manager',created_at:'2020-01-01T00:00:00Z',
     instruction:'Old private conversation',status:'completed',result:{answer:'outdated private response'}
   }];
-  await context.route('**/api/admin/tasks',route=>{
+  await context.route(/\/api\/admin\/tasks(?:\?.*)?$/,async route=>{
     if(route.request().method()==='POST'){
       const request=route.request().postDataJSON();
       submittedRoles.push(request.role);
       const when=new Date().toISOString();
-      const task={id:'test-manager-1',role:request.role,created_at:when,updated_at:when,
+      const digest=createHash('sha256').update(route.request().headers()['idempotency-key']).digest('hex');
+      const task={id:'test-manager-1',idempotency_key:digest,role:request.role,created_at:when,updated_at:when,
         instruction:request.instruction,status:'completed',
         result:{answer:'জি স্যার, verified test response.',checked_at:when,
           delegations:[{role:'monitor',section:'monitor',status:'completed',checked_at:when,
             instruction:'Check real website and backend HTTP status.',
             outcome:'Website HTTP 200 and backend HTTP 200 were verified.'}]}};
-      liveTasks.unshift(task);
+      liveTasks.unshift({...task,status:'running',result:{delegations:[{...task.result.delegations[0],status:'running',outcome:undefined}]}});
+      await new Promise(resolve=>setTimeout(resolve,2200));
+      liveTasks[0]=task;
       return route.fulfill({status:202,json:{task}});
     }
     return route.fulfill({status:200,json:{tasks:liveTasks,persistence:'temporary_filesystem'}});
@@ -149,10 +153,12 @@ async function exercise(browser, width, height){
   assert.match(welcomeText,/আসসালামু আলাইকুম/);
   assert(!welcomeText.includes('আপনার কোনো নির্দেশ থাকলে বলুন'),
     'Unrequested command prompts must not appear in the daily greeting');
-  const managerDate=await page.locator('.manager-chat-notice strong').first().textContent();
-  assert.match(managerDate,/Manager · \d{2}-\d{2}-\d{4}, [A-Za-z]+, \d{1,2}:\d{2}:\d{2} (AM|PM)/,
-    'All Manager notices display DD-MM-YYYY, weekday and original Dhaka time with seconds');
-  assert(!managerDate.includes('12:00:00 AM'),'No artificial midnight timestamp');
+  assert.equal(await page.locator('.manager-chat-notice strong').count(),0,'No repeated sender or timestamp headings');
+  assert.equal(await page.locator('#ops-history .manager-time-divider').count(),1,'Consecutive messages share a single time divider');
+  const managerDate=await page.locator('#ops-history .manager-time-divider').first().textContent();
+  assert.match(managerDate,/\d{1,2}:\d{2}/,'Grouped original Dhaka date and minute');
+  assert(!/\d{1,2}:\d{2}:\d{2}/.test(managerDate),'No seconds in chat');
+  assert(await page.locator('.manager-chat-notice .manager-message-avatar').count()>0,'Manager robot avatars are visible');
   const dailyReport=await page.locator('.manager-chat-notice')
     .filter({hasText:'IT Department:'}).locator('p').textContent();
   assert.match(dailyReport,/স্যার, আজকের সর্বশেষ অফিস রিপোর্ট:/);
@@ -380,6 +386,15 @@ async function exercise(browser, width, height){
   assert.equal(await page.locator('#ops-role-name').textContent(),'Manager');
   await page.locator('#ops-input').fill('আজকের visitor এবং সাইটের সমস্যা যাচাই করো');
   await page.locator('#ops-send').click();
+  const working=page.locator('#ops-history .manager-agent-card').filter({hasText:'Check real website and backend HTTP status'});
+  await working.waitFor({state:'visible'});
+  assert.match(await working.textContent(),/Working/,'A real active delegation is visible before response');
+  await working.click();
+  assert.equal(await page.locator('#manager-staff-thread').isVisible(),true);
+  assert.match(await page.locator('#manager-staff-thread').textContent(),/Check real website and backend HTTP status/);
+  assert(!((await page.locator('#manager-staff-thread').textContent()).includes('Daily website check')),'Card opens only its own task thread');
+  await page.locator('#manager-thread-back').click();
+  assert.equal(await page.locator('#ops-history').isVisible(),true,'Card back returns to owner chat');
   await page.waitForFunction(()=>{
     const messages=[...document.querySelectorAll('#ops-history .ops-message.answer p')];
     return Boolean(messages.at(-1)?.textContent.includes('verified test response'));
@@ -396,10 +411,14 @@ async function exercise(browser, width, height){
     'Each new reply appears at bottom and earlier chat travels upward');
   assert.equal(await page.locator('.manager-delegations').count(),0,
     'Detailed staff tasks must never expand below owner Manager messages');
-  assert.equal(await page.locator('#ops-history').textContent().then(t=>t.includes('Check real website and backend HTTP status')),false,
-    'Manager must not narrate staff delegation in the owner conversation');
+  const completed=page.locator('#ops-history .manager-agent-card').filter({hasText:'Check real website and backend HTTP status'});
+  assert.match(await completed.textContent(),/Completed/,'Inline delegation reports completed state');
+  assert.equal(await page.locator('#ops-history .ops-message.question strong').count(),0,'No owner name or timestamp above message');
+  await completed.click();
+  assert.match(await page.locator('#manager-staff-thread .ops-message.answer').last().textContent(),/Website HTTP 200/);
+  await page.locator('#manager-thread-back').click();
   assert.equal(await page.locator('#manager-staff-chats').isVisible(),true,
-    'Dedicated Staff conversations are available only through the header');
+    'The separate Staff overview also remains available through the header');
   await page.locator('#manager-staff-chats').click();
   assert.equal(await page.locator('#ops-role-name').textContent(),'Staff chats');
   assert.equal(await page.locator('#manager-staff-list').isVisible(),true);

@@ -16,7 +16,7 @@
   const transientHelp=new Map();
   const CHAT_RETENTION_MS=3*24*60*60*1000;
   let managerNotices=[],lastManagerTasks=[],chatView='manager',selectedStaffRole=null;
-  let noticeRetryTimer=null,noticePollTimer=null,lastNoticeDigest='';
+  let noticeRetryTimer=null,noticePollTimer=null,lastNoticeDigest='',selectedDelegation=null;
   const NOTICE_SEEN_KEY='walid-manager-notice-ids';
   function seenNotices(){
     try{
@@ -151,14 +151,67 @@
     if(extra){const meta=document.createElement('small');meta.textContent=extra;bubble.append(meta)}
     container.append(bubble);return bubble;
   }
+  function appendChat(host,kind,body,stamp,roleId='manager'){
+    const t=Date.parse(stamp||'');
+    if(Number.isFinite(t)){
+      const previous=Number(host.dataset.lastChatTime||0);
+      const day=x=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',dateStyle:'medium'}).format(x);
+      if(!previous||t-previous>=30*60000||day(t)!==day(previous)){
+        const separator=document.createElement('div');separator.className='manager-time-divider';
+        separator.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',dateStyle:'medium',timeStyle:'short',hour12:true}).format(t);
+        host.append(separator);
+      }
+      host.dataset.lastChatTime=String(Math.max(previous,t));
+    }
+    const bubble=appendMessage(host,kind,'',body);
+    bubble.querySelector('strong')?.remove();
+    if(kind==='answer'||host.id==='manager-staff-thread'){
+      const avatar=document.createElement('span');avatar.className='manager-message-avatar';avatar.dataset.role=roleId;
+      avatar.setAttribute('aria-label',roles.find(r=>r.id===roleId)?.name||'Manager');
+      const svg=$('.manager-chat-avatar svg')?.cloneNode(true);
+      if(svg){svg.setAttribute('width','20');svg.setAttribute('height','20');avatar.append(svg)}
+      bubble.prepend(avatar);
+    }
+    return bubble;
+  }
+  function agentCards(host,entries,scope){
+    host.replaceChildren();
+    for(const entry of entries||[]){
+      const role=roles.find(r=>r.id===entry.role);if(!role||role.id==='manager')continue;
+      const btn=document.createElement('button');btn.type='button';btn.className='manager-agent-card';
+      const icon=document.createElement('span');icon.className='agent-card-icon';icon.textContent=role.icon;
+      const content=document.createElement('span');content.className='agent-card-copy';
+      const name=document.createElement('strong');name.textContent=role.name;
+      const detail=document.createElement('small');detail.textContent=entry.instruction||entry.section||'';
+      const status=document.createElement('small');status.className='agent-card-state';status.dataset.state=entry.status||'unknown';
+      status.textContent=({running:'Working…',completed:'Completed',ok:'Completed',queued:'Queued',awaiting_approval:'Awaiting approval',needs_attention:'Needs attention',attention:'Needs attention',blocked:'Blocked',failed:'Failed',unknown:'Not verified'})[entry.status]||entry.status||'Not verified';
+      const arrow=document.createElement('span');arrow.textContent='›';arrow.className='chevron';
+      content.append(name,detail,status);btn.append(icon,content,arrow);
+      btn.addEventListener('click',()=>showChatView('thread',role.id,{...scope,section:entry.section}));
+      host.append(btn);
+    }
+    host.hidden=!host.childElementCount;
+  }
+  function cardsFor(host,entries,scope){
+    if(!entries?.length)return;
+    const wrapper=document.createElement('div');wrapper.className='manager-agent-cards';host.append(wrapper);
+    agentCards(wrapper,entries,scope);
+  }
+  function rememberTask(task){
+    if(!task?.id)return;
+    lastManagerTasks=[task,...lastManagerTasks.filter(t=>t.id!==task.id)];
+    if(chatView==='thread')renderStaffThread(selectedStaffRole);
+  }
   function staffMessages(roleId){
     const cutoff=Date.now()-CHAT_RETENTION_MS;
     const messages=[];
     for(const task of lastManagerTasks){
       if(task?.role!=='manager'||Date.parse(task.created_at||'')<cutoff)continue;
+      if(selectedDelegation&&task.id!==selectedDelegation.taskId)continue;
       for(const entry of task.result?.delegations||[]){
-        if(!entry||entry.role!==roleId)continue;
+        if(!entry||entry.role!==roleId||(selectedDelegation&&entry.section!==selectedDelegation.section))continue;
         messages.push({
+          messages:entry.messages,
           sent:task.created_at,
           received:entry.checked_at||task.updated_at||task.created_at,
           command:entry.instruction,
@@ -169,10 +222,11 @@
     }
     // Read-only daily audits are actual role checks, not fabricated AI dialogue.
     for(const notice of managerNotices){
+      if(selectedDelegation&&notice.id!==selectedDelegation.noticeId)continue;
       if(notice?.kind!=='daily_report'||!Array.isArray(notice.daily_delegations)||
          Date.parse(notice.created_at||'')<cutoff)continue;
       for(const work of notice.daily_delegations){
-        if(!work||work.role!==roleId)continue;
+        if(!work||work.role!==roleId||(selectedDelegation&&work.section!==selectedDelegation.section))continue;
         messages.push({
           sent:notice.created_at,
           received:work.checked_at||notice.created_at,
@@ -206,7 +260,7 @@
   }
   function renderStaffThread(roleId){
     const host=$('#manager-staff-thread');if(!host)return;
-    host.replaceChildren();
+    host.replaceChildren();delete host.dataset.lastChatTime;
     const role=roles.find(item=>item.id===roleId);
     const entries=staffMessages(roleId);
     if(!entries.length){
@@ -215,26 +269,29 @@
       host.append(empty);return;
     }
     for(const entry of entries){
-      if(entry.command){
-        appendMessage(host,'question',(entry.daily?'Manager · দৈনিক পর্যবেক্ষণ · ':'Manager · ')+fmt(entry.sent),entry.command);
+      if(Array.isArray(entry.messages)&&entry.messages.length){
+        for(const msg of entry.messages)appendChat(host,msg.sender==='manager'?'question':'answer',msg.text,msg.created_at,msg.sender);
+      }else{
+        if(entry.command)appendChat(host,'question',entry.command,entry.sent,'manager');
+        if(entry.outcome)appendChat(host,'answer',entry.outcome,entry.received,roleId);
       }
-      appendMessage(host,'answer',(role?.name||'Staff')+' · '+fmt(entry.received),
-        entry.outcome||'এই কাজের যাচাইকৃত ফল এখনো পাওয়া যায়নি।',
-        entry.status&&entry.status!=='completed'?entry.status:'');
+      if(entry.status==='running'||entry.status==='queued'){
+        const pending=document.createElement('div');pending.className='manager-typing';pending.textContent=(role?.name||'Staff')+' is '+(entry.status==='running'?'working…':'queued…');host.append(pending);
+      }
     }
     host.scrollTop=host.scrollHeight;
     requestAnimationFrame(()=>{if(host.isConnected)host.scrollTop=host.scrollHeight});
   }
-  function showChatView(view,roleId=null){
+  function showChatView(view,roleId=null,scope=null){
     if(!['manager','list','thread'].includes(view))view='manager';
     if(view==='thread'&&!roles.some(item=>item.id===roleId&&item.id!=='manager'))view='list';
-    chatView=view;selectedStaffRole=view==='thread'?roleId:null;
+    chatView=view;selectedStaffRole=view==='thread'?roleId:null;selectedDelegation=view==='thread'?scope:null;
     $('#ops-history').hidden=view!=='manager';
     $('#manager-staff-list').hidden=view!=='list';
     $('#manager-staff-thread').hidden=view!=='thread';
     $('.manager-chat-compose').hidden=view!=='manager';
     $('#manager-thread-back').hidden=view==='manager';
-    $('#manager-thread-back').setAttribute('aria-label',view==='thread'?'Back to Staff chats':'Back to Manager');
+    $('#manager-thread-back').setAttribute('aria-label',view==='thread'&&!selectedDelegation?'Back to Staff chats':'Back to Manager');
     $('#manager-staff-chats').hidden=view!=='manager';
     const role=roles.find(item=>item.id===roleId);
     $('#ops-role-name').textContent=view==='manager'?'Manager':view==='list'?'Staff chats':role?.name||'Staff';
@@ -249,7 +306,7 @@
     }else{$('#manager-thread-back')?.focus()}
   }
   function renderHistory(tasks,notices=managerNotices){
-    const host=$('#ops-history');host.replaceChildren();
+    const host=$('#ops-history');host.replaceChildren();delete host.dataset.lastChatTime;
     const cutoff=Date.now()-CHAT_RETENTION_MS;
     const filtered=(Array.isArray(tasks)?tasks:[])
       .filter(item=>item?.role==='manager'&&Date.parse(item.created_at||'')>=cutoff)
@@ -263,7 +320,7 @@
     }
     messageItems.sort((a,b)=>(a.created_at||'').localeCompare(b.created_at||''));
     if(!messageItems.length){
-      const greeting=appendMessage(host,'answer','Manager',
+      const greeting=appendChat(host,'answer',
         'আসসালামু আলাইকুম, স্যার।');
       greeting.classList.add('manager-chat-greeting');
       host.scrollTop=host.scrollHeight;
@@ -272,10 +329,11 @@
     for(const item of messageItems){
       if(item.type==='notice'){
         const notice=item.notice;
-        const bubble=appendMessage(host,'answer','Manager · '+fmt(notice.created_at),
+        cardsFor(host,notice.daily_delegations,{noticeId:notice.id});
+        const bubble=appendChat(host,'answer',
           (notice.kind==='daily_report'
             ?String(notice.message||'').replace(/\\n/g,'\n')
-            :notice.message)||'একটি নতুন অফিস বার্তা এসেছে।');
+            :notice.message)||'একটি নতুন অফিস বার্তা এসেছে।',notice.created_at);
         bubble.classList.add('manager-chat-notice');
         if(notice.kind==='alert')bubble.classList.add('manager-chat-alert');
         if(typeof notice.source_url==='string'&&/^https:\/\/github\.com\/walidibnwhakil\/walid-ai-(?:website|backend)\/actions\/runs\/\d+$/.test(notice.source_url)){
@@ -285,11 +343,13 @@
         continue;
       }
       const task=item.task;
-      appendMessage(host,'question','আপনি · '+fmt(task.created_at),task.instruction||task.title||'');
+      appendChat(host,'question',task.instruction||task.title||'',task.created_at);
       const result=task.result||{};
-      const bubble=appendMessage(host,'answer','Manager · '+fmt(result.checked_at||task.updated_at),
-        result.answer||(task.status==='running'?'আপনার নির্দেশ যাচাই করা হচ্ছে…':'এই অনুরোধের যাচাইকৃত উত্তর পাওয়া যায়নি।'),
-        ['queued','running'].includes(task.status)?'প্রক্রিয়াধীন':'');
+      cardsFor(host,result.delegations,{taskId:task.id});
+      if(['queued','running'].includes(task.status)&&!result.answer){
+        const pending=document.createElement('div');pending.className='manager-typing';pending.textContent=result.delegations?.length?'Manager is working…':'Manager is responding…';host.append(pending);continue;
+      }
+      const bubble=appendChat(host,'answer',result.answer||'এই অনুরোধের যাচাইকৃত উত্তর পাওয়া যায়নি।',result.checked_at||task.updated_at);
       // Private Help text stays in this owner's session and appears only when
       // the owner actually requested Help; no technical storage disclaimer.
       const recentHelp=transientHelp.get(task.id)||[];
@@ -305,7 +365,7 @@
   }
   async function request(path,init={}){
     const controller=new AbortController();
-    const timer=setTimeout(()=>controller.abort(),55000);
+    const timer=setTimeout(()=>controller.abort(),init.method==='POST'?120000:55000);
     try{
       const response=await fetch(base+path,{cache:'no-store',...init,headers:{...auth(),...(init.headers||{})},signal:controller.signal});
       let body={};try{body=await response.json()}catch{}
@@ -314,12 +374,13 @@
     }finally{clearTimeout(timer)}
   }
   async function loadHistory(){
-    if(!ready)return;
+    if(!ready||busy)return;
     try{
       const [data,brief]=await Promise.all([
         request('/api/admin/tasks'),
         request('/api/admin/manager/notices').catch(()=>({notices:managerNotices})),
       ]);
+      if(!ready||busy)return;
       lastManagerTasks=data.tasks||[];
       managerNotices=Array.isArray(brief.notices)?brief.notices:[];
       renderHistory(lastManagerTasks,managerNotices);
@@ -341,7 +402,7 @@
       managerNotices=incoming;
       lastNoticeDigest=digest;
       updateNoticeHead();
-      if(changed&&$('#manager-chat-panel')?.classList.contains('is-open')){
+      if(changed&&!busy&&$('#manager-chat-panel')?.classList.contains('is-open')){
         renderHistory(lastManagerTasks,managerNotices);
         if(chatView==='list')renderStaffList();
         if(chatView==='thread')renderStaffThread(selectedStaffRole);
@@ -357,36 +418,76 @@
       }
     }catch{/* A monitoring outage must not interrupt the owner's conversation. */}
   }
+  async function typeReply(host,bubble,answer,session){
+    const p=bubble.querySelector('p');
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){p.textContent=answer;return}
+    const units=typeof Intl.Segmenter==='function'?Array.from(new Intl.Segmenter('bn',{granularity:'grapheme'}).segment(answer),x=>x.segment):Array.from(answer);
+    const chunk=Math.max(1,Math.ceil(units.length/110));
+    let shown='';
+    for(let i=0;i<units.length;i+=chunk){
+      if(!ready||token()!==session||!bubble.isConnected)return;
+      shown+=units.slice(i,i+chunk).join('');p.textContent=shown;
+      if(host.scrollHeight-host.scrollTop-host.clientHeight<100)host.scrollTop=host.scrollHeight;
+      await new Promise(resolve=>setTimeout(resolve,20));
+    }
+  }
   async function submit(){
     if(!ready||busy)return;
     const input=$('#ops-input'),instruction=input.value.trim();
     if(!instruction){status('Manager-কে একটি নির্দেশ লিখুন।',true);return}
     if(instruction.length>2000){status('প্রতি বার্তার সর্বোচ্চ দৈর্ঘ্য ২,০০০ অক্ষর।',true);return}
+    const session=token();
     busy=true;$('#ops-send').disabled=true;
     input.value='';fitComposer();
     const host=$('#ops-history');
     host.querySelector('.manager-chat-greeting')?.remove();
-    appendMessage(host,'question','আপনি · '+fmt(new Date().toISOString()),instruction);
-    const pending=appendMessage(host,'answer','Manager','আপনার নির্দেশ যাচাই করা হচ্ছে…');
-    host.scrollTop=host.scrollHeight;
-    status('Manager যাচাই করছে…');
+    appendChat(host,'question',instruction,new Date().toISOString());
+    const activeCards=document.createElement('div');activeCards.className='manager-agent-cards';activeCards.hidden=true;host.append(activeCards);
+    const pending=document.createElement('div');
+    pending.className='manager-typing';pending.setAttribute('role','status');
+    pending.textContent='Manager is responding…';host.append(pending);
+    host.scrollTop=host.scrollHeight;status('');
+    const requestId=crypto.randomUUID();
+    let polling=true, timer=null;
+    const poll=async()=>{
+      if(!polling||!ready||token()!==session)return;
+      try{
+        const data=await request('/api/admin/tasks?role=manager&request_id='+encodeURIComponent(requestId));
+        if(!polling||!ready||token()!==session)return;
+        const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(requestId))),n=>n.toString(16).padStart(2,'0')).join('');
+        const task=(data.tasks||[]).find(t=>t.idempotency_key===digest);
+        if(task){
+          rememberTask(task);agentCards(activeCards,task.result?.delegations,{taskId:task.id});
+          pending.textContent=task.result?.delegations?.length?'Manager is working…':'Manager is responding…';
+        }
+      }catch{/* Preserve the last verified progress; never invent it. */}
+      if(polling)timer=setTimeout(poll,2500);
+    };
+    timer=setTimeout(poll,600);
     try{
       const data=await request('/api/admin/tasks',{
-        method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':crypto.randomUUID()},
+        method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':requestId},
         body:JSON.stringify({role:'manager',title:instruction.slice(0,100),instruction})
       });
+      if(!ready||token()!==session)return;
+      polling=false;clearTimeout(timer);
       const result=data.task?.result||{};
+      rememberTask(data.task);agentCards(activeCards,result.delegations,{taskId:data.task?.id});
       if(data.task?.id&&Array.isArray(result.private_messages)&&result.private_messages.length){
         transientHelp.set(data.task.id,result.private_messages.slice(0,3));
         if(transientHelp.size>10)transientHelp.delete(transientHelp.keys().next().value);
       }
+      pending.remove();
+      const answer=result.answer||'এই অনুরোধের যাচাইকৃত উত্তর পাওয়া যায়নি।';
+      const reply=appendChat(host,'answer',' ',result.checked_at||new Date().toISOString());
+      await typeReply(host,reply,answer,session);
       status('');
-      await loadHistory();
     }catch(error){
-      pending.querySelector('p').textContent='নির্দেশটি সম্পন্ন হয়েছে বলে নিশ্চিত করা যায়নি।';
+      pending.remove();if(!ready||token()!==session)return;
+      appendChat(host,'answer','নির্দেশটি সম্পন্ন হয়েছে বলে নিশ্চিত করা যায়নি।',new Date().toISOString());
       status('সংযোগ/প্রক্রিয়াকরণ সমস্যা: '+error.message,true);
       input.value=instruction;fitComposer();
-    }finally{busy=false;$('#ops-send').disabled=false}
+    }finally{polling=false;clearTimeout(timer);pending.remove();busy=false;$('#ops-send').disabled=false;if(ready&&token()===session)void loadHistory()}
   }
   function logout(){
     if(noticePollTimer){clearInterval(noticePollTimer);noticePollTimer=null}
@@ -476,7 +577,7 @@
   });
   $('#manager-staff-chats')?.addEventListener('click',()=>showChatView('list'));
   $('#manager-thread-back')?.addEventListener('click',()=>{
-    if(chatView==='thread')showChatView('list');
+    if(chatView==='thread'&&!selectedDelegation)showChatView('list');
     else showChatView('manager');
   });
   $('#manager-chat-head')?.addEventListener('click',openManagerChat);

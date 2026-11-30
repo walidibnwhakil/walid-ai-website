@@ -95,9 +95,9 @@ async function exercise(browser, width, height){
   // Approval UI is tested for section isolation only, not external Firebase sign-in.
   await context.route('**/www.gstatic.com/firebasejs/**',route=>route.abort());
   let versionedOfficeFailures=0;
-  await context.route('**/admin-office-3d.js?v=20261130-office-recovery-v4',route=>{versionedOfficeFailures++;return route.fulfill({status:404,body:'Simulated CDN cache miss'});});
+  await context.route('**/admin-office-3d.js?v=20261201-office-voice-v5',route=>{versionedOfficeFailures++;return route.fulfill({status:404,body:'Simulated CDN cache miss'});});
   const page=await context.newPage(),errors=[];
-  await page.addInitScript(()=>{window.__officeSpoken=[];if(!window.SpeechSynthesisUtterance)window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(utterance){window.__officeSpoken.push(utterance.text)}}});});
+  await page.addInitScript(()=>{window.__officeSpoken=[];window.__officeVoiceNames=[];window.__officeAudio=[];window.__officeVoices=[{name:'Test Male',lang:'en-GB',localService:true},{name:'Test Female',lang:'en-GB',localService:true}];window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},getVoices(){return window.__officeVoices;},speak(utterance){window.__officeSpoken.push(utterance.text);window.__officeVoiceNames.push(utterance.voice.name)}}});window.Audio=class{constructor(src){this.src=src}pause(){}play(){window.__officeAudio.push(this.src);return Promise.resolve()}};});
   page.on('pageerror',error=>errors.push(error.message));
   const retired=await context.request.get(root+'/admin.html',{maxRedirects:0});
   assert.equal(retired.status(),404,'The retired .html route must 404, without redirect');
@@ -148,6 +148,17 @@ async function exercise(browser, width, height){
   assert.equal(await page.locator('#office-workspace').getAttribute('data-hq-greeting-role'),'manager');
   assert.equal(await page.evaluate(()=>window.__officeSpoken.at(-1)),'Assalamu Alaikum, Sir.');
   assert.equal(await page.locator('#hq-selection,#hq-chat,#hq-check,#hq-greeting').count(),0);
+  assert.equal(await page.locator('.hq-note').count(),0);
+  assert.equal(await page.locator('#hq-legacy-toggle').isVisible(),false);
+  assert.equal(await page.evaluate(()=>window.__officeVoiceNames.at(-1)),'Test Male');
+  await page.locator('#hq-roster button[data-role="receptionist"]').click();
+  assert.equal(await page.evaluate(()=>window.__officeVoiceNames.at(-1)),'Test Female');
+  await page.evaluate(()=>window.__officeVoices=[]);
+  await page.locator('#hq-roster button[data-role="manager"]').click();
+  await page.locator('#hq-roster button[data-role="receptionist"]').click();
+  assert.equal(await page.evaluate(()=>window.__officeAudio.length),2);
+  assert(await page.evaluate(()=>window.__officeAudio.every(x=>x.startsWith('data:audio/mpeg;base64,'))&&window.__officeAudio[0]!==window.__officeAudio[1]),'separate bundled male/female audio when no gender-labelled device voices');
+  await page.evaluate(()=>window.__officeVoices=[{name:'Test Male',lang:'en-GB',localService:true},{name:'Test Female',lang:'en-GB',localService:true}]);
   await page.locator('#hq-roster button[data-role="monitor"]').click();
   assert.equal(await page.locator('#manager-chat-panel').isVisible(),false);
   assert.equal(await page.evaluate(()=>window.__officeSpoken.at(-1)),'Assalamu Alaikum, Sir.');
@@ -355,7 +366,7 @@ async function exercise(browser, width, height){
   assert.equal(await page.locator('#sidebar-details').isVisible(),false,'menu collapses when section chosen');
   assert.equal(await page.locator('#dashboard').isVisible(),false,'analytics hidden in staff tab');
   assert.equal(await page.locator('#staff-workspace').isVisible(),true);
-  await page.locator('#hq-legacy-toggle').click();
+  await page.locator('#hq-legacy-toggle').evaluate(el=>el.click());
   assert.equal(await page.locator('#riddlex-workspace').isVisible(),false);
   assert.equal(new URL(page.url()).pathname,'/admin/','menu must not change URL');
   assert.equal(new URL(page.url()).hash,'','no section hash');
@@ -529,7 +540,7 @@ async function exercise(browser, width, height){
   // This never sends an instruction to the production backend.
   await page.locator('#sidebar-toggle').click();
   await page.locator('[data-admin-tab="staff"]').click();
-  if(!(await page.locator('#office-workspace').isVisible()))await page.locator('#hq-legacy-toggle').click();
+  if(!(await page.locator('#office-workspace').isVisible()))await page.locator('#hq-legacy-toggle').evaluate(el=>el.click());
   await page.locator('#hq-roster button[data-role="manager"]').click();
   const officeCheck=page.waitForResponse(response=>response.url().includes('/api/admin/tasks')&&response.request().method()==='POST'&&response.status()===202,{timeout:20000});
   await page.locator('#manager-chat-head').click();

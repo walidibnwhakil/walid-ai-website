@@ -62,7 +62,7 @@ jobs:
             const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
             try {
               const page=await browser.newPage({viewport:{width:960,height:680}});
-              await page.addInitScript(()=>{window.__officeSpoken=[];if(!window.SpeechSynthesisUtterance)window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(utterance){window.__officeSpoken.push(utterance.text)}}});});
+              await page.addInitScript(()=>{window.__officeSpoken=[];window.__officeVoiceNames=[];window.__officeAudio=[];window.__officeVoices=[{name:'Test Male',lang:'en-GB',localService:true},{name:'Test Female',lang:'en-GB',localService:true}];window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},getVoices(){return window.__officeVoices;},speak(utterance){window.__officeSpoken.push(utterance.text);window.__officeVoiceNames.push(utterance.voice.name)}}});window.Audio=class{constructor(src){this.src=src}pause(){}play(){window.__officeAudio.push(this.src);return Promise.resolve()}};});
               const errors=[],assetFailures=[];
               const capture=async name=>{const image=await page.evaluate(()=>{let result;document.querySelector('#hq-canvas').dispatchEvent(new CustomEvent('walid-office-capture',{detail:{receive:data=>{result=data;}}}));return result;});assert(image?.startsWith('data:image/png;base64,'),'real rendered frame');fs.writeFileSync('office-test-output/'+name+'.png',Buffer.from(image.split(',')[1],'base64'));};
               const readMetrics=()=>page.locator('#office-workspace').evaluate(e=>({status:e.querySelector('#hq-state').textContent,...e.dataset}));
@@ -116,6 +116,8 @@ jobs:
               assert.equal(metrics.hqLoaded,'21');
               assert.equal(metrics.hqDepartments,'11');
               assert.equal(metrics.hqStaffBoards,'0');
+              assert.equal(metrics.hqSalwar,'8','eight salwar-kameez-inspired outfits');
+              assert.equal(metrics.hqDupatta,'8','eight rigged dupattas');
               assert(Number(metrics.hqPixelRatio)>=1,'native resolution floor');
               assert(Number(metrics.hqSeated)>0,'actual rigged people working seated');
               assert(Number(metrics.hqVisitArrivals)>0,'actual staff reached an activity destination');
@@ -154,7 +156,7 @@ jobs:
               await page.close();
               const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
               const mobile=await context.newPage();
-              await mobile.addInitScript(()=>{window.__officeSpoken=[];if(!window.SpeechSynthesisUtterance)window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(utterance){window.__officeSpoken.push(utterance.text)}}});});
+              await mobile.addInitScript(()=>{window.__officeSpoken=[];window.__officeVoiceNames=[];window.__officeAudio=[];window.__officeVoices=[{name:'Test Male',lang:'en-GB',localService:true},{name:'Test Female',lang:'en-GB',localService:true}];window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},getVoices(){return window.__officeVoices;},speak(utterance){window.__officeSpoken.push(utterance.text);window.__officeVoiceNames.push(utterance.voice.name)}}});window.Audio=class{constructor(src){this.src=src}pause(){}play(){window.__officeAudio.push(this.src);return Promise.resolve()}};});
               const mobileErrors=[];mobile.on('pageerror',e=>mobileErrors.push(e.message));
               const mobileFixture='<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}canvas{width:100%;height:500px;display:block}</style><script type="importmap">{"imports":{"three":"/assets/office/vendor/three/build/three.module.js","three/addons/":"/assets/office/vendor/three/examples/jsm/"}}</script>'+admin.slice(start,end)+'<script type="module" src="/admin-office-3d.js"></script>';
               await mobile.route('**/office-benchmark-fixture',route=>route.fulfill({contentType:'text/html',body:mobileFixture}));
@@ -166,6 +168,7 @@ jobs:
               const mobileLoadMs=Date.now()-mt;
               await mobile.locator('#hq-roster [data-role="manager"]').tap({timeout:25000});
               assert.equal(await mobile.evaluate(()=>window.__officeSpoken.at(-1)),'Assalamu Alaikum, Sir.');
+              assert.equal(await mobile.evaluate(()=>window.__officeVoiceNames.at(-1)),'Test Male');
               assert.match(await mobile.locator('#hq-staff-tag').textContent(),/Manager · Manager Cabin/);
               await mobile.waitForFunction(()=>document.querySelector('#hq-staff-tag').hidden,null,{timeout:12000});
               assert.equal(await mobile.locator('#hq-selection,#hq-chat,#hq-check').count(),0);

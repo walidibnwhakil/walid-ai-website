@@ -102,6 +102,9 @@ jobs:
               assert(Number(metrics.hqAvatarTriangles)<400000,'LOD triangle budget');
               assert(Number(metrics.hqTriangles)>0,'actual triangles rendered');
               assert(Number(metrics.hqFps)>0,'render loop responsive');
+              assert(Number.isFinite(Number(metrics.hqRenderCpuMs)),'render CPU timing recorded');
+              assert(Number.isFinite(Number(metrics.hqSimulationCpuMs)),'simulation CPU timing recorded');
+              assert(Number(metrics.hqVisibleActors)>0,'visible actual rigged humans');
               assert.deepEqual(assetFailures,[]);
               assert.deepEqual(errors,[]);
               // Isolated fixtures check role wiring, not production authentication.
@@ -110,6 +113,20 @@ jobs:
               assert.match(await page.locator('#hq-detail').textContent(),/authenticated task active/i);
               await page.evaluate(()=>window.WalidOffice3D.setTasks([{role:'monitor',status:'running'}],false));
               assert.match(await page.locator('#hq-detail').textContent(),/not verified/i);
+              // Verify true high-quality selected model can be swapped and released.
+              await page.evaluate(()=>{const q=document.querySelector('#hq-quality');q.value='high';q.dispatchEvent(new Event('change'));});
+              await page.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqDetailedPerson==='monitor',null,{timeout:90000});
+              await page.locator('#hq-roster [data-role="manager"]').click({timeout:30000});
+              await page.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqDetailedPerson==='manager',null,{timeout:90000});
+              await page.waitForTimeout(1500);
+              await capture('manager-high-detail');
+              const high=await page.locator('#office-workspace').evaluate(e=>({...e.dataset}));
+              await page.evaluate(()=>{const q=document.querySelector('#hq-quality');q.value='low';q.dispatchEvent(new Event('change'));});
+              await page.waitForFunction(()=>!document.querySelector('#office-workspace').dataset.hqDetailedPerson,null,{timeout:30000});
+              const downgraded=await page.locator('#office-workspace').evaluate(e=>({...e.dataset}));
+              fs.writeFileSync('office-test-output/detail-switch.json',JSON.stringify({high,downgraded,errors,assetFailures},null,2));
+              assert.deepEqual(assetFailures,[]);
+              assert.deepEqual(errors,[]);
               await page.evaluate(()=>window.WalidOffice3D.active(false));
               await page.close();
               const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});

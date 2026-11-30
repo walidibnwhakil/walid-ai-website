@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { answer, adultAllowed, buildTraitLinks, canPrint, chooseQuestion, createState, decide, factBit, questionBlocked, questionsBeforeRetry, rejectIndex, recompute, rewind, shouldGuess } from "./engine.js";
+import { answer, adultAllowed, attrAt, buildTraitLinks, canPrint, chooseQuestion, createState, decide, factBit, questionBlocked, questionsBeforeRetry, rejectIndex, recompute, rewind, shouldGuess } from "./engine.js";
 import { appendShard, decodeShard, planShardLoads, poolFromEntries } from "./kb.js";
 import { EXTRA_SCREEN_QUESTIONS } from "./career-facts.js?v=riddlex-52";
 import { EXTRA_HYPOTHESIS_QUESTIONS, EXTRA_HYPOTHESIS_ENTRIES } from "./hypothesis-facts.js?v=riddlex-53";
@@ -1355,4 +1355,25 @@ test("politics augmentation survives spare array capacity after appending privat
     "test requires spare allocation capacity");
   assert.doesNotThrow(() => createState(combined, { category: "character" }),
     "political augmentation must not copy spare buffer capacity");
+});
+
+
+test("unpacked question slots never borrow facts from the following record", () => {
+  const attrs = new Uint8Array([0, 2]);
+  assert.equal(attrAt(attrs, 1, 0, 4), 0);
+  assert.equal(attrAt(attrs, 1, 1, 0), 2);
+  assert.equal(attrAt(attrs, 1, 0, -1), 0);
+});
+
+test("a partial list of countries cannot establish a negative region", () => {
+  const qs = ["from_bd", "from_in", "from_asia"].map(id => ({id, group:"country", en:id, bn:id}));
+  const pool = poolFromEntries(qs, [
+    entry("unlisted-country", 1, [], {no:["from_bd", "from_in"]}),
+    entry("positive-country", 1, ["from_bd"]),
+    entry("recorded-region", 1, [], {no:["from_asia"]})
+  ]);
+  const region = pool.qIndex.get("from_asia");
+  assert.equal(factBit(pool, 0, region), 0);
+  assert.equal(factBit(pool, 1, region), 2);
+  assert.equal(factBit(pool, 2, region), 1);
 });

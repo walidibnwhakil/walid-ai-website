@@ -673,6 +673,43 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     gestureWorld.premultiply(gestureDelta).premultiply(gestureParent.invert());
     bone.quaternion.slerp(gestureWorld,weight);bone.updateWorldMatrix(false,true);
   }
+  // A chair is a designated seat, not a walkable obstacle. The navigation
+  // anchor stays beside it; the visible rig moves into the seat only during
+  // stationary desk work. A click or route request returns it to that anchor.
+  const seatOffset=new THREE.Vector3(),seatPelvis=new THREE.Vector3();
+  function standActor(person){
+    if(!person.avatarRig||!person.seated)return;
+    person.avatarRig.position.set(0,0,0);person.seated=false;
+    if(person.hit)person.hit.position.set(0,0.95,0);
+    if(person.label)person.label.position.set(0,2.15,0);
+  }
+  function applySeatPose(person){
+    const shouldSit=person.seat&&person.avatarRig&&!person.greetingUntil&&!person.isWalking&&!person.visit&&
+      person.group.position.distanceTo(person.home)<0.45&&['working','typing','talking'].includes(person.routine);
+    if(!shouldSit){standActor(person);return;}
+    const pelvis=person.bones.pelvis;if(!pelvis)return;
+    const group=person.group;group.rotation.y=Math.PI;
+    group.updateWorldMatrix(true,false);group.getWorldQuaternion(gestureActor);
+    seatOffset.set(person.seat[0]-group.position.x,0,person.seat[1]-group.position.z).applyQuaternion(gestureActor.clone().invert());
+    person.avatarRig.position.copy(seatOffset);
+    group.updateWorldMatrix(true,true);
+    pelvis.getWorldPosition(seatPelvis);
+    person.avatarRig.position.y+=0.67-seatPelvis.y;
+    group.updateWorldMatrix(true,true);
+    for(const side of ['l','r']){
+      const thigh=person.bones['thigh_'+side],calf=person.bones['calf_'+side],foot=person.bones['foot_'+side],toes=person.bones['ball_'+side];
+      const sign=side==='l'?1:-1;
+      gestureDir.set(sign*0.12,-0.10,1).normalize().applyQuaternion(gestureActor);
+      aimRigBone(thigh,calf,gestureDir,1);
+      gestureDir.set(sign*0.035,-1,0.06).normalize().applyQuaternion(gestureActor);
+      aimRigBone(calf,foot,gestureDir,1);
+      gestureDir.set(0,-0.10,1).normalize().applyQuaternion(gestureActor);
+      aimRigBone(foot,toes,gestureDir,0.85);
+    }
+    person.seated=true;
+    if(person.hit)person.hit.position.set(seatOffset.x,0.78,seatOffset.z);
+    if(person.label)person.label.position.set(seatOffset.x,1.75,seatOffset.z);
+  }
   function applyWorkGesture(person){
     if(person.isWalking||person.greetingUntil||!person.group.visible||person.group.position.distanceTo(camera.position)>13)return;
     const working=person.routine==='working'||person.routine==='typing';
@@ -700,6 +737,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   }
   function fitAvatar(person, source, detail='crowd') {
     const group = new THREE.Group(); group.name = `office-person:${person.id}`;
+    const avatarRig=new THREE.Group();group.add(avatarRig);person.avatarRig=avatarRig;
     const body = SkeletonUtils.clone(source.scene);
     body.scale.setScalar(1);
     body.position.y = 0;
@@ -723,7 +761,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     // body shape can safely be shared without retaining the GPU morph textures.
     const hasAnimatedMorph = source.animations.some(clip=>clip.tracks.some(track=>track.name.includes('morphTargetInfluences')));
     if (!hasAnimatedMorph) body.traverse(bakeFixedShape);
-    group.add(body); person.body = body;
+    avatarRig.add(body); person.body = body;
     const outfitNames = person.outfit === 'dress' ? ['clothing_dress', 'clothing_shoes'] :
       person.outfit === 'skirt' ? ['clothing_shirt', 'clothing_skirt', 'clothing_shoes'] :
       person.outfit === 'uniform' ? ['clothing_shirt', 'clothing_jeans', 'clothing_shoes'] :
@@ -744,7 +782,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
         wearRoot.traverse(bakeFixedShape);
         // Remove only fully covered under-layer triangles using authored zone bits.
         if(outfitNames.includes('clothing_jacket')&&['clothing_shirt','clothing_jeans'].includes(assetsToWear[i]))wearRoot.traverse(mesh=>{if(mesh.isSkinnedMesh)hideCoveredSkin(mesh,garmentZones.clothing_jacket);});
-        group.add(wearRoot);
+        avatarRig.add(wearRoot);
         // Keep clothing palettes formal but varied across staff.
         if (i < outfitNames.length) wearRoot.traverse(node => {
           if (!node.isMesh || !node.material) return;
@@ -773,6 +811,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       person.microMeshes=[];
       body.traverse(mesh=>{if(mesh.isMesh&&/brow|eyelash|teeth|tongue|gum/i.test(mesh.name+' '+(mesh.material?.name||'')))person.microMeshes.push(mesh);});
     const deskStaff = ['manager','secretary-1','secretary-2','monitor','it-assistant','security','cyber-analyst','code','developer-2','qa','mail','help-assistant'].includes(person.id);
+    person.seat=deskStaff?[person.pos[0],person.pos[1]+1.51]:null;
+    person.seated=false;
     const startZ = person.pos[1] + (deskStaff ? 1.7 : 0);
     const startX = person.pos[0] + (deskStaff ? 0.95 : 0);
     const spawn=findOpenSpawn(startX,startZ,person);
@@ -885,6 +925,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     person.destination = target.slice();
     const path=planRoute(person,target);
     if(!path.length){person.isWalking=false;person.routine=person.nextRoutine||'working';playClip(person,'idle_look');return false;}
+    standActor(person);
     person.path=path;person.pathStep=0;person.blockedSince=0;person.replans=0;
     person.pathStarted=elapsed;person.pathDuration=duration;
     person.routine=routine;person.isWalking=true;playClip(person,'walk',0.45);return true;
@@ -933,7 +974,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     controls.minDistance = 5.5; controls.maxDistance = 48;
   }
   let detailBusy=false, detailActor=null, detailRequest=null, lastNearCheck=0, detailRetryAfter=0;
-  const visualKeys=['group','body','bones','rigPairs','bodyMesh','label','mixer','actions','currentAction','hit','modelDetail','microMeshes'];
+  const visualKeys=['group','avatarRig','body','bones','rigPairs','bodyMesh','label','mixer','actions','currentAction','hit','modelDetail','microMeshes','seated'];
   const snapshotVisual=person=>Object.fromEntries(visualKeys.map(key=>[key,person[key]]));
   function detachVisual(v,dispose=false){
     if(!v?.group)return;
@@ -1050,6 +1091,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     $('#hq-chat').hidden = !person.backendRole;
     $('#hq-check').hidden = !person.backendRole;
     if (person.group) {
+      standActor(person);
       controls.minDistance=2.3;
       focusPerson(person);
       requestDetail(person,quality==='high'?'full':'lod');
@@ -1260,6 +1302,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       if (person.poseDelta >= interval) {
         if (!person.isWalking) setWorkPose(person);
         person.mixer?.update(Math.min(person.poseDelta, 1));
+        applySeatPose(person);
         applyWorkGesture(person);
         syncClothingRig(person);
         person.poseDelta = 0;
@@ -1364,6 +1407,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       root.dataset.hqStaticCollisions=String(actors.filter(p=>staticCollision(p.group.position.x,p.group.position.z)).length);
       root.dataset.hqRoutineCycles=String(routineIndex);
       root.dataset.hqActiveVisits=String(actors.filter(p=>p.visit).length);
+      root.dataset.hqSeated=String(actors.filter(p=>p.seated).length);
+      root.dataset.hqSelectedStanding=String(Boolean(selected&&!selected.seated));
       lastSample=now;sampleFrames=0;
     }
     const second=Math.floor(elapsed);

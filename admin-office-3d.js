@@ -79,7 +79,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     environmentTexture=pmrem.fromScene(room,0.04).texture;
     room.dispose();pmrem.dispose();
   }
-  scene.add(new THREE.HemisphereLight('#e9f4f4', '#59615e', 2.15));
+  const hemisphere=new THREE.HemisphereLight('#e9f4f4','#59615e',2.15);scene.add(hemisphere);
   const sun = new THREE.DirectionalLight('#fff0d6', 3.0);
   sun.position.set(-14, 25, 13);
   sun.castShadow = true;
@@ -408,17 +408,23 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   }
   function applyQuality(next) {
     quality = next;
-    if(next!=='high'&&fullDetailActor)restoreLod(fullDetailActor);
+    if(next!=='high'&&detailActor?.modelDetail==='full')clearDetailRequest();
     const profile = profiles[next];
     resolutionFactor=1;
     renderer.setPixelRatio(portraitScale?Math.min(devicePixelRatio||1,isMobile?1:1.15):Math.min(devicePixelRatio||1,profile.ratio));
     if(next!=='low')ensureEnvironment();
     scene.environment=next==='low'?null:environmentTexture;
+    scene.environmentIntensity=next==='high'?0.48:0.62;
+    hemisphere.intensity=next==='low'?2.15:1.15;
+    sun.intensity=next==='low'?3:2.1;
+    interior.intensity=next==='low'?0:48;
+    renderer.toneMappingExposure=next==='low'?1.08:0.92;
     if(next==='low')scene.remove(interior);else if(!interior.parent)scene.add(interior);
     scene.traverse(setMeshQuality);
     renderer.shadowMap.enabled = profile.shadows;
     sun.castShadow = profile.shadows;
     roomLights.forEach((light, i) => {
+      light.intensity=22;
       if (i < profile.lights) { if (!light.parent) scene.add(light); }
       else if (light.parent) scene.remove(light);
     });
@@ -438,7 +444,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     select.addEventListener('change', () => {
       qualityMode = select.value;
       applyQuality(qualityMode === 'auto' ? (lowHardware || !loaded ? 'low' : 'medium') : qualityMode);
-      if(quality==='high'&&selected)upgradeSelected(selected);
+      if(selected)requestDetail(selected,quality==='high'?'full':'lod');
     });
     header.append(select);
   }
@@ -485,8 +491,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   }
 
   const assetBase = '/assets/office';
-  function assetPath(name, detail = 'lod') { return `${assetBase}/${detail==='full'?'':'lod/'}${name}.glb`; }
-  function loadAsset(name, detail='lod') {
+  function assetPath(name, detail='crowd') { return `${assetBase}/${detail==='full'?'':detail==='lod'?'lod/':'crowd/'}${name}.glb`; }
+  function loadAsset(name, detail='crowd') {
     const key=detail+':'+name;
     if (assets[key]) return assets[key];
     const loader = new GLTFLoader();
@@ -650,7 +656,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     if(working)playClip(person,'idle_breathe',0.3);
     else if(talking||['meeting','welcoming','reporting','serving refreshments','lunch service','checking files','speaking with reception','resting'].includes(person.routine))playClip(person,'idle_look',0.3);
   }
-  function fitAvatar(person, source, detail='lod') {
+  function fitAvatar(person, source, detail='crowd') {
     const group = new THREE.Group(); group.name = `office-person:${person.id}`;
     const body = SkeletonUtils.clone(source.scene);
     body.scale.setScalar(1);
@@ -690,9 +696,12 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
         wearRoot.traverse(node => {
           if (node.isMesh) { node.castShadow = true; node.receiveShadow = true; }
         });
+        morphGender(wearRoot,person.gender,person.seed);
         const pairs = bindWearToBody(wearRoot, bodyBones, person.gender, person.seed);
         person.rigPairs.push(...pairs);
         wearRoot.traverse(bakeFixedShape);
+        // Remove only fully covered under-layer triangles using authored zone bits.
+        if(outfitNames.includes('clothing_jacket')&&['clothing_shirt','clothing_jeans'].includes(assetsToWear[i]))wearRoot.traverse(mesh=>{if(mesh.isSkinnedMesh)hideCoveredSkin(mesh,garmentZones.clothing_jacket);});
         group.add(wearRoot);
         // Keep clothing palettes formal but varied across staff.
         if (i < outfitNames.length) wearRoot.traverse(node => {
@@ -881,7 +890,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     focusAt(x,0.65,z,11,0.75);
     controls.minDistance = 5.5; controls.maxDistance = 48;
   }
-  let detailBusy=false, fullDetailActor=null;
+  let detailBusy=false, detailActor=null, detailRequest=null, lastNearCheck=0, detailRetryAfter=0;
   const visualKeys=['group','body','bones','rigPairs','bodyMesh','label','mixer','actions','currentAction','hit','modelDetail','microMeshes'];
   const snapshotVisual=person=>Object.fromEntries(visualKeys.map(key=>[key,person[key]]));
   function detachVisual(v,dispose=false){
@@ -898,8 +907,6 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       }
     });
     for(const sk of skeletons)sk.dispose();
-    // Source geometry and image textures are shared by cached GLTFs. Only
-    // per-avatar materials and interaction resources are disposed.
     for(const m of materials)m.dispose();
     v.hit?.geometry.dispose();v.hit?.material.dispose();
   }
@@ -912,31 +919,45 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     person.currentAction=null;playClip(person,person.isWalking?'walk':'idle_look',0.1);
   }
   function restoreLod(person){
-    if(!person?.lodVisual)return;
-    const full=snapshotVisual(person),pos=full.group.position.clone(),rot=full.group.rotation.clone(),lod=person.lodVisual;
-    person.lodVisual=null;detachVisual(full,true);attachVisual(person,lod,pos,rot);
-    if(fullDetailActor===person)fullDetailActor=null;
-    delete root.dataset.hqDetailedPerson;
+    if(!person?.crowdVisual)return;
+    const detailed=snapshotVisual(person),pos=detailed.group.position.clone(),rot=detailed.group.rotation.clone(),crowd=person.crowdVisual;
+    person.crowdVisual=null;detachVisual(detailed,true);attachVisual(person,crowd,pos,rot);
+    if(detailActor===person)detailActor=null;
+    delete root.dataset.hqDetailedPerson;delete root.dataset.hqNearDetailPerson;
   }
-  async function upgradeSelected(person) {
-    if(detailBusy||quality!=='high'||!loaded||person.modelDetail==='full'||!person.group)return;
-    detailBusy=true;
+  function clearDetailRequest(){
+    detailRequest=null;if(detailActor)restoreLod(detailActor);
+  }
+  function requestDetail(person,detail){
+    if(!person?.group||!loaded||person.modelDetail===detail||performance.now()<detailRetryAfter)return;
+    if(detailRequest?.person===person&&detailRequest?.detail===detail&&detailBusy)return;
+    detailRequest={person,detail};
+    if(!detailBusy)loadRequestedDetail();
+  }
+  async function loadRequestedDetail(){
+    if(detailBusy||!detailRequest)return;
+    const request=detailRequest,{person,detail}=request;detailBusy=true;
     try{
-      const source=await loadAsset('base_body_anim','full');
-      if(selected!==person||quality!=='high')return;
+      const source=await loadAsset('base_body_anim',detail);
+      if(detailRequest!==request||!sceneActive)return;
       const replacement={...person,isDetailReplacement:true};
-      await fitAvatar(replacement,source,'full');
-      if(selected!==person||quality!=='high'){
-        detachVisual(snapshotVisual(replacement),true);
-        return;
-      }
-      if(fullDetailActor&&fullDetailActor!==person)restoreLod(fullDetailActor);
+      await fitAvatar(replacement,source,detail);
+      if(detailRequest!==request||!sceneActive){detachVisual(snapshotVisual(replacement),true);return;}
+      if(detailActor&&detailActor!==person)restoreLod(detailActor);
       const old=snapshotVisual(person),pos=old.group.position.clone(),rot=old.group.rotation.clone();
-      person.lodVisual=old;detachVisual(old);
+      if(person.crowdVisual)detachVisual(old,true);
+      else{person.crowdVisual=old;detachVisual(old);}
       attachVisual(person,snapshotVisual(replacement),pos,rot);
-      fullDetailActor=person;root.dataset.hqDetailedPerson=person.id;
-    }catch(e){console.warn('High detail model unavailable; retained rigged LOD',e);}
-    finally{detailBusy=false;if(selected&&selected!==person&&quality==='high')upgradeSelected(selected);}
+      detailActor=person;
+      if(detail==='full'){root.dataset.hqDetailedPerson=person.id;delete root.dataset.hqNearDetailPerson;}
+      else{root.dataset.hqNearDetailPerson=person.id;delete root.dataset.hqDetailedPerson;}
+    }catch(e){
+      console.warn('Detail model unavailable; retained existing skinned figure',e);
+      detailRetryAfter=performance.now()+5000;
+    }finally{
+      detailBusy=false;
+      if(detailRequest&&detailRequest!==request)loadRequestedDetail();
+    }
   }
   function focusAt(x,y,z,distance,duration) {
     const end=new THREE.Vector3(x,y,z),direction=camera.position.clone().sub(controls.target).normalize();
@@ -974,7 +995,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   }
   controls.addEventListener('start',()=>{focusTween=null;exitPortrait();});
   function choose(person, speak = true) {
-    if(fullDetailActor&&fullDetailActor!==person)restoreLod(fullDetailActor);
+    if(detailActor&&detailActor!==person)clearDetailRequest();
     selected = person;
     $('#hq-name').textContent = person.name;
     $('#hq-greeting').textContent = 'Assalamu Alaikum, Sir.';
@@ -989,7 +1010,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     if (person.group) {
       controls.minDistance=2.3;
       focusPerson(person);
-      if(quality==='high')upgradeSelected(person);
+      requestDetail(person,quality==='high'?'full':'lod');
       playClip(person, 'idle_look', 0.15);
       person.isWalking = false; person.path = [];
       person.routine = 'greeting'; person.greetingUntil = elapsed + 7;
@@ -1007,7 +1028,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   }
   function selectDepartment(dept) {
     if(!dept)return;
-    exitPortrait();if(fullDetailActor)restoreLod(fullDetailActor);selected=null;for(const button of roster.children)button.setAttribute('aria-pressed','false');
+    exitPortrait();clearDetailRequest();selected=null;for(const button of roster.children)button.setAttribute('aria-pressed','false');
     focusDepartment(dept);
     const target = staff.find(person => person.department === dept.id);
     if (target) { $('#hq-name').textContent = dept.name; $('#hq-greeting').textContent = ''; $('#hq-detail').textContent = `${dept.name} · ${staff.filter(p => p.department === dept.id).length} people in this area`; panel.hidden = false; $('#hq-chat').hidden = true; $('#hq-check').hidden = true; }
@@ -1049,10 +1070,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     const nx = clamp(controls.target.x + delta.x, -16, 16), nz = clamp(controls.target.z + delta.z, -12, 18);
     if (!collidesAt(nx, nz, null)) { camera.position.add(new THREE.Vector3(nx - controls.target.x, 0, nz - controls.target.z)); controls.target.set(nx, controls.target.y, nz); }
   });
-  $('#hq-reset').addEventListener('click', () => { exitPortrait();if(fullDetailActor)restoreLod(fullDetailActor);controls.reset(); controls.target.set(0, 0.8, 1.5); camera.position.set(0, 26, 37); focusTween = null; });
+  $('#hq-reset').addEventListener('click', () => { exitPortrait();clearDetailRequest();selected=null;panel.hidden=true;for(const button of roster.children)button.setAttribute('aria-pressed','false');controls.reset(); controls.target.set(0, 0.8, 1.5); camera.position.set(0, 26, 37); focusTween = null; });
   $('#hq-plus').addEventListener('click', () => { camera.position.addScaledVector(camera.position.clone().sub(controls.target).normalize(), -2.5); controls.update(); });
   $('#hq-minus').addEventListener('click', () => { camera.position.addScaledVector(camera.position.clone().sub(controls.target).normalize(), 2.5); controls.update(); });
-  $('#hq-close').addEventListener('click', () => { exitPortrait();if(fullDetailActor)restoreLod(fullDetailActor);panel.hidden = true; selected = null; for (const button of roster.children) button.setAttribute('aria-pressed', 'false'); });
+  $('#hq-close').addEventListener('click', () => { exitPortrait();clearDetailRequest();panel.hidden = true; selected = null; for (const button of roster.children) button.setAttribute('aria-pressed', 'false'); });
   $('#hq-analytics').addEventListener('click', () => window.WalidAdminOps?.officeAnalytics());
   $('#hq-chat').addEventListener('click', () => { if (selected?.backendRole) window.WalidAdminOps?.officeChat(selected.backendRole); });
   $('#hq-check').addEventListener('click', () => { if (selected?.backendRole) window.WalidAdminOps?.officeCheck(selected.backendRole); });
@@ -1096,6 +1117,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       root.dataset.hqAvatarTriangles=String(Math.round(avatarStats.triangles));
       root.dataset.hqBaked=String(avatarStats.baked);
       if (qualityMode === 'auto' && !lowHardware) applyQuality('medium');
+      if(selected)requestDetail(selected,quality==='high'?'full':'lod');
       status.textContent = '3D staff ready · authenticated tasks shown separately';
       if (sceneActive && !document.hidden) { resize(); lastFrame = 0; scheduleFrame(); }
     }).catch(error => {
@@ -1109,7 +1131,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     return staffLoadPromise;
   }
   function clear() {
-    exitPortrait();if(fullDetailActor)restoreLod(fullDetailActor);analyticsData = null; knownTasks = false; selected = null; panel.hidden = true;
+    exitPortrait();clearDetailRequest();analyticsData = null; knownTasks = false; selected = null; panel.hidden = true;
     updateTasks([], false); sceneActive = false; for (const person of actors) { person.mixer?.stopAllAction(); person.isWalking = false; }
     controls.reset();
   }
@@ -1252,6 +1274,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       camera.getWorldDirection(viewDirection);
       const focalPixels=renderer.domElement.height/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)));
       hiddenMicroMeshes=0;visibleActors=0;
+      let nearCandidate=null,nearPixels=0;
       for(const person of actors){
         viewSphere.center.copy(person.group.position);viewSphere.center.y+=1;
         person.group.visible=viewFrustum.intersectsSphere(viewSphere);
@@ -1261,7 +1284,12 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
         const heightPixels=1.85*focalPixels/depth;
         const close=person===selected||quality==='high'||heightPixels>=80;
         for(const mesh of person.microMeshes||[]){mesh.visible=close;if(!close)hiddenMicroMeshes++;}
-        if(person.label)person.label.visible=!(portraitActor&&person===portraitActor)&&(quality!=='low'||person===selected||heightPixels>=26);
+        if(person.label)person.label.visible=!portraitActor&&(quality!=='low'||person===selected||heightPixels>=26);
+        if(heightPixels>=(person===detailActor?65:95)&&heightPixels>nearPixels){nearCandidate=person;nearPixels=heightPixels;}
+      }
+      if(!selected&&!focusTween&&!portraitActor&&now-lastNearCheck>900){
+        lastNearCheck=now;
+        if(nearCandidate)requestDetail(nearCandidate,'lod');else if(detailActor||detailRequest)clearDetailRequest();
       }
     }
     const renderStart=performance.now();
@@ -1306,9 +1334,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   root.dataset.hqLoaded = '0';
   status.textContent = 'Office scene ready · staff load when opened';
   async function loadStaffSequentially() {
-    const source = await loadAsset('base_body_anim','lod');
+    const source = await loadAsset('base_body_anim','crowd');
     root.dataset.hqSkeletonsBefore='0';root.dataset.hqSkeletonsAfter='0';
-    root.dataset.hqAssetDetail='lod';
+    root.dataset.hqAssetDetail='crowd';
     root.dataset.hqClips=source.animations.map(clip=>clip.name).join(',');
     // Leave the event loop free between avatars, and do not trigger a separate
     // expensive full-scene render for every attachment.

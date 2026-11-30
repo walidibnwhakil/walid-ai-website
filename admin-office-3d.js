@@ -567,6 +567,23 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     }
     mesh.geometry=cache.get(mask);
   }
+  // Three.js uploads one bone texture per Skeleton. Meshes can share it
+  // when they use the same live bones and the same inverse bind matrices.
+  // Never merge differing inverse binds: preserving skinning is mandatory.
+  function shareIdenticalSkeletons(root){
+    const buckets=new Map(), all=new Set(), unused=new Set();
+    root.traverse(mesh=>{
+      if(!mesh.isSkinnedMesh||!mesh.skeleton)return;
+      const sk=mesh.skeleton;all.add(sk);
+      const key=sk.bones.map(b=>b.uuid).join(',');
+      let candidates=buckets.get(key);if(!candidates){candidates=[];buckets.set(key,candidates);}
+      const same=candidates.find(candidate=>candidate.boneInverses.length===sk.boneInverses.length&&candidate.boneInverses.every((matrix,i)=>matrix.equals(sk.boneInverses[i])));
+      if(same&&same!==sk){mesh.skeleton=same;unused.add(sk);}else if(!same)candidates.push(sk);
+    });
+    const remaining=new Set();root.traverse(mesh=>{if(mesh.isSkinnedMesh&&mesh.skeleton)remaining.add(mesh.skeleton);});
+    for(const sk of unused)if(!remaining.has(sk))sk.dispose();
+    return {before:all.size,after:remaining.size};
+  }
   function bindWearToBody(wearRoot, bodyBones, gender, seed) {
     const bodyByName = new Map(bodyBones.map(bone => [bone.name, bone]));
     const pairs = [];
@@ -677,6 +694,11 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
         avatarStats.meshes++;
         avatarStats.triangles+=(mesh.geometry.index?.count||mesh.geometry.getAttribute('position')?.count||0)/3;
       });
+      const skeletonCounts=shareIdenticalSkeletons(group);
+      if(!person.isDetailReplacement){
+        root.dataset.hqSkeletonsBefore=String(Number(root.dataset.hqSkeletonsBefore||0)+skeletonCounts.before);
+        root.dataset.hqSkeletonsAfter=String(Number(root.dataset.hqSkeletonsAfter||0)+skeletonCounts.after);
+      }
       group.traverse(setMeshQuality);
       scene.add(group); 
       if(!person.isDetailReplacement){actors.push(person);actorById.set(person.id,person);}
@@ -1102,10 +1124,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       // are sampled less frequently. Close and selected staff retain full updates.
       person.poseDelta = (person.poseDelta || 0) + dt;
       const distance = camera.position.distanceTo(person.group.position);
-      const interval = person === selected || distance < 8 ? 0 : !person.group.visible ? 0.25 : quality === 'low' ? 0.125 : distance > 18 ? 0.083 : 0;
+      const interval = person === selected || distance < 8 ? 0 : !person.group.visible ? 0.35 : quality === 'low' ? (person.isWalking?0.1:0.25) : distance > 18 ? 0.083 : 0;
       if (person.poseDelta >= interval) {
         if (!person.isWalking) setWorkPose(person);
-        person.mixer?.update(Math.min(person.poseDelta, 0.25));
+        person.mixer?.update(Math.min(person.poseDelta, 0.4));
         syncClothingRig(person);
         person.poseDelta = 0;
       }
@@ -1196,6 +1218,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   status.textContent = 'Office scene ready · staff load when opened';
   async function loadStaffSequentially() {
     const source = await loadAsset('base_body_anim','lod');
+    root.dataset.hqSkeletonsBefore='0';root.dataset.hqSkeletonsAfter='0';
     root.dataset.hqAssetDetail='lod';
     root.dataset.hqClips=source.animations.map(clip=>clip.name).join(',');
     // Leave the event loop free between avatars, and do not trigger a separate

@@ -200,8 +200,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     { id: 'cafe-assistant', name: 'Office Assistant', role: 'Refreshments and lunch', gender: 'female', department: 'cafeteria', pos: [14, 7.3], outfit: 'dress', hair: 'hair_bob01', tone: 7, ambient: true, walker: true },
     { id: 'guard-1', name: 'Security Guard', role: 'Gate and patrol', gender: 'male', department: 'security-gate', pos: [-1.6, 16.4], outfit: 'uniform', hair: 'hair_short02', tone: 2, ambient: true, walker: true },
     { id: 'guard-2', name: 'Security Guard', role: 'Visitor screening', gender: 'male', department: 'security-gate', pos: [1.6, 16.4], outfit: 'uniform', hair: 'hair_short02', tone: 6, ambient: true, walker: true },
-    { id: 'client-1', name: 'Client', role: 'Visitor', gender: 'male', department: 'reception', pos: [-2.7, 9.5], outfit: 'shirt', hair: 'hair_short02', tone: 1, ambient: true, client: true },
-    { id: 'client-2', name: 'Client', role: 'Visitor', gender: 'female', department: 'reception', pos: [-0.8, 9.5], outfit: 'dress', hair: 'hair_long01', tone: 5, ambient: true, client: true },
+    { id: 'client-1', name: 'Client', role: 'Visitor', gender: 'male', department: 'reception', pos: [-4.4, 18.2], outfit: 'shirt', hair: 'hair_short02', tone: 1, ambient: true, client: true },
+    { id: 'client-2', name: 'Client', role: 'Visitor', gender: 'female', department: 'reception', pos: [4.4, 18.2], outfit: 'dress', hair: 'hair_long01', tone: 5, ambient: true, client: true },
     { id: 'developer-3', name: 'Development Officer', role: 'Web engineering', gender: 'male', department: 'development', pos: [6, 0.2], outfit: 'shirt', hair: 'hair_afro01', tone: 3, ambient: true },
     { id: 'help-assistant', name: 'Help Assistant', role: 'Client support', gender: 'male', department: 'admin-help', pos: [14, 0.2], outfit: 'shirt', hair: 'hair_short02', tone: 4, ambient: true },
   ];
@@ -610,6 +610,39 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   // The rig's local axes are not world axes. Keep the authored skeletal
   // animation intact rather than replacing absolute Euler rotations, which
   // twisted the arms and clothing in the previous preview.
+  // Direct arm gestures are applied in the rig's actual parent frame,
+  // not by writing arbitrary local Euler values. The authored clip supplies
+  // the underlying pose and every gesture starts from that sampled pose.
+  const gestureA=new THREE.Vector3(),gestureB=new THREE.Vector3(),gestureDir=new THREE.Vector3();
+  const gestureDelta=new THREE.Quaternion(),gestureWorld=new THREE.Quaternion(),gestureParent=new THREE.Quaternion(),gestureActor=new THREE.Quaternion();
+  function aimRigBone(bone,child,direction,weight){
+    if(!bone?.parent||!child)return;
+    bone.getWorldPosition(gestureA);child.getWorldPosition(gestureB);
+    gestureB.sub(gestureA).normalize();if(gestureB.lengthSq()<0.5)return;
+    gestureDelta.setFromUnitVectors(gestureB,direction);
+    bone.getWorldQuaternion(gestureWorld);
+    bone.parent.getWorldQuaternion(gestureParent);
+    gestureWorld.premultiply(gestureDelta).premultiply(gestureParent.invert());
+    bone.quaternion.slerp(gestureWorld,weight);bone.updateWorldMatrix(false,true);
+  }
+  function applyWorkGesture(person){
+    if(person.isWalking||person.greetingUntil||!person.group.visible||person.group.position.distanceTo(camera.position)>13)return;
+    const working=person.routine==='working'||person.routine==='typing';
+    const speaking=['talking','reporting','meeting','welcoming','speaking with reception'].includes(person.routine);
+    const serving=['serving refreshments','lunch service','preparing refreshments'].includes(person.routine);
+    if(!working&&!speaking&&!serving)return;
+    person.group.updateWorldMatrix(true,true);person.group.getWorldQuaternion(gestureActor);
+    for(const side of ['l','r']){
+      if(speaking&&side==='l')continue;
+      const upper=person.bones['upperarm_'+side],lower=person.bones['lowerarm_'+side],hand=person.bones['hand_'+side];
+      const sign=side==='l'?1:-1;
+      const wave=Math.sin(elapsed*(speaking?2.2:5)+person.seed+sign)*0.045;
+      gestureDir.set(sign*0.12,-0.88,0.32+wave).normalize().applyQuaternion(gestureActor);
+      aimRigBone(upper,lower,gestureDir,serving?0.8:0.5);
+      gestureDir.set(sign*0.08,speaking?0.15+wave:-0.12+wave,1).normalize().applyQuaternion(gestureActor);
+      aimRigBone(lower,hand,gestureDir,serving?0.8:0.55);
+    }
+  }
   function setWorkPose(person) {
     if(person.greetingUntil||person.isWalking)return;
     const working=person.routine==='working'||person.routine==='typing';
@@ -1144,7 +1177,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     if(guard)scheduleVisit(guard,[{to:[routineIndex%2?-5.2:5.2,15.6],activity:'patrolling',wait:5},{to:[routineIndex%2?-1.6:1.6,16.4],activity:'talking',partner:routineIndex%2?'guard-2':'guard-1',wait:6},homeStop(guard)]);
     if(routineIndex%3===0){
       const id=routineIndex%2?'client-1':'client-2',client=atRole(id);
-      if(client)scheduleVisit(client,[{to:[0,16.2],activity:'visitor screening',partner:'guard-1',wait:5},{to:[0,14.8],activity:'entering',wait:1},{to:[-4.4,7.8],activity:'speaking with reception',partner:'receptionist',wait:7},{to:[-11,9.8],activity:'meeting',partner:'meeting-host',wait:10},{to:[0,16.5],activity:'leaving',wait:5},homeStop(client)]);
+      if(client)scheduleVisit(client,[{to:[0,16.2],activity:'visitor screening',partner:'guard-1',wait:5},{to:[0,13.2],activity:'entering',wait:1},{to:[-4.4,7.8],activity:'speaking with reception',partner:'receptionist',wait:7},{to:[-1.5,9.4],activity:'waiting',wait:8},{to:[-11,9.8],activity:'meeting',partner:'meeting-host',wait:10},{to:[0,13.2],activity:'leaving',wait:1},{to:[0,16.5],activity:'leaving',wait:5},homeStop(client)]);
     }
     routineIndex++;
   }
@@ -1163,6 +1196,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       if (person.poseDelta >= interval) {
         if (!person.isWalking) setWorkPose(person);
         person.mixer?.update(Math.min(person.poseDelta, 1));
+        applyWorkGesture(person);
         syncClothingRig(person);
         person.poseDelta = 0;
       }
@@ -1181,7 +1215,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     if (elapsed > 11 + routineIndex * 16) routineStep();
     if (!reduceMotion) {
       for (const client of actors.filter(p => p.client)) {
-        if (Math.floor(elapsed / 22) % 3 === 1 && !client.isWalking) { client.routine = 'waiting'; playClip(client, 'idle_look', 0.6); }
+        if (Math.floor(elapsed / 22) % 3 === 1 && !client.isWalking&&!client.visit&&!client.greetingUntil) { client.routine = 'waiting'; playClip(client, 'idle_look', 0.6); }
       }
     }
   }

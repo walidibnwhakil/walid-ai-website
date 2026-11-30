@@ -140,6 +140,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   let resizeObserver;
   const assets = {};
   const bakedGeometryCache = new WeakMap();
+  const coveredGeometryCache=new WeakMap();
   let avatarStats = { meshes: 0, triangles: 0, baked: 0 };
 
   const departments = [
@@ -510,6 +511,29 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     mesh.geometry=geometry;mesh.morphTargetInfluences=undefined;mesh.morphTargetDictionary=undefined;
     avatarStats.baked++;
   }
+  // The CC0 body has garment coverage bits. Remove only completely covered
+  // triangles, keeping the face, hands and exposed skin intact.
+  const garmentZones={clothing_dress:2048,clothing_shirt:512,clothing_jacket:4096,clothing_jeans:2,clothing_skirt:4,clothing_shoes:1};
+  function hideCoveredSkin(mesh,mask) {
+    const source=mesh.geometry, zones=source.getAttribute('_cczone'), index=source.index;
+    if(!zones||!index||!mask)return;
+    let cache=coveredGeometryCache.get(source);
+    if(!cache){cache=new Map();coveredGeometryCache.set(source,cache);}
+    if(!cache.has(mask)){
+      const keep=[];
+      for(let i=0;i<index.count;i+=3){
+        const a=index.getX(i),b=index.getX(i+1),c=index.getX(i+2);
+        if((Math.round(zones.getX(a))&mask)&&(Math.round(zones.getX(b))&mask)&&(Math.round(zones.getX(c))&mask))continue;
+        keep.push(a,b,c);
+      }
+      const geometry=new THREE.BufferGeometry();
+      for(const [name,attribute] of Object.entries(source.attributes))geometry.setAttribute(name,attribute);
+      geometry.morphAttributes=source.morphAttributes;geometry.morphTargetsRelative=source.morphTargetsRelative;
+      geometry.setIndex(keep);geometry.boundingBox=source.boundingBox;geometry.boundingSphere=source.boundingSphere;
+      cache.set(mask,geometry);
+    }
+    mesh.geometry=cache.get(mask);
+  }
   function bindWearToBody(wearRoot, bodyBones, gender, seed) {
     const bodyByName = new Map(bodyBones.map(bone => [bone.name, bone]));
     const pairs = [];
@@ -576,6 +600,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       person.outfit === 'uniform' ? ['clothing_shirt', 'clothing_jeans', 'clothing_shoes'] :
       person.outfit === 'shirt' ? ['clothing_shirt', 'clothing_jeans', 'clothing_shoes'] :
       ['clothing_shirt', 'clothing_jacket', 'clothing_jeans', 'clothing_shoes'];
+    const mask=outfitNames.reduce((m,name)=>m|(garmentZones[name]||0),0);
+    for(const mesh of bodyMeshes)hideCoveredSkin(mesh,mask);
     const assetsToWear = [...outfitNames, person.hair];
     return Promise.all(assetsToWear.map(name => loadAsset(name,detail))).then(loadedAssets => {
       loadedAssets.forEach((wearGLTF, i) => {

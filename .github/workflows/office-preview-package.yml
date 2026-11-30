@@ -32,18 +32,19 @@ jobs:
             try{
               const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,offline:true});
               const page=await context.newPage(),errors=[],external=[];
+              await page.addInitScript(()=>{window.__officeSpoken=[];if(!window.SpeechSynthesisUtterance)window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(utterance){window.__officeSpoken.push(utterance.text)}}});});
               page.on('pageerror',e=>errors.push(e.message));
               page.on('request',r=>{if(/^https?:/.test(r.url()))external.push(r.url())});
               await page.goto(pathToFileURL(path.resolve('office-preview-output/Walid-AI-3D-Office-Preview.html')).href,{waitUntil:'domcontentloaded'});
               await page.waitForFunction(()=>window.WalidOffice3D,null,{timeout:30000});
               await page.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqLoaded==='21',null,{timeout:150000});
               await page.locator('#hq-roster [data-role="manager"]').tap({timeout:30000});
-              assert.match(await page.locator('#hq-greeting').textContent(),/Assalamu Alaikum, Sir/);
+              assert.equal(await page.evaluate(()=>window.__officeSpoken.at(-1)),'Assalamu Alaikum, Sir.');
               await page.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqNearDetailPerson==='manager',null,{timeout:90000});
               const data=await page.evaluate(()=>{let result;document.querySelector('#hq-canvas').dispatchEvent(new CustomEvent('walid-office-capture',{detail:{receive:png=>{result=png;}}}));return result;});
               assert(data?.startsWith('data:image/png;base64,'));
               fs.writeFileSync('office-preview-output/verified-offline-mobile.png',Buffer.from(data.split(',')[1],'base64'));
-              assert.equal(await page.locator('#hq-chat').isVisible(),false);
+              assert.equal(await page.locator('#hq-selection,#hq-chat,#hq-check').count(),0);
               assert.deepEqual(errors,[]);
               assert.deepEqual(external,[]);
               console.log('Offline file verified, no HTTP requests, 21 models, touch portrait and no live task controls.');

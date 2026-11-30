@@ -79,10 +79,14 @@ function ensureExtras(pool) {
   pool._extraCount = pool.count;
 }
 
-function regionBit(pool, index, members, regionQi) {
+function regionBit(pool, index, members) {
+  let yes = false;
+  let nos = 0;
+  let present = 0;
   for (const member of members) {
     const mqi = pool.qIndex.get(member);
     if (mqi == null) continue;
+    present += 1;
     // The same source-backed profile override used by factBit must apply
     // to continental regions. Otherwise an incorrect country bit in the
     // archived shard can contradict a verified birthplace or nationality.
@@ -91,12 +95,12 @@ function regionBit(pool, index, members, regionQi) {
       DOMAIN_PROFILE_FACTS[member]?.[pool.ids[index]];
     const bit = verified !== undefined ? verified :
       attrAt(pool.attrs, pool.attrBytes, index, mqi);
-    if (bit === 2) return 2;
+    if (bit === 2) yes = true;
+    else if (bit === 1) nos += 1;
   }
-  // The country question bank covers only a small subset of the world's
-  // countries. All listed countries being NO cannot prove the region is NO.
-  // Preserve a separately recorded regional fact, otherwise remain unknown.
-  return attrAt(pool.attrs, pool.attrBytes, index, regionQi);
+  if (yes) return 2;
+  if (present > 0 && nos === present) return 1;
+  return 0;
 }
 
 // The real casebook is the one that already contains Fakhrul. Small test
@@ -181,7 +185,7 @@ export function factBit(pool, index, qi) {
   if (DOMAIN_FACTS[id]) return DOMAIN_FACTS[id][pool.ids[index]] || 0;
   if (BROAD_FACTS[id]) return BROAD_FACTS[id][pool.ids[index]] || 0;
   const members = id && REGIONS[id];
-  if (members && members.length > 1) return regionBit(pool, index, members, qi);
+  if (members && members.length > 1) return regionBit(pool, index, members);
   applyPolitics(pool);
   const over = pool._polById?.get(pool.ids[index]);
   if (over && over[qi]) return over[qi];
@@ -830,16 +834,8 @@ function gainOn(state, qi, rows) {
     else if (bit === 1) no += w;
   }
   const known = yes + no;
-  if (known <= 0 || total <= 0) return 0;
-  const verifiedGain = known >= total * 0.07
-    ? binaryEntropy(yes / known) * (known / total) : 0;
-  // Regional records often have only positive citizenship evidence. Asking
-  // about that region is still useful even when the remaining records are
-  // unknown. This is a question-selection heuristic, never a negative fact.
-  if (REGIONS[pool.questions[qi]?.id] && yes > 0 && yes < total) {
-    return Math.max(verifiedGain, 0.35 * binaryEntropy(yes / total));
-  }
-  return verifiedGain;
+  if (known <= 0 || total <= 0 || known < total * 0.07) return 0;
+  return binaryEntropy(yes / known) * (known / total);
 }
 
 function yesMass(state, id, rows) {

@@ -489,6 +489,12 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       if(selected)requestDetail(selected,quality==='high'?'full':'lod');
     });
     header.append(select);
+    const departmentSelect=document.createElement('select');
+    departmentSelect.id='hq-department';departmentSelect.setAttribute('aria-label','Visit an office department');
+    const overview=document.createElement('option');overview.value='';overview.textContent='Visit department…';departmentSelect.append(overview);
+    for(const dept of departments){const item=document.createElement('option');item.value=dept.id;item.textContent=dept.name;departmentSelect.append(item);}
+    departmentSelect.addEventListener('change',()=>{const dept=departments.find(d=>d.id===departmentSelect.value);if(dept)selectDepartment(dept);else $('#hq-reset').click();});
+    header.append(departmentSelect);
   }
   function optimizeStaticScene() {
     scene.updateMatrixWorld(true);
@@ -970,7 +976,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   function focusDepartment(dept) {
     if (!dept) return;
     const [x, z] = dept.center;
-    focusAt(x,0.65,z,11,0.75);
+    focusAt(x,0.85,z,isMobile?9:8,0.75);
     controls.minDistance = 5.5; controls.maxDistance = 48;
   }
   let detailBusy=false, detailActor=null, detailRequest=null, lastNearCheck=0, detailRetryAfter=0;
@@ -1080,6 +1086,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   function choose(person, speak = true) {
     if(detailActor&&detailActor!==person)clearDetailRequest();
     selected = person;
+    if($('#hq-department'))$('#hq-department').value='';
     $('#hq-name').textContent = person.name;
     $('#hq-greeting').textContent = 'Assalamu Alaikum, Sir.';
     if(speak && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window){
@@ -1154,7 +1161,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     const nx = clamp(controls.target.x + delta.x, -16, 16), nz = clamp(controls.target.z + delta.z, -12, 18);
     if (!collidesAt(nx, nz, null)) { camera.position.add(new THREE.Vector3(nx - controls.target.x, 0, nz - controls.target.z)); controls.target.set(nx, controls.target.y, nz); }
   });
-  $('#hq-reset').addEventListener('click', () => { exitPortrait();clearDetailRequest();selected=null;panel.hidden=true;for(const button of roster.children)button.setAttribute('aria-pressed','false');controls.reset(); controls.target.set(0, 0.8, 1.5); camera.position.set(0, 26, 37); focusTween = null; });
+  $('#hq-reset').addEventListener('click', () => { exitPortrait();clearDetailRequest();selected=null;if($('#hq-department'))$('#hq-department').value='';panel.hidden=true;for(const button of roster.children)button.setAttribute('aria-pressed','false');controls.reset(); controls.target.set(0, 0.8, 1.5); camera.position.set(0, 26, 37); focusTween = null; });
   $('#hq-plus').addEventListener('click', () => { camera.position.addScaledVector(camera.position.clone().sub(controls.target).normalize(), -2.5); controls.update(); });
   $('#hq-minus').addEventListener('click', () => { camera.position.addScaledVector(camera.position.clone().sub(controls.target).normalize(), 2.5); controls.update(); });
   $('#hq-close').addEventListener('click', () => { exitPortrait();clearDetailRequest();panel.hidden = true; selected = null; for (const button of roster.children) button.setAttribute('aria-pressed', 'false'); });

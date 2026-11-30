@@ -725,28 +725,73 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     if(person.contactShadow)person.contactShadow.position.set(seatOffset.x,0.014,seatOffset.z);
     if(person.label)person.label.position.set(seatOffset.x,1.75,seatOffset.z);
   }
+  // Shared real 3D service and work props; no additional human placeholders.
+  const propTemplates=new Map();
+  const propWorld=new THREE.Vector3(),propOrientation=new THREE.Quaternion();
+  function propTemplate(kind){
+    if(propTemplates.has(kind))return propTemplates.get(kind);
+    const g=new THREE.Group();
+    const part=(geom,material,x,y,z)=>{const m=new THREE.Mesh(geom,material);m.position.set(x,y,z);m.userData.sharedOfficeProp=true;g.add(m);return m;};
+    if(kind==='tray'){
+      part(new THREE.BoxGeometry(0.40,0.032,0.28),materials.wood,0,0,0);
+      for(const x of [-0.12,0.12]){
+        part(new THREE.CylinderGeometry(0.041,0.037,0.075,12),materials.ceramic,x,0.053,0);
+        part(new THREE.CylinderGeometry(0.036,0.036,0.005,12),materials.soil,x,0.092,0);
+      }
+    }else if(kind==='file'){
+      part(new THREE.BoxGeometry(0.22,0.022,0.29),materials.rugBlue,0,0,0);
+      part(new THREE.BoxGeometry(0.19,0.016,0.26),materials.white,0,0.018,0);
+    }else{
+      part(new THREE.BoxGeometry(0.075,0.013,0.145),materials.black,0,0,0);
+      part(new THREE.BoxGeometry(0.066,0.002,0.127),materials.monitor,0,0.008,0);
+    }
+    propTemplates.set(kind,g);return g;
+  }
+  function syncOfficeProp(person){
+    const activity=person.isWalking?(person.visit?.activity||person.nextRoutine):person.routine;
+    const kind=person.greetingUntil?'':/refreshments|lunch service/.test(activity||'')?'tray':/reporting|checking files|department visit/.test(activity||'')?'file':activity==='phone call'?'phone':'';
+    if(person.officePropKind!==kind||!person.officeProp?.parent){
+      if(person.officeProp)person.officeProp.removeFromParent();
+      person.officeProp=null;person.officePropKind=kind;
+      if(kind){
+        person.officeProp=propTemplate(kind).clone();person.group.add(person.officeProp);
+      }
+    }
+    if(!person.officeProp)return;
+    const hand=person.bones.hand_r;if(!hand){person.officeProp.visible=false;return;}
+    const close=person===selected||person.group.position.distanceTo(camera.position)<18;
+    person.officeProp.visible=close;
+    if(!close)return;
+    hand.getWorldPosition(propWorld);
+    person.group.worldToLocal(propWorld);
+    person.officeProp.position.copy(propWorld);person.officeProp.position.y+=0.025;
+    person.group.getWorldQuaternion(propOrientation);
+    person.officeProp.quaternion.copy(propOrientation.invert());
+  }
   function applyWorkGesture(person){
     if(person.isWalking||person.greetingUntil||!person.group.visible||person.group.position.distanceTo(camera.position)>13)return;
     const working=person.routine==='working'||person.routine==='typing';
     const speaking=['talking','reporting','meeting','welcoming','speaking with reception'].includes(person.routine);
     const serving=['serving refreshments','lunch service','preparing refreshments'].includes(person.routine);
-    if(!working&&!speaking&&!serving)return;
+    const phone=person.routine==='phone call';
+    const file=['checking files','department visit'].includes(person.routine);
+    if(!working&&!speaking&&!serving&&!phone&&!file)return;
     person.group.updateWorldMatrix(true,true);person.group.getWorldQuaternion(gestureActor);
     for(const side of ['l','r']){
-      if(speaking&&side==='l')continue;
+      if((speaking||phone||file)&&side==='l')continue;
       const upper=person.bones['upperarm_'+side],lower=person.bones['lowerarm_'+side],hand=person.bones['hand_'+side];
       const sign=side==='l'?1:-1;
       const wave=Math.sin(elapsed*(speaking?2.2:5)+person.seed+sign)*0.045;
       gestureDir.set(sign*0.12,-0.88,0.32+wave).normalize().applyQuaternion(gestureActor);
       aimRigBone(upper,lower,gestureDir,serving?0.8:0.5);
-      gestureDir.set(sign*0.08,speaking?0.15+wave:-0.12+wave,1).normalize().applyQuaternion(gestureActor);
+      gestureDir.set(sign*0.08,phone?0.8:speaking?0.15+wave:-0.12+wave,phone?0.25:1).normalize().applyQuaternion(gestureActor);
       aimRigBone(lower,hand,gestureDir,serving?0.8:0.55);
     }
   }
   function setWorkPose(person) {
     if(person.greetingUntil||person.isWalking)return;
     const working=person.routine==='working'||person.routine==='typing';
-    const talking=person.routine==='talking'||person.routine==='reporting';
+    const talking=person.routine==='talking'||person.routine==='reporting'||person.routine==='phone call';
     if(working)playClip(person,'idle_breathe',0.3);
     else if(talking||['meeting','welcoming','reporting','serving refreshments','lunch service','checking files','speaking with reception','resting'].includes(person.routine))playClip(person,'idle_look',0.3);
   }
@@ -990,7 +1035,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     controls.minDistance = 5.5; controls.maxDistance = 48;
   }
   let detailBusy=false, detailActor=null, detailRequest=null, lastNearCheck=0, detailRetryAfter=0;
-  const visualKeys=['group','avatarRig','body','bones','rigPairs','bodyMesh','label','mixer','actions','currentAction','hit','modelDetail','microMeshes','seated','contactShadow'];
+  const visualKeys=['group','avatarRig','body','bones','rigPairs','bodyMesh','label','mixer','actions','currentAction','hit','modelDetail','microMeshes','seated','contactShadow','officeProp','officePropKind'];
   const snapshotVisual=person=>Object.fromEntries(visualKeys.map(key=>[key,person[key]]));
   function detachVisual(v,dispose=false){
     if(!v?.group)return;
@@ -1001,7 +1046,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     v.group.traverse(object=>{
       if(object.isSkinnedMesh&&object.skeleton)skeletons.add(object.skeleton);
       if(object.isSprite){object.material.map?.dispose();object.material.dispose();}
-      if(object.isMesh&&object!==v.hit&&object.material!==contactShadowMaterial){
+      if(object.isMesh&&object!==v.hit&&object.material!==contactShadowMaterial&&!object.userData.sharedOfficeProp){
         for(const material of [object.material,object.userData.officeOriginalMaterial].flat())if(material)materials.add(material);
       }
     });
@@ -1293,7 +1338,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       [manager,[{to:[-11,9.8],activity:'meeting',partner:'meeting-host',wait:10},{to:[12,1.8],activity:'supervising',partner:'mail',wait:6}]],
       [assistant,[{to:[13,10.5],activity:'lunch service',wait:8},{to:[12,1.8],activity:'serving refreshments',partner:'mail',wait:6}]],
       [atRole('developer-2'),[{to:[12,10.5],activity:'resting',partner:'cafe-assistant',wait:9}]],
-      [atRole('help-assistant'),[{to:[-4,8.2],activity:'welcoming',partner:'receptionist',wait:6}]]
+      [atRole('help-assistant'),[{to:[-4,8.2],activity:'welcoming',partner:'receptionist',wait:6}]],
+      [atRole('mail'),[{to:[12.1,0.9],activity:'phone call',wait:9}]],
+      [secretary,[{to:[-11.3,-9.8],activity:'reporting',partner:'manager',wait:7}]]
     ];
     const [person,stops]=cycles[routineIndex%cycles.length];if(person)scheduleVisit(person,[...stops,homeStop(person)]);
     const guard=atRole(routineIndex%2?'guard-1':'guard-2');
@@ -1322,6 +1369,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
         applySeatPose(person);
         applyWorkGesture(person);
         syncClothingRig(person);
+        syncOfficeProp(person);
         person.poseDelta = 0;
       }
       if (person.greetingUntil && elapsed > person.greetingUntil && !person.isWalking) { person.greetingUntil = 0; if(person.visit&&!person.visit.departAt){const destination=person.visit.to;person.nextRoutine=person.visit.activity;if(!personWalk(person,destination,person.visit.travel||'walking'))person.visit=null;}else{person.routine=person.visit?.activity||(person.client?'waiting':'working');playClip(person,'idle_breathe');} }
@@ -1426,6 +1474,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       root.dataset.hqRoutineCycles=String(routineIndex);
       root.dataset.hqActiveVisits=String(actors.filter(p=>p.visit).length);
       root.dataset.hqSeated=String(actors.filter(p=>p.seated).length);
+      root.dataset.hqHeldProps=String(actors.filter(p=>p.officeProp?.visible).length);
       root.dataset.hqSelectedStanding=String(Boolean(selected&&!selected.seated));
       lastSample=now;sampleFrames=0;
     }

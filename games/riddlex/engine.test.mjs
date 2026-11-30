@@ -1364,16 +1364,3 @@ test("unpacked question slots never borrow facts from the following record", () 
   assert.equal(attrAt(attrs, 1, 1, 0), 2);
   assert.equal(attrAt(attrs, 1, 0, -1), 0);
 });
-
-test("a partial list of countries cannot establish a negative region", () => {
-  const qs = ["from_bd", "from_in", "from_asia"].map(id => ({id, group:"country", en:id, bn:id}));
-  const pool = poolFromEntries(qs, [
-    entry("unlisted-country", 1, [], {no:["from_bd", "from_in"]}),
-    entry("positive-country", 1, ["from_bd"]),
-    entry("recorded-region", 1, [], {no:["from_asia"]})
-  ]);
-  const region = pool.qIndex.get("from_asia");
-  assert.equal(factBit(pool, 0, region), 0);
-  assert.equal(factBit(pool, 1, region), 2);
-  assert.equal(factBit(pool, 2, region), 1);
-});

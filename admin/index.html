@@ -182,7 +182,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px;text
 .agent-card-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.agent-card-copy strong{font-size:.85rem}.agent-card-copy small{font-size:.76rem;color:#b3c8d5;overflow-wrap:anywhere}
 .agent-card-state[data-state="running"]{color:#93c5fd}.agent-card-state[data-state="completed"],.agent-card-state[data-state="ok"]{color:#86efac}.agent-card-state[data-state="failed"],.agent-card-state[data-state="needs_attention"],.agent-card-state[data-state="blocked"]{color:#f5cb85}
 </style>
-<link rel="stylesheet" href="/admin-office-3d.css?v=20261130-clear-view-v2">
+<link rel="stylesheet" href="/admin-office-3d.css?v=20261130-desk-interaction-v3">
 <script type="importmap">{"imports":{"three":"/assets/office/vendor/three/build/three.module.js","three/addons/":"/assets/office/vendor/three/examples/jsm/"}}</script>
 </head>
 <body class="admin-locked">
@@ -256,6 +256,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px;text
       <div class="hq-scene">
         <canvas id="hq-canvas" tabindex="0" aria-label="3D office. Drag to look around, use arrow keys to move, select a staff member to greet."></canvas>
         <div id="hq-clock" class="hq-clock">Dhaka time</div>
+        <div id="hq-staff-tag" class="hq-staff-tag" role="status" hidden></div>
         <div class="hq-controls" aria-label="Office navigation">
           <button id="hq-reset" type="button">Overview</button><button id="hq-plus" type="button" aria-label="Zoom in">+</button><button id="hq-minus" type="button" aria-label="Zoom out">−</button>
           <button data-hq-move="a" type="button" aria-label="Move left">←</button><button data-hq-move="w" type="button" aria-label="Move forward">↑</button><button data-hq-move="s" type="button" aria-label="Move back">↓</button><button data-hq-move="d" type="button" aria-label="Move right">→</button>
@@ -365,7 +366,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px;text
 <script src="/admin-analytics-catalog.js?v=20261122-sections"></script>
 <script src="/admin-section-metrics.js?v=20261122-context-columns"></script>
 <script src="/admin-usage.js?v=20261129-fast-auth"></script>
-<script type="module" src="/admin-office-3d.js?v=20261130-clear-view-v2"></script>
+<script type="module" src="/admin-office-3d.js?v=20261130-desk-interaction-v3"></script>
 <script src="/admin-ops.js?v=20261130-office-integrated"></script>
 <script src="/admin-approvals.js?v=20261125-custom-question"></script>
 <footer class="legal-footer"><nav aria-label="Site information"><a href="/about-us/">About Us</a><span aria-hidden="true">·</span><a href="/contact-us/">Contact Us</a><span aria-hidden="true">·</span><a href="/privacy-policy/">Privacy Policy</a><span aria-hidden="true">·</span><a href="/terms-of-service/">Terms of Service</a></nav><p>© 2026 Walid AI. All rights reserved.</p></footer>

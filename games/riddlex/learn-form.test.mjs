@@ -15,6 +15,8 @@ test("the learn form keeps its name field when the language changes", () => {
 });
 
 test("a failed or empty teach shows a message and does not hide the form", () => {
+  assert.match(html, /<form id="learn" hidden novalidate>/);
+  assert.match(app, /learnForm\.hidden = false;\s*\$\("learn-save"\)\.disabled = false;/);
   assert.match(app, /needName/);
   assert.match(app, /showLearnMessage\("failedSave"\)/);
   const failure = app.slice(app.indexOf('showLearnMessage("failedSave")'));

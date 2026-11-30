@@ -62,6 +62,7 @@ jobs:
             const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
             try {
               const page=await browser.newPage({viewport:{width:960,height:680}});
+              await page.addInitScript(()=>{window.__officeSpoken=[];if(!window.SpeechSynthesisUtterance)window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(utterance){window.__officeSpoken.push(utterance.text)}}});});
               const errors=[],assetFailures=[];
               const capture=async name=>{const image=await page.evaluate(()=>{let result;document.querySelector('#hq-canvas').dispatchEvent(new CustomEvent('walid-office-capture',{detail:{receive:data=>{result=data;}}}));return result;});assert(image?.startsWith('data:image/png;base64,'),'real rendered frame');fs.writeFileSync('office-test-output/'+name+'.png',Buffer.from(image.split(',')[1],'base64'));};
               const readMetrics=()=>page.locator('#office-workspace').evaluate(e=>({status:e.querySelector('#hq-state').textContent,...e.dataset}));
@@ -92,7 +93,8 @@ jobs:
               await page.waitForTimeout(2200);
               await capture('manager-cabin-working');
               await page.locator('#hq-roster [data-role="manager"]').click({timeout:20000});
-              assert.match(await page.locator('#hq-greeting').textContent(),/Assalamu Alaikum, Sir/);
+              assert.equal(await page.evaluate(()=>window.__officeSpoken.at(-1)),'Assalamu Alaikum, Sir.');
+              assert.equal(await page.locator('#hq-selection,#hq-chat,#hq-check').count(),0);
               await page.waitForTimeout(4500);
               await page.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqNearDetailPerson==='manager'&&document.querySelector('#office-workspace').dataset.hqSelectedStanding==='true',null,{timeout:90000});
               await capture('manager-closeup');
@@ -105,6 +107,8 @@ jobs:
               console.log(JSON.stringify({softwareWebGL:true,loadMs,metrics,errors,assetFailures}));
               assert.equal(metrics.hqLoaded,'21');
               assert.equal(metrics.hqDepartments,'11');
+              assert.equal(metrics.hqStaffBoards,'0');
+              assert(Number(metrics.hqPixelRatio)>=1,'native resolution floor');
               assert(Number(metrics.hqSeated)>0,'actual rigged people working seated');
               assert(Number(metrics.hqVisitArrivals)>0,'actual staff reached an activity destination');
               assert(Number(metrics.hqActiveProps)>0,'physical service or report prop attached to a live actor');
@@ -121,9 +125,9 @@ jobs:
               // Isolated fixtures check role wiring, not production authentication.
               await page.evaluate(()=>window.WalidOffice3D.setTasks([{role:'monitor',status:'running'}],true));
               await page.locator('#hq-roster [data-role="monitor"]').click();
-              assert.match(await page.locator('#hq-detail').textContent(),/authenticated task active/i);
+              assert.match(await page.locator('#office-workspace').getAttribute('data-hq-selected-task-state'),/authenticated task active/i);
               await page.evaluate(()=>window.WalidOffice3D.setTasks([{role:'monitor',status:'running'}],false));
-              assert.match(await page.locator('#hq-detail').textContent(),/not verified/i);
+              assert.match(await page.locator('#office-workspace').getAttribute('data-hq-selected-task-state'),/not verified/i);
               // Verify true high-quality selected model can be swapped and released.
               await page.evaluate(()=>{const q=document.querySelector('#hq-quality');q.value='high';q.dispatchEvent(new Event('change'));});
               await page.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqDetailedPerson==='monitor',null,{timeout:90000});
@@ -140,8 +144,9 @@ jobs:
               assert.deepEqual(errors,[]);
               await page.evaluate(()=>window.WalidOffice3D.active(false));
               await page.close();
-              const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+              const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
               const mobile=await context.newPage();
+              await mobile.addInitScript(()=>{window.__officeSpoken=[];if(!window.SpeechSynthesisUtterance)window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(utterance){window.__officeSpoken.push(utterance.text)}}});});
               const mobileErrors=[];mobile.on('pageerror',e=>mobileErrors.push(e.message));
               const mobileFixture='<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}canvas{width:100%;height:500px;display:block}</style><script type="importmap">{"imports":{"three":"/assets/office/vendor/three/build/three.module.js","three/addons/":"/assets/office/vendor/three/examples/jsm/"}}</script>'+admin.slice(start,end)+'<script type="module" src="/admin-office-3d.js"></script>';
               await mobile.route('**/office-benchmark-fixture',route=>route.fulfill({contentType:'text/html',body:mobileFixture}));
@@ -152,13 +157,16 @@ jobs:
               await mobile.waitForFunction(()=>{const d=document.querySelector('#office-workspace').dataset;return d.hqLoaded==='21'||Boolean(d.hqError);},null,{timeout:120000});
               const mobileLoadMs=Date.now()-mt;
               await mobile.locator('#hq-roster [data-role="manager"]').tap({timeout:25000});
-              assert.match(await mobile.locator('#hq-greeting').textContent(),/Assalamu Alaikum, Sir/);
+              assert.equal(await mobile.evaluate(()=>window.__officeSpoken.at(-1)),'Assalamu Alaikum, Sir.');
+              assert.equal(await mobile.locator('#hq-selection,#hq-chat,#hq-check').count(),0);
               await mobile.waitForTimeout(4500);
               await mobile.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqNearDetailPerson==='manager'&&document.querySelector('#office-workspace').dataset.hqSelectedStanding==='true',null,{timeout:90000});
               const mobileMetrics=await mobile.locator('#office-workspace').evaluate(e=>({...e.dataset}));
               console.log(JSON.stringify({mobileEmulation:true,softwareWebGL:true,mobileLoadMs,mobileMetrics,mobileErrors}));
               fs.writeFileSync('office-test-output/mobile-metrics.json',JSON.stringify({mobileEmulation:true,softwareWebGL:true,mobileLoadMs,mobileMetrics,mobileErrors},null,2));
               assert.equal(mobileMetrics.hqLoaded,'21');
+              assert.equal(mobileMetrics.hqStaffBoards,'0');
+              assert(Number(mobileMetrics.hqPixelRatio)>=1.4,'sharp mobile portrait');
               assert.equal(mobileMetrics.hqAssetDetail,'crowd');
               assert.equal(mobileMetrics.hqDepartments,'11');
               assert.equal(mobileMetrics.hqStaticCollisions,'0');

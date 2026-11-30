@@ -1341,6 +1341,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     staffLoadPromise = loadStaffSequentially().then(() => {
       loaded = true;
       for (const person of actors) person.group.visible = true;
+      delete root.dataset.hqError;const failure=$('#hq-load-error');if(failure)failure.hidden=true;
       root.dataset.hqMeshes=String(avatarStats.meshes);
       root.dataset.hqAvatarTriangles=String(Math.round(avatarStats.triangles));
       root.dataset.hqBaked=String(avatarStats.baked);
@@ -1352,7 +1353,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       loadError = error?.message || '3D asset load failed';
       root.dataset.hqError=loadError;
       console.error('Office avatar load failed', error);
-      status.textContent = '3D staff could not load · ' + loadError;
+      status.textContent = '3D staff could not load';
+      const failure=$('#hq-load-error'),message=$('#hq-load-message');if(message)message.textContent='3D models could not load. Retry the office.';if(failure)failure.hidden=false;
       canvas.setAttribute('aria-label', 'The WebGL view could not load the rigged staff assets.');
       staffLoadPromise = null;
     });
@@ -1369,7 +1371,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     elapsed=0;routineIndex=0;visitArrivals=0;escortTrips=0;focusTween=null;overviewActive=true;fitOverview();
     for(const button of roster.children)button.setAttribute('aria-pressed','false');
   }
-  window.WalidOffice3D = { setAnalytics(value) { analyticsData = value || null; renderAnalytics(); }, active: setActive, setTasks: updateTasks, clear };
+  const officeAPI={setAnalytics(value){analyticsData=value||null;renderAnalytics();},active:setActive,setTasks:updateTasks,clear};
   // Evidence comes directly from a rendered WebGL frame, never a mock image.
   // Only allow capture while the owner has an active visible office.
   canvas.addEventListener('walid-office-capture', event=>{
@@ -1608,4 +1610,5 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   }
   resize();fitOverview();renderAnalytics();
   if (!window.WebGLRenderingContext) status.textContent = 'WebGL is not available in this browser.';
+  window.WalidOffice3D=officeAPI;
 })();

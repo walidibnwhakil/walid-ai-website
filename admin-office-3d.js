@@ -169,6 +169,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   const assets = {};
   const bakedGeometryCache = new WeakMap();
   const coveredGeometryCache=new WeakMap();
+  const contactShadowTexture=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d'),g=ctx.createRadialGradient(32,32,4,32,32,31);g.addColorStop(0,'rgba(25,30,35,0.32)');g.addColorStop(0.45,'rgba(25,30,35,0.16)');g.addColorStop(1,'rgba(25,30,35,0)');ctx.fillStyle=g;ctx.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();
+  const contactShadowMaterial=new THREE.MeshBasicMaterial({map:contactShadowTexture,transparent:true,depthWrite:false,toneMapped:false});
+  const contactShadowGeometry=new THREE.PlaneGeometry(1.3,0.95);
   let avatarStats = { meshes: 0, triangles: 0, baked: 0 };
 
   const departments = [
@@ -422,10 +425,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     c.fillStyle = '#f2eee3'; c.font = '700 49px system-ui'; c.textAlign = 'left'; c.fillText('WALID AI  /  LIVE ANALYTICS', 54, 112);
     c.fillStyle = '#a9c7c9'; c.font = '28px system-ui'; c.fillText('Protected dashboard data · current admin session', 54, 160);
     const metrics = getVisibleMetrics();
-    const displayValues = analyticsData ? [
-      analyticsData.visitors, analyticsData.views, analyticsData.starts, analyticsData.completions, analyticsData.errors,
-    ].filter(value => value !== undefined && value !== null).map(value => String(value)) : metrics.values;
-    const labels = analyticsData ? ['Visitors', 'Views', 'Starts', 'Completions', 'Errors'] : ['Dashboard metric', 'Dashboard metric', 'Dashboard metric', 'Dashboard metric', 'Dashboard metric', 'Dashboard metric'];
+    const explicitMetrics=analyticsData?[['Visitors',analyticsData.visitors],['Views',analyticsData.views],['Starts',analyticsData.starts],['Completions',analyticsData.completions],['Errors',analyticsData.errors]].filter(([,value])=>value!==undefined&&value!==null):null;
+    const displayValues=explicitMetrics?explicitMetrics.map(([,value])=>String(value)):metrics.values;
+    const labels=explicitMetrics?explicitMetrics.map(([label])=>label):metrics.values.map(()=> 'Dashboard metric');
     const show = displayValues.length ? displayValues : ['—', '—', '—', '—'];
     const cardW = 330, cardH = 180;
     show.slice(0, 6).forEach((value, i) => {
@@ -501,7 +503,11 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     const batches = new Map();
     for (const object of [...scene.children]) {
       if (!object.isMesh || object.isSkinnedMesh || clickable.includes(object) || object.userData.person) continue;
-      const materialKey = object.material.uuid+'|'+String(Boolean(object.geometry.index))+'|'+Object.keys(object.geometry.attributes).sort().join(',')+'|'+object.castShadow+'|'+object.receiveShadow;
+      // Transparent glass must remain individually sortable, otherwise a merged
+      // partition incorrectly covers people and furniture at oblique views.
+      if(object.material.transparent)continue;
+      const chunk=object.geometry.boundingSphere?.radius>8?'global':Math.floor(object.position.x/9)+','+Math.floor(object.position.z/9);
+      const materialKey = object.material.uuid+'|'+String(Boolean(object.geometry.index))+'|'+Object.keys(object.geometry.attributes).sort().join(',')+'|'+object.castShadow+'|'+object.receiveShadow+'|'+chunk;
       if (!batches.has(materialKey)) batches.set(materialKey, { material: object.material, geometries: [], objects:[], cast: false, receive: false });
       const batch = batches.get(materialKey);
       const geometry = object.geometry.clone().applyMatrix4(object.matrixWorld);
@@ -513,6 +519,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       const geometry = mergeGeometries(batch.geometries, false);
       batch.geometries.forEach(item => item.dispose());
       if (!geometry) continue;
+      geometry.computeBoundingSphere();
       for(const object of batch.objects)scene.remove(object);
       const mesh = new THREE.Mesh(geometry, batch.material);
       mesh.name = 'static-environment-batch'; mesh.castShadow = batch.cast; mesh.receiveShadow = batch.receive;
@@ -687,6 +694,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     if(!person.avatarRig||!person.seated)return;
     person.avatarRig.position.set(0,0,0);person.seated=false;
     if(person.hit)person.hit.position.set(0,0.95,0);
+    if(person.contactShadow)person.contactShadow.position.set(0,0.014,0);
     if(person.label)person.label.position.set(0,2.15,0);
   }
   function applySeatPose(person){
@@ -714,6 +722,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     }
     person.seated=true;
     if(person.hit)person.hit.position.set(seatOffset.x,0.78,seatOffset.z);
+    if(person.contactShadow)person.contactShadow.position.set(seatOffset.x,0.014,seatOffset.z);
     if(person.label)person.label.position.set(seatOffset.x,1.75,seatOffset.z);
   }
   function applyWorkGesture(person){
@@ -852,6 +861,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       playClip(person, person.walker ? 'idle_look' : person.client ? 'idle' : 'idle_breathe', 0.18);
       // Raycast a simple invisible human-sized hit region, not tens of thousands
       // of deformed triangles. It is only an interaction volume, never rendered.
+      const shadow=new THREE.Mesh(contactShadowGeometry,contactShadowMaterial);shadow.rotation.x=-Math.PI/2;shadow.position.y=0.014;group.add(shadow);person.contactShadow=shadow;
       const hit=new THREE.Mesh(new THREE.BoxGeometry(0.65,1.9,0.65),new THREE.MeshBasicMaterial({visible:false}));
       hit.position.y=0.95;hit.userData.person=person;group.add(hit);clickable.push(hit);person.hit=hit;
       return person;
@@ -980,7 +990,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     controls.minDistance = 5.5; controls.maxDistance = 48;
   }
   let detailBusy=false, detailActor=null, detailRequest=null, lastNearCheck=0, detailRetryAfter=0;
-  const visualKeys=['group','avatarRig','body','bones','rigPairs','bodyMesh','label','mixer','actions','currentAction','hit','modelDetail','microMeshes','seated'];
+  const visualKeys=['group','avatarRig','body','bones','rigPairs','bodyMesh','label','mixer','actions','currentAction','hit','modelDetail','microMeshes','seated','contactShadow'];
   const snapshotVisual=person=>Object.fromEntries(visualKeys.map(key=>[key,person[key]]));
   function detachVisual(v,dispose=false){
     if(!v?.group)return;
@@ -991,7 +1001,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     v.group.traverse(object=>{
       if(object.isSkinnedMesh&&object.skeleton)skeletons.add(object.skeleton);
       if(object.isSprite){object.material.map?.dispose();object.material.dispose();}
-      if(object.isMesh&&object!==v.hit){
+      if(object.isMesh&&object!==v.hit&&object.material!==contactShadowMaterial){
         for(const material of [object.material,object.userData.officeOriginalMaterial].flat())if(material)materials.add(material);
       }
     });
@@ -1376,6 +1386,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
         const heightPixels=1.85*focalPixels/depth;
         const close=person===selected||quality==='high'||heightPixels>=80;
         for(const mesh of person.microMeshes||[]){mesh.visible=close;if(!close)hiddenMicroMeshes++;}
+        if(person.contactShadow)person.contactShadow.visible=quality!=='high'&&heightPixels>=12;
         if(person.label)person.label.visible=!portraitActor&&(quality!=='low'||person===selected||heightPixels>=26);
         if(heightPixels>=(person===detailActor?65:95)&&heightPixels>nearPixels){nearCandidate=person;nearPixels=heightPixels;}
       }

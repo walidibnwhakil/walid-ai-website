@@ -116,6 +116,8 @@ jobs:
               assert.equal(metrics.hqLoaded,'21');
               assert.equal(metrics.hqDepartments,'11');
               assert.equal(metrics.hqStaffBoards,'0');
+              assert.equal(metrics.hqSalwar,'8','eight salwar-kameez-inspired outfits');
+              assert.equal(metrics.hqDupatta,'8','eight rigged dupattas');
               assert(Number(metrics.hqPixelRatio)>=1,'native resolution floor');
               assert(Number(metrics.hqSeated)>0,'actual rigged people working seated');
               assert(Number(metrics.hqVisitArrivals)>0,'actual staff reached an activity destination');

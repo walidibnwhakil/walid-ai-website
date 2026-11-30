@@ -135,7 +135,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   let elapsed = 0;
   let routineIndex = 0;
   let focusTween = null;
-  let frameScheduled = false;
+  let frameScheduled = false, frameCount = 0, lastSample = 0, sampleFrames = 0, clockSecond = -1;
   let resizeObserver;
   const assets = {};
 
@@ -587,43 +587,86 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     person.currentAction?.fadeOut(fade);
     person.currentAction = action;
   }
-  function personWalk(person, target, routine = 'walking', duration = 7) {
-    if (!person || !person.group) return;
-    const end = new THREE.Vector3(clamp(target[0], -16.5, 16.5), 0, clamp(target[1], -11.5, 18.5));
-    const home = person.group.position.clone();
-    const sideX = -16.4;
-    const routeZ = end.z > 3 ? 8.2 : 2.6;
-    const midA = new THREE.Vector3(sideX, 0, home.z);
-    const midB = new THREE.Vector3(sideX, 0, routeZ);
-    const midC = new THREE.Vector3(end.x, 0, routeZ);
-    person.path = [home, midA, midB, midC, end].filter((p, i, all) => !i || p.distanceTo(all[i - 1]) > 0.6);
-    person.pathStep = 1; person.pathStarted = elapsed; person.pathDuration = duration;
-    person.routine = routine; person.isWalking = true; playClip(person, 'walk', 0.45);
+  // Half-metre navigation lattice. Static obstacles are rasterised once; other
+  // people are considered at route planning and on every movement substep.
+  const navStep = 0.5, navX = -17.5, navZ = -13.5, navW = 71, navH = 67;
+  let navBlocked;
+  function staticCollision(x, z) {
+    if (x < roomBounds.minX + 0.45 || x > roomBounds.maxX - 0.45 || z < roomBounds.minZ + 0.45 || z > roomBounds.maxZ - 0.45) return true;
+    return colliders.some(c => Math.abs(x - c.x) < c.w / 2 + 0.32 && Math.abs(z - c.z) < c.d / 2 + 0.32);
   }
   function collidesAt(x, z, person) {
-    if (x < roomBounds.minX + 0.45 || x > roomBounds.maxX - 0.45 || z < roomBounds.minZ + 0.45 || z > roomBounds.maxZ - 0.45) return true;
-    for (const c of colliders) if (Math.abs(x - c.x) < c.w / 2 + 0.28 && Math.abs(z - c.z) < c.d / 2 + 0.28) return true;
-    for (const other of actors) if (other !== person && other.group && other.visible !== false && Math.hypot(x - other.group.position.x, z - other.group.position.z) < 0.72) return true;
-    return false;
+    if (staticCollision(x,z)) return true;
+    return actors.some(other => other !== person && other.group && Math.hypot(x - other.group.position.x, z - other.group.position.z) < 0.72);
+  }
+  const navPoint = id => [navX + (id % navW) * navStep, navZ + Math.floor(id / navW) * navStep];
+  function planRoute(person, target) {
+    if (!navBlocked) navBlocked = Uint8Array.from({length:navW*navH}, (_,id) => staticCollision(...navPoint(id)) ? 1 : 0);
+    const blocked = navBlocked.slice();
+    for (const other of actors) {
+      if (other === person || !other.group) continue;
+      const {x,z} = other.group.position;
+      const ix = Math.round((x-navX)/navStep), iz = Math.round((z-navZ)/navStep);
+      for (let dz=-2;dz<=2;dz++) for (let dx=-2;dx<=2;dx++) {
+        const xx=ix+dx,zz=iz+dz;
+        if(xx<0||xx>=navW||zz<0||zz>=navH) continue;
+        const id=zz*navW+xx, [px,pz]=navPoint(id);
+        if(Math.hypot(px-x,pz-z)<0.84) blocked[id]=1;
+      }
+    }
+    function closest(x,z) {
+      let best=-1,dist=Infinity;
+      for(let id=0;id<blocked.length;id++) if(!blocked[id]) {
+        const [px,pz]=navPoint(id), d=(px-x)**2+(pz-z)**2;
+        if(d<dist){dist=d;best=id;}
+      }
+      return dist<=4 ? best : -1;
+    }
+    const from=person.group.position, start=closest(from.x,from.z), goal=closest(target[0],target[1]);
+    if(start<0||goal<0) return [];
+    const prev=new Int32Array(blocked.length).fill(-1), queue=new Int32Array(blocked.length);
+    let read=0,write=0;queue[write++]=start;prev[start]=start;
+    while(read<write && prev[goal]<0){
+      const id=queue[read++],x=id%navW,z=Math.floor(id/navW);
+      for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const xx=x+dx,zz=z+dz;if(xx<0||xx>=navW||zz<0||zz>=navH)continue;
+        const next=zz*navW+xx;if(blocked[next]||prev[next]>=0)continue;
+        const [ax,az]=navPoint(id),[bx,bz]=navPoint(next);
+        if(staticCollision((ax+bx)/2,(az+bz)/2))continue;
+        prev[next]=id;queue[write++]=next;
+      }
+    }
+    if(prev[goal]<0)return [];
+    const path=[];for(let id=goal;;id=prev[id]){const [x,z]=navPoint(id);path.push(new THREE.Vector3(x,0,z));if(id===start)break;}
+    return path.reverse();
+  }
+  function personWalk(person, target, routine = 'walking', duration = 7) {
+    if (!person?.group) return;
+    person.destination = target.slice();
+    const path=planRoute(person,target);
+    if(!path.length){person.isWalking=false;person.routine=person.nextRoutine||'working';playClip(person,'idle_look');return;}
+    person.path=path;person.pathStep=0;person.blockedSince=0;person.replans=0;
+    person.pathStarted=elapsed;person.pathDuration=duration;
+    person.routine=routine;person.isWalking=true;playClip(person,'walk',0.45);
   }
   function moveActor(person, dt) {
     if (!person.isWalking || !person.path?.length) return;
-    const goal = person.path[person.pathStep];
-    if (!goal) { person.isWalking = false; person.routine = person.nextRoutine || 'working'; playClip(person, 'idle_look'); return; }
-    const dx = goal.x - person.group.position.x, dz = goal.z - person.group.position.z;
-    const distance = Math.hypot(dx, dz);
-    if (distance < 0.22) { person.pathStep++; if (person.pathStep >= person.path.length) { person.isWalking = false; person.routine = person.nextRoutine || 'working'; playClip(person, 'idle_look'); } return; }
-    const speed = person.id.startsWith('guard') ? 1.45 : 1.12;
-    const step = Math.min(distance, speed * dt);
-    const nx = person.group.position.x + dx / distance * step;
-    const nz = person.group.position.z + dz / distance * step;
-    if (!collidesAt(nx, nz, person)) {
-      person.group.position.set(nx, 0, nz);
-      person.group.rotation.y = Math.atan2(-dx, -dz);
-    } else if (elapsed - person.pathStarted > 3) {
-      // A blocked route waits and then follows the aisle lane around the obstacle.
-      person.path.splice(person.pathStep, 0, new THREE.Vector3(person.group.position.x + Math.sign(-dz) * 0.8, 0, person.group.position.z + Math.sign(dx) * 0.8));
-      person.pathStarted = elapsed;
+    const goal=person.path[person.pathStep];
+    const stop=()=>{person.isWalking=false;person.routine=person.nextRoutine||'working';playClip(person,'idle_look');};
+    if(!goal){stop();return;}
+    const pos=person.group.position,dx=goal.x-pos.x,dz=goal.z-pos.z,distance=Math.hypot(dx,dz);
+    if(distance<0.06){person.pathStep++;if(person.pathStep>=person.path.length)stop();return;}
+    const speed=person.id.startsWith('guard')?1.45:1.12,step=Math.min(distance,speed*dt,0.12);
+    const nx=pos.x+dx/distance*step,nz=pos.z+dz/distance*step;
+    if(!collidesAt(nx,nz,person)){
+      pos.set(nx,0,nz);person.group.rotation.y=Math.atan2(-dx,-dz);person.blockedSince=0;
+    }else{
+      if(!person.blockedSince)person.blockedSince=elapsed;
+      if(elapsed-person.blockedSince>1.2){
+        const path=planRoute(person,person.destination);
+        if(!path.length||++person.replans>5){stop();return;}
+        person.path=path;person.pathStep=0;person.blockedSince=elapsed;
+      }
     }
   }
   function syncClothingRig(person) {
@@ -661,7 +704,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     if (person.group) {
       focusTween = { target: new THREE.Vector3(person.group.position.x, 1.1, person.group.position.z), start: controls.target.clone(), end: new THREE.Vector3(person.group.position.x, 1.1, person.group.position.z), time: 0, duration: 0.6 };
       playClip(person, 'idle_look', 0.15);
+      person.isWalking = false; person.path = [];
       person.routine = 'greeting'; person.greetingUntil = elapsed + 7;
+      const look = camera.position.clone().sub(person.group.position);
+      person.group.rotation.y = Math.atan2(-look.x, -look.z);
     }
   }
   function stateLabel(person) {
@@ -803,7 +849,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       { actor: secretaries[(routineIndex + 1) % 2], to: [11.1, -1], routine: 'department visit', wait: 8 },
     ];
     const item = cycles[routineIndex % cycles.length];
-    if (item.actor?.group && !item.actor.isWalking) {
+    if (item.actor?.group && !item.actor.isWalking && item.actor.taskState !== 'running' && !item.actor.greetingUntil) {
       item.actor.nextRoutine = item.actor.backendRole ? 'working' : 'talking';
       personWalk(item.actor, item.to, item.routine, item.wait);
       item.actor.returnAt = elapsed + item.wait + 5;
@@ -828,6 +874,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   }
   function updateRoutines(dt) {
     for (const person of actors) {
+      if (person.taskState === 'running' && !person.greetingUntil && person.group.position.distanceTo(person.home) > 0.7 && (!person.isWalking || person.routine !== 'returning')) { person.nextRoutine = 'working'; personWalk(person,[person.home.x,person.home.z],'returning'); }
       if (person.isWalking) moveActor(person, dt);
       // Distant characters keep their movement and task state but their skeletons
       // are sampled less frequently. Close and selected staff retain full updates.
@@ -879,12 +926,24 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     }
     if (loaded) updateRoutines(dt);
     controls.update(); renderer.render(scene, camera);
-    if (Math.floor(elapsed) % 4 === 0) $('#hq-clock').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date()) + ' · Dhaka';
+    frameCount++; sampleFrames++;
+    if (!lastSample) lastSample = now;
+    if (now - lastSample >= 2000) {
+      root.dataset.hqFps = (1000*sampleFrames/(now-lastSample)).toFixed(1);
+      root.dataset.hqDrawCalls = String(renderer.info.render.calls);
+      root.dataset.hqTriangles = String(renderer.info.render.triangles);
+      root.dataset.hqFrames = String(frameCount);
+      root.dataset.hqWalking = String(actors.filter(p=>p.isWalking).length);
+      lastSample=now;sampleFrames=0;
+    }
+    const second=Math.floor(elapsed);
+    if (second !== clockSecond && second % 4 === 0) { clockSecond=second; $('#hq-clock').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date()) + ' · Dhaka'; }
     scheduleFrame();
   }
   function scheduleFrame() { if (frameScheduled) return; frameScheduled = true; requestAnimationFrame(time => { frameScheduled = false; frame(time); }); }
 
   buildRoster(); buildEnvironment(); buildFurniture(); addRoomLighting(); makeAnalyticsScreen(); optimizeStaticScene(); addQualityControl(); applyQuality('low');
+  root.dataset.hqLoaded = '0';
   status.textContent = 'Office scene ready · staff load when opened';
   async function loadStaffSequentially() {
     const source = await loadAsset('base_body_anim');
@@ -895,6 +954,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       person.seed = index + 1;
       await new Promise(resolve => setTimeout(resolve, 32));
       await fitAvatar(person, source);
+      root.dataset.hqLoaded = String(actors.length);
       if (selected === person) choose(person);
       status.textContent = `Loading rigged staff ${actors.length}/${staff.length}…`;
     }

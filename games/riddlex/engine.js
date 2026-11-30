@@ -44,6 +44,8 @@ const LATE = new Set([
 ]);
 
 export function attrAt(attrs, attrBytes, index, qi) {
+  // A later question cannot borrow the first bits of the next record.
+  if (qi == null || qi < 0 || qi >= attrBytes * 4 || index < 0) return 0;
   const base = index * attrBytes + (qi >> 2);
   if (base < 0 || base >= attrs.length) return 0;
   return (attrs[base] >> ((qi & 3) << 1)) & 3;

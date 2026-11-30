@@ -10,7 +10,6 @@
 .hq-scene canvas:focus-visible{outline:2px solid #9ce9f5;outline-offset:-3px}
 .hq-scene canvas{touch-action:none;display:block}
 .hq-state{max-width:min(42vw,420px);line-height:1.35}
-.hq-selection{backdrop-filter:blur(10px)}
 .hq-roster button{min-height:42px}
 .hq-wrap:fullscreen{width:100vw;height:100vh;border:0;border-radius:0;background:#c9d7db}
 .hq-wrap:fullscreen .hq-scene{height:calc(100vh - 128px);min-height:0}
@@ -18,13 +17,15 @@
 .hq-controls{position:absolute;bottom:12px;left:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:95%}
 .hq-wrap button{font:inherit;color:#eef6fa;border:1px solid #566e7c;background:#172a36f2;border-radius:9px;padding:8px 11px;cursor:pointer;min-height:38px}
 .hq-wrap button:hover,.hq-wrap button:focus-visible{background:#2c4957;border-color:#a5e9f0}
-.hq-controls button{min-width:38px;padding:6px 10px}.hq-selection{position:absolute;right:12px;bottom:58px;width:min(300px,calc(100% - 24px));padding:14px;background:#15242ef2;border:1px solid #79919a;border-radius:14px;box-shadow:0 10px 28px #0005}
-.hq-selection[hidden]{display:none}.hq-selection h3{margin:0 0 4px;color:#f2e6c9;font-size:1rem}.hq-selection p{margin:6px 0;font-size:.85rem;color:#d6e4ea}
-.hq-selection .hq-dismiss{float:right;padding:2px 8px;min-height:28px}.hq-selection .hq-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.hq-controls button{min-width:38px;padding:6px 10px}
 .hq-roster{display:flex;gap:8px;padding:10px 14px;overflow:auto;background:#16242d;scrollbar-width:thin}
 .hq-roster button{white-space:nowrap;flex:none;font-size:.78rem}.hq-roster button[aria-pressed=true]{border-color:#e6bc80;background:#354752}
 .hq-note{margin:0;padding:9px 14px;color:#adbec8;font-size:.76rem;background:#101e28}
 .hq-top .hq-state{color:#d5e2e8;font-size:.78rem}
-@media(max-width:600px){.hq-scene{height:clamp(390px,63dvh,640px)}.hq-top{padding:9px}.hq-brand img{width:86px}.hq-top button{font-size:.75rem}.hq-selection{bottom:64px}.hq-controls{bottom:8px;left:8px}.hq-note{font-size:.7rem}.hq-state{max-width:100%;font-size:.7rem}}
+@media(max-width:600px){.hq-scene{height:clamp(390px,63dvh,640px)}.hq-top{padding:9px}.hq-brand img{width:86px}.hq-top button{font-size:.75rem}.hq-controls{bottom:8px;left:8px}.hq-note{font-size:.7rem}.hq-state{max-width:100%;font-size:.7rem}}
 
 .hq-top select{font:inherit;font-size:.79rem;max-width:100%;color:#eef6fa;background:#172a36;border:1px solid #566e7c;border-radius:9px;padding:8px 11px;min-height:38px}.hq-top select:focus-visible{outline:2px solid #9ce9f5;outline-offset:2px}@media(max-width:600px){.hq-top select{min-width:0;flex:1;font-size:.75rem;min-height:40px}}
+
+/* Clear, unclipped mobile controls; the office canvas has no staff overlays. */
+.hq-top select{min-width:160px;flex:1 1 160px;width:auto}.hq-scene canvas{image-rendering:auto}
+@media(max-width:700px){.hq-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.hq-brand,.hq-state{grid-column:1/-1;max-width:100%}.hq-top button,.hq-top select{width:100%;min-width:0;max-width:100%;font-size:.78rem;box-sizing:border-box;padding:8px 9px}.hq-top select{flex:none}.hq-scene{height:clamp(340px,52dvh,500px)}.hq-wrap:fullscreen .hq-scene{height:calc(100dvh - 185px);min-height:220px}.hq-controls{gap:4px}.hq-controls button{min-width:32px;padding:6px 8px;font-size:.8rem}}

@@ -10,6 +10,7 @@ import datetime
 import hashlib
 import json
 import pathlib
+import re
 import struct
 from harvest import qlever, parse_tsv, qid_of, unquote, COUNTRIES
 from harvest_objects import ROOTS
@@ -105,8 +106,11 @@ def main():
         ident = qid_of(row["?item"])
         date = unquote(row["?death"])
         # Future or non-date values do not establish a death.
+        match = re.match(r'^"?\+?(\d{4}-\d{2}-\d{2})(?:T|Z|"|$)', date)
+        if not match:
+            continue
         try:
-            day = datetime.date.fromisoformat(date.lstrip("+").split("T")[0])
+            day = datetime.date.fromisoformat(match.group(1))
         except ValueError:
             continue
         if day > datetime.datetime.now(datetime.timezone.utc).date():

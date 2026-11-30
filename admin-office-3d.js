@@ -506,7 +506,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       // Transparent glass must remain individually sortable, otherwise a merged
       // partition incorrectly covers people and furniture at oblique views.
       if(object.material.transparent)continue;
-      const chunk=object.geometry.boundingSphere?.radius>8?'global':Math.floor(object.position.x/9)+','+Math.floor(object.position.z/9);
+      const chunk=object.geometry.boundingSphere?.radius>8?'global':Math.floor(object.position.x/18)+','+Math.floor(object.position.z/18);
       const materialKey = object.material.uuid+'|'+String(Boolean(object.geometry.index))+'|'+Object.keys(object.geometry.attributes).sort().join(',')+'|'+object.castShadow+'|'+object.receiveShadow+'|'+chunk;
       if (!batches.has(materialKey)) batches.set(materialKey, { material: object.material, geometries: [], objects:[], cast: false, receive: false });
       const batch = batches.get(materialKey);
@@ -759,7 +759,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     }
     if(!person.officeProp)return;
     const hand=person.bones.hand_r;if(!hand){person.officeProp.visible=false;return;}
-    const close=person===selected||person.group.position.distanceTo(camera.position)<18;
+    const close=person.group.visible&&(person===selected||person.group.position.distanceTo(camera.position)<32);
     person.officeProp.visible=close;
     if(!close)return;
     hand.getWorldPosition(propWorld);
@@ -769,23 +769,24 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     person.officeProp.quaternion.copy(propOrientation.invert());
   }
   function applyWorkGesture(person){
-    if(person.isWalking||person.greetingUntil||!person.group.visible||person.group.position.distanceTo(camera.position)>13)return;
-    const working=person.routine==='working'||person.routine==='typing';
-    const speaking=['talking','reporting','meeting','welcoming','speaking with reception'].includes(person.routine);
-    const serving=['serving refreshments','lunch service','preparing refreshments'].includes(person.routine);
-    const phone=person.routine==='phone call';
-    const file=['checking files','department visit'].includes(person.routine);
+    if(person.greetingUntil||!person.group.visible||person.group.position.distanceTo(camera.position)>18)return;
+    const activity=person.isWalking?(person.visit?.activity||person.nextRoutine):person.routine;
+    const working=!person.isWalking&&['working','typing'].includes(activity);
+    const speaking=!person.isWalking&&['talking','reporting','meeting','welcoming','speaking with reception'].includes(activity);
+    const serving=['serving refreshments','lunch service','preparing refreshments'].includes(activity);
+    const phone=activity==='phone call';
+    const file=['checking files','department visit','reporting'].includes(activity);
     if(!working&&!speaking&&!serving&&!phone&&!file)return;
     person.group.updateWorldMatrix(true,true);person.group.getWorldQuaternion(gestureActor);
     for(const side of ['l','r']){
       if((speaking||phone||file)&&side==='l')continue;
       const upper=person.bones['upperarm_'+side],lower=person.bones['lowerarm_'+side],hand=person.bones['hand_'+side];
       const sign=side==='l'?1:-1;
-      const wave=Math.sin(elapsed*(speaking?2.2:5)+person.seed+sign)*0.045;
+      const wave=Math.sin(elapsed*(speaking?2.2:5)+person.seed+sign)*(serving?0.008:0.045);
       gestureDir.set(sign*0.12,-0.88,0.32+wave).normalize().applyQuaternion(gestureActor);
-      aimRigBone(upper,lower,gestureDir,serving?0.8:0.5);
+      aimRigBone(upper,lower,gestureDir,serving?0.94:0.65);
       gestureDir.set(sign*0.08,phone?0.8:speaking?0.15+wave:-0.12+wave,phone?0.25:1).normalize().applyQuaternion(gestureActor);
-      aimRigBone(lower,hand,gestureDir,serving?0.8:0.55);
+      aimRigBone(lower,hand,gestureDir,serving?0.94:0.7);
     }
   }
   function setWorkPose(person) {
@@ -848,9 +849,18 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
           if (!node.isMesh || !node.material) return;
           const material = node.material.clone();
           if (node.name.toLowerCase().includes('cloth')) {
-            const palette = person.outfit === 'uniform' ? ['#193c57', '#234a62', '#303f57'] : ['#344a57', '#526565', '#655448', '#493b48', '#77705c', '#2f4557', '#665d54'];
-            material.color?.set(palette[person.tone % palette.length]);
-            material.roughness = 0.8;
+            const garment=assetsToWear[i];
+            const professional=['#34475c','#475460','#344b55','#4b465b','#5d6269','#35465e','#62616b'];
+            const shirts=['#e0e5e7','#cedceb','#e9e5d9','#e8e9ec','#bdd3e3','#f0e6dc','#cbd4d0'];
+            const uniform=person.outfit==='uniform';
+            const jacket=person.id==='manager'?'#25364b':professional[person.tone%professional.length];
+            const tint=garment==='clothing_shoes'?'#262b30':
+              garment==='clothing_shirt'?(uniform?'#385d7c':shirts[person.tone%shirts.length]):
+              garment==='clothing_jeans'?(uniform?'#263d51':'#343d4a'):
+              garment==='clothing_jacket'?jacket:professional[person.tone%professional.length];
+            material.color?.set(tint);
+            material.roughness=garment==='clothing_shoes'?0.57:0.92;
+            material.metalness=0;
           }
           node.material = material;
         });
@@ -1143,7 +1153,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       score+=Math.min(i,12-i)*0.07;
       if(!best||score<best.score)best={direction,score,angle};
     }
-    const cameraEnd=target.clone().addScaledVector(best.direction,2.8);cameraEnd.y=1.85;
+    const cameraEnd=target.clone().addScaledVector(best.direction,2.65);cameraEnd.y=1.62;
     person.group.rotation.y=best.angle;
     portraitActor=person;updatePortraitResolution(true);
     focusTween={start:controls.target.clone(),end:target,cameraStart:camera.position.clone(),cameraEnd,time:0,duration:0.65};

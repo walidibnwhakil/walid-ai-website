@@ -1,62 +1,139 @@
 {
   "kind": "sports",
-  "updatedAt": "2026-11-30T06:07:06.796450+00:00",
+  "updatedAt": "2026-11-30T20:48:38.279007+00:00",
   "status": "ok",
   "items": [
     {
-      "title": "'For my nation and my friends' - Musetti leads Italy to fourth straight Davis Cup",
-      "url": "https://www.bbc.co.uk/sport/tennis/articles/c6174941dke1o?at_medium=RSS&at_campaign=rss",
+      "title": "Listen: The Monday Night Club",
+      "url": "https://www.bbc.co.uk/sounds/play/live:bbc_radio_five_live?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
-      "publishedAt": "2026-11-29T23:53:23+00:00",
+      "publishedAt": "2026-11-30T21:00:00+00:00",
       "category": "Sports"
     },
     {
-      "title": "Has Scotland got another three-team title race on its hands?",
-      "url": "https://www.bbc.co.uk/sport/football/articles/c6y490y2j0vjo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-29T23:16:23+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "European football: Barcelona thrash Deportivo, Dortmund slip to Leverkusen loss",
-      "url": "https://www.theguardian.com/football/2026/nov/29/european-football-barcelona-deportivo-juventus-como-napoli-dortmund",
+      "title": "A World Cup walkover? Five big questions before England’s playoff against Ukraine | Suzanne Wrack",
+      "url": "https://www.theguardian.com/football/2026/nov/30/england-women-world-cup-playoff-ukraine-qualifiers-sarina-wiegman-lionesses",
       "source": "The Guardian Football",
-      "publishedAt": "2026-11-29T23:09:40+00:00",
+      "publishedAt": "2026-11-30T19:20:01+00:00",
       "category": "Sports"
     },
     {
-      "title": "Gyökeres hands us the perfect finale to a Premier League age of rage classic | Barney Ronay",
-      "url": "https://www.theguardian.com/football/2026/nov/29/arsenal-manchester-city-viktor-gyokeres-handball-penalty-premier-league",
+      "title": "VAR-style manager challenges set for EFL Trophy trial",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cqj6lnnlj0w2o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-30T18:59:27+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "The making of Yassir Zabiri: how Racing Santander found La Liga’s latest sensation",
+      "url": "https://www.theguardian.com/football/2026/nov/30/yassir-zabiri-racing-santander-la-liga-striker",
       "source": "The Guardian Football",
-      "publishedAt": "2026-11-29T21:50:01+00:00",
+      "publishedAt": "2026-11-30T18:31:18+00:00",
       "category": "Sports"
     },
     {
-      "title": "Russell's bad luck continues as Ferrari suffer 'painful' end to season",
-      "url": "https://www.bbc.co.uk/sport/formula1/articles/cwe85zdmgzjeo?at_medium=RSS&at_campaign=rss",
+      "title": "Tactics, January spending and financial fears as Man Utd face relegation fight",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c64gnwre1z9wo?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
-      "publishedAt": "2026-11-29T21:39:57+00:00",
+      "publishedAt": "2026-11-30T18:28:53+00:00",
       "category": "Sports"
     },
     {
-      "title": "Blatant handball? Foul? Hair pull? - Man City fury in Arsenal draw",
-      "url": "https://www.bbc.co.uk/sport/football/articles/c9m2j7nxg8kmo?at_medium=RSS&at_campaign=rss",
+      "title": "Man City contact Pro Ref over five incidents in Arsenal draw",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c68x019reje4o?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
-      "publishedAt": "2026-11-29T20:44:18+00:00",
+      "publishedAt": "2026-11-30T18:08:40+00:00",
       "category": "Sports"
     },
     {
-      "title": "Arsenal not at their best - but do they have realistic title rivals?",
-      "url": "https://www.bbc.co.uk/sport/football/articles/cmq8l3xvp0vdo?at_medium=RSS&at_campaign=rss",
+      "title": "Wu holds off Holt as Ding stuns Carter at UK Championship",
+      "url": "https://www.bbc.co.uk/sport/snooker/articles/cry490qk24xyo?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
-      "publishedAt": "2026-11-29T20:30:23+00:00",
+      "publishedAt": "2026-11-30T17:50:45+00:00",
       "category": "Sports"
     },
     {
-      "title": "Everton hold Liverpool in entertaining Merseyside derby",
-      "url": "https://www.bbc.co.uk/sport/football/videos/c52e8n9r7vrko?at_medium=RSS&at_campaign=rss",
+      "title": "One England player - who makes Opta's team of the autumn?",
+      "url": "https://www.bbc.co.uk/sport/rugby-union/articles/cqy7rev2dxkzo?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
-      "publishedAt": "2026-11-29T20:00:29+00:00",
+      "publishedAt": "2026-11-30T17:37:03+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Littler draws Kist in World Championship first round",
+      "url": "https://www.bbc.co.uk/sport/darts/articles/cjqlq9kw1ydwo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-30T17:09:01+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Why Chelsea are backing Alonso despite another difficult run",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cv0l37ke4k7do?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-30T16:33:34+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Ireland's Osborne a doubt for Six Nations start",
+      "url": "https://www.bbc.co.uk/sport/rugby-union/articles/cw8083xypdr3o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-30T16:01:02+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Nice are enjoying a revival, but fans are still staying away",
+      "url": "https://www.theguardian.com/football/2026/nov/30/ligue-1-nice-revival-season-fans-big-games",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-11-30T15:41:20+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Arsenal, Manchester City and the absurd pursuit of referee conspiracies",
+      "url": "https://www.theguardian.com/football/2026/nov/30/manchester-city-arsenal-premier-league-refereeing",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-11-30T15:30:07+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Mauricio Pochettino warns Manchester United must halt ‘snowball’ of bad form",
+      "url": "https://www.theguardian.com/football/2026/nov/30/mauricio-pochettino-manchester-united-snowball-bad-form-january-signings",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-11-30T15:00:02+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Manchester City cheats verdict leaves feeling in squad that referees are doing them no favours",
+      "url": "https://www.theguardian.com/football/2026/nov/30/manchester-city-feeling-in-squad-referees-no-favours-cheats-verdict-arsenal-premier-league",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-11-30T14:20:55+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Hamburg ‘zombie’ Mario Vuskovic finally returns from doping ban to deny Bayern",
+      "url": "https://www.theguardian.com/football/2026/nov/30/bundesliga-hamburg-mario-vuskovic-doping-ban-return-bayern-munich",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-11-30T13:25:23+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Football Daily | Saints, sinners and a right old Spygate brouhaha against Boro",
+      "url": "https://www.theguardian.com/football/2026/nov/30/football-daily-email-southampton-middlesbrough",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-11-30T13:24:54+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Meet the former shoe salesman who is inspiring Serie A’s surprise package",
+      "url": "https://www.theguardian.com/football/2026/nov/30/frosinone-massimiliano-alvini-serie-a",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-11-30T12:56:48+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Sandpapergate: Can ball-tracking stats tell us what happened and when?",
+      "url": "https://www.bbc.co.uk/sport/cricket/articles/cx5y1e4v68l5o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-11-30T06:28:29+00:00",
       "category": "Sports"
     },
     {
@@ -74,34 +151,6 @@
       "category": "Sports"
     },
     {
-      "title": "Bournemouth continue incredible run with win at Fulham",
-      "url": "https://www.bbc.co.uk/sport/football/videos/c6808dzdny75o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-29T20:00:05+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Hull hold off late Palace push for back-to-back wins",
-      "url": "https://www.bbc.co.uk/sport/football/videos/cm9q8yzyx54po?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-29T20:00:02+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Newcastle earn needed win against high-flying Brighton",
-      "url": "https://www.bbc.co.uk/sport/football/videos/c6kg7jljrl4eo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-29T19:59:57+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "France beat Springboks to win Nations Championship in all-time classic",
-      "url": "https://www.bbc.co.uk/sport/rugby-union/articles/c6zxvkg8zxggo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-11-29T19:20:51+00:00",
-      "category": "Sports"
-    },
-    {
       "title": "McPake’s stunner helps Hearts gain revenge on dismal weekend for Celtic",
       "url": "https://www.theguardian.com/football/2026/nov/29/hearts-celtic-scottish-premiership-match-report",
       "source": "The Guardian Football",
@@ -116,59 +165,10 @@
       "category": "Sports"
     },
     {
-      "title": "Maddison scores direct from a corner as Tottenham win at 10-man Sunderland",
-      "url": "https://www.theguardian.com/football/2026/nov/29/sunderland-tottenham-premier-league-match-report",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-11-29T16:23:49+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "McBurnie on target again for Hull to give Crystal Palace and Frank sinking feeling",
-      "url": "https://www.theguardian.com/football/2026/nov/29/crystal-palace-hull-premier-league-match-report",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-11-29T16:17:49+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Brillliant Bournemouth make it 11 wins in a row after Kluivert strikes at Fulham",
+      "title": "Brilliant Bournemouth make it 11 wins in a row after Kluivert strikes at Fulham",
       "url": "https://www.theguardian.com/football/2026/nov/29/fulham-bournemouth-premier-league-match-report",
       "source": "The Guardian Football",
       "publishedAt": "2026-11-29T16:17:21+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Iraola frustrated by Liverpool’s lack of ‘sharpness’ in derby draw with Everton",
-      "url": "https://www.theguardian.com/football/2026/nov/29/liverpool-everton-andoni-iraola-david-moyes-merseyside-derby-premier-league",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-11-29T15:54:34+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Police called to Manchester United’s training ground after fan protest",
-      "url": "https://www.theguardian.com/football/2026/nov/29/police-called-manchester-united-training-ground-fan-protest",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-11-29T15:20:07+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Swansea soar to take south Wales derby spoils and leave Cardiff flagging",
-      "url": "https://www.theguardian.com/football/2026/nov/29/swansea-cardiff-championship-match-report",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-11-29T14:05:34+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Jude Bellingham sent off for diving as Real Madrid slip to shock loss against Alavés",
-      "url": "https://www.theguardian.com/football/2026/nov/28/jude-bellingham-sent-off-for-diving-real-madrid-alaves-la-liga",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-11-28T22:35:08+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Davis earns Ipswich vital point as they recover twice to draw with Aston Villa",
-      "url": "https://www.theguardian.com/football/2026/nov/28/ipswich-aston-villa-premier-league-match-report",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-11-28T19:37:19+00:00",
       "category": "Sports"
     }
   ],
@@ -195,23 +195,6 @@
       "coverage": "available",
       "source": "OpenLigaDB",
       "matches": [
-        {
-          "id": "83253",
-          "homeTeam": "SV Werder Bremen",
-          "awayTeam": "Borussia Mönchengladbach",
-          "homeScore": 3,
-          "awayScore": 3,
-          "winner": "Draw",
-          "competition": "1. Fußball-Bundesliga 2026/2027",
-          "startTime": "2026-11-27T19:30:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "source": "OpenLigaDB",
-          "homeCountry": "Germany",
-          "awayCountry": "Germany",
-          "homeLogo": "https://upload.wikimedia.org/wikipedia/commons/b/be/SV-Werder-Bremen-Logo.svg",
-          "awayLogo": "https://i.imgur.com/KSIk0Eu.png"
-        },
         {
           "id": "83250",
           "homeTeam": "1. FSV Mainz 05",
@@ -3875,151 +3858,6 @@
       "coverage": "available",
       "source": "CricketData",
       "matches": [
-        {
-          "id": "edf5ff2c-ce8a-45d5-a1ce-ae874af05073",
-          "homeTeam": "Chandigarh Royal Strikers",
-          "awayTeam": "Andhra Warriors",
-          "homeScore": 62,
-          "awayScore": 63,
-          "innings": [
-            {
-              "team": "Chandigarh Royal Strikers Inning 1",
-              "runs": 62,
-              "wickets": 10,
-              "overs": 9
-            },
-            {
-              "team": "Andhra Warriors Inning 1",
-              "runs": 63,
-              "wickets": 3,
-              "overs": 6.5
-            }
-          ],
-          "winner": "Andhra Warriors",
-          "resultText": "Andhra Warriors won by 7 wkts",
-          "competition": "Chandigarh Royal Strikers vs Andhra Warriors, 6th Match, Group B, Indian Softball Cricket League 2026",
-          "matchType": "t20",
-          "startTime": "2026-11-27T09:30:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "source": "CricketData"
-        },
-        {
-          "id": "52e54477-0f42-4b04-8ae2-63851f0b1ef1",
-          "homeTeam": "Pakistan A",
-          "awayTeam": "Bangladesh A",
-          "homeScore": null,
-          "awayScore": null,
-          "innings": [
-            {
-              "team": "bangladesh a Inning 1",
-              "runs": 232,
-              "wickets": 8,
-              "overs": 50
-            },
-            {
-              "team": "Pakistan A,Bangladesh A Inning 1",
-              "runs": 233,
-              "wickets": 5,
-              "overs": 45.2
-            }
-          ],
-          "winner": "Pakistan A",
-          "resultText": "Pakistan A won by 5 wkts",
-          "competition": "Pakistan A vs Bangladesh A, 2nd Semi-Final (B1 v A2), ACC Mens Asia Cup Rising Stars 2026",
-          "matchType": "odi",
-          "startTime": "2026-11-27T10:00:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "source": "CricketData"
-        },
-        {
-          "id": "ba2d551c-6403-4a69-acfe-572a432ac931",
-          "homeTeam": "JK Northern Warriors",
-          "awayTeam": "Telangana Singhams",
-          "homeScore": null,
-          "awayScore": null,
-          "innings": [
-            {
-              "team": "jk northern warriors Inning 1",
-              "runs": 84,
-              "wickets": 6,
-              "overs": 9
-            },
-            {
-              "team": "JK Northern Warriors,Telangana Singhams Inning 1",
-              "runs": 86,
-              "wickets": 4,
-              "overs": 9
-            }
-          ],
-          "winner": "Telangana Singhams",
-          "resultText": "Telangana Singhams won by 6 wkts",
-          "competition": "JK Northern Warriors vs Telangana Singhams, 7th Match, Group B, Indian Softball Cricket League 2026",
-          "matchType": "t20",
-          "startTime": "2026-11-27T11:30:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "source": "CricketData"
-        },
-        {
-          "id": "05172178-9638-4b9b-9691-8071cb08b0e8",
-          "homeTeam": "Bihar Rising",
-          "awayTeam": "Haryana Phoenix",
-          "homeScore": 87,
-          "awayScore": 86,
-          "innings": [
-            {
-              "team": "Haryana Phoenix Inning 1",
-              "runs": 86,
-              "wickets": 7,
-              "overs": 9
-            },
-            {
-              "team": "Bihar Rising Inning 1",
-              "runs": 87,
-              "wickets": 2,
-              "overs": 6.5
-            }
-          ],
-          "winner": "Bihar Rising",
-          "resultText": "Bihar Rising won by 8 wkts",
-          "competition": "Bihar Rising vs Haryana Phoenix, 8th Match, Group B, Indian Softball Cricket League 2026",
-          "matchType": "t20",
-          "startTime": "2026-11-27T13:30:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "source": "CricketData"
-        },
-        {
-          "id": "597a0b0e-59c7-4829-9e89-6eec4f167084",
-          "homeTeam": "Andaman Admirals",
-          "awayTeam": "Chandigarh Royal Strikers",
-          "homeScore": null,
-          "awayScore": null,
-          "innings": [
-            {
-              "team": "andaman admirals Inning 1",
-              "runs": 60,
-              "wickets": 4,
-              "overs": 9
-            },
-            {
-              "team": "Andaman Admirals,Chandigarh Royal Strikers Inning 1",
-              "runs": 61,
-              "wickets": 5,
-              "overs": 6.1
-            }
-          ],
-          "winner": "Chandigarh Royal Strikers",
-          "resultText": "Chandigarh Royal Strikers won by 5 wkts",
-          "competition": "Andaman Admirals vs Chandigarh Royal Strikers, 9th Match, Group B, Indian Softball Cricket League 2026",
-          "matchType": "t20",
-          "startTime": "2026-11-27T15:30:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "source": "CricketData"
-        },
         {
           "id": "9c40cdbf-6971-4bb3-9154-a94015d582ed",
           "homeTeam": "South Africa A",

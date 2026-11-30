@@ -1,0 +1,57 @@
+name: Private offline 3D office review package
+on:
+  pull_request:
+    paths:
+      - 'admin-office-3d.js'
+      - 'admin-office-3d.css'
+      - 'assets/office/**'
+      - 'tests/build-office-preview.cjs'
+      - '.github/workflows/office-preview-package.yml'
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --package-lock=false esbuild playwright
+          npx playwright install --with-deps chromium
+      - run: node tests/build-office-preview.cjs
+      - name: Verify file opens offline, all 21 actors load and touch portrait works
+        run: |
+          node <<'JS'
+          const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=require('node:fs');
+          const {pathToFileURL}=require('node:url'),path=require('node:path');
+          (async()=>{
+            const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            try{
+              const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,offline:true});
+              const page=await context.newPage(),errors=[],external=[];
+              page.on('pageerror',e=>errors.push(e.message));
+              page.on('request',r=>{if(/^https?:/.test(r.url()))external.push(r.url())});
+              await page.goto(pathToFileURL(path.resolve('office-preview-output/Walid-AI-3D-Office-Preview.html')).href,{waitUntil:'domcontentloaded'});
+              await page.waitForFunction(()=>window.WalidOffice3D,null,{timeout:30000});
+              await page.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqLoaded==='21',null,{timeout:150000});
+              await page.locator('#hq-roster [data-role="manager"]').tap({timeout:30000});
+              assert.match(await page.locator('#hq-greeting').textContent(),/Assalamu Alaikum, Sir/);
+              await page.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqNearDetailPerson==='manager',null,{timeout:90000});
+              const data=await page.evaluate(()=>{let result;document.querySelector('#hq-canvas').dispatchEvent(new CustomEvent('walid-office-capture',{detail:{receive:png=>{result=png;}}}));return result;});
+              assert(data?.startsWith('data:image/png;base64,'));
+              fs.writeFileSync('office-preview-output/verified-offline-mobile.png',Buffer.from(data.split(',')[1],'base64'));
+              assert.equal(await page.locator('#hq-chat').isVisible(),false);
+              assert.deepEqual(errors,[]);
+              assert.deepEqual(external,[]);
+              console.log('Offline file verified, no HTTP requests, 21 models, touch portrait and no live task controls.');
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: private-offline-office-preview
+          path: office-preview-output/
+          if-no-files-found: error

@@ -1,0 +1,178 @@
+name: Office WebGL rendering benchmark
+on:
+  pull_request:
+    paths:
+      - 'admin-office-3d.js'
+      - 'admin-office-3d.css'
+      - 'assets/office/**'
+      - '.github/workflows/office-webgl-benchmark.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Inspect rigged GLB integrity and accessor layouts
+        run: |
+          python3 - <<'PY'
+          import glob,json,struct,os
+          sizes={5120:1,5121:1,5122:2,5123:2,5125:4,5126:4}
+          types={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4,'MAT2':4,'MAT3':9,'MAT4':16}
+          for path in sorted(glob.glob('assets/office/**/*.glb',recursive=True)):
+              try:
+                  data=open(path,'rb').read()
+                  magic,version,declared=struct.unpack_from('<4sII',data,0)
+                  jsonlen,chunk=struct.unpack_from('<I4s',data,12)
+                  doc=json.loads(data[20:20+jsonlen])
+                  binlen,bintype=struct.unpack_from('<I4s',data,20+jsonlen)
+                  print('GLB',os.path.basename(path),'actual',len(data),'header',declared,'bin declared',binlen,'bin actual',len(data)-(28+jsonlen),'buffers',doc.get('buffers'),'meshes',len(doc.get('meshes',[])),'clips',[a.get('name') for a in doc.get('animations',[])])
+                  for i,view in enumerate(doc.get('bufferViews',[])):
+                      if view.get('byteOffset',0)+view['byteLength']>binlen or view.get('byteOffset',0)+view['byteLength']>len(data)-(28+jsonlen):
+                          print('BAD VIEW',i,view)
+                  for i,a in enumerate(doc.get('accessors',[])):
+                      if 'bufferView' not in a: continue
+                      v=doc['bufferViews'][a['bufferView']]
+                      size=sizes[a['componentType']]*types[a['type']]
+                      stride=v.get('byteStride',size)
+                      offset=a.get('byteOffset',0)
+                      need=offset+max(0,a['count']-1)*stride+size
+                      loaderneed=(offset//stride)*stride+a['count']*stride if stride!=size else offset+a['count']*size
+                      if need>v['byteLength'] or loaderneed>v['byteLength'] or a['count']*types[a['type']]==58068:
+                          print('ACCESSOR',i,'need',need,'loaderneed',loaderneed,'view',v,'accessor',a)
+              except Exception as e:
+                  print('GLB parse failure',path,repr(e))
+          PY
+      - name: Render local office with actual models (no production access)
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/office-http.log 2>&1 &
+          node --input-type=commonjs <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          const fs=require('node:fs');
+          (async()=>{
+            fs.mkdirSync('office-test-output',{recursive:true});
+            const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            try {
+              const page=await browser.newPage({viewport:{width:960,height:680}});
+              const errors=[],assetFailures=[];
+              const capture=async name=>{const image=await page.evaluate(()=>{let result;document.querySelector('#hq-canvas').dispatchEvent(new CustomEvent('walid-office-capture',{detail:{receive:data=>{result=data;}}}));return result;});assert(image?.startsWith('data:image/png;base64,'),'real rendered frame');fs.writeFileSync('office-test-output/'+name+'.png',Buffer.from(image.split(',')[1],'base64'));};
+              const readMetrics=()=>page.locator('#office-workspace').evaluate(e=>({status:e.querySelector('#hq-state').textContent,...e.dataset}));
+              const saveMetrics=async(extra={})=>{const metrics=await Promise.race([readMetrics(),new Promise(resolve=>setTimeout(()=>resolve({unresponsive:true}),5000))]);const data={softwareWebGL:true,metrics,errors,assetFailures,...extra};fs.writeFileSync('office-test-output/metrics.json',JSON.stringify(data,null,2));console.log(JSON.stringify(data));return metrics;};
+              page.on('pageerror',e=>errors.push(e.stack||e.message));
+              page.on('console',m=>{if(m.type()==='error') console.log('BROWSER ERROR',m.text());});
+              page.on('response',r=>{if(r.url().includes('/assets/office/')&&r.status()>=400)assetFailures.push(r.url()+': '+r.status());});
+              const admin=fs.readFileSync('admin/index.html','utf8');
+              const start=admin.indexOf('<div id="office-workspace"'),end=admin.indexOf('<button id="hq-legacy-toggle"',start);
+              assert(start>=0&&end>start);
+              await page.route('**/office-benchmark-fixture',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><style>body{margin:0}canvas{width:940px;height:510px;display:block}</style><script type="importmap">{"imports":{"three":"/assets/office/vendor/three/build/three.module.js","three/addons/":"/assets/office/vendor/three/examples/jsm/"}}</script>'+admin.slice(start,end)+'<script type="module" src="/admin-office-3d.js"></script>'}));
+              await page.goto('http://127.0.0.1:8765/office-benchmark-fixture',{waitUntil:'domcontentloaded'});
+              await page.waitForFunction(()=>window.WalidOffice3D,{timeout:30000});
+              await page.evaluate(()=>{window.WalidOffice3D.active(true);document.querySelector('#hq-quality').value='low';document.querySelector('#hq-quality').dispatchEvent(new Event('change'));});
+              const t=Date.now();
+              try {
+                await page.waitForFunction(()=>{const d=document.querySelector('#office-workspace').dataset;return Number(d.hqLoaded)===21||Boolean(d.hqError);},null,{timeout:180000});
+              }catch(e){await saveMetrics({stage:'loading-timeout'});throw e;}
+              const ready=await saveMetrics({stage:'load',loadMs:Date.now()-t});
+              assert(!ready.hqError,ready.hqError);
+              assert.equal(ready.hqLoaded,'21');
+              const loadMs=Date.now()-t;
+              await page.waitForFunction(()=>Number(document.querySelector('#office-workspace').dataset.hqFrames)>2,null,{timeout:45000});
+              await page.waitForFunction(()=>Number(document.querySelector('#office-workspace').dataset.hqSeated)>=6,null,{timeout:45000});
+              assert.equal(await page.locator('#hq-department option').count(),12);
+              await capture('office-overview');
+              await page.locator('#hq-department').selectOption('manager-cabin');
+              await page.waitForTimeout(2200);
+              await capture('manager-cabin-working');
+              await page.locator('#hq-roster [data-role="manager"]').click({timeout:20000});
+              assert.match(await page.locator('#hq-greeting').textContent(),/Assalamu Alaikum, Sir/);
+              await page.waitForTimeout(4500);
+              await page.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqNearDetailPerson==='manager'&&document.querySelector('#office-workspace').dataset.hqSelectedStanding==='true',null,{timeout:90000});
+              await capture('manager-closeup');
+              await page.locator('#hq-reset').click({timeout:20000});
+              await page.waitForTimeout(12000);
+              await page.waitForFunction(()=>{const d=document.querySelector('#office-workspace').dataset;return Number(d.hqVisitArrivals)>0&&Number(d.hqActiveProps)>0;},null,{timeout:60000});
+              await capture('office-active-routines');
+              const metrics=await page.locator('#office-workspace').evaluate(e=>({...e.dataset}));
+              fs.writeFileSync('office-test-output/metrics.json',JSON.stringify({softwareWebGL:true,loadMs,metrics,errors,assetFailures},null,2));
+              console.log(JSON.stringify({softwareWebGL:true,loadMs,metrics,errors,assetFailures}));
+              assert.equal(metrics.hqLoaded,'21');
+              assert.equal(metrics.hqDepartments,'11');
+              assert(Number(metrics.hqSeated)>0,'actual rigged people working seated');
+              assert(Number(metrics.hqVisitArrivals)>0,'actual staff reached an activity destination');
+              assert(Number(metrics.hqActiveProps)>0,'physical service or report prop attached to a live actor');
+              assert.equal(metrics.hqStaticCollisions,'0');
+              assert.equal(metrics.hqAssetDetail,'crowd');
+              assert(Number(metrics.hqAvatarTriangles)<155000,'skinned crowd triangle budget');
+              assert(Number(metrics.hqTriangles)>0,'actual triangles rendered');
+              assert(Number(metrics.hqFps)>0,'render loop responsive');
+              assert(Number.isFinite(Number(metrics.hqRenderCpuMs)),'render CPU timing recorded');
+              assert(Number.isFinite(Number(metrics.hqSimulationCpuMs)),'simulation CPU timing recorded');
+              assert(Number(metrics.hqVisibleActors)>0,'visible actual rigged humans');
+              assert.deepEqual(assetFailures,[]);
+              assert.deepEqual(errors,[]);
+              // Isolated fixtures check role wiring, not production authentication.
+              await page.evaluate(()=>window.WalidOffice3D.setTasks([{role:'monitor',status:'running'}],true));
+              await page.locator('#hq-roster [data-role="monitor"]').click();
+              assert.match(await page.locator('#hq-detail').textContent(),/authenticated task active/i);
+              await page.evaluate(()=>window.WalidOffice3D.setTasks([{role:'monitor',status:'running'}],false));
+              assert.match(await page.locator('#hq-detail').textContent(),/not verified/i);
+              // Verify true high-quality selected model can be swapped and released.
+              await page.evaluate(()=>{const q=document.querySelector('#hq-quality');q.value='high';q.dispatchEvent(new Event('change'));});
+              await page.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqDetailedPerson==='monitor',null,{timeout:90000});
+              await page.locator('#hq-roster [data-role="manager"]').click({timeout:30000});
+              await page.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqDetailedPerson==='manager',null,{timeout:90000});
+              await page.waitForTimeout(1500);
+              await capture('manager-high-detail');
+              const high=await page.locator('#office-workspace').evaluate(e=>({...e.dataset}));
+              await page.evaluate(()=>{const q=document.querySelector('#hq-quality');q.value='low';q.dispatchEvent(new Event('change'));});
+              await page.waitForFunction(()=>!document.querySelector('#office-workspace').dataset.hqDetailedPerson&&document.querySelector('#office-workspace').dataset.hqNearDetailPerson==='manager',null,{timeout:90000});
+              const downgraded=await page.locator('#office-workspace').evaluate(e=>({...e.dataset}));
+              fs.writeFileSync('office-test-output/detail-switch.json',JSON.stringify({high,downgraded,errors,assetFailures},null,2));
+              assert.deepEqual(assetFailures,[]);
+              assert.deepEqual(errors,[]);
+              await page.evaluate(()=>window.WalidOffice3D.active(false));
+              await page.close();
+              const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+              const mobile=await context.newPage();
+              const mobileErrors=[];mobile.on('pageerror',e=>mobileErrors.push(e.message));
+              const mobileFixture='<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}canvas{width:100%;height:500px;display:block}</style><script type="importmap">{"imports":{"three":"/assets/office/vendor/three/build/three.module.js","three/addons/":"/assets/office/vendor/three/examples/jsm/"}}</script>'+admin.slice(start,end)+'<script type="module" src="/admin-office-3d.js"></script>';
+              await mobile.route('**/office-benchmark-fixture',route=>route.fulfill({contentType:'text/html',body:mobileFixture}));
+              await mobile.goto('http://127.0.0.1:8765/office-benchmark-fixture',{waitUntil:'domcontentloaded'});
+              await mobile.waitForFunction(()=>window.WalidOffice3D,null,{timeout:30000});
+              const mt=Date.now();
+              await mobile.evaluate(()=>window.WalidOffice3D.active(true));
+              await mobile.waitForFunction(()=>{const d=document.querySelector('#office-workspace').dataset;return d.hqLoaded==='21'||Boolean(d.hqError);},null,{timeout:120000});
+              const mobileLoadMs=Date.now()-mt;
+              await mobile.locator('#hq-roster [data-role="manager"]').tap({timeout:25000});
+              assert.match(await mobile.locator('#hq-greeting').textContent(),/Assalamu Alaikum, Sir/);
+              await mobile.waitForTimeout(4500);
+              await mobile.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqNearDetailPerson==='manager'&&document.querySelector('#office-workspace').dataset.hqSelectedStanding==='true',null,{timeout:90000});
+              const mobileMetrics=await mobile.locator('#office-workspace').evaluate(e=>({...e.dataset}));
+              console.log(JSON.stringify({mobileEmulation:true,softwareWebGL:true,mobileLoadMs,mobileMetrics,mobileErrors}));
+              fs.writeFileSync('office-test-output/mobile-metrics.json',JSON.stringify({mobileEmulation:true,softwareWebGL:true,mobileLoadMs,mobileMetrics,mobileErrors},null,2));
+              assert.equal(mobileMetrics.hqLoaded,'21');
+              assert.equal(mobileMetrics.hqAssetDetail,'crowd');
+              assert.equal(mobileMetrics.hqDepartments,'11');
+              assert.equal(mobileMetrics.hqStaticCollisions,'0');
+              assert.deepEqual(mobileErrors,[]);
+              const img=await mobile.evaluate(()=>{let result;document.querySelector('#hq-canvas').dispatchEvent(new CustomEvent('walid-office-capture',{detail:{receive:data=>{result=data;}}}));return result;});
+              assert(img?.startsWith('data:image/png;base64,'));
+              fs.writeFileSync('office-test-output/mobile-manager.png',Buffer.from(img.split(',')[1],'base64'));
+              await context.close();
+            } finally {await browser.close();}
+          })().catch(error=>{console.error(error);process.exitCode=1;});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: office-webgl-evidence
+          path: office-test-output/
+          if-no-files-found: warn

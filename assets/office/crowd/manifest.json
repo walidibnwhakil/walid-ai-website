@@ -1,0 +1,237 @@
+{
+  "method": "meshoptimizer simplify; only for far-distance projected humans, original and existing LOD preserved",
+  "ratio": 0.08,
+  "error": 0.022,
+  "assets": {
+    "base_body_anim.glb": {
+      "before": 36924,
+      "after": 3126,
+      "original": {
+        "skins": 1,
+        "clips": [
+          "fall",
+          "idle",
+          "idle_breathe",
+          "idle_fidget",
+          "idle_look",
+          "jump",
+          "land",
+          "run",
+          "strafe_left",
+          "strafe_right",
+          "walk",
+          "walk_back"
+        ],
+        "textures": 8,
+        "meshes": 6
+      },
+      "reduced": {
+        "skins": 1,
+        "clips": [
+          "fall",
+          "idle",
+          "idle_breathe",
+          "idle_fidget",
+          "idle_look",
+          "jump",
+          "land",
+          "run",
+          "strafe_left",
+          "strafe_right",
+          "walk",
+          "walk_back"
+        ],
+        "textures": 8,
+        "meshes": 6
+      },
+      "bytes": 2878160
+    },
+    "clothing_dress.glb": {
+      "before": 3304,
+      "after": 263,
+      "original": {
+        "skins": 1,
+        "clips": [],
+        "textures": 2,
+        "meshes": 1
+      },
+      "reduced": {
+        "skins": 1,
+        "clips": [],
+        "textures": 2,
+        "meshes": 1
+      },
+      "bytes": 167844
+    },
+    "clothing_jacket.glb": {
+      "before": 3668,
+      "after": 293,
+      "original": {
+        "skins": 1,
+        "clips": [],
+        "textures": 3,
+        "meshes": 1
+      },
+      "reduced": {
+        "skins": 1,
+        "clips": [],
+        "textures": 3,
+        "meshes": 1
+      },
+      "bytes": 215384
+    },
+    "clothing_jeans.glb": {
+      "before": 1712,
+      "after": 136,
+      "original": {
+        "skins": 1,
+        "clips": [],
+        "textures": 2,
+        "meshes": 1
+      },
+      "reduced": {
+        "skins": 1,
+        "clips": [],
+        "textures": 2,
+        "meshes": 1
+      },
+      "bytes": 159144
+    },
+    "clothing_shirt.glb": {
+      "before": 2688,
+      "after": 215,
+      "original": {
+        "skins": 1,
+        "clips": [],
+        "textures": 2,
+        "meshes": 1
+      },
+      "reduced": {
+        "skins": 1,
+        "clips": [],
+        "textures": 2,
+        "meshes": 1
+      },
+      "bytes": 148388
+    },
+    "clothing_shoes.glb": {
+      "before": 3320,
+      "after": 264,
+      "original": {
+        "skins": 1,
+        "clips": [],
+        "textures": 3,
+        "meshes": 1
+      },
+      "reduced": {
+        "skins": 1,
+        "clips": [],
+        "textures": 3,
+        "meshes": 1
+      },
+      "bytes": 366484
+    },
+    "clothing_skirt.glb": {
+      "before": 728,
+      "after": 76,
+      "original": {
+        "skins": 1,
+        "clips": [],
+        "textures": 2,
+        "meshes": 1
+      },
+      "reduced": {
+        "skins": 1,
+        "clips": [],
+        "textures": 2,
+        "meshes": 1
+      },
+      "bytes": 84416
+    },
+    "hair_afro01.glb": {
+      "before": 2192,
+      "after": 888,
+      "original": {
+        "skins": 1,
+        "clips": [],
+        "textures": 1,
+        "meshes": 1
+      },
+      "reduced": {
+        "skins": 1,
+        "clips": [],
+        "textures": 1,
+        "meshes": 1
+      },
+      "bytes": 1902236
+    },
+    "hair_bob01.glb": {
+      "before": 8474,
+      "after": 1063,
+      "original": {
+        "skins": 1,
+        "clips": [],
+        "textures": 1,
+        "meshes": 1
+      },
+      "reduced": {
+        "skins": 1,
+        "clips": [],
+        "textures": 1,
+        "meshes": 1
+      },
+      "bytes": 993296
+    },
+    "hair_long01.glb": {
+      "before": 4108,
+      "after": 328,
+      "original": {
+        "skins": 1,
+        "clips": [],
+        "textures": 1,
+        "meshes": 1
+      },
+      "reduced": {
+        "skins": 1,
+        "clips": [],
+        "textures": 1,
+        "meshes": 1
+      },
+      "bytes": 785880
+    },
+    "hair_ponytail01.glb": {
+      "before": 5352,
+      "after": 428,
+      "original": {
+        "skins": 1,
+        "clips": [],
+        "textures": 1,
+        "meshes": 1
+      },
+      "reduced": {
+        "skins": 1,
+        "clips": [],
+        "textures": 1,
+        "meshes": 1
+      },
+      "bytes": 1100092
+    },
+    "hair_short02.glb": {
+      "before": 3344,
+      "after": 267,
+      "original": {
+        "skins": 1,
+        "clips": [],
+        "textures": 1,
+        "meshes": 1
+      },
+      "reduced": {
+        "skins": 1,
+        "clips": [],
+        "textures": 1,
+        "meshes": 1
+      },
+      "bytes": 749680
+    }
+  }
+}

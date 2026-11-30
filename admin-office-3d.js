@@ -1,111 +1,1553 @@
-/* Perspective-projected, interactive office; decorative motion is not work evidence. */
-(()=>{
-'use strict';
-const q=s=>document.querySelector(s), clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), lerp=(a,b,t)=>a+(b-a)*t;
-const root=q('#office-workspace');if(!root)return;
-const canvas=q('#hq-canvas'),ctx=canvas.getContext('2d'),status=q('#hq-state'),panel=q('#hq-selection'),roster=q('#hq-roster');
-if(!ctx){status.textContent='3D view unavailable; use Staff workspace.';return}
-const logo=new Image(),flower=new Image();logo.src='/walid-ai-approved-logo.png';flower.src='/walid-ai-approved-flower.png';
-const roles=[
-{id:'manager',name:'Manager',x:0,z:-7.3,c:'#293c51',skin:'#ac7958'},
-{id:'monitor',name:'IT Technician',x:-4.6,z:-2.3,c:'#526b80',skin:'#bb896b'},
-{id:'security',name:'Cyber Security Engineer',x:4.6,z:-2.3,c:'#344f4e',skin:'#9a664a'},
-{id:'code',name:'CSE Engineer',x:-4.6,z:3.4,c:'#615b79',skin:'#b77e5c'},
-{id:'mail',name:'Admin Staff',x:4.6,z:3.4,c:'#8e6d68',skin:'#d2a07d'},
-{id:'it-junior',name:'IT Assistant',x:-7.5,z:-2.3,c:'#79959b',skin:'#b88165',ambient:true},
-{id:'cyber-junior',name:'Log Analyst',x:7.5,z:-2.3,c:'#60736b',skin:'#bf8d68',ambient:true},
-{id:'cse-junior',name:'Testing Assistant',x:-7.5,z:3.4,c:'#a28e76',skin:'#a97353',ambient:true},
-{id:'records',name:'Records Assistant',x:7.5,z:3.4,c:'#8594a3',skin:'#b7835c',ambient:true},
-{id:'guard',name:'Security Guard',x:-10,z:7.3,c:'#6685a0',skin:'#996b50',ambient:true,walker:true},
-{id:'support',name:'Office Support',x:9.7,z:-7.5,c:'#7d6a56',skin:'#c58d64',ambient:true,walker:true},
-];
-for(const p of roles){p.px=p.x;p.pz=p.z;p.stand=p.walker?1:0;p.angle=0;p.state='unknown';p.greetUntil=0}
-let yaw=.13,pitch=.63,distance=25,tx=0,tz=.8,W=0,H=0,ratio=1,selected=null,visible=false,raf=0,last=0,elapsed=0,frame=0,known=false,points=[],objects=[],camera,drag=null,keys=new Set();
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const staticShapes=[];
-let analytics=null,analyticsHit=null;
-const screen={x:4.9,y:2.05,z:-9.65,w:3.4,h:1.65};
-function box(x,y,z,w,h,d,c,target=staticShapes){target.push({kind:'box',x,y,z,w,h,d,c})}
-function tile(x,z,w,d,c){staticShapes.push({kind:'floor',x,y:-.006,z,w,d,c})}
-function cylinder(x,y,z,r,h,c,target=staticShapes){target.push({kind:'cylinder',x,y,z,r,h,c})}
-function picture(x,y,z,w,h,img){staticShapes.push({kind:'picture',x,y,z,w,h,img})}
-function plant(x,z){cylinder(x,.22,z,.32,.44,'#aa9076');for(let i=0;i<7;i++){let a=i*2.4;box(x+Math.cos(a)*.26,.7+(i%3)*.16,z+Math.sin(a)*.26,.32,.38,.32,['#3c6551','#517a58','#769160'][i%3])}}
-function chair(x,z){box(x,.43,z,.68,.14,.66,'#233542');box(x,.84,z+.31,.66,.76,.13,'#354854');cylinder(x,.21,z,.08,.37,'#27343c');box(x,.045,z,.75,.08,.11,'#303a40');box(x,.045,z,.11,.08,.75,'#303a40')}
-function desk(x,z,c='#bd956c'){box(x,.85,z,2.15,.12,1.05,c);for(const dx of [-.92,.92])box(x+dx,.43,z,.12,.78,.84,'#34434c');box(x,.98,z-.15,.95,.07,.3,'#263842');box(x,1.14,z-.36,.12,.42,.12,'#37454e');box(x,1.45,z-.39,1.05,.62,.10,'#1b2630');box(x,1.45,z-.327,.96,.52,.025,'#33566d');for(let i=0;i<4;i++)box(x-.25+(i%2)*.36,1.61-Math.floor(i/2)*.21,z-.309,.26,.055,.012,['#7eb6c1','#d4a56b','#82ad91','#88a7ce'][i]);box(x-.76,1,z+.16,.18,.18,.18,'#e4e1d6');box(x+.77,.96,z+.19,.26,.05,.35,'#eee3cb');chair(x,z+.86)}
-tile(0,0,24,20,'#a49d8c');for(let i=-11;i<=11;i+=2)tile(i,0,.018,20,'#c5c0b1');for(let i=-9;i<=9;i+=2)tile(0,i,24,.018,'#c5c0b1');
-tile(0,0,2.5,18,'#c6bca8');tile(-6,-.8,6.9,4.2,'#858f8e');tile(6,-.8,6.9,4.2,'#858f8e');tile(-6,4.9,6.9,4.2,'#909b9a');tile(6,4.9,6.9,4.2,'#909b9a');
-// Back wall with warm wood, window frames and skyline panels.
-box(0,1.65,-10,24,3.3,.16,'#ddd5c6');
-for(let i=0;i<8;i++){const x=-10.5+i*3;box(x,1.95,-9.88,2.72,2.35,.035,'#7ca6b5');for(let j=0;j<3;j++){const h=.55+((i*5+j*3)%5)*.25;box(x-.78+j*.75,.85+h/2,-9.84,.55,h,.025,'#577b90')}box(x,1.95,-9.79,.045,2.35,.035,'#eee7da')}
-box(0,1.68,-9.7,5.2,3.24,.18,'#79614d');for(let i=-2.45;i<2.6;i+=.23)box(i,1.68,-9.58,.08,3.24,.055,'#b3936d');
-picture(0,2.52,-9.48,2.4,.8,logo);picture(0,1.55,-9.48,.85,.85,flower);
-box(screen.x,screen.y,screen.z,screen.w+.12,screen.h+.12,.12,'#293944');
-staticShapes.push({kind:'analytics',...screen,z:screen.z+.08});
-for(const x of [-11.9,11.9]){box(x,.43,0,.12,.85,20,'#bdb6a8');for(let z=-9;z<10;z+=3)box(x,1.35,z,.16,2.7,.15,'#76848a')}
-for(const p of roles.filter(p=>!p.walker)){desk(p.x,p.z-.83,p.id==='manager'?'#99714f':'#c0a383')}
-for(const [x,z] of [[-10,-9],[10,-9],[-10,0],[10,0],[-2,8],[2,8],[-2,-7],[2,-7]])plant(x,z);
-// Meeting area, shelves, refreshments, entrance.
-tile(-7,-7,7,4,'#7f8987');box(-7,.82,-7,3.1,.15,1.6,'#9e7755');box(-7,.38,-7,2.6,.7,.7,'#45545a');for(const x of [-8,-6]){chair(x,-5.9);chair(x,-8.1)}
-box(10,.95,-6,2.5,1.8,.65,'#88694f');for(let y=.25;y<1.8;y+=.48){box(10,y,-5.63,2.4,.07,.18,'#cfb595');for(let i=0;i<8;i++)box(8.97+i*.27,y+.19,-5.58,.18,.3,.19,['#53717e','#d3bb8e','#647c70','#b28d72'][i%4])}
-box(9,.95,-9,3,.16,.95,'#cfb595');box(9,.43,-9,2.8,.83,.85,'#57666a');box(8.3,1.28,-9,.55,.65,.5,'#263842');for(let i=0;i<4;i++)box(9.1+i*.3,1.08,-8.95,.15,.18,.15,'#ece7db');
-box(-11,.95,8,1.2,1.9,.18,'#b5c9c9');box(-11,.45,6.6,.45,.9,.45,'#546872');
-function basis(){const cp=Math.cos(pitch),sp=Math.sin(pitch),sy=Math.sin(yaw),cy=Math.cos(yaw);
-const eye={x:tx+distance*cp*sy,y:distance*sp+1,z:tz+distance*cp*cy};let forward={x:-cp*sy,y:-sp,z:-cp*cy};let right={x:cy,y:0,z:-sy};let up={x:-sp*sy,y:cp,z:-sp*cy};camera={eye,forward,right,up,f:Math.min(W,H)*1.16};}
-function project(x,y,z){const a=x-camera.eye.x,b=y-camera.eye.y,c=z-camera.eye.z;const dot=v=>a*v.x+b*v.y+c*v.z;let depth=dot(camera.forward);if(depth<.5)return null;return{x:W/2+camera.f*dot(camera.right)/depth,y:H*.53-camera.f*dot(camera.up)/depth,d:depth,s:camera.f/depth}}
-function shade(c,k){let n=parseInt(c.slice(1),16);if(!Number.isFinite(n))return c;return 'rgb('+[n>>16,(n>>8)&255,n&255].map(x=>clamp(Math.round(x*k),0,255)).join(',')+')'}
-function face(v,c){const p=v.map(a=>project(...a));if(p.some(a=>!a))return;objects.push({d:p.reduce((s,a)=>s+a.d,0)/p.length,draw(){ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);for(let i=1;i<p.length;i++)ctx.lineTo(p[i].x,p[i].y);ctx.closePath();ctx.fillStyle=c;ctx.fill()}})}
-function shape(b){let {x,y,z,w,h,d,c}=b;if(b.kind==='floor'){face([[x-w/2,y,z-d/2],[x+w/2,y,z-d/2],[x+w/2,y,z+d/2],[x-w/2,y,z+d/2]],c);return}if(b.kind==='analytics'){const p=project(x,y,z);if(!p)return;const sw=w*p.s,sh=h*p.s;objects.push({d:p.d-.12,draw(){const left=p.x-sw/2,top=p.y-sh/2;ctx.fillStyle='#142f40';ctx.fillRect(left,top,sw,sh);ctx.textAlign='left';ctx.fillStyle='#d6e5ed';ctx.font='600 '+Math.max(6,sw*.075)+'px system-ui';ctx.fillText('WALID AI · ANALYTICS',left+sw*.07,top+sh*.22);ctx.fillStyle='#a9cbd5';ctx.font=Math.max(5,sw*.06)+'px system-ui';ctx.fillText(analytics?'Visitors today · '+metric(analytics.visitors):'Awaiting verified data',left+sw*.07,top+sh*.46);ctx.fillText(analytics?analytics.days+' days · '+metric(analytics.views)+' views':'Click to open Analytics',left+sw*.07,top+sh*.66);ctx.fillStyle='#e7c891';ctx.fillText('Open dashboard ↗',left+sw*.07,top+sh*.88);analyticsHit={x:left,y:top,w:sw,h:sh}}});return}if(b.kind==='picture'){const p=project(x,y,z);if(p&&b.img.complete&&b.img.naturalWidth)objects.push({d:p.d-.07,draw(){ctx.drawImage(b.img,p.x-b.w*p.s/2,p.y-b.h*p.s/2,b.w*p.s,b.h*p.s)}});return}
-if(b.kind==='cylinder'){w=b.r*2;d=w}const X=x-w/2,U=x+w/2,Y=y-h/2,V=y+h/2,Z=z-d/2,T=z+d/2;const v=[[X,Y,Z],[U,Y,Z],[U,Y,T],[X,Y,T],[X,V,Z],[U,V,Z],[U,V,T],[X,V,T]];for(const [idx,k] of [[[4,5,6,7],1.1],[[0,1,5,4],.69],[[1,2,6,5],.86],[[2,3,7,6],.96],[[3,0,4,7],.77]])face(idx.map(i=>v[i]),shade(c,k))}
-function ellipse3(x,y,z,rx,ry,c,stroke){const p=project(x,y,z);if(!p)return;objects.push({d:p.d,draw(){ctx.beginPath();ctx.ellipse(p.x,p.y,Math.max(1,rx*p.s),Math.max(1,ry*p.s),0,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}})}
-function limb(a,b,width,c){const p=project(...a),q=project(...b);if(!p||!q)return;objects.push({d:(p.d+q.d)/2,draw(){ctx.lineCap='round';ctx.strokeStyle=c;ctx.lineWidth=Math.max(2,width*(p.s+q.s)/2);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke()}})}
-function human(p,t){const x=p.px,z=p.pz,s=p.stand,h=1.12+.53*s,walking=p.moving&&!reduce,step=walking?Math.sin(t*8)*.23:0;let dx=Math.sin(p.angle),dz=Math.cos(p.angle);const side=[dz,-dx];const at=(a,b,y)=>[x+side[0]*a+dx*b,y,z+side[1]*a+dz*b];
-const hips=.62+.32*s,shoulder=h-.33,head=h+.08;
-const shadow=project(x,.04,z);if(shadow)objects.push({d:shadow.d+.15,draw(){ctx.fillStyle='#22303945';ctx.beginPath();ctx.ellipse(shadow.x,shadow.y,shadow.s*.36,shadow.s*.16,0,0,7);ctx.fill()}});
-for(const j of [-1,1]){limb(at(j*.105,0,hips),at(j*.12,step*j-.15*(1-s),hips*.49),'0.17','#303d47');limb(at(j*.12,step*j-.15*(1-s),hips*.49),at(j*.12,step*j+.09*(1-s),.11),.13,'#303d47');limb(at(j*.12,step*j,.08),at(j*.12,step*j+.12,.08),.14,'#262b30')}
-ellipse3(x,hips+.22,z,.24,.35,p.c);ellipse3(x,shoulder,z,.27,.16,p.c);ellipse3(x,head-.18,z,.09,.13,p.skin);ellipse3(x,head,z,.17,.215,p.skin);ellipse3(x,head+.12,z-.025,.173,.11,'#302c29');
-const greeting=p.greetUntil>t;
-for(const j of [-1,1]){const arm=at(j*.23,0,shoulder),elbow=at(j*.27,.05,shoulder-.25),hand=greeting&&j===1?at(.04,.12,shoulder-.09):at(j*.24,.22*(1-s)+.05,shoulder-.42+(s<.5&&!reduce?Math.sin(t*9+j)*.045:0));limb(arm,elbow,.12,p.c);limb(elbow,hand,.095,p.c);ellipse3(...hand,.06,.075,p.skin)}
-if(greeting){const eye=at(0,.13,head+.035);ellipse3(eye[0]-.055,eye[1],eye[2],.018,.017,'#272e34');ellipse3(eye[0]+.055,eye[1],eye[2],.018,.017,'#272e34');}
-if(p.id==='guard')ellipse3(x,head+.17,z,.22,.065,'#324b62');
-if(p.id==='records'&&p.pz<-3.5){const book=at(.18,.23,shoulder-.19);ellipse3(...book,.12,.19,'#d0b78d')}
-if(p.id==='support'){const tray=at(0,.32,shoulder-.27);ellipse3(...tray,.34,.06,'#8a7766');for(let j=-1;j<=1;j++)ellipse3(tray[0]+j*.16,tray[1]+.09,tray[2],.07,.10,'#eee3c8')}
-const label=project(x,head+.4,z);if(label)points.push({p,pt:label,head:project(x,head,z)});
-}
-function update(dt,t){const manager=roles[0],active=roles.find(p=>!p.ambient&&p.id!=='manager'&&p.state==='running');
-for(const p of roles){let gx=p.x,gz=p.z,stand=p.walker?1:0,angle=Math.PI;
-if(p.id==='manager'&&p.greetUntil<=t&&!reduce){if(active){gx=active.x*.62;gz=active.z+.6;stand=1}else{const phase=t%48;if(phase>12&&phase<36){const dest=roles[1+Math.floor(t/48)%4];gx=dest.x*.57;gz=dest.z+.7;stand=1}}}
-if(p.id==='guard'){const phase=(t%28)/28,seq=[[-10,7],[-10,-5],[-8,-5],[-10,7]];const v=phase*3,i=Math.floor(v);gx=lerp(seq[i][0],seq[i+1][0],v-i);gz=lerp(seq[i][1],seq[i+1][1],v-i)}
-if(p.id==='support'){const phase=(t%55)/55,seq=[[9.7,-7.5],[2,-6],[2,5],[9.7,5],[9.7,-7.5]];const v=phase*4,i=Math.floor(v);gx=lerp(seq[i][0],seq[i+1][0],v-i);gz=lerp(seq[i][1],seq[i+1][1],v-i)}
-if(p.ambient&&!p.walker&&t%50>39&&t%50<44){stand=1;gx=p.x+.35;gz=p.z+.3}
-if(!reduce&&p.id==='records'&&t%65>35&&t%65<52){gx=9.4;gz=-4.8;stand=1}
-if(!reduce&&!active&&['it-junior','cse-junior'].includes(p.id)&&t%88>54&&t%88<72){gx=p.id==='it-junior'?-6:-8;gz=-5.8;stand=1}
-if(!reduce&&!active&&p.id==='cyber-junior'&&t%95>65&&t%95<80){gx=8.3;gz=-7.7;stand=1}
-if(p.greetUntil>t){stand=1;gx=p.greetX;gz=p.greetZ;angle=yaw}else if(p.walker||p.id==='manager'){angle=Math.atan2(gx-p.px,gz-p.pz)}
-if(reduce&&!p.greetUntil){gx=p.x;gz=p.z;stand=p.walker?1:0}
-const d=Math.hypot(gx-p.px,gz-p.pz);p.moving=d>.08;p.px=lerp(p.px,gx,Math.min(1,dt*(d>3?.65:1.8)));p.pz=lerp(p.pz,gz,Math.min(1,dt*(d>3?.65:1.8)));p.stand=lerp(p.stand,stand,Math.min(1,dt*5));p.angle=angle}
-const speed=dt*4;let dx=0,dz=0;if(keys.has('w')||keys.has('arrowup'))dz-=speed;if(keys.has('s')||keys.has('arrowdown'))dz+=speed;if(keys.has('a')||keys.has('arrowleft'))dx-=speed;if(keys.has('d')||keys.has('arrowright'))dx+=speed;if(dx||dz){tx=clamp(tx+dx*Math.cos(yaw)+dz*Math.sin(yaw),-9,9);tz=clamp(tz-dx*Math.sin(yaw)+dz*Math.cos(yaw),-8,8)}}
-function metric(v){return Number.isFinite(v)?new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1}).format(v):'—'}
-function draw(){basis();objects=[];points=[];analyticsHit=null;let gradient=ctx.createLinearGradient(0,0,0,H);gradient.addColorStop(0,'#425d6b');gradient.addColorStop(1,'#1a2d38');ctx.fillStyle=gradient;ctx.fillRect(0,0,W,H);for(const b of staticShapes)if(b.kind==='floor')shape(b);for(const o of objects)o.draw();objects=[];for(const b of staticShapes)if(b.kind!=='floor')shape(b);for(const p of roles)human(p,elapsed);objects.sort((a,b)=>b.d-a.d);for(const o of objects)o.draw();
-points.sort((a,b)=>b.pt.d-a.pt.d);for(const {p,pt} of points){if(pt.x<0||pt.x>W||pt.y<0||pt.y>H)continue;if(p.ambient&&p!==selected)continue;const text=p.name+(p.state==='running'?' · Working':'');ctx.font='600 '+(W<600?10:12)+'px system-ui';const width=ctx.measureText(text).width+18;ctx.fillStyle=p===selected?'#85653eea':'#162733e8';ctx.beginPath();ctx.roundRect(pt.x-width/2,pt.y-14,width,22,6);ctx.fill();ctx.fillStyle=p.state==='running'?'#b1f0c1':'#f7f3e9';ctx.textAlign='center';ctx.fillText(text,pt.x,pt.y+1)}
-}
-function tick(ms){if(!visible){raf=0;return}if(ms-last<32){raf=requestAnimationFrame(tick);return}const dt=last?Math.min(.1,(ms-last)/1000):.033;last=ms;elapsed+=dt;update(dt,elapsed);draw();if(++frame%30===0)q('#hq-clock').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date())+' · Dhaka';raf=requestAnimationFrame(tick)}
-function resize(){const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;W=rect.width;H=rect.height;ratio=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);draw()}
-function stateLabel(p){return p.ambient?'Visual support character · no independent AI agent':p.state==='running'?'Working · verified active task':p.state==='completed'?'Last recorded task completed':p.state==='needs_attention'?'Last recorded task needs attention':p.state==='blocked'?'Last recorded task blocked':p.state==='queued'?'Task queued':known?'No active task reported':'Live state not yet verified'}
-function choose(p){selected=p;p.greetX=p.px;p.greetZ=p.pz;p.greetUntil=elapsed+12;q('#hq-name').textContent=p.name;q('#hq-greeting').textContent='Assalamu Alaikum, Sir.';q('#hq-detail').textContent=stateLabel(p);panel.hidden=false;for(const b of roster.children)b.setAttribute('aria-pressed',String(b.dataset.role===p.id));q('#hq-chat').hidden=p.ambient;q('#hq-check').hidden=p.ambient;tx=clamp(p.px,-8,8);tz=clamp(p.pz,-7,7);distance=Math.min(distance,14);pitch=.4}
-function reset(){yaw=.13;pitch=.63;distance=25;tx=0;tz=.8;panel.hidden=true;selected=null;for(const b of roster.children)b.setAttribute('aria-pressed','false')}
-for(const p of roles){let b=document.createElement('button');b.type='button';b.dataset.role=p.id;b.textContent=p.name;b.setAttribute('aria-pressed','false');b.onclick=()=>choose(p);roster.append(b)}
-canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,yaw,pitch,dist:0,id:e.pointerId};canvas.focus({preventScroll:true})});
-canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.dist=Math.max(drag.dist,Math.hypot(dx,dy));if(drag.dist>4){yaw=drag.yaw-dx*.007;pitch=clamp(drag.pitch+dy*.005,.16,1.28)}});
-canvas.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;if(drag.dist<7){const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(analyticsHit&&x>=analyticsHit.x&&x<=analyticsHit.x+analyticsHit.w&&y>=analyticsHit.y&&y<=analyticsHit.y+analyticsHit.h){drag=null;window.WalidAdminOps?.officeAnalytics();return}let hits=points.map(a=>({p:a.p,d:Math.min(Math.hypot(a.pt.x-x,a.pt.y-y),a.head?Math.hypot(a.head.x-x,a.head.y-y):999)})).sort((a,b)=>a.d-b.d);if(hits[0]?.d<48)choose(hits[0].p)}drag=null});
-canvas.addEventListener('pointercancel',()=>drag=null);canvas.addEventListener('wheel',e=>{e.preventDefault();distance=clamp(distance+e.deltaY*.025,6,34)},{passive:false});
-canvas.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){e.preventDefault();keys.add(k)}});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));canvas.addEventListener('blur',()=>keys.clear());
-q('#hq-reset').onclick=reset;q('#hq-close').onclick=()=>{panel.hidden=true;selected=null;for(const b of roster.children)b.setAttribute('aria-pressed','false')};q('#hq-plus').onclick=()=>distance=clamp(distance-3,6,34);q('#hq-minus').onclick=()=>distance=clamp(distance+3,6,34);
-for(const b of root.querySelectorAll('[data-hq-move]')){const k=b.dataset.hqMove;b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);keys.add(k)});for(const name of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(name,()=>keys.delete(k))}
-q('#hq-analytics').onclick=()=>window.WalidAdminOps?.officeAnalytics();
-q('#hq-chat').onclick=()=>{if(selected&&!selected.ambient)window.WalidAdminOps?.officeChat(selected.id)};
-q('#hq-check').onclick=()=>{if(selected&&!selected.ambient)window.WalidAdminOps?.officeCheck(selected.id)};
-q('#hq-full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.();else q('.hq-wrap').requestFullscreen?.().catch(()=>{})};
-if(typeof ResizeObserver==='function')new ResizeObserver(resize).observe(canvas);else addEventListener('resize',resize);
-window.WalidOffice3D={setAnalytics(value){analytics=value},active(on){visible=Boolean(on)&&!document.hidden;if(visible){resize();if(!raf){last=0;raf=requestAnimationFrame(tick)}}else{keys.clear();if(raf)cancelAnimationFrame(raf);raf=0}},setTasks(rows,available){known=available;for(const p of roles){if(p.ambient)continue;let entries=[];for(const task of rows||[]){if(p.id==='manager'&&task.role==='manager')entries.push({status:task.status,checked_at:task.updated_at||task.created_at});for(const d of task.result?.delegations||[])if(d.role===p.id)entries.push(d)}entries.sort((a,b)=>String(b.checked_at||b.started_at||'').localeCompare(String(a.checked_at||a.started_at||'')));p.state=entries.find(e=>e.status==='running')?'running':entries[0]?.status||'unknown'}status.textContent=known?'Authenticated task feed':'Task feed unavailable';if(selected)q('#hq-detail').textContent=stateLabel(selected)},clear(){analytics=null;analyticsHit=null;known=false;selected=null;panel.hidden=true;this.setTasks([],false);reset();this.active(false)}};
-document.addEventListener('visibilitychange',()=>window.WalidOffice3D.active(!root.hidden&&!q('#staff-workspace')?.classList.contains('hidden')&&!q('#workspace-shell')?.classList.contains('hidden')));
+/* Real WebGL office scene. Ambient routines are visual simulation; task states come from the authenticated admin API. */
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const root = $('#office-workspace');
+  if (!root) return;
+  const canvas = $('#hq-canvas');
+  const status = $('#hq-state');
+  const panel = $('#hq-selection');
+  const roster = $('#hq-roster');
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const rand = (seed, min, max) => min + (Math.sin(seed * 127.1 + 311.7) * 43758.5453 % 1 + 1) % 1 * (max - min);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isMobile = matchMedia('(max-width: 700px)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
+  const lowHardware = isMobile || !navigator.deviceMemory || navigator.deviceMemory <= 4 || (navigator.hardwareConcurrency || 2) <= 4;
+  let qualityMode = 'auto', quality = 'low', slowFrames = 0, lastQualityChange = 0;
+  const profiles = { low: { ratio: 0.7, fps: 24, lights: 0, shadows: false }, medium: { ratio: 1, fps: 30, lights: 2, shadows: false }, high: { ratio: 1.25, fps: 30, lights: 4, shadows: true } };
+  const materialVariants=new WeakMap();
+  let resolutionFactor=1, lastResolutionChange=0;
+  function simpleMaterial(original) {
+    if(!original?.isMeshStandardMaterial)return original;
+    if(materialVariants.has(original))return materialVariants.get(original);
+    const m=new THREE.MeshLambertMaterial({
+      color:original.color, map:original.map, alphaMap:original.alphaMap,
+      emissive:original.emissive, emissiveMap:original.emissiveMap,
+      emissiveIntensity:original.emissiveIntensity, transparent:original.transparent,
+      opacity:original.opacity, alphaTest:original.alphaTest, side:original.side,
+      depthWrite:original.depthWrite, vertexColors:original.vertexColors
+    });
+    materialVariants.set(original,m);return m;
+  }
+  function setMeshQuality(node){
+    if(!node.isMesh||!node.material)return;
+    if(!node.userData.officeOriginalMaterial)node.userData.officeOriginalMaterial=node.material;
+    const original=node.userData.officeOriginalMaterial;
+    node.material=quality==='low'?(Array.isArray(original)?original.map(simpleMaterial):simpleMaterial(original)):original;
+  }
+  const roomLights = [];
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#c9d7db');
+  scene.fog = new THREE.Fog('#c9d7db', 42, 78);
+  const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 120);
+  camera.position.set(0, 26, 37);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: lowHardware ? 'low-power' : 'high-performance' });
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  renderer.shadowMap.enabled = false;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, profiles.low.ratio));
+
+  const controls = new OrbitControls(camera, canvas);
+  controls.target.set(0, 0.8, 1.5);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.075;
+  controls.minDistance = 7;
+  controls.maxDistance = 48;
+  controls.maxPolarAngle = Math.PI * 0.49;
+  controls.minPolarAngle = 0.12;
+  controls.rotateSpeed = isMobile ? 0.6 : 0.85;
+  controls.zoomSpeed = 0.8;
+  controls.panSpeed = 0.75;
+  controls.screenSpacePanning = false;
+  controls.target0.copy(controls.target);
+  controls.position0.copy(camera.position);
+
+  let environmentTexture=null;
+  function ensureEnvironment(){
+    if(environmentTexture)return;
+    const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();
+    environmentTexture=pmrem.fromScene(room,0.04).texture;
+    room.dispose();pmrem.dispose();
+  }
+  const hemisphere=new THREE.HemisphereLight('#e9f4f4','#59615e',2.15);scene.add(hemisphere);
+  const sun = new THREE.DirectionalLight('#fff0d6', 3.0);
+  sun.position.set(-14, 25, 13);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.left = -23; sun.shadow.camera.right = 23;
+  sun.shadow.camera.top = 24; sun.shadow.camera.bottom = -24;
+  sun.shadow.normalBias = 0.035;
+  sun.shadow.bias = -0.00012;
+  scene.add(sun);
+  const interior = new THREE.PointLight('#ffe5be', 210, 32, 1.7);
+  interior.position.set(0, 9, 0);
+  scene.add(interior);
+
+  function texturePattern(kind, base, accent) {
+    const source = document.createElement('canvas'); source.width = 512; source.height = 512;
+    const context = source.getContext('2d'); context.fillStyle = base; context.fillRect(0, 0, 512, 512);
+    if (kind === 'wood') {
+      for (let y = 0; y < 512; y += 17) {
+        context.strokeStyle = y % 4 ? accent : '#d7bd91'; context.globalAlpha = y % 3 ? 0.2 : 0.38;
+        context.lineWidth = y % 4 ? 1 : 2; context.beginPath(); context.moveTo(0, y);
+        for (let x = 0; x <= 512; x += 32) context.lineTo(x, y + Math.sin((x + y) * 0.036) * 3.5);
+        context.stroke();
+      }
+      context.globalAlpha = 1;
+    } else if (kind === 'tile') {
+      for (let y = 0; y < 512; y += 96) for (let x = 0; x < 512; x += 96) {
+        context.fillStyle = (x / 96 + y / 96) % 2 ? '#c9c3b8' : '#ded8cc'; context.fillRect(x + 2, y + 2, 92, 92);
+      }
+      context.strokeStyle = '#9f9a8f'; context.globalAlpha = 0.45; context.lineWidth = 2;
+      for (let i = 0; i <= 512; i += 96) { context.beginPath(); context.moveTo(i, 0); context.lineTo(i, 512); context.stroke(); context.beginPath(); context.moveTo(0, i); context.lineTo(512, i); context.stroke(); }
+      context.globalAlpha = 1;
+    } else {
+      context.globalAlpha = 0.2; context.fillStyle = accent;
+      for (let i = 0; i < 1600; i++) context.fillRect((i * 73) % 512, (i * 131) % 512, 1 + i % 3, 1 + i % 2);
+      context.globalAlpha = 1;
+    }
+    const texture = new THREE.CanvasTexture(source); texture.colorSpace = THREE.SRGBColorSpace;
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping; texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    return texture;
+  }
+  const mat = (color, roughness = 0.78, metalness = 0, map = null) => new THREE.MeshStandardMaterial({ color, roughness, metalness, map });
+  const woodTexture = texturePattern('wood', '#b79c7c', '#796044');
+  woodTexture.repeat.set(2,2);
+  const carpetTexture = texturePattern('fabric', '#657b76', '#213a36');
+  const tileTexture = texturePattern('tile', '#d9d2c5', '#90877a');
+  tileTexture.repeat.set(5,4);
+  const materials = {
+    plaster: mat('#e8e9e4', 0.94), floor: mat('#ffffff', 0.88, 0, tileTexture),
+    trim: mat('#725943'), wood: mat('#b29476', 0.57, 0, woodTexture),
+    oak: mat('#d2b797', 0.53, 0, woodTexture), charcoal: mat('#303d44', 0.55, 0.2),
+    rugBlue: mat('#708a91', 0.98, 0, carpetTexture), rugGreen: mat('#6f8274', 0.98, 0, carpetTexture), rugRose: mat('#947e78', 0.98, 0, carpetTexture),
+    glass: new THREE.MeshPhysicalMaterial({ color: '#c5dde0', roughness: 0.16, metalness: 0.03, transparent: true, opacity: 0.32, transmission: 0 }),
+    carpet: mat('#617b78'),
+    leaf: mat('#617b54'), soil: mat('#4e4133'), ceramic: mat('#eee9dc', 0.3),
+    white: mat('#f2f3ee', 0.28), black: mat('#171d22', 0.32), steel: mat('#69747a', 0.32, 0.72),
+    monitor: new THREE.MeshStandardMaterial({ color: '#102632', emissive: '#3a8699', emissiveIntensity: 0.28, roughness: 0.24 }),
+    screen: new THREE.MeshBasicMaterial({ color: '#152c37' }),
+  };
+  const roomBounds = { minX: -18, maxX: 18, minZ: -14, maxZ: 20 };
+  const colliders = [];
+  const clickable = [];
+  const departmentMeshes = [];
+  const actors = [];
+  const visibleGroups = [];
+  const actorById = new Map();
+  const raycaster = new THREE.Raycaster();
+  const viewMatrix=new THREE.Matrix4(),viewFrustum=new THREE.Frustum(),viewSphere=new THREE.Sphere(new THREE.Vector3(),2.5);
+  const viewDirection=new THREE.Vector3(),viewOffset=new THREE.Vector3();
+  let hiddenMicroMeshes=0,visibleActors=0,renderCpuMs=0,simulationCpuMs=0;
+  const pointer = new THREE.Vector2();
+  let selected = null;
+  let analyticsData = null;
+  let analyticsTexture = null;
+  let analyticsCanvas = null;
+  let analyticsContext = null;
+  let knownTasks = false;
+  let sceneActive = false, requestedActive=false;
+  let loaded = false;
+  let loadError = '';
+  let staffLoadPromise = null;
+  let lastFrame = 0;
+  let elapsed = 0;
+  let routineIndex = 0, visitArrivals=0, escortTrips=0;
+  let focusTween = null, portraitActor=null, portraitScale=false;
+  let frameScheduled = false, frameCount = 0, lastSample = 0, sampleFrames = 0, clockSecond = -1;
+  let resizeObserver;
+  const assets = {};
+  const bakedGeometryCache = new WeakMap();
+  const coveredGeometryCache=new WeakMap();
+  const contactShadowTexture=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d'),g=ctx.createRadialGradient(32,32,4,32,32,31);g.addColorStop(0,'rgba(25,30,35,0.32)');g.addColorStop(0.45,'rgba(25,30,35,0.16)');g.addColorStop(1,'rgba(25,30,35,0)');ctx.fillStyle=g;ctx.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();
+  const contactShadowMaterial=new THREE.MeshBasicMaterial({map:contactShadowTexture,transparent:true,depthWrite:false,toneMapped:false});
+  const contactShadowGeometry=new THREE.PlaneGeometry(1.3,0.95);
+  let avatarStats = { meshes: 0, triangles: 0, baked: 0 };
+
+  const departments = [
+    { id: 'reception', name: 'Reception & Client Waiting', center: [-4, 10], size: [13, 7], rug: 'rugRose', kind: 'public' },
+    { id: 'manager-cabin', name: 'Manager Cabin', center: [-13, -9], size: [9, 7], rug: 'rugBlue', kind: 'private' },
+    { id: 'secretaries', name: 'Secretary Section', center: [-4, -9], size: [8, 7], rug: 'rugGreen', kind: 'work' },
+    { id: 'it', name: 'IT Department', center: [-13, -1], size: [9, 8], rug: 'rugBlue', kind: 'work' },
+    { id: 'cyber', name: 'Cyber Security', center: [-4, -1], size: [8, 8], rug: 'rugGreen', kind: 'work' },
+    { id: 'development', name: 'CSE & Development', center: [4, -1], size: [8, 8], rug: 'rugBlue', kind: 'work' },
+    { id: 'admin-help', name: 'Admin & Help', center: [13, -1], size: [9, 8], rug: 'rugRose', kind: 'work' },
+    { id: 'meeting', name: 'Meeting Room', center: [-13, 7], size: [9, 8], rug: 'rugRose', kind: 'meeting' },
+    { id: 'records', name: 'File & Records Room', center: [3, 7], size: [8, 8], rug: 'rugBlue', kind: 'records' },
+    { id: 'cafeteria', name: 'Cafeteria & Lunch', center: [13, 7], size: [9, 8], rug: 'rugGreen', kind: 'cafe' },
+    { id: 'security-gate', name: 'Security Gate & Grounds', center: [0, 17], size: [34, 6], rug: 'carpet', kind: 'outside' },
+  ];
+  const staff = [
+    { id: 'manager', name: 'Manager', role: 'Coordination hub', gender: 'male', department: 'manager-cabin', pos: [-13, -10.2], outfit: 'executive', hair: 'hair_short02', tone: 2, backendRole: 'manager' },
+    { id: 'receptionist', name: 'Receptionist', role: 'Client welcome', gender: 'female', department: 'reception', pos: [-6, 9.2], outfit: 'dress', hair: 'hair_bob01', tone: 4, ambient: true },
+    { id: 'secretary-1', name: 'Secretary · Ayesha', role: 'Manager reporting', gender: 'female', department: 'secretaries', pos: [-4.4, -9.5], outfit: 'skirt', hair: 'hair_ponytail01', tone: 1, ambient: true, walker: true },
+    { id: 'secretary-2', name: 'Secretary · Nabila', role: 'Department liaison', gender: 'female', department: 'secretaries', pos: [-2.2, -9.5], outfit: 'skirt', hair: 'hair_long01', tone: 3, ambient: true, walker: true },
+    { id: 'monitor', name: 'IT Technician', role: 'Systems watch', gender: 'male', department: 'it', pos: [-14.4, -1.8], outfit: 'executive', hair: 'hair_short02', tone: 5, backendRole: 'monitor' },
+    { id: 'it-assistant', name: 'IT Assistant', role: 'Device support', gender: 'female', department: 'it', pos: [-11.2, -1.8], outfit: 'skirt', hair: 'hair_bob01', tone: 2, ambient: true },
+    { id: 'security', name: 'Cyber Security Engineer', role: 'Security watch', gender: 'female', department: 'cyber', pos: [-5.4, -1.8], outfit: 'executive', hair: 'hair_ponytail01', tone: 6, backendRole: 'security' },
+    { id: 'cyber-analyst', name: 'Security Analyst', role: 'Threat review', gender: 'male', department: 'cyber', pos: [-2.5, -1.8], outfit: 'executive', hair: 'hair_short02', tone: 2, ambient: true },
+    { id: 'code', name: 'CSE Engineer', role: 'Development desk', gender: 'male', department: 'development', pos: [2.5, -1.8], outfit: 'executive', hair: 'hair_short02', tone: 4, backendRole: 'code' },
+    { id: 'developer-2', name: 'Software Engineer', role: 'Application development', gender: 'female', department: 'development', pos: [5.4, -1.8], outfit: 'skirt', hair: 'hair_bob01', tone: 7, ambient: true },
+    { id: 'qa', name: 'Quality Engineer', role: 'Testing and review', gender: 'female', department: 'development', pos: [3.9, 0.2], outfit: 'executive', hair: 'hair_long01', tone: 1, ambient: true },
+    { id: 'mail', name: 'Admin & Help Officer', role: 'Help desk', gender: 'female', department: 'admin-help', pos: [12, -1.8], outfit: 'executive', hair: 'hair_ponytail01', tone: 5, backendRole: 'mail' },
+    { id: 'records', name: 'Records Assistant', role: 'File management', gender: 'male', department: 'records', pos: [2, 7], outfit: 'executive', hair: 'hair_short02', tone: 6, ambient: true },
+    { id: 'meeting-host', name: 'Meeting Coordinator', role: 'Meeting room', gender: 'female', department: 'meeting', pos: [-13, 9.7], outfit: 'dress', hair: 'hair_bob01', tone: 3, ambient: true },
+    { id: 'cafe-assistant', name: 'Office Assistant', role: 'Refreshments and lunch', gender: 'female', department: 'cafeteria', pos: [14, 7.3], outfit: 'dress', hair: 'hair_bob01', tone: 7, ambient: true, walker: true },
+    { id: 'guard-1', name: 'Security Guard', role: 'Gate and patrol', gender: 'male', department: 'security-gate', pos: [-1.6, 16.4], outfit: 'uniform', hair: 'hair_short02', tone: 2, ambient: true, walker: true },
+    { id: 'guard-2', name: 'Security Guard', role: 'Visitor screening', gender: 'male', department: 'security-gate', pos: [1.6, 16.4], outfit: 'uniform', hair: 'hair_short02', tone: 6, ambient: true, walker: true },
+    { id: 'client-1', name: 'Client', role: 'Visitor', gender: 'male', department: 'reception', pos: [-4.4, 18.2], outfit: 'shirt', hair: 'hair_short02', tone: 1, ambient: true, client: true },
+    { id: 'client-2', name: 'Client', role: 'Visitor', gender: 'female', department: 'reception', pos: [4.4, 18.2], outfit: 'dress', hair: 'hair_long01', tone: 5, ambient: true, client: true },
+    { id: 'developer-3', name: 'Development Officer', role: 'Web engineering', gender: 'male', department: 'development', pos: [6, 0.2], outfit: 'shirt', hair: 'hair_afro01', tone: 3, ambient: true },
+    { id: 'help-assistant', name: 'Help Assistant', role: 'Client support', gender: 'male', department: 'admin-help', pos: [14, 0.2], outfit: 'shirt', hair: 'hair_short02', tone: 4, ambient: true },
+  ];
+  const backendRoles = ['manager', 'monitor', 'security', 'code', 'mail'];
+
+  function box(parent, name, position, size, material, options = {}) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
+    mesh.name = name;
+    mesh.position.set(...position);
+    mesh.castShadow = options.cast ?? true;
+    mesh.receiveShadow = options.receive ?? true;
+    if (options.rotation) mesh.rotation.set(...options.rotation);
+    parent.add(mesh);
+    if (options.collider) colliders.push({ x: position[0], z: position[2], w: size[0], d: size[2] });
+    if (options.clickable) clickable.push(mesh);
+    return mesh;
+  }
+  function cylinder(parent, name, position, radiusTop, radiusBottom, height, material, segments = 18, options = {}) {
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radiusTop, radiusBottom, height, segments), material);
+    mesh.name = name; mesh.position.set(...position); mesh.castShadow = true; mesh.receiveShadow = true;
+    parent.add(mesh);
+    if (options.collider) colliders.push({ x: position[0], z: position[2], w: radiusBottom * 2, d: radiusBottom * 2 });
+    return mesh;
+  }
+  function textTexture(text, width = 1024, height = 256, opts = {}) {
+    const c = document.createElement('canvas'); c.width = width; c.height = height;
+    const g = c.getContext('2d');
+    g.fillStyle = opts.bg || '#e9e3d7'; g.fillRect(0, 0, width, height);
+    g.fillStyle = opts.accent || '#174b55'; g.fillRect(0, 0, width, 15);
+    g.fillStyle = opts.color || '#182e36';
+    g.font = `700 ${opts.size || Math.floor(height * 0.44)}px system-ui, sans-serif`;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, width / 2, height * 0.57, width * 0.9);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    return t;
+  }
+  function makeLabel(parent, name, pos, size, options = {}) {
+    const texture = textTexture(name, 1024, 256, options);
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size[0], size[1]), new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide, transparent: false }));
+    mesh.position.set(...pos); mesh.name = `department:${name}`;
+    if (options.horizontal) mesh.rotation.x = -Math.PI / 2;
+    parent.add(mesh); departmentMeshes.push(mesh); clickable.push(mesh);
+    return mesh;
+  }
+  function buildEnvironment() {
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(36, 28), materials.floor);
+    floor.name = 'office-floor'; floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.04, -0.5); floor.receiveShadow = true; scene.add(floor);
+    box(scene, 'rear-wall', [0, 1.85, -14], [36, 3.7, 0.24], materials.plaster, { collider: true });
+    box(scene, 'west-wall', [-18, 1.85, -0.5], [0.24, 3.7, 27], materials.plaster, { collider: true });
+    box(scene, 'east-wall', [18, 1.85, -0.5], [0.24, 3.7, 27], materials.plaster, { collider: true });
+    box(scene, 'front-west-wall', [-13, 1.85, 13], [10, 3.7, 0.24], materials.plaster, { collider: true });
+    box(scene, 'front-east-wall', [13, 1.85, 13], [10, 3.7, 0.24], materials.plaster, { collider: true });
+    for (let x = -16; x <= 16; x += 4) box(scene, 'wall-trim', [x, 3.55, -13.84], [3.5, 0.15, 0.06], materials.wood);
+    // Transparent partition runs give each department a legible boundary while leaving doorways clear.
+    for (const [x, z, w, d] of [
+      [-8, 5.3, 0.12, 4.2], [0, 5.3, 0.12, 4.2], [8.5, 5.3, 0.12, 4.2],
+      [-8, -5.25, 0.12, 4.5], [0, -5.25, 0.12, 4.5], [8.5, -5.25, 0.12, 4.5],
+      [-12, -4.5, 6.0, 0.12], [-4, -4.5, 6.0, 0.12], [4, -4.5, 6.0, 0.12], [12, -4.5, 6.0, 0.12],
+    ]) {
+      box(scene,'glass-partition',[x,1.22,z],[w,2.44,d],materials.glass,{collider:true,cast:false});
+      const alongX=w>d,len=Math.max(w,d),at=t=>[x+(alongX?t:0),z+(alongX?0:t)];
+      for(const t of [-len/2,0,len/2]){
+        const [px,pz]=at(t);
+        box(scene,'partition-mullion',[px,1.22,pz],[0.055,2.44,0.055],materials.steel,{cast:false});
+      }
+      for(const y of [0.07,2.42]){
+        box(scene,'partition-rail',[x,y,z],[alongX?w:0.08,0.07,alongX?0.08:d],materials.steel,{cast:false});
+      }
+    }
+    const outside = new THREE.Mesh(new THREE.PlaneGeometry(36, 8), mat('#8d9b8c', 0.98));
+    outside.rotation.x = -Math.PI / 2; outside.position.set(0, -0.07, 17); outside.receiveShadow = true; scene.add(outside);
+    // Paved exterior entrance, with the gate's central passage kept open.
+    box(scene,'entrance-paving',[0,-0.055,17],[7.3,0.025,6.4],materials.floor,{cast:false});
+    for(const x of [-17.6,17.6])box(scene,'exterior-curb',[x,0.04,17],[0.13,0.12,7.3],materials.steel,{cast:false});
+    // Visitor gate and a paved approach.
+    box(scene, 'gate-post-west', [-3, 1.25, 14], [0.24, 2.5, 0.24], materials.charcoal, { collider: true });
+    box(scene, 'gate-post-east', [3, 1.25, 14], [0.24, 2.5, 0.24], materials.charcoal, { collider: true });
+    box(scene, 'gate-header', [0, 2.45, 14], [6, 0.18, 0.26], materials.wood);
+    for (let x = -2.45; x <= 2.5; x += 0.48) if(Math.abs(x)>1.25)box(scene, 'gate-slat', [x, 1.18, 14], [0.075, 2.14, 0.07], materials.steel,{collider:true});
+    for (let x = -16; x <= 16; x += 2) {
+      const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 2.2, 10), materials.charcoal);
+      lamp.position.set(x, 1.1, -13.2); scene.add(lamp);
+    }
+    const branding = new THREE.TextureLoader();
+    branding.load('/walid-ai-approved-logo.png', texture => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      const logo = new THREE.Mesh(new THREE.PlaneGeometry(5.3, 1.7), new THREE.MeshBasicMaterial({ map: texture, transparent: true, toneMapped: false }));
+      logo.position.set(0, 2.85, -13.72); scene.add(logo);
+    });
+    branding.load('/walid-ai-approved-flower.png', texture => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      const flower = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshBasicMaterial({ map: texture, transparent: true, toneMapped: false }));
+      flower.position.set(-6.4, 1.75, 5.69); scene.add(flower);
+    });
+    for (const dept of departments) {
+      const [x, z] = dept.center, [w, d] = dept.size;
+      if (dept.kind !== 'outside') {
+        const rug = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.25, d - 0.25), materials[dept.rug]);
+        rug.rotation.x = -Math.PI / 2; rug.position.set(x, -0.015, z); rug.receiveShadow = true; scene.add(rug);
+        // Keep the textured carpet visible rather than covering it with a wood slab.
+        for(const side of [-1,1]){
+          box(scene,'carpet-edge',[x,0.001,z+side*(d/2-0.13)],[w-0.25,0.01,0.055],materials.trim,{cast:false});
+          box(scene,'carpet-edge',[x+side*(w/2-0.13),0.001,z],[0.055,0.01,d-0.25],materials.trim,{cast:false});
+        }
+        const badge = makeLabel(scene, dept.name, [x, 3.0, z - d / 2 + 0.25], [Math.min(w - 0.5, 7.5), 0.9], { bg: '#f4eee2', accent: '#8a6949', color: '#1a333c' });
+        badge.rotation.x = -0.06;
+      } else {
+        makeLabel(scene,dept.name,[0,2.95,14],[5.8,0.8],{bg:'#f4eee2',accent:'#8a6949',color:'#1a333c'});
+      }
+    }
+    // Full-height glazing and vertical mullions at the public waiting side.
+    for (let x = -8; x <= 8; x += 3) {
+      box(scene, 'window', [x, 2.2, -13.82], [2.7, 2.45, 0.035], materials.glass, { cast: false });
+      box(scene, 'window-mullion', [x, 2.2, -13.75], [0.045, 2.55, 0.06], materials.white);
+    }
+  }
+  function addDesk(x, z, style = 'work') {
+    const top = style === 'executive' ? materials.oak : materials.wood;
+    box(scene, 'desk-top', [x, 0.79, z], [2.15, 0.14, 1.05], top, { collider: true });
+    for (const dx of [-0.91, 0.91]) box(scene, 'desk-leg', [x + dx, 0.38, z], [0.12, 0.72, 0.86], materials.charcoal, { collider: true });
+    box(scene, 'monitor-case', [x, 1.36, z - 0.35], [0.94, 0.65, 0.09], materials.black);
+    box(scene, 'monitor-glass', [x, 1.38, z - 0.295], [0.83, 0.5, 0.015], materials.monitor, { cast: false });
+    for(let i=0;i<3;i++)box(scene,'monitor-ui-line',[x-0.17,1.47-i*0.075,z-0.282],[0.38-i*0.06,0.018,0.007],materials.steel,{cast:false});
+    box(scene,'document-tray',[x-0.73,0.9,z+0.14],[0.35,0.05,0.27],materials.charcoal,{cast:false});
+    box(scene,'paper-stack',[x-0.73,0.94,z+0.14],[0.28,0.025,0.21],materials.white,{cast:false});
+    box(scene,'desk-drawer',[x+0.76,0.45,z],[0.36,0.6,0.75],materials.wood,{cast:false});
+    for(let i=0;i<2;i++)box(scene,'drawer-handle',[x+0.76,0.38+i*0.24,z+0.39],[0.13,0.02,0.035],materials.steel,{cast:false});
+    box(scene, 'monitor-stand', [x, 1.0, z - 0.34], [0.12, 0.22, 0.11], materials.charcoal);
+    box(scene, 'keyboard', [x, 0.9, z + 0.15], [0.66, 0.035, 0.22], materials.white);
+    for (let i = 0; i < 5; i++) box(scene, 'key-row', [x - 0.25 + i * 0.125, 0.924, z + 0.11], [0.025, 0.008, 0.12], materials.steel, { cast: false });
+    cylinder(scene, 'coffee-cup', [x + 0.76, 0.96, z + 0.2], 0.12, 0.13, 0.15, materials.ceramic, 16);
+    box(scene, 'desk-chair-seat', [x, 0.48, z + 0.96], [0.68, 0.15, 0.68], materials.charcoal,{collider:true});
+    box(scene, 'desk-chair-back', [x, 0.9, z + 1.25], [0.68, 0.76, 0.13], materials.charcoal,{collider:true});
+    cylinder(scene, 'chair-pedestal', [x, 0.22, z + 0.96], 0.08, 0.08, 0.4, materials.steel, 12);
+    for(const side of [-1,1]){
+      box(scene,'chair-arm',[x+side*0.36,0.71,z+0.91],[0.09,0.065,0.44],materials.charcoal,{cast:false});
+      box(scene,'chair-arm-support',[x+side*0.36,0.58,z+1.01],[0.045,0.22,0.055],materials.steel,{cast:false});
+    }
+    for(let i=0;i<5;i++){
+      const angle=i*Math.PI*0.4,dx=Math.cos(angle),dz=Math.sin(angle);
+      const spoke=box(scene,'chair-base-spoke',[x+dx*0.23,0.1,z+0.96+dz*0.23],[0.48,0.055,0.065],materials.steel,{cast:false});spoke.rotation.y=-angle;
+      cylinder(scene,'chair-caster',[x+dx*0.43,0.065,z+0.96+dz*0.43],0.065,0.065,0.10,materials.charcoal,8,{cast:false});
+    }
+  }
+  function addMeetingRoom() {
+    box(scene, 'meeting-table', [-13, 0.8, 7.1], [5.8, 0.16, 2.8], materials.oak, { collider: true });
+    for (const [x, z] of [[-16, 5.1], [-13, 5.1], [-10, 5.1], [-16, 9.2], [-13, 9.2], [-10, 9.2]]) {
+      box(scene, 'meeting-chair-seat', [x, 0.48, z], [0.75, 0.13, 0.7], materials.charcoal);
+      box(scene, 'meeting-chair-back', [x, 0.88, z + 0.3], [0.72, 0.75, 0.12], materials.charcoal);
+    }
+    for(const side of [-1,1])box(scene,'meeting-table-support',[-13+side*1.8,0.38,7.1],[0.18,0.72,1.95],materials.charcoal,{cast:false});
+    for(const x of [-15,-13,-11]){box(scene,'meeting-notepad',[x,0.9,7.1],[0.35,0.035,0.25],materials.white,{cast:false});cylinder(scene,'meeting-water-glass',[x+0.35,0.98,7.1],0.07,0.065,0.17,materials.glass,10,{cast:false});}
+    const board = box(scene, 'meeting-whiteboard', [-13, 1.65, 2.9], [4.8, 1.6, 0.12], materials.white, { clickable: false });
+    board.material = new THREE.MeshStandardMaterial({ color: '#f5f3e9', roughness: 0.4, emissive: '#536b6e', emissiveIntensity: 0.12 });
+  }
+  function addRecordsAndCafe() {
+    for (const x of [0.2, 3.1, 5.9]) {
+      box(scene, 'record-shelf', [x, 1.25, 4.1], [0.45, 2.5, 5.7], materials.wood, { collider: true });
+      for (let y = 0.45; y < 2.5; y += 0.52) box(scene, 'record-shelf-lip', [x + 0.27, y, 4.1], [0.13, 0.08, 5.65], materials.oak);
+      for (let i = 0; i < 7; i++) box(scene, 'archive-box', [x + 0.33, 0.52 + (i % 3) * 0.54, 1.85 + Math.floor(i / 3) * 0.82], [0.16, 0.38, 0.62], [materials.rugBlue, materials.rugGreen, materials.rugRose][i % 3]);
+    }
+    for (const [x, z] of [[10.2, 5], [14.6, 5], [10.2, 9.2], [14.6, 9.2]]) {
+      cylinder(scene, 'cafe-table-foot', [x, 0.4, z], 0.1, 0.14, 0.75, materials.steel, 16);
+      cylinder(scene, 'cafe-table', [x, 0.81, z], 1.05, 1.05, 0.12, materials.oak, 28, { collider: true });
+      cylinder(scene,'cafe-table-base',[x,0.06,z],0.44,0.49,0.08,materials.steel,18,{cast:false});
+      for (const dx of [-1.35,1.35]){
+        box(scene,'cafe-chair-seat',[x+dx,0.48,z],[0.62,0.12,0.62],materials.charcoal,{collider:true});
+        box(scene,'cafe-chair-back',[x+dx+Math.sign(dx)*0.28,0.78,z],[0.10,0.55,0.62],materials.charcoal,{cast:false});
+        for(const a of [-0.23,0.23])for(const b of [-0.23,0.23])box(scene,'cafe-chair-leg',[x+dx+a,0.23,z+b],[0.045,0.44,0.045],materials.steel,{cast:false});
+      }
+    }
+    box(scene, 'cafe-counter', [16.2, 1.0, 2.5], [2.3, 0.16, 3.7], materials.oak, { collider: true });
+    box(scene,'cafe-cabinet',[16.2,0.46,2.5],[2.1,0.88,3.5],materials.wood,{cast:false});
+    for(let i=0;i<4;i++)box(scene,'cafe-cabinet-handle',[15.12,0.67,1.2+i*0.82],[0.06,0.03,0.18],materials.steel,{cast:false});
+    box(scene, 'coffee-machine', [16.3, 1.48, 1.4], [0.82, 0.72, 0.72], materials.charcoal);
+    cylinder(scene, 'snack-jar', [15.2, 1.25, 1.6], 0.2, 0.2, 0.45, materials.ceramic);
+  }
+  function addPlants() {
+    const pots = [[-17,-12], [17,-12], [-17,11], [17,11], [-9,0], [8,0], [0,11], [-15,18], [15,18]];
+    for (const [x, z] of pots) {
+      cylinder(scene, 'ceramic-planter', [x, 0.27, z], 0.43, 0.52, 0.54, materials.wood, 18, { collider: true });
+      cylinder(scene, 'planter-soil', [x, 0.55, z], 0.38, 0.38, 0.06, materials.soil, 16);
+      for (let i = 0; i < 5; i++) {
+        const a = i * 1.256 + x;
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), materials.leaf);
+        leaf.scale.set(0.48, 1.55, 0.46); leaf.position.set(x + Math.cos(a) * 0.26, 0.98 + (i % 2) * 0.22, z + Math.sin(a) * 0.26); leaf.rotation.z = Math.cos(a) * 0.38; scene.add(leaf);
+      }
+    }
+  }
+  function makeAnalyticsScreen() {
+    analyticsCanvas = document.createElement('canvas'); analyticsCanvas.width = 1200; analyticsCanvas.height = 760;
+    analyticsContext = analyticsCanvas.getContext('2d'); analyticsTexture = new THREE.CanvasTexture(analyticsCanvas);
+    analyticsTexture.colorSpace = THREE.SRGBColorSpace; analyticsTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(3.25, 2.05), new THREE.MeshBasicMaterial({ map: analyticsTexture }));
+    screen.position.set(3.8, 2.1, -5.78); screen.name = 'analytics-screen'; clickable.push(screen); scene.add(screen);
+    box(scene, 'analytics-monitor-frame', [3.8, 2.1, -5.84], [3.43, 2.23, 0.18], materials.black);
+    screen.position.z = -5.735;
+    renderAnalytics();
+  }
+  function getVisibleMetrics() {
+    const daily = $('#daily');
+    const features = $('#features');
+    const regions = $('#regions');
+    const values = [];
+    for (const node of [...(daily?.querySelectorAll('strong,.stat-value,.metric-value') || []), ...(features?.querySelectorAll('.section-stat-value,strong') || [])]) {
+      const txt = node.textContent?.trim(); if (txt && !values.includes(txt)) values.push(txt);
+    }
+    const regionCount = regions?.querySelectorAll('tr,[data-region]').length || 0;
+    return { values: values.slice(0, 6), regionCount, verified: Boolean(daily?.textContent?.trim() || features?.textContent?.trim()) };
+  }
+  function renderAnalytics() {
+    if (!analyticsContext || !analyticsTexture) return;
+    const c = analyticsContext, w = analyticsCanvas.width, h = analyticsCanvas.height;
+    c.clearRect(0, 0, w, h); c.fillStyle = '#10232c'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#245b64'; c.fillRect(0, 0, w, 24);
+    c.fillStyle = '#f2eee3'; c.font = '700 49px system-ui'; c.textAlign = 'left'; c.fillText('WALID AI  /  LIVE ANALYTICS', 54, 112);
+    c.fillStyle = '#a9c7c9'; c.font = '28px system-ui'; c.fillText('Protected dashboard data · current admin session', 54, 160);
+    const metrics = getVisibleMetrics();
+    const explicitMetrics=analyticsData?[['Visitors',analyticsData.visitors],['Views',analyticsData.views],['Starts',analyticsData.starts],['Completions',analyticsData.completions],['Errors',analyticsData.errors]].filter(([,value])=>value!==undefined&&value!==null):null;
+    const displayValues=explicitMetrics?explicitMetrics.map(([,value])=>String(value)):metrics.values;
+    const labels=explicitMetrics?explicitMetrics.map(([label])=>label):metrics.values.map(()=> 'Dashboard metric');
+    const show = displayValues.length ? displayValues : ['—', '—', '—', '—'];
+    const cardW = 330, cardH = 180;
+    show.slice(0, 6).forEach((value, i) => {
+      const x = 54 + (i % 3) * 365, y = 220 + Math.floor(i / 3) * 210;
+      c.fillStyle = '#193740'; c.beginPath(); c.roundRect(x, y, cardW, cardH, 18); c.fill();
+      c.fillStyle = '#efc98e'; c.font = '600 27px system-ui'; c.fillText(labels[i] || 'Dashboard metric', x + 24, y + 52);
+      c.fillStyle = '#f4f5ed'; c.font = '700 57px system-ui'; c.fillText(value.slice(0, 16), x + 24, y + 125);
+    });
+    c.fillStyle = metrics.verified || analyticsData ? '#b9edb5' : '#f0c781';
+    c.font = '600 25px system-ui';
+    c.fillText(metrics.verified || analyticsData ? 'Authenticated dashboard snapshot' : 'Waiting for authenticated analytics data', 54, 690);
+    c.fillStyle = '#b3c8c9'; c.textAlign = 'right'; c.fillText('Click screen to open full dashboard', w - 52, 690);
+    analyticsTexture.needsUpdate = true;
+  }
+  function addRoomLighting() {
+    for (const [x, z] of [[-12,-9], [-4,-9], [-12,-1], [-4,-1], [4,-1], [12,-1], [-12,7], [3,7], [13,7], [-4,10]]) {
+      const bulb = new THREE.PointLight('#fff1d9', isMobile ? 65 : 100, 10, 1.9);
+      bulb.position.set(x, 3.2, z); roomLights.push(bulb);
+      const fixture = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.09, 20), materials.white);
+      fixture.position.set(x, 3.57, z); scene.add(fixture);
+    }
+  }
+  function applyQuality(next) {
+    quality = next;
+    if(next!=='high'&&detailActor?.modelDetail==='full')clearDetailRequest();
+    const profile = profiles[next];
+    resolutionFactor=1;
+    renderer.setPixelRatio(portraitScale?Math.min(devicePixelRatio||1,isMobile?1:1.15):Math.min(devicePixelRatio||1,profile.ratio));
+    if(next!=='low')ensureEnvironment();
+    scene.environment=next==='low'?null:environmentTexture;
+    scene.environmentIntensity=next==='high'?0.48:0.62;
+    hemisphere.intensity=next==='low'?2.15:1.15;
+    sun.intensity=next==='low'?3:2.1;
+    interior.intensity=next==='low'?0:48;
+    renderer.toneMappingExposure=next==='low'?1.08:0.92;
+    if(next==='low')scene.remove(interior);else if(!interior.parent)scene.add(interior);
+    scene.traverse(setMeshQuality);
+    renderer.shadowMap.enabled = profile.shadows;
+    sun.castShadow = profile.shadows;
+    roomLights.forEach((light, i) => {
+      light.intensity=22;
+      if (i < profile.lights) { if (!light.parent) scene.add(light); }
+      else if (light.parent) scene.remove(light);
+    });
+    root.dataset.hqQuality = next;
+    lastQualityChange = performance.now();
+    slowFrames = 0;
+    resize();
+  }
+  function addQualityControl() {
+    const header = root.querySelector('.hq-top');
+    if (!header) return;
+    const select = document.createElement('select');
+    select.id = 'hq-quality'; select.setAttribute('aria-label', '3D graphics quality');
+    for (const [value, label] of [['auto','Graphics: Auto'],['low','Graphics: Low'],['medium','Graphics: Medium'],['high','Graphics: High']]) {
+      const option = document.createElement('option'); option.value = value; option.textContent = label; select.append(option);
+    }
+    select.addEventListener('change', () => {
+      qualityMode = select.value;
+      applyQuality(qualityMode === 'auto' ? (lowHardware || !loaded ? 'low' : 'medium') : qualityMode);
+      if(selected)requestDetail(selected,quality==='high'?'full':'lod');
+    });
+    header.append(select);
+    const departmentSelect=document.createElement('select');
+    departmentSelect.id='hq-department';departmentSelect.setAttribute('aria-label','Visit an office department');
+    const overview=document.createElement('option');overview.value='';overview.textContent='Visit department…';departmentSelect.append(overview);
+    for(const dept of departments){const item=document.createElement('option');item.value=dept.id;item.textContent=dept.name;departmentSelect.append(item);}
+    departmentSelect.addEventListener('change',()=>{const dept=departments.find(d=>d.id===departmentSelect.value);if(dept)selectDepartment(dept);else $('#hq-reset').click();});
+    header.append(departmentSelect);
+  }
+  function optimizeStaticScene() {
+    scene.updateMatrixWorld(true);
+    const batches = new Map();
+    for (const object of [...scene.children]) {
+      if (!object.isMesh || object.isSkinnedMesh || clickable.includes(object) || object.userData.person) continue;
+      // Transparent glass must remain individually sortable, otherwise a merged
+      // partition incorrectly covers people and furniture at oblique views.
+      if(object.material.transparent)continue;
+      const chunk=object.geometry.boundingSphere?.radius>8?'global':Math.floor(object.position.x/18)+','+Math.floor(object.position.z/18);
+      const materialKey = object.material.uuid+'|'+String(Boolean(object.geometry.index))+'|'+Object.keys(object.geometry.attributes).sort().join(',')+'|'+object.castShadow+'|'+object.receiveShadow+'|'+chunk;
+      if (!batches.has(materialKey)) batches.set(materialKey, { material: object.material, geometries: [], objects:[], cast: false, receive: false });
+      const batch = batches.get(materialKey);
+      const geometry = object.geometry.clone().applyMatrix4(object.matrixWorld);
+      batch.geometries.push(geometry); batch.cast ||= object.castShadow; batch.receive ||= object.receiveShadow;
+      batch.objects.push(object);
+    }
+    for (const batch of batches.values()) {
+      if (!batch.geometries.length) continue;
+      const geometry = mergeGeometries(batch.geometries, false);
+      batch.geometries.forEach(item => item.dispose());
+      if (!geometry) continue;
+      geometry.computeBoundingSphere();
+      for(const object of batch.objects)scene.remove(object);
+      const mesh = new THREE.Mesh(geometry, batch.material);
+      mesh.name = 'static-environment-batch'; mesh.castShadow = batch.cast; mesh.receiveShadow = batch.receive;
+      scene.add(mesh);
+    }
+  }
+  function buildFurniture() {
+    for (const p of staff.filter(person => ['manager','monitor','security','code','mail','it-assistant','cyber-analyst','developer-2','qa','help-assistant','secretary-1','secretary-2'].includes(person.id))) {
+      const kind = p.id === 'manager' ? 'executive' : 'work';
+      addDesk(p.pos[0], p.pos[1] + 0.55, kind);
+    }
+    box(scene, 'reception-counter', [-6.4, 0.93, 6.3], [4.4, 0.18, 1.15], materials.oak, { collider: true });
+    for (const x of [-8.1, -5.0]) box(scene, 'reception-counter-support', [x, 0.45, 6.3], [0.18, 0.82, 0.85], materials.charcoal, { collider: true });
+    for (const x of [-3.2, 0.0, 3.2]) {
+      box(scene, 'waiting-seat', [x, 0.55, 10.9], [2.4, 0.48, 0.85], materials.charcoal, { collider: true });
+      box(scene, 'waiting-back', [x, 1.0, 11.25], [2.4, 0.72, 0.14], materials.rugRose);
+    }
+    addMeetingRoom(); addRecordsAndCafe(); addPlants();
+    for (const [x, z] of [[-1.3,7.4], [1.3,7.4]]) {
+      cylinder(scene, 'lobby-round-table-pedestal', [x, 0.39, z], 0.1, 0.13, 0.7, materials.steel, 14);
+      cylinder(scene, 'lobby-round-table', [x, 0.77, z], 0.88, 0.88, 0.14, materials.oak, 24, { collider: true });
+      cylinder(scene, 'tea-cup', [x + 0.35, 0.91, z], 0.09, 0.11, 0.12, materials.ceramic, 12);
+    }
+  }
+
+  const assetBase = '/assets/office';
+  function assetPath(name, detail='crowd') { return `${assetBase}/${detail==='full'?'':detail==='lod'?'lod/':'crowd/'}${name}.glb`; }
+  function loadAsset(name, detail='crowd') {
+    const key=detail+':'+name;
+    if (assets[key]) return assets[key];
+    const loader = new GLTFLoader();
+    assets[key] = new Promise((resolve, reject) => loader.load(assetPath(name,detail),resolve,undefined,reject)).catch(error=>{delete assets[key];throw error;});
+    return assets[key];
+  }
+  function findBodyMeshes(rootNode) {
+    const meshes = [];
+    rootNode.traverse(node => { if (node.isSkinnedMesh && node.name === 'base') meshes.push(node); });
+    return meshes;
+  }
+  function morphGender(rootNode, gender, seed) {
+    rootNode.traverse(node => {
+      if (!node.morphTargetDictionary || !node.morphTargetInfluences) return;
+      const dict = node.morphTargetDictionary;
+      if (dict.gender_female !== undefined) node.morphTargetInfluences[dict.gender_female] = gender === 'female' ? 1 : 0;
+      if (dict.gender_male !== undefined) node.morphTargetInfluences[dict.gender_male] = gender === 'male' ? 1 : 0;
+      // On constrained devices, keep only the two shared gender shapes. Baking separate age/weight morphs for each roster role stalls the main thread and duplicates GPU geometry; clothing, hair and skin tone remain varied.
+      if (dict.age_old !== undefined) node.morphTargetInfluences[dict.age_old] = !lowHardware && seed % 7 === 0 ? 0.2 : 0.04;
+      if (dict.weight_max !== undefined) node.morphTargetInfluences[dict.weight_max] = !lowHardware && seed % 5 === 0 ? 0.18 : 0.04;
+      if (dict.muscle_max !== undefined) node.morphTargetInfluences[dict.muscle_max] = gender === 'male' ? 0.18 : 0.07;
+    });
+  }
+  // The fixed body shape is not an animation. Bake its current morph weights
+  // into shared skinned geometry once, rather than uploading every morph target
+  // and evaluating it on every vertex of every person each rendered frame.
+  function bakeFixedShape(mesh) {
+    if (!mesh.isMesh || !mesh.morphTargetInfluences?.length || mesh.geometry.userData.officeBaked) return;
+    const source = mesh.geometry, morphs=source.morphAttributes;
+    if (!morphs.position?.length) return;
+    const weights=Array.from(mesh.morphTargetInfluences);
+    const key=weights.map(v=>v.toFixed(4)).join(',');
+    let cache=bakedGeometryCache.get(source);
+    if(!cache){cache=new Map();bakedGeometryCache.set(source,cache);}
+    let geometry=cache.get(key);
+    if(!geometry){
+      geometry=source.clone();
+      for(const name of ['position','normal','tangent']){
+        const base=source.getAttribute(name), dest=geometry.getAttribute(name);
+        const targets=morphs[name];
+        if(!base||!dest||!targets?.length||dest.isInterleavedBufferAttribute)continue;
+        for(let i=0;i<dest.count;i++)for(let axis=0;axis<Math.min(3,dest.itemSize);axis++){
+          const initial=base.getComponent(i,axis);
+          let value=initial;
+          for(let k=0;k<targets.length;k++){
+            if(!weights[k])continue;
+            const sample=targets[k].getComponent(i,axis);
+            value+=(source.morphTargetsRelative?sample:sample-initial)*weights[k];
+          }
+          dest.setComponent(i,axis,value);
+        }
+        dest.needsUpdate=true;
+      }
+      geometry.morphAttributes={};geometry.userData.officeBaked=true;
+      geometry.computeBoundingBox();geometry.computeBoundingSphere();
+      cache.set(key,geometry);
+    }
+    mesh.geometry=geometry;mesh.morphTargetInfluences=undefined;mesh.morphTargetDictionary=undefined;
+    avatarStats.baked++;
+  }
+  // The CC0 body has garment coverage bits. Remove only completely covered
+  // triangles, keeping the face, hands and exposed skin intact.
+  const garmentZones={clothing_dress:2048,clothing_shirt:512,clothing_jacket:4096,clothing_jeans:2,clothing_skirt:4,clothing_shoes:1};
+  function hideCoveredSkin(mesh,mask) {
+    const source=mesh.geometry, zones=source.getAttribute('_cczone'), index=source.index;
+    if(!zones||!index||!mask)return;
+    let cache=coveredGeometryCache.get(source);
+    if(!cache){cache=new Map();coveredGeometryCache.set(source,cache);}
+    if(!cache.has(mask)){
+      const keep=[];
+      for(let i=0;i<index.count;i+=3){
+        const a=index.getX(i),b=index.getX(i+1),c=index.getX(i+2);
+        if((Math.round(zones.getX(a))&mask)&&(Math.round(zones.getX(b))&mask)&&(Math.round(zones.getX(c))&mask))continue;
+        keep.push(a,b,c);
+      }
+      const geometry=new THREE.BufferGeometry();
+      for(const [name,attribute] of Object.entries(source.attributes))geometry.setAttribute(name,attribute);
+      geometry.morphAttributes=source.morphAttributes;geometry.morphTargetsRelative=source.morphTargetsRelative;
+      geometry.setIndex(keep);geometry.boundingBox=source.boundingBox;geometry.boundingSphere=source.boundingSphere;
+      cache.set(mask,geometry);
+    }
+    mesh.geometry=cache.get(mask);
+  }
+  // Three.js uploads one bone texture per Skeleton. Meshes can share it
+  // when they use the same live bones and the same inverse bind matrices.
+  // Never merge differing inverse binds: preserving skinning is mandatory.
+  function shareIdenticalSkeletons(root){
+    const buckets=new Map(), all=new Set(), unused=new Set();
+    root.traverse(mesh=>{
+      if(!mesh.isSkinnedMesh||!mesh.skeleton)return;
+      const sk=mesh.skeleton;all.add(sk);
+      const key=sk.bones.map(b=>b.uuid).join(',');
+      let candidates=buckets.get(key);if(!candidates){candidates=[];buckets.set(key,candidates);}
+      const same=candidates.find(candidate=>candidate.boneInverses.length===sk.boneInverses.length&&candidate.boneInverses.every((matrix,i)=>matrix.equals(sk.boneInverses[i])));
+      if(same&&same!==sk){mesh.skeleton=same;unused.add(sk);}else if(!same)candidates.push(sk);
+    });
+    const remaining=new Set();root.traverse(mesh=>{if(mesh.isSkinnedMesh&&mesh.skeleton)remaining.add(mesh.skeleton);});
+    for(const sk of unused)if(!remaining.has(sk))sk.dispose();
+    return {before:all.size,after:remaining.size};
+  }
+  function bindWearToBody(wearRoot, bodyBones, gender, seed) {
+    const bodyByName = new Map(bodyBones.map(bone => [bone.name, bone]));
+    const pairs = [];
+    wearRoot.traverse(node => {
+      if (!node.isSkinnedMesh) return;
+      const wearBones = node.skeleton.bones;
+      const matching = wearBones.map(bone => bodyByName.get(bone.name));
+      if (matching.every(Boolean)) {
+        const inverses = node.skeleton.boneInverses;
+        node.bind(new THREE.Skeleton(matching, inverses), node.bindMatrix.clone());
+        node.frustumCulled = false;
+      } else pairs.push([node, wearBones]);
+      if (node.morphTargetDictionary && node.morphTargetInfluences) {
+        const dict = node.morphTargetDictionary;
+        if (dict.gender_female !== undefined) node.morphTargetInfluences[dict.gender_female] = gender === 'female' ? 1 : 0;
+        if (dict.gender_male !== undefined) node.morphTargetInfluences[dict.gender_male] = gender === 'male' ? 1 : 0;
+      }
+    });
+    return pairs;
+  }
+  // The rig's local axes are not world axes. Keep the authored skeletal
+  // animation intact rather than replacing absolute Euler rotations, which
+  // twisted the arms and clothing in the previous preview.
+  // Direct arm gestures are applied in the rig's actual parent frame,
+  // not by writing arbitrary local Euler values. The authored clip supplies
+  // the underlying pose and every gesture starts from that sampled pose.
+  const gestureA=new THREE.Vector3(),gestureB=new THREE.Vector3(),gestureDir=new THREE.Vector3();
+  const gestureDelta=new THREE.Quaternion(),gestureWorld=new THREE.Quaternion(),gestureParent=new THREE.Quaternion(),gestureActor=new THREE.Quaternion();
+  function aimRigBone(bone,child,direction,weight){
+    if(!bone?.parent||!child)return;
+    bone.getWorldPosition(gestureA);child.getWorldPosition(gestureB);
+    gestureB.sub(gestureA).normalize();if(gestureB.lengthSq()<0.5)return;
+    gestureDelta.setFromUnitVectors(gestureB,direction);
+    bone.getWorldQuaternion(gestureWorld);
+    bone.parent.getWorldQuaternion(gestureParent);
+    gestureWorld.premultiply(gestureDelta).premultiply(gestureParent.invert());
+    bone.quaternion.slerp(gestureWorld,weight);bone.updateWorldMatrix(false,true);
+  }
+  // A chair is a designated seat, not a walkable obstacle. The navigation
+  // anchor stays beside it; the visible rig moves into the seat only during
+  // stationary desk work. A click or route request returns it to that anchor.
+  const seatOffset=new THREE.Vector3(),seatPelvis=new THREE.Vector3();
+  function standActor(person){
+    if(!person.avatarRig||!person.seated)return;
+    person.avatarRig.position.set(0,0,0);person.seated=false;
+    if(person.hit)person.hit.position.set(0,0.95,0);
+    if(person.contactShadow)person.contactShadow.position.set(0,0.014,0);
+    if(person.label)person.label.position.set(0,2.15,0);
+  }
+  function applySeatPose(person){
+    const shouldSit=person.seat&&person.avatarRig&&!person.greetingUntil&&!person.isWalking&&!person.visit&&
+      person.group.position.distanceTo(person.home)<0.45&&['working','typing','talking'].includes(person.routine);
+    if(!shouldSit){standActor(person);return;}
+    const pelvis=person.bones.pelvis;if(!pelvis)return;
+    const group=person.group;group.rotation.y=Math.PI;
+    group.updateWorldMatrix(true,false);group.getWorldQuaternion(gestureActor);
+    seatOffset.set(person.seat[0]-group.position.x,0,person.seat[1]-group.position.z).applyQuaternion(gestureActor.clone().invert());
+    person.avatarRig.position.copy(seatOffset);
+    group.updateWorldMatrix(true,true);
+    pelvis.getWorldPosition(seatPelvis);
+    person.avatarRig.position.y+=0.67-seatPelvis.y;
+    group.updateWorldMatrix(true,true);
+    for(const side of ['l','r']){
+      const thigh=person.bones['thigh_'+side],calf=person.bones['calf_'+side],foot=person.bones['foot_'+side],toes=person.bones['ball_'+side];
+      const sign=side==='l'?1:-1;
+      gestureDir.set(sign*0.12,-0.10,1).normalize().applyQuaternion(gestureActor);
+      aimRigBone(thigh,calf,gestureDir,1);
+      gestureDir.set(sign*0.035,-1,0.06).normalize().applyQuaternion(gestureActor);
+      aimRigBone(calf,foot,gestureDir,1);
+      gestureDir.set(0,-0.10,1).normalize().applyQuaternion(gestureActor);
+      aimRigBone(foot,toes,gestureDir,0.85);
+    }
+    person.seated=true;
+    if(person.hit)person.hit.position.set(seatOffset.x,0.78,seatOffset.z);
+    if(person.contactShadow)person.contactShadow.position.set(seatOffset.x,0.014,seatOffset.z);
+    if(person.label)person.label.position.set(seatOffset.x,1.75,seatOffset.z);
+  }
+  // Shared real 3D service and work props; no additional human placeholders.
+  const propTemplates=new Map();
+  const propWorld=new THREE.Vector3(),propOrientation=new THREE.Quaternion();
+  function propTemplate(kind){
+    if(propTemplates.has(kind))return propTemplates.get(kind);
+    const g=new THREE.Group();
+    const part=(geom,material,x,y,z)=>{const m=new THREE.Mesh(geom,material);m.position.set(x,y,z);m.userData.sharedOfficeProp=true;g.add(m);return m;};
+    if(kind==='tray'){
+      part(new THREE.BoxGeometry(0.40,0.032,0.28),materials.wood,0,0,0);
+      for(const x of [-0.12,0.12]){
+        part(new THREE.CylinderGeometry(0.041,0.037,0.075,12),materials.ceramic,x,0.053,0);
+        part(new THREE.CylinderGeometry(0.036,0.036,0.005,12),materials.soil,x,0.092,0);
+      }
+    }else if(kind==='file'){
+      part(new THREE.BoxGeometry(0.22,0.022,0.29),materials.rugBlue,0,0,0);
+      part(new THREE.BoxGeometry(0.19,0.016,0.26),materials.white,0,0.018,0);
+    }else{
+      part(new THREE.BoxGeometry(0.075,0.013,0.145),materials.black,0,0,0);
+      part(new THREE.BoxGeometry(0.066,0.002,0.127),materials.monitor,0,0.008,0);
+    }
+    propTemplates.set(kind,g);return g;
+  }
+  function syncOfficeProp(person){
+    const activity=person.isWalking?(person.visit?.activity||person.nextRoutine):person.routine;
+    const kind=person.greetingUntil?'':/refreshments|lunch service/.test(activity||'')?'tray':/reporting|checking files|department visit/.test(activity||'')?'file':activity==='phone call'?'phone':'';
+    if(person.officePropKind!==kind||!person.officeProp?.parent){
+      if(person.officeProp)person.officeProp.removeFromParent();
+      person.officeProp=null;person.officePropKind=kind;
+      if(kind){
+        person.officeProp=propTemplate(kind).clone();person.group.add(person.officeProp);
+      }
+    }
+    if(!person.officeProp)return;
+    const hand=person.bones.hand_r;if(!hand){person.officeProp.visible=false;return;}
+    const close=person.group.visible&&(person===selected||person.group.position.distanceTo(camera.position)<32);
+    person.officeProp.visible=close;
+    if(!close)return;
+    hand.getWorldPosition(propWorld);
+    person.group.worldToLocal(propWorld);
+    person.officeProp.position.copy(propWorld);person.officeProp.position.y+=0.025;
+    person.group.getWorldQuaternion(propOrientation);
+    person.officeProp.quaternion.copy(propOrientation.invert());
+  }
+  function applyWorkGesture(person){
+    if(person.greetingUntil||!person.group.visible||person.group.position.distanceTo(camera.position)>18)return;
+    const activity=person.isWalking?(person.visit?.activity||person.nextRoutine):person.routine;
+    const working=!person.isWalking&&['working','typing'].includes(activity);
+    const speaking=!person.isWalking&&['talking','reporting','meeting','welcoming','speaking with reception'].includes(activity);
+    const serving=['serving refreshments','lunch service','preparing refreshments'].includes(activity);
+    const phone=activity==='phone call';
+    const file=['checking files','department visit','reporting'].includes(activity);
+    if(!working&&!speaking&&!serving&&!phone&&!file)return;
+    person.group.updateWorldMatrix(true,true);person.group.getWorldQuaternion(gestureActor);
+    for(const side of ['l','r']){
+      if((speaking||phone||file)&&side==='l')continue;
+      const upper=person.bones['upperarm_'+side],lower=person.bones['lowerarm_'+side],hand=person.bones['hand_'+side];
+      const sign=side==='l'?1:-1;
+      const wave=Math.sin(elapsed*(speaking?2.2:5)+person.seed+sign)*(serving?0.008:0.045);
+      gestureDir.set(sign*0.12,-0.88,0.32+wave).normalize().applyQuaternion(gestureActor);
+      aimRigBone(upper,lower,gestureDir,serving?0.94:0.65);
+      gestureDir.set(sign*0.08,phone?0.8:speaking?0.15+wave:-0.12+wave,phone?0.25:1).normalize().applyQuaternion(gestureActor);
+      aimRigBone(lower,hand,gestureDir,serving?0.94:0.7);
+    }
+  }
+  function setWorkPose(person) {
+    if(person.greetingUntil||person.isWalking)return;
+    const working=person.routine==='working'||person.routine==='typing';
+    const talking=person.routine==='talking'||person.routine==='reporting'||person.routine==='phone call';
+    if(working)playClip(person,'idle_breathe',0.3);
+    else if(talking||['meeting','welcoming','reporting','serving refreshments','lunch service','checking files','speaking with reception','resting'].includes(person.routine))playClip(person,'idle_look',0.3);
+  }
+  function fitAvatar(person, source, detail='crowd') {
+    const group = new THREE.Group(); group.name = `office-person:${person.id}`;
+    const avatarRig=new THREE.Group();group.add(avatarRig);person.avatarRig=avatarRig;
+    const body = SkeletonUtils.clone(source.scene);
+    body.scale.setScalar(1);
+    body.position.y = 0;
+    const bodyMeshes = findBodyMeshes(body);
+    const bodyBones = [];
+    body.traverse(node => { if (node.isBone) bodyBones.push(node); });
+    person.bones = Object.fromEntries(bodyBones.map(bone => [bone.name, bone]));
+    person.rigPairs = [];
+    morphGender(body, person.gender, person.seed);
+    body.traverse(node => {
+      if (!node.isMesh) return;
+      node.castShadow = true; node.receiveShadow = true;
+      if (node.material) {
+        const m = node.material.clone();
+        m.roughness = Math.min(0.92, (m.roughness ?? 0.72) + (person.seed % 4) * 0.025);
+        node.material = m;
+      }
+      if (node.isSkinnedMesh) node.frustumCulled = false;
+    });
+    // Preserve clips that actually animate facial morphs; otherwise the fixed
+    // body shape can safely be shared without retaining the GPU morph textures.
+    const hasAnimatedMorph = source.animations.some(clip=>clip.tracks.some(track=>track.name.includes('morphTargetInfluences')));
+    if (!hasAnimatedMorph) body.traverse(bakeFixedShape);
+    avatarRig.add(body); person.body = body;
+    const outfitNames = person.outfit === 'dress' ? ['clothing_dress', 'clothing_shoes'] :
+      person.outfit === 'skirt' ? ['clothing_shirt', 'clothing_skirt', 'clothing_shoes'] :
+      person.outfit === 'uniform' ? ['clothing_shirt', 'clothing_jeans', 'clothing_shoes'] :
+      person.outfit === 'shirt' ? ['clothing_shirt', 'clothing_jeans', 'clothing_shoes'] :
+      ['clothing_shirt', 'clothing_jacket', 'clothing_jeans', 'clothing_shoes'];
+    const mask=outfitNames.reduce((m,name)=>m|(garmentZones[name]||0),0);
+    for(const mesh of bodyMeshes)hideCoveredSkin(mesh,mask);
+    const assetsToWear = [...outfitNames, person.hair];
+    return Promise.all(assetsToWear.map(name => loadAsset(name,detail))).then(loadedAssets => {
+      loadedAssets.forEach((wearGLTF, i) => {
+        const wearRoot = SkeletonUtils.clone(wearGLTF.scene);
+        wearRoot.traverse(node => {
+          if (node.isMesh) { node.castShadow = true; node.receiveShadow = true; }
+        });
+        morphGender(wearRoot,person.gender,person.seed);
+        const pairs = bindWearToBody(wearRoot, bodyBones, person.gender, person.seed);
+        person.rigPairs.push(...pairs);
+        wearRoot.traverse(bakeFixedShape);
+        // Remove only fully covered under-layer triangles using authored zone bits.
+        if(outfitNames.includes('clothing_jacket')&&['clothing_shirt','clothing_jeans'].includes(assetsToWear[i]))wearRoot.traverse(mesh=>{if(mesh.isSkinnedMesh)hideCoveredSkin(mesh,garmentZones.clothing_jacket);});
+        avatarRig.add(wearRoot);
+        // Keep clothing palettes formal but varied across staff.
+        if (i < outfitNames.length) wearRoot.traverse(node => {
+          if (!node.isMesh || !node.material) return;
+          const material = node.material.clone();
+          if (node.name.toLowerCase().includes('cloth')) {
+            const garment=assetsToWear[i];
+            const professional=['#34475c','#475460','#344b55','#4b465b','#5d6269','#35465e','#62616b'];
+            const shirts=['#e0e5e7','#cedceb','#e9e5d9','#e8e9ec','#bdd3e3','#f0e6dc','#cbd4d0'];
+            const uniform=person.outfit==='uniform';
+            const jacket=person.id==='manager'?'#25364b':professional[person.tone%professional.length];
+            const tint=garment==='clothing_shoes'?'#262b30':
+              garment==='clothing_shirt'?(uniform?'#385d7c':shirts[person.tone%shirts.length]):
+              garment==='clothing_jeans'?(uniform?'#263d51':'#343d4a'):
+              garment==='clothing_jacket'?jacket:professional[person.tone%professional.length];
+            material.color?.set(tint);
+            material.roughness=garment==='clothing_shoes'?0.57:0.92;
+            material.metalness=0;
+          }
+          node.material = material;
+        });
+      });
+      group.traverse(node => {
+        if (node.isSkinnedMesh && node.name === 'base') {
+          person.bodyMesh = node;
+          node.material = node.material.clone();
+          if (node.material.color) node.material.color.set(['#7b584b','#a36d51','#c28b6d','#dfa886','#79553f','#b47b59','#c99878','#936b53'][person.tone]);
+        }
+      });
+      const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTexture(person.name, 384, 80, { bg: '#122b36', accent: '#c7a16d', color: '#f4f0e5', size: 31 }), depthTest: true }));
+      label.scale.set(2.4, 0.52, 1); label.position.set(0, 2.15, 0); label.userData.person = person; group.add(label); person.label = label;
+      person.group = group; person.modelDetail=detail;
+      // Subpixel face details do not justify separate skinned draw calls in the
+      // overview. Retain body, hair, clothing and eyes; restore the exact micro
+      // meshes automatically at readable distance and for the selected person.
+      person.microMeshes=[];
+      body.traverse(mesh=>{if(mesh.isMesh&&/brow|eyelash|teeth|tongue|gum/i.test(mesh.name+' '+(mesh.material?.name||'')))person.microMeshes.push(mesh);});
+    const deskStaff = ['manager','secretary-1','secretary-2','monitor','it-assistant','security','cyber-analyst','code','developer-2','qa','mail','help-assistant'].includes(person.id);
+    person.seat=deskStaff?[person.pos[0],person.pos[1]+1.51]:null;
+    person.seated=false;
+    const startZ = person.pos[1] + (deskStaff ? 1.7 : 0);
+    const startX = person.pos[0] + (deskStaff ? 0.95 : 0);
+    const spawn=findOpenSpawn(startX,startZ,person);
+    group.position.set(spawn[0],0,spawn[1]);
+      group.rotation.y = deskStaff ? Math.atan2(person.pos[0]-spawn[0],person.pos[1]+0.55-spawn[1]) : Math.PI;
+      // The first rig can be inspected while the remaining avatars are prepared.
+      // Do not re-render an ever-growing crowd during GPU program compilation.
+      group.visible = actors.length === 0;
+      group.traverse(mesh=>{
+        if(!mesh.isMesh)return;
+        if(person.isDetailReplacement)return;
+        avatarStats.meshes++;
+        avatarStats.triangles+=(mesh.geometry.index?.count||mesh.geometry.getAttribute('position')?.count||0)/3;
+      });
+      const skeletonCounts=shareIdenticalSkeletons(group);
+      if(!person.isDetailReplacement){
+        root.dataset.hqSkeletonsBefore=String(Number(root.dataset.hqSkeletonsBefore||0)+skeletonCounts.before);
+        root.dataset.hqSkeletonsAfter=String(Number(root.dataset.hqSkeletonsAfter||0)+skeletonCounts.after);
+      }
+      group.traverse(setMeshQuality);
+      scene.add(group); 
+      if(!person.isDetailReplacement){actors.push(person);actorById.set(person.id,person);}
+      const mixer = new THREE.AnimationMixer(body);
+      const clips = source.animations;
+      person.mixer = mixer;
+      person.actions = new Map(clips.map(clip => [clip.name, mixer.clipAction(clip)]));
+      person.currentAction = null;
+      person.home = group.position.clone();
+      person.seed = person.seed ?? 1;
+      person.routine = person.client ? 'waiting' : person.walker ? 'patrolling' : 'working';
+      playClip(person, person.walker ? 'idle_look' : person.client ? 'idle' : 'idle_breathe', 0.18);
+      // Raycast a simple invisible human-sized hit region, not tens of thousands
+      // of deformed triangles. It is only an interaction volume, never rendered.
+      const shadow=new THREE.Mesh(contactShadowGeometry,contactShadowMaterial);shadow.rotation.x=-Math.PI/2;shadow.position.y=0.014;group.add(shadow);person.contactShadow=shadow;
+      const hit=new THREE.Mesh(new THREE.BoxGeometry(0.65,1.9,0.65),new THREE.MeshBasicMaterial({visible:false}));
+      hit.position.y=0.95;hit.userData.person=person;group.add(hit);clickable.push(hit);person.hit=hit;
+      return person;
+    });
+  }
+  function playClip(person, clipName, fade = 0.4) {
+    const action = person.actions?.get(clipName) || person.actions?.get('idle') || person.actions?.values().next().value;
+    if (!action || action === person.currentAction) return;
+    action.reset().fadeIn(fade).play();
+    person.currentAction?.fadeOut(fade);
+    person.currentAction = action;
+  }
+  // Half-metre navigation lattice. Static obstacles are rasterised once; other
+  // people are considered at route planning and on every movement substep.
+  const navStep = 0.5, navX = -17.5, navZ = -13.5, navW = 71, navH = 67;
+  let navBlocked;
+  function staticCollision(x, z) {
+    if (x < roomBounds.minX + 0.45 || x > roomBounds.maxX - 0.45 || z < roomBounds.minZ + 0.45 || z > roomBounds.maxZ - 0.45) return true;
+    return colliders.some(c => Math.abs(x - c.x) < c.w / 2 + 0.32 && Math.abs(z - c.z) < c.d / 2 + 0.32);
+  }
+  function collidesAt(x, z, person) {
+    if (staticCollision(x,z)) return true;
+    return actors.some(other => other !== person && other.group && Math.hypot(x - other.group.position.x, z - other.group.position.z) < 0.72);
+  }
+  const navPoint = id => [navX + (id % navW) * navStep, navZ + Math.floor(id / navW) * navStep];
+  function findOpenSpawn(x,z,person){
+    if(!collidesAt(x,z,person))return [x,z];
+    let best=null,distance=Infinity;
+    for(let id=0;id<navW*navH;id++){
+      const p=navPoint(id),d=Math.hypot(p[0]-x,p[1]-z);
+      if(d<distance&&!collidesAt(p[0],p[1],person)){best=p;distance=d;}
+    }
+    return best||[x,z];
+  }
+  function planRoute(person, target) {
+    if (!navBlocked) navBlocked = Uint8Array.from({length:navW*navH}, (_,id) => staticCollision(...navPoint(id)) ? 1 : 0);
+    const blocked = navBlocked.slice();
+    for (const other of actors) {
+      if (other === person || !other.group) continue;
+      const {x,z} = other.group.position;
+      const ix = Math.round((x-navX)/navStep), iz = Math.round((z-navZ)/navStep);
+      for (let dz=-2;dz<=2;dz++) for (let dx=-2;dx<=2;dx++) {
+        const xx=ix+dx,zz=iz+dz;
+        if(xx<0||xx>=navW||zz<0||zz>=navH) continue;
+        const id=zz*navW+xx, [px,pz]=navPoint(id);
+        if(Math.hypot(px-x,pz-z)<0.84) blocked[id]=1;
+      }
+    }
+    function closest(x,z) {
+      let best=-1,dist=Infinity;
+      for(let id=0;id<blocked.length;id++) if(!blocked[id]) {
+        const [px,pz]=navPoint(id), d=(px-x)**2+(pz-z)**2;
+        if(d<dist){dist=d;best=id;}
+      }
+      return dist<=4 ? best : -1;
+    }
+    const from=person.group.position, start=closest(from.x,from.z), goal=closest(target[0],target[1]);
+    if(start<0||goal<0) return [];
+    const prev=new Int32Array(blocked.length).fill(-1), queue=new Int32Array(blocked.length);
+    let read=0,write=0;queue[write++]=start;prev[start]=start;
+    while(read<write && prev[goal]<0){
+      const id=queue[read++],x=id%navW,z=Math.floor(id/navW);
+      for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const xx=x+dx,zz=z+dz;if(xx<0||xx>=navW||zz<0||zz>=navH)continue;
+        const next=zz*navW+xx;if(blocked[next]||prev[next]>=0)continue;
+        const [ax,az]=navPoint(id),[bx,bz]=navPoint(next);
+        if(staticCollision((ax+bx)/2,(az+bz)/2))continue;
+        prev[next]=id;queue[write++]=next;
+      }
+    }
+    if(prev[goal]<0)return [];
+    const path=[];for(let id=goal;;id=prev[id]){const [x,z]=navPoint(id);path.push(new THREE.Vector3(x,0,z));if(id===start)break;}
+    path.reverse();
+    // Simplify straight segments only after checking all intermediate positions.
+    // This removes the robotic half-metre cornering while still respecting
+    // walls, furniture and nearby actors.
+    const clearSegment=(a,b)=>{const steps=Math.ceil(a.distanceTo(b)/0.18);for(let i=1;i<=steps;i++){const t=i/steps;if(collidesAt(THREE.MathUtils.lerp(a.x,b.x,t),THREE.MathUtils.lerp(a.z,b.z,t),person))return false;}return true;};
+    const smooth=[];let anchor=from.clone(),i=0;
+    while(i<path.length){let last=i;for(let j=i+1;j<path.length;j++){if(!clearSegment(anchor,path[j]))break;last=j;}
+      smooth.push(path[last]);anchor=path[last];i=last+1;
+    }
+    return smooth;
+  }
+  function personWalk(person, target, routine = 'walking', duration = 7) {
+    if (!person?.group) return;
+    person.destination = target.slice();
+    const path=planRoute(person,target);
+    if(!path.length){person.isWalking=false;person.routine=person.nextRoutine||'working';playClip(person,'idle_look');return false;}
+    standActor(person);
+    person.path=path;person.pathStep=0;person.blockedSince=0;person.replans=0;
+    person.pathStarted=elapsed;person.pathDuration=duration;
+    person.routine=routine;person.isWalking=true;playClip(person,'walk',0.45);return true;
+  }
+  function moveActor(person, dt) {
+    if (!person.isWalking || !person.path?.length) return;
+    const goal=person.path[person.pathStep];
+    const stop=(arrived=false)=>{person.isWalking=false;person.routine=person.nextRoutine||'working';playClip(person,'idle_look');if(person.visit){if(arrived){person.visit.arrivedAt=elapsed;person.visit.departAt=elapsed+person.visit.wait;visitArrivals++;facePartner(person,person.visit.partner);if(person.client&&person.visit.activity==='visitor screening')escortVisitor(person);}else{person.visit=null;}}};
+    if(!goal){stop(true);return;}
+    const pos=person.group.position,dx=goal.x-pos.x,dz=goal.z-pos.z,distance=Math.hypot(dx,dz);
+    if(distance<0.06){person.pathStep++;if(person.pathStep>=person.path.length)stop(true);return;}
+    const speed=person.id.startsWith('guard')?1.45:1.12,step=Math.min(distance,speed*dt,0.12);
+    const nx=pos.x+dx/distance*step,nz=pos.z+dz/distance*step;
+    if(!collidesAt(nx,nz,person)){
+      pos.set(nx,0,nz);
+      const heading=Math.atan2(dx,dz),turn=Math.atan2(Math.sin(heading-person.group.rotation.y),Math.cos(heading-person.group.rotation.y));
+      person.group.rotation.y+=turn*Math.min(1,dt*9);person.blockedSince=0;
+    }else{
+      if(!person.blockedSince)person.blockedSince=elapsed;
+      if(elapsed-person.blockedSince>1.2){
+        const path=planRoute(person,person.destination);
+        if(!path.length||++person.replans>5){stop();return;}
+        person.path=path;person.pathStep=0;person.blockedSince=elapsed;
+      }
+    }
+  }
+  function syncClothingRig(person) {
+    for (const [mesh, wearBones] of person.rigPairs || []) {
+      wearBones.forEach(wearBone => {
+        const bodyBone = person.bones?.[wearBone.name];
+        if (bodyBone) { wearBone.position.copy(bodyBone.position); wearBone.quaternion.copy(bodyBone.quaternion); wearBone.scale.copy(bodyBone.scale); }
+      });
+      mesh.skeleton.update();
+    }
+  }
+  function buildRoster() {
+    roster.replaceChildren();
+    for (const person of staff) {
+      const button = document.createElement('button'); button.type = 'button'; button.dataset.role = person.id;
+      button.setAttribute('aria-pressed', 'false'); button.textContent = person.name;
+      button.addEventListener('click', () => choose(person)); roster.append(button);
+    }
+  }
+  function focusDepartment(dept) {
+    if (!dept) return;
+    const [x, z] = dept.center;
+    focusAt(x,0.85,z,isMobile?9:8,0.75);
+    controls.minDistance = 5.5; controls.maxDistance = 48;
+  }
+  let detailBusy=false, detailActor=null, detailRequest=null, lastNearCheck=0, detailRetryAfter=0;
+  const visualKeys=['group','avatarRig','body','bones','rigPairs','bodyMesh','label','mixer','actions','currentAction','hit','modelDetail','microMeshes','seated','contactShadow','officeProp','officePropKind'];
+  const snapshotVisual=person=>Object.fromEntries(visualKeys.map(key=>[key,person[key]]));
+  function detachVisual(v,dispose=false){
+    if(!v?.group)return;
+    v.mixer?.stopAllAction();scene.remove(v.group);
+    const index=clickable.indexOf(v.hit);if(index>=0)clickable.splice(index,1);
+    if(!dispose)return;
+    const skeletons=new Set(),materials=new Set();
+    v.group.traverse(object=>{
+      if(object.isSkinnedMesh&&object.skeleton)skeletons.add(object.skeleton);
+      if(object.isSprite){object.material.map?.dispose();object.material.dispose();}
+      if(object.isMesh&&object!==v.hit&&object.material!==contactShadowMaterial&&!object.userData.sharedOfficeProp){
+        for(const material of [object.material,object.userData.officeOriginalMaterial].flat())if(material)materials.add(material);
+      }
+    });
+    for(const sk of skeletons)sk.dispose();
+    for(const m of materials)m.dispose();
+    v.hit?.geometry.dispose();v.hit?.material.dispose();
+  }
+  function attachVisual(person,v,position,rotation){
+    for(const key of visualKeys)person[key]=v[key];
+    person.group.position.copy(position);person.group.rotation.copy(rotation);person.group.visible=true;
+    person.hit.userData.person=person;person.label.userData.person=person;
+    if(!clickable.includes(person.hit))clickable.push(person.hit);
+    scene.add(person.group);person.group.traverse(setMeshQuality);
+    person.currentAction=null;playClip(person,person.isWalking?'walk':'idle_look',0.1);
+  }
+  function restoreLod(person){
+    if(!person?.crowdVisual)return;
+    const detailed=snapshotVisual(person),pos=detailed.group.position.clone(),rot=detailed.group.rotation.clone(),crowd=person.crowdVisual;
+    person.crowdVisual=null;detachVisual(detailed,true);attachVisual(person,crowd,pos,rot);
+    if(detailActor===person)detailActor=null;
+    delete root.dataset.hqDetailedPerson;delete root.dataset.hqNearDetailPerson;
+  }
+  function clearDetailRequest(){
+    detailRequest=null;if(detailActor)restoreLod(detailActor);
+  }
+  function requestDetail(person,detail){
+    if(!person?.group||!loaded||person.modelDetail===detail||performance.now()<detailRetryAfter)return;
+    if(detailRequest?.person===person&&detailRequest?.detail===detail&&detailBusy)return;
+    detailRequest={person,detail};
+    if(!detailBusy)loadRequestedDetail();
+  }
+  async function loadRequestedDetail(){
+    if(detailBusy||!detailRequest)return;
+    const request=detailRequest,{person,detail}=request;detailBusy=true;
+    try{
+      const source=await loadAsset('base_body_anim',detail);
+      if(detailRequest!==request||!sceneActive)return;
+      const replacement={...person,isDetailReplacement:true};
+      await fitAvatar(replacement,source,detail);
+      if(detailRequest!==request||!sceneActive){detachVisual(snapshotVisual(replacement),true);return;}
+      if(detailActor&&detailActor!==person)restoreLod(detailActor);
+      const old=snapshotVisual(person),pos=old.group.position.clone(),rot=old.group.rotation.clone();
+      if(person.crowdVisual)detachVisual(old,true);
+      else{person.crowdVisual=old;detachVisual(old);}
+      attachVisual(person,snapshotVisual(replacement),pos,rot);
+      detailActor=person;
+      if(detail==='full'){root.dataset.hqDetailedPerson=person.id;delete root.dataset.hqNearDetailPerson;}
+      else{root.dataset.hqNearDetailPerson=person.id;delete root.dataset.hqDetailedPerson;}
+    }catch(e){
+      console.warn('Detail model unavailable; retained existing skinned figure',e);
+      detailRetryAfter=performance.now()+5000;
+    }finally{
+      detailBusy=false;
+      if(detailRequest&&detailRequest!==request)loadRequestedDetail();
+    }
+  }
+  function focusAt(x,y,z,distance,duration) {
+    const end=new THREE.Vector3(x,y,z),direction=camera.position.clone().sub(controls.target).normalize();
+    if(Math.abs(direction.y)>0.7)direction.set(0.15,0.42,1).normalize();
+    focusTween={start:controls.target.clone(),end,cameraStart:camera.position.clone(),cameraEnd:end.clone().addScaledVector(direction,distance),time:0,duration};
+  }
+  function updatePortraitResolution(on){
+    if(portraitScale===on)return;portraitScale=on;
+    renderer.setPixelRatio(on?Math.min(devicePixelRatio||1,isMobile?1:1.15):Math.min(devicePixelRatio||1,profiles[quality].ratio)*(quality==='low'?resolutionFactor:1));
+    resize();
+  }
+  function exitPortrait(){portraitActor=null;updatePortraitResolution(false);}
+  function focusPerson(person){
+    const at=person.group.position, target=new THREE.Vector3(at.x,1.16,at.z);
+    const current=camera.position.clone().sub(at);const heading=Math.atan2(current.x,current.z);
+    // Prefer an unobstructed side of the person so furniture and glass do not
+    // cover the face. The character turns toward the selected inspection view.
+    let best=null;
+    for(let i=0;i<12;i++){
+      const angle=heading+i*Math.PI/6;
+      const direction=new THREE.Vector3(Math.sin(angle),0,Math.cos(angle));
+      let score=0;
+      for(let d=0.4;d<=2.6;d+=0.25){
+        const x=at.x+direction.x*d,z=at.z+direction.z*d;
+        if(staticCollision(x,z))score+=2;
+        if(actors.some(other=>other!==person&&other.group&&Math.hypot(x-other.group.position.x,z-other.group.position.z)<0.45))score+=3;
+      }
+      score+=Math.min(i,12-i)*0.07;
+      if(!best||score<best.score)best={direction,score,angle};
+    }
+    const cameraEnd=target.clone().addScaledVector(best.direction,2.65);cameraEnd.y=1.62;
+    person.group.rotation.y=best.angle;
+    portraitActor=person;updatePortraitResolution(true);
+    focusTween={start:controls.target.clone(),end:target,cameraStart:camera.position.clone(),cameraEnd,time:0,duration:0.65};
+  }
+  controls.addEventListener('start',()=>{focusTween=null;exitPortrait();});
+  function choose(person, speak = true) {
+    if(detailActor&&detailActor!==person)clearDetailRequest();
+    selected = person;
+    if($('#hq-department'))$('#hq-department').value='';
+    $('#hq-name').textContent = person.name;
+    $('#hq-greeting').textContent = 'Assalamu Alaikum, Sir.';
+    if(speak && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window){
+      try { const utterance=new SpeechSynthesisUtterance('Assalamu Alaikum, Sir.'); utterance.lang='en'; utterance.rate=0.9; window.speechSynthesis.cancel(); window.speechSynthesis.speak(utterance); } catch {}
+    }
+    $('#hq-detail').textContent = stateLabel(person);
+    panel.hidden = false;
+    for (const button of roster.children) button.setAttribute('aria-pressed', String(button.dataset.role === person.id));
+    $('#hq-chat').hidden = !person.backendRole;
+    $('#hq-check').hidden = !person.backendRole;
+    if (person.group) {
+      standActor(person);
+      controls.minDistance=2.3;
+      focusPerson(person);
+      requestDetail(person,quality==='high'?'full':'lod');
+      playClip(person, 'idle_look', 0.15);
+      person.isWalking = false; person.path = [];
+      person.routine = 'greeting'; person.greetingUntil = elapsed + 7;
+      // focusPerson sets the facing direction from the final camera position.
+    }
+  }
+  function stateLabel(person) {
+    if (!person.backendRole) return 'Illustrative office character · no independent AI agent';
+    if (!knownTasks) return 'Live task state not verified';
+    return person.taskState === 'running' ? 'Working · authenticated task active' :
+      person.taskState === 'completed' ? 'Last recorded task completed' :
+      person.taskState === 'needs_attention' ? 'Last recorded task needs attention' :
+      person.taskState === 'blocked' ? 'Last recorded task blocked' :
+      person.taskState === 'queued' ? 'Task queued' : 'No active backend task reported';
+  }
+  function selectDepartment(dept) {
+    if(!dept)return;
+    exitPortrait();clearDetailRequest();selected=null;for(const button of roster.children)button.setAttribute('aria-pressed','false');
+    focusDepartment(dept);
+    const target = staff.find(person => person.department === dept.id);
+    if (target) { $('#hq-name').textContent = dept.name; $('#hq-greeting').textContent = ''; $('#hq-detail').textContent = `${dept.name} · ${staff.filter(p => p.department === dept.id).length} people in this area`; panel.hidden = false; $('#hq-chat').hidden = true; $('#hq-check').hidden = true; }
+  }
+  function interact(event) {
+    const rect = canvas.getBoundingClientRect();
+    pointer.x = (event.clientX - rect.left) / rect.width * 2 - 1;
+    pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObjects(clickable, true);
+    if (!hits.length) return;
+    const object = hits[0].object;
+    if (object.name === 'analytics-screen') { window.WalidAdminOps?.officeAnalytics(); return; }
+    let node = object, person = null;
+    while (node && !person) { person = node.userData?.person; node = node.parent; }
+    if (person) { choose(person); return; }
+    const label = hits.find(hit => hit.object.name.startsWith('department:'))?.object;
+    if (label) selectDepartment(departments.find(dept => label.name === `department:${dept.name}`));
+  }
+  let downPoint = null;
+  canvas.addEventListener('pointerdown', event => { downPoint = [event.clientX, event.clientY]; });
+  canvas.addEventListener('pointerup', event => {
+    if (!downPoint || Math.hypot(event.clientX - downPoint[0], event.clientY - downPoint[1]) > 8) { downPoint = null; return; }
+    interact(event); downPoint = null;
+  });
+  canvas.addEventListener('keydown', event => {
+    const keys = ['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'];
+    if (!keys.includes(event.key.toLowerCase())) return;
+    event.preventDefault();
+    const direction = new THREE.Vector3();
+    camera.getWorldDirection(direction); direction.y = 0; direction.normalize();
+    const side = new THREE.Vector3().crossVectors(direction, camera.up).normalize();
+    const step = event.shiftKey ? 2.2 : 1.1;
+    const delta = new THREE.Vector3();
+    if (['w','arrowup'].includes(event.key.toLowerCase())) delta.addScaledVector(direction, step);
+    if (['s','arrowdown'].includes(event.key.toLowerCase())) delta.addScaledVector(direction, -step);
+    if (['a','arrowleft'].includes(event.key.toLowerCase())) delta.addScaledVector(side, -step);
+    if (['d','arrowright'].includes(event.key.toLowerCase())) delta.addScaledVector(side, step);
+    const nx = clamp(controls.target.x + delta.x, -16, 16), nz = clamp(controls.target.z + delta.z, -12, 18);
+    if (!collidesAt(nx, nz, null)) { camera.position.add(new THREE.Vector3(nx - controls.target.x, 0, nz - controls.target.z)); controls.target.set(nx, controls.target.y, nz); }
+  });
+  $('#hq-reset').addEventListener('click', () => { exitPortrait();clearDetailRequest();selected=null;if($('#hq-department'))$('#hq-department').value='';panel.hidden=true;for(const button of roster.children)button.setAttribute('aria-pressed','false');controls.reset(); controls.target.set(0, 0.8, 1.5); camera.position.set(0, 26, 37); focusTween = null; });
+  $('#hq-plus').addEventListener('click', () => { camera.position.addScaledVector(camera.position.clone().sub(controls.target).normalize(), -2.5); controls.update(); });
+  $('#hq-minus').addEventListener('click', () => { camera.position.addScaledVector(camera.position.clone().sub(controls.target).normalize(), 2.5); controls.update(); });
+  $('#hq-close').addEventListener('click', () => { exitPortrait();clearDetailRequest();panel.hidden = true; selected = null; for (const button of roster.children) button.setAttribute('aria-pressed', 'false'); });
+  $('#hq-analytics').addEventListener('click', () => window.WalidAdminOps?.officeAnalytics());
+  $('#hq-chat').addEventListener('click', () => { if (selected?.backendRole) window.WalidAdminOps?.officeChat(selected.backendRole); });
+  $('#hq-check').addEventListener('click', () => { if (selected?.backendRole) window.WalidAdminOps?.officeCheck(selected.backendRole); });
+  $('#hq-full').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    else $('.hq-wrap').requestFullscreen?.().catch(() => {});
+  });
+  for (const button of root.querySelectorAll('[data-hq-move]')) {
+    const keys = { a: 'arrowleft', d: 'arrowright', w: 'arrowup', s: 'arrowdown' };
+    button.addEventListener('click', () => canvas.dispatchEvent(new KeyboardEvent('keydown', { key: keys[button.dataset.hqMove], bubbles: true })));
+  }
+
+  function updateTasks(rows, available) {
+    knownTasks = Boolean(available);
+    for (const person of staff.filter(p => p.backendRole)) {
+      const role = person.backendRole;
+      const entries = [];
+      for (const task of knownTasks && Array.isArray(rows) ? rows : []) {
+        if (task.role === role) entries.push(task);
+        for (const delegation of task.result?.delegations || []) if (delegation.role === role) entries.push(delegation);
+      }
+      entries.sort((a, b) => String(b.updated_at || b.checked_at || b.started_at || '').localeCompare(String(a.updated_at || a.checked_at || a.started_at || '')));
+      person.taskState = entries.find(entry => entry.status === 'running')?.status || entries[0]?.status || 'unknown';
+    }
+    status.textContent = available ? 'Authenticated task feed · motion is illustrative' : 'Task feed unavailable · motion is illustrative';
+    if (selected) $('#hq-detail').textContent = stateLabel(selected);
+    renderAnalytics();
+  }
+  function setActive(on) {
+    requestedActive=Boolean(on);
+    sceneActive=requestedActive&&!document.hidden;
+    if (sceneActive && !loaded) ensureStaffLoaded();
+    if (sceneActive) { resize(); lastFrame = 0; lastSample=0; sampleFrames=0; renderCpuMs=0;simulationCpuMs=0;scheduleFrame(); }
+  }
+  function ensureStaffLoaded() {
+    if (loaded || staffLoadPromise) return staffLoadPromise;
+    status.textContent = 'Loading CC0 rigged staff and animations…';
+    staffLoadPromise = loadStaffSequentially().then(() => {
+      loaded = true;
+      for (const person of actors) person.group.visible = true;
+      root.dataset.hqMeshes=String(avatarStats.meshes);
+      root.dataset.hqAvatarTriangles=String(Math.round(avatarStats.triangles));
+      root.dataset.hqBaked=String(avatarStats.baked);
+      if (qualityMode === 'auto' && !lowHardware) applyQuality('medium');
+      if(selected)requestDetail(selected,quality==='high'?'full':'lod');
+      status.textContent = '3D staff ready · authenticated tasks shown separately';
+      if (sceneActive && !document.hidden) { resize(); lastFrame = 0; scheduleFrame(); }
+    }).catch(error => {
+      loadError = error?.message || '3D asset load failed';
+      root.dataset.hqError=loadError;
+      console.error('Office avatar load failed', error);
+      status.textContent = '3D staff could not load · ' + loadError;
+      canvas.setAttribute('aria-label', 'The WebGL view could not load the rigged staff assets.');
+      staffLoadPromise = null;
+    });
+    return staffLoadPromise;
+  }
+  function clear() {
+    exitPortrait();clearDetailRequest();analyticsData = null; knownTasks = false; selected = null; panel.hidden = true;
+    updateTasks([], false); setActive(false);
+    for(const person of actors){
+      standActor(person);person.mixer?.stopAllAction();person.currentAction=null;person.isWalking=false;person.path=[];person.visit=null;person.agenda=[];person.greetingUntil=0;person.socialUntil=0;person.returnAt=0;person.returnRetryAt=0;person.poseDelta=0;person.routine=person.client?'waiting':'working';
+      person.group.position.copy(person.home);playClip(person,'idle_breathe',0);
+      if(person.officeProp){person.officeProp.removeFromParent();person.officeProp=null;person.officePropKind='';}
+    }
+    elapsed=0;routineIndex=0;visitArrivals=0;escortTrips=0;focusTween=null;controls.reset();
+    for(const button of roster.children)button.setAttribute('aria-pressed','false');
+  }
+  window.WalidOffice3D = { setAnalytics(value) { analyticsData = value || null; renderAnalytics(); }, active: setActive, setTasks: updateTasks, clear };
+  // Evidence comes directly from a rendered WebGL frame, never a mock image.
+  // Only allow capture while the owner has an active visible office.
+  canvas.addEventListener('walid-office-capture', event=>{
+    if(!sceneActive||document.hidden||!loaded)return;
+    renderer.render(scene,camera);
+    event.detail?.receive?.(canvas.toDataURL('image/png'));
+  });
+  window.WalidAdminOpsOfficeBridge = { refreshAnalytics() { renderAnalytics(); } };
+  document.addEventListener('visibilitychange',()=>setActive(requestedActive));
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    renderer.setSize(rect.width, rect.height, false);
+    camera.aspect = rect.width / rect.height; camera.updateProjectionMatrix();
+    renderAnalytics();
+  }
+  resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
+  resizeObserver?.observe(canvas);
+  addEventListener('resize', resize, { passive: true });
+  const metricObserver = new MutationObserver(() => { if (analyticsContext) renderAnalytics(); });
+  for (const node of [$('#daily'), $('#features'), $('#regions')]) if (node) metricObserver.observe(node, { subtree: true, childList: true, characterData: true });
+
+  // Ambient office activities are deliberately separate from the backend task feed.
+  const atRole=id=>actorById.get(id);
+  function facePartner(person,id){
+    const other=atRole(id);if(!other?.group||other===person)return;
+    const delta=other.group.position.clone().sub(person.group.position);
+    person.group.rotation.y=Math.atan2(delta.x,delta.z);
+    if(!other.isWalking&&!other.greetingUntil&&other.taskState!=='running'){
+      other.group.rotation.y=Math.atan2(-delta.x,-delta.z);
+      other.routine='talking';other.socialUntil=elapsed+6;
+    }
+  }
+  function scheduleVisit(person,stops){
+    if(!person?.group||person.isWalking||person.visit||person.greetingUntil||person.taskState==='running')return false;
+    person.agenda=stops.slice();
+    return startVisit(person);
+  }
+  function startVisit(person){
+    const stop=person.agenda?.shift();if(!stop)return false;
+    person.nextRoutine=stop.activity;
+    if(!personWalk(person,stop.to,stop.travel||'walking',stop.wait||6)){person.agenda=[];person.visit=null;return false;}
+    person.visit={...stop,wait:stop.wait||6};return true;
+  }
+  const homeStop=person=>({to:[person.home.x,person.home.z],activity:person.client?'waiting':'working',travel:'returning',wait:2});
+  function escortVisitor(client){
+    const guard=atRole('guard-1');if(!guard?.group||guard.greetingUntil||guard.taskState==='running')return;
+    if(guard.visit||guard.isWalking)return;
+    if(scheduleVisit(guard,[{to:[-0.9,13.1],activity:'escorting visitor',wait:2},{to:[-5.4,8.5],activity:'welcoming',partner:'receptionist',wait:4},homeStop(guard)]))escortTrips++;
+  }
+  function routineStep() {
+    const manager=atRole('manager'), secretary=atRole(routineIndex%2?'secretary-1':'secretary-2'), assistant=atRole('cafe-assistant');
+    const cycles=[
+      [manager,[{to:[-10,-1],activity:'supervising',partner:'monitor',wait:7},{to:[-3,1],activity:'supervising',partner:'security',wait:6}]],
+      [secretary,[{to:[4,1.8],activity:'department visit',partner:'code',wait:7},{to:[-11.3,-9.8],activity:'reporting',partner:'manager',wait:8}]],
+      [assistant,[{to:[15,6.5],activity:'preparing refreshments',wait:5},{to:[-10,-1],activity:'serving refreshments',partner:'monitor',wait:6},{to:[-11.3,-9.8],activity:'serving refreshments',partner:'manager',wait:5}]],
+      [atRole('records'),[{to:[-11,9.8],activity:'checking files',partner:'meeting-host',wait:7}]],
+      [manager,[{to:[-11,9.8],activity:'meeting',partner:'meeting-host',wait:10},{to:[12,1.8],activity:'supervising',partner:'mail',wait:6}]],
+      [assistant,[{to:[13,10.5],activity:'lunch service',wait:8},{to:[12,1.8],activity:'serving refreshments',partner:'mail',wait:6}]],
+      [atRole('developer-2'),[{to:[12,10.5],activity:'resting',partner:'cafe-assistant',wait:9}]],
+      [atRole('help-assistant'),[{to:[-4,8.2],activity:'welcoming',partner:'receptionist',wait:6}]],
+      [atRole('mail'),[{to:[12.1,0.9],activity:'phone call',wait:9}]],
+      [secretary,[{to:[-11.3,-9.8],activity:'reporting',partner:'manager',wait:7}]]
+    ];
+    const [person,stops]=cycles[routineIndex%cycles.length];if(person)scheduleVisit(person,[...stops,homeStop(person)]);
+    // Start several independent departments concurrently, not one visitor every
+    // sixteen seconds. Each continues using the same collision-checked agenda.
+    if(routineIndex===0){
+      if(secretary)scheduleVisit(secretary,[...cycles[1][1],homeStop(secretary)]);
+      if(assistant)scheduleVisit(assistant,[...cycles[2][1],homeStop(assistant)]);
+      const records=atRole('records');if(records)scheduleVisit(records,[...cycles[3][1],homeStop(records)]);
+    }
+    const guard=atRole(routineIndex%2?'guard-1':'guard-2');
+    if(guard)scheduleVisit(guard,[{to:[routineIndex%2?-5.2:5.2,15.6],activity:'patrolling',wait:5},{to:[routineIndex%2?-1.6:1.6,16.4],activity:'talking',partner:routineIndex%2?'guard-2':'guard-1',wait:6},homeStop(guard)]);
+    if(routineIndex%3===0){
+      const id=routineIndex%2?'client-1':'client-2',client=atRole(id);
+      if(client)scheduleVisit(client,[{to:[0,16.2],activity:'visitor screening',partner:'guard-1',wait:5},{to:[0,13.2],activity:'entering',wait:1},{to:[-4.4,7.8],activity:'speaking with reception',partner:'receptionist',wait:7},{to:[-1.5,9.4],activity:'waiting',wait:8},{to:[-11,9.8],activity:'meeting',partner:'meeting-host',wait:10},{to:[0,13.2],activity:'leaving',wait:1},{to:[0,16.5],activity:'leaving',wait:5},homeStop(client)]);
+    }
+    routineIndex++;
+  }
+  function updateRoutines(dt) {
+    for (const person of actors) {
+      if(person.taskState==='running'&&person.visit){person.visit=null;person.agenda=[];person.isWalking=false;person.nextRoutine='working';}
+      if(person.visit?.departAt&&elapsed>=person.visit.departAt&&!person.greetingUntil){person.visit=null;if(!startVisit(person))person.routine=person.client?'waiting':'working';}
+      if(person.socialUntil&&elapsed>=person.socialUntil){person.socialUntil=0;if(!person.visit&&!person.greetingUntil)person.routine=person.client?'waiting':'working';}
+      if (person.taskState === 'running' && !person.greetingUntil && elapsed > (person.returnRetryAt || 0) && person.group.position.distanceTo(person.home) > 0.7 && (!person.isWalking || person.routine !== 'returning')) { person.nextRoutine = 'working'; person.returnRetryAt=elapsed+5; personWalk(person,[person.home.x,person.home.z],'returning'); }
+      if(person.isWalking){const steps=Math.max(1,Math.ceil(dt/0.08));for(let i=0;i<steps&&person.isWalking;i++)moveActor(person,dt/steps);}
+      // Distant characters keep their movement and task state but their skeletons
+      // are sampled less frequently. Close and selected staff retain full updates.
+      person.poseDelta = (person.poseDelta || 0) + dt;
+      const distance = camera.position.distanceTo(person.group.position);
+      const interval = person === selected || distance < 8 ? 0 : !person.group.visible ? 0.35 : quality === 'low' ? (person.isWalking?0.1:0.25) : distance > 18 ? 0.083 : 0;
+      if (person.poseDelta >= interval) {
+        if (!person.isWalking) setWorkPose(person);
+        person.mixer?.update(Math.min(person.poseDelta, 1));
+        applySeatPose(person);
+        applyWorkGesture(person);
+        syncClothingRig(person);
+        syncOfficeProp(person);
+        person.poseDelta = 0;
+      }
+      if (person.greetingUntil && elapsed > person.greetingUntil && !person.isWalking) { person.greetingUntil = 0; if(person.visit&&!person.visit.departAt){const destination=person.visit.to;person.nextRoutine=person.visit.activity;if(!personWalk(person,destination,person.visit.travel||'walking'))person.visit=null;}else{person.routine=person.visit?.activity||(person.client?'waiting':'working');playClip(person,'idle_breathe');} }
+      if (person.returnAt && elapsed > person.returnAt && !person.isWalking && person.group.position.distanceTo(person.home) > 0.5) {
+        person.returnAt = 0; person.nextRoutine = person.client ? 'waiting' : 'working'; personWalk(person, [person.home.x, person.home.z], 'returning', 8);
+      }
+      if (!person.isWalking && person.routine === 'talking' && person.actions?.has('idle_look')) playClip(person, 'idle_look');
+    }
+    const supervisors = [actorById.get('manager'), actorById.get('secretary-1'), actorById.get('secretary-2')].filter(person => person?.group && !person.isWalking);
+    for (const person of actors.filter(p => p.backendRole && p.id !== 'manager' && p.group && !p.isWalking)) {
+      if (supervisors.some(manager => manager.group.position.distanceTo(person.group.position) < 3.2)) {
+        if(!person.greetingUntil&&!person.visit){person.routine='working';playClip(person,'idle_breathe',0.35);}
+      }
+    }
+    if (elapsed > 5 + routineIndex * 14) routineStep();
+    if (!reduceMotion) {
+      for (const client of actors.filter(p => p.client)) {
+        if (Math.floor(elapsed / 22) % 3 === 1 && !client.isWalking&&!client.visit&&!client.greetingUntil) { client.routine = 'waiting'; playClip(client, 'idle_look', 0.6); }
+      }
+    }
+  }
+  function frame(now) {
+    if (!sceneActive || document.hidden) { frameScheduled = false; return; }
+    const interval = loaded ? 1000 / profiles[quality].fps : 250;
+    const wallDelta = lastFrame ? now - lastFrame : interval;
+    if (lastFrame && wallDelta < interval - 2) { scheduleFrame(); return; }
+    // Keep simulation time close to wall time even on slow software WebGL.
+    // Movement already uses collision-safe substeps; cap long stalls separately.
+    const dt = Math.min(1, wallDelta / 1000);
+    lastFrame = now; elapsed += dt;
+    if (loaded && qualityMode === 'auto' && quality !== 'low' && now - lastQualityChange > 3000) {
+      slowFrames = wallDelta > 75 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+      if (slowFrames >= 8) applyQuality('low');
+    }
+    if (focusTween) {
+      focusTween.time += dt;
+      const t = clamp(focusTween.time / focusTween.duration, 0, 1);
+      const eased = t * t * (3 - 2 * t);
+      controls.target.lerpVectors(focusTween.start, focusTween.end, eased);
+      camera.position.lerpVectors(focusTween.cameraStart,focusTween.cameraEnd,eased);
+      if (t >= 1) focusTween = null;
+    }
+    const simulationStart=performance.now();
+    if (loaded) updateRoutines(dt);
+    controls.update();
+    simulationCpuMs+=performance.now()-simulationStart;
+    // Cull whole actors against the camera's view, using a conservative sphere
+    // instead of potentially incorrect individual skinned-mesh bounds.
+    if(loaded){
+      camera.updateMatrixWorld(); viewMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+      viewFrustum.setFromProjectionMatrix(viewMatrix);
+      camera.getWorldDirection(viewDirection);
+      const focalPixels=renderer.domElement.height/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)));
+      hiddenMicroMeshes=0;visibleActors=0;
+      let nearCandidate=null,nearPixels=0;
+      for(const person of actors){
+        viewSphere.center.copy(person.group.position);viewSphere.center.y+=1;
+        person.group.visible=viewFrustum.intersectsSphere(viewSphere);
+        if(!person.group.visible)continue;
+        visibleActors++;
+        const depth=Math.max(0.1,viewOffset.copy(viewSphere.center).sub(camera.position).dot(viewDirection));
+        const heightPixels=1.85*focalPixels/depth;
+        const close=person===selected||quality==='high'||heightPixels>=80;
+        for(const mesh of person.microMeshes||[]){mesh.visible=close;if(!close)hiddenMicroMeshes++;}
+        if(person.contactShadow)person.contactShadow.visible=quality!=='high'&&heightPixels>=12;
+        if(person.label)person.label.visible=!portraitActor&&(quality!=='low'||person===selected||heightPixels>=26);
+        if(heightPixels>=(person===detailActor?65:95)&&heightPixels>nearPixels){nearCandidate=person;nearPixels=heightPixels;}
+      }
+      if(!selected&&!focusTween&&!portraitActor&&now-lastNearCheck>900){
+        lastNearCheck=now;
+        if(nearCandidate)requestDetail(nearCandidate,'lod');else if(detailActor||detailRequest)clearDetailRequest();
+      }
+    }
+    const renderStart=performance.now();
+    renderer.render(scene, camera);
+    renderCpuMs+=performance.now()-renderStart;
+    frameCount++; sampleFrames++;
+    if (!lastSample) lastSample = now;
+    if (now - lastSample >= 2000) {
+      const measuredFps=1000*sampleFrames/(now-lastSample);
+      root.dataset.hqFps=measuredFps.toFixed(1);
+      root.dataset.hqPixelRatio=renderer.getPixelRatio().toFixed(2);
+      root.dataset.hqGpuGeometries=String(renderer.info.memory.geometries);
+      root.dataset.hqGpuTextures=String(renderer.info.memory.textures);
+      root.dataset.hqVisibleActors=String(visibleActors);
+      root.dataset.hqHiddenMicroMeshes=String(hiddenMicroMeshes);
+      root.dataset.hqRenderCpuMs=(renderCpuMs/Math.max(1,sampleFrames)).toFixed(1);
+      root.dataset.hqSimulationCpuMs=(simulationCpuMs/Math.max(1,sampleFrames)).toFixed(1);
+      renderCpuMs=0;simulationCpuMs=0;
+      // Adaptive low resolution only for poor measured throughput; the real
+      // skinned geometry and textures remain visible and the owner may choose High.
+      if(loaded&&quality==='low'&&!portraitScale&&now-lastResolutionChange>4000){
+        const factor=measuredFps<10?Math.max(0.6,resolutionFactor-0.15):measuredFps>21?Math.min(1,resolutionFactor+0.1):resolutionFactor;
+        if(factor!==resolutionFactor){resolutionFactor=factor;lastResolutionChange=now;renderer.setPixelRatio(Math.min(devicePixelRatio||1,profiles.low.ratio)*factor);resize();}
+      }
+      root.dataset.hqDrawCalls = String(renderer.info.render.calls);
+      root.dataset.hqTriangles = String(renderer.info.render.triangles);
+      root.dataset.hqFrames = String(frameCount);
+      root.dataset.hqWalking = String(actors.filter(p=>p.isWalking).length);
+      root.dataset.hqDepartments=String(departmentMeshes.length);
+      root.dataset.hqStaticCollisions=String(actors.filter(p=>staticCollision(p.group.position.x,p.group.position.z)).length);
+      root.dataset.hqRoutineCycles=String(routineIndex);
+      root.dataset.hqActiveVisits=String(actors.filter(p=>p.visit).length);
+      root.dataset.hqSeated=String(actors.filter(p=>p.seated).length);
+      root.dataset.hqHeldProps=String(actors.filter(p=>p.officeProp?.visible).length);
+      root.dataset.hqActiveProps=String(actors.filter(p=>p.officePropKind).length);
+      root.dataset.hqVisitArrivals=String(visitArrivals);
+      root.dataset.hqEscortTrips=String(escortTrips);
+      root.dataset.hqSelectedStanding=String(Boolean(selected&&!selected.seated));
+      lastSample=now;sampleFrames=0;
+    }
+    const second=Math.floor(elapsed);
+    if (second !== clockSecond && second % 4 === 0) { clockSecond=second; $('#hq-clock').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date()) + ' · Dhaka'; }
+    scheduleFrame();
+  }
+  function scheduleFrame() { if (frameScheduled) return; frameScheduled = true; requestAnimationFrame(time => { frameScheduled = false; frame(time); }); }
+
+  buildRoster(); buildEnvironment(); buildFurniture(); addRoomLighting(); makeAnalyticsScreen(); optimizeStaticScene(); addQualityControl(); applyQuality('low');
+  root.dataset.hqLoaded = '0';
+  status.textContent = 'Office scene ready · staff load when opened';
+  async function loadStaffSequentially() {
+    const source = await loadAsset('base_body_anim','crowd');
+    root.dataset.hqSkeletonsBefore='0';root.dataset.hqSkeletonsAfter='0';
+    root.dataset.hqAssetDetail='crowd';
+    root.dataset.hqClips=source.animations.map(clip=>clip.name).join(',');
+    // Leave the event loop free between avatars, and do not trigger a separate
+    // expensive full-scene render for every attachment.
+    for (const [index, person] of staff.entries()) {
+      if (person.group) continue;
+      person.seed = index + 1;
+      while(!sceneActive)await new Promise(resolve=>setTimeout(resolve,250));
+      await new Promise(resolve => setTimeout(resolve, 32));
+      await fitAvatar(person, source);
+      root.dataset.hqLoaded = String(actors.length);
+      if (selected === person) choose(person, false);
+      status.textContent = `Loading rigged staff ${actors.length}/${staff.length}…`;
+    }
+  }
+  resize(); renderAnalytics();
+  if (!window.WebGLRenderingContext) status.textContent = 'WebGL is not available in this browser.';
 })();

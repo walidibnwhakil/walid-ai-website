@@ -145,6 +145,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   const actorById = new Map();
   const raycaster = new THREE.Raycaster();
   const viewMatrix=new THREE.Matrix4(),viewFrustum=new THREE.Frustum(),viewSphere=new THREE.Sphere(new THREE.Vector3(),2.5);
+  const viewDirection=new THREE.Vector3(),viewOffset=new THREE.Vector3();
+  let hiddenMicroMeshes=0,visibleActors=0,renderCpuMs=0,simulationCpuMs=0;
   const pointer = new THREE.Vector2();
   let selected = null;
   let analyticsData = null;
@@ -677,9 +679,14 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
           if (node.material.color) node.material.color.set(['#7b584b','#a36d51','#c28b6d','#dfa886','#79553f','#b47b59','#c99878','#936b53'][person.tone]);
         }
       });
-      const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTexture(person.name, 768, 160, { bg: '#122b36', accent: '#c7a16d', color: '#f4f0e5', size: 62 }), depthTest: true }));
+      const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTexture(person.name, 384, 80, { bg: '#122b36', accent: '#c7a16d', color: '#f4f0e5', size: 31 }), depthTest: true }));
       label.scale.set(2.4, 0.52, 1); label.position.set(0, 2.15, 0); label.userData.person = person; group.add(label); person.label = label;
       person.group = group; person.modelDetail=detail;
+      // Subpixel face details do not justify separate skinned draw calls in the
+      // overview. Retain body, hair, clothing and eyes; restore the exact micro
+      // meshes automatically at readable distance and for the selected person.
+      person.microMeshes=[];
+      body.traverse(mesh=>{if(mesh.isMesh&&/brow|eyelash|teeth|tongue|gum/i.test(mesh.name+' '+(mesh.material?.name||'')))person.microMeshes.push(mesh);});
     const deskStaff = ['manager','secretary-1','secretary-2','monitor','it-assistant','security','cyber-analyst','code','developer-2','qa','mail','help-assistant'].includes(person.id);
     const startZ = person.pos[1] + (deskStaff ? 1.7 : 0);
     const startX = person.pos[0] + (deskStaff ? 0.95 : 0);
@@ -859,7 +866,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       const old=person.group, oldMixer=person.mixer, oldHit=person.hit;
       replacement.group.position.copy(old.position);replacement.group.rotation.copy(old.rotation);
       replacement.group.visible=true;
-      for(const key of ['group','body','bones','rigPairs','bodyMesh','label','mixer','actions','currentAction','hit','modelDetail'])person[key]=replacement[key];
+      for(const key of ['group','body','bones','rigPairs','bodyMesh','label','mixer','actions','currentAction','hit','modelDetail','microMeshes'])person[key]=replacement[key];
       person.hit.userData.person=person;person.label.userData.person=person;
       oldMixer?.stopAllAction();scene.remove(old);
       oldHit.geometry.dispose();oldHit.material.dispose();
@@ -1017,7 +1024,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   function setActive(on) {
     sceneActive = Boolean(on) && !document.hidden;
     if (sceneActive && !loaded) ensureStaffLoaded();
-    if (sceneActive) { resize(); lastFrame = 0; lastSample=0; sampleFrames=0; scheduleFrame(); }
+    if (sceneActive) { resize(); lastFrame = 0; lastSample=0; sampleFrames=0; renderCpuMs=0;simulationCpuMs=0;scheduleFrame(); }
   }
   function ensureStaffLoaded() {
     if (loaded || staffLoadPromise) return staffLoadPromise;
@@ -1172,20 +1179,33 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       camera.position.lerpVectors(focusTween.cameraStart,focusTween.cameraEnd,eased);
       if (t >= 1) focusTween = null;
     }
+    const simulationStart=performance.now();
     if (loaded) updateRoutines(dt);
     controls.update();
+    simulationCpuMs+=performance.now()-simulationStart;
     // Cull whole actors against the camera's view, using a conservative sphere
     // instead of potentially incorrect individual skinned-mesh bounds.
     if(loaded){
       camera.updateMatrixWorld(); viewMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
       viewFrustum.setFromProjectionMatrix(viewMatrix);
+      camera.getWorldDirection(viewDirection);
+      const focalPixels=renderer.domElement.height/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)));
+      hiddenMicroMeshes=0;visibleActors=0;
       for(const person of actors){
         viewSphere.center.copy(person.group.position);viewSphere.center.y+=1;
         person.group.visible=viewFrustum.intersectsSphere(viewSphere);
-        if(person.label)person.label.visible=!(portraitActor&&person===portraitActor);
+        if(!person.group.visible)continue;
+        visibleActors++;
+        const depth=Math.max(0.1,viewOffset.copy(viewSphere.center).sub(camera.position).dot(viewDirection));
+        const heightPixels=1.85*focalPixels/depth;
+        const close=person===selected||quality==='high'||heightPixels>=80;
+        for(const mesh of person.microMeshes||[]){mesh.visible=close;if(!close)hiddenMicroMeshes++;}
+        if(person.label)person.label.visible=!(portraitActor&&person===portraitActor)&&(quality!=='low'||person===selected||heightPixels>=26);
       }
     }
+    const renderStart=performance.now();
     renderer.render(scene, camera);
+    renderCpuMs+=performance.now()-renderStart;
     frameCount++; sampleFrames++;
     if (!lastSample) lastSample = now;
     if (now - lastSample >= 2000) {
@@ -1194,6 +1214,11 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       root.dataset.hqPixelRatio=renderer.getPixelRatio().toFixed(2);
       root.dataset.hqGpuGeometries=String(renderer.info.memory.geometries);
       root.dataset.hqGpuTextures=String(renderer.info.memory.textures);
+      root.dataset.hqVisibleActors=String(visibleActors);
+      root.dataset.hqHiddenMicroMeshes=String(hiddenMicroMeshes);
+      root.dataset.hqRenderCpuMs=(renderCpuMs/Math.max(1,sampleFrames)).toFixed(1);
+      root.dataset.hqSimulationCpuMs=(simulationCpuMs/Math.max(1,sampleFrames)).toFixed(1);
+      renderCpuMs=0;simulationCpuMs=0;
       // Adaptive low resolution only for poor measured throughput; the real
       // skinned geometry and textures remain visible and the owner may choose High.
       if(loaded&&quality==='low'&&!portraitScale&&now-lastResolutionChange>4000){

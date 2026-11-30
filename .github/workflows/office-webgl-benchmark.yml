@@ -26,7 +26,7 @@ jobs:
           import glob,json,struct,os
           sizes={5120:1,5121:1,5122:2,5123:2,5125:4,5126:4}
           types={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4,'MAT2':4,'MAT3':9,'MAT4':16}
-          for path in sorted(glob.glob('assets/office/*.glb')):
+          for path in sorted(glob.glob('assets/office/**/*.glb',recursive=True)):
               try:
                   data=open(path,'rb').read()
                   magic,version,declared=struct.unpack_from('<4sII',data,0)
@@ -89,6 +89,7 @@ jobs:
               await page.locator('#hq-roster [data-role="manager"]').click({timeout:20000});
               assert.match(await page.locator('#hq-greeting').textContent(),/Assalamu Alaikum, Sir/);
               await page.waitForTimeout(4500);
+              await page.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqNearDetailPerson==='manager',null,{timeout:90000});
               await capture('manager-closeup');
               await page.locator('#hq-reset').click({timeout:20000});
               await page.waitForTimeout(12000);
@@ -98,8 +99,8 @@ jobs:
               assert.equal(metrics.hqLoaded,'21');
               assert.equal(metrics.hqDepartments,'11');
               assert.equal(metrics.hqStaticCollisions,'0');
-              assert.equal(metrics.hqAssetDetail,'lod');
-              assert(Number(metrics.hqAvatarTriangles)<400000,'LOD triangle budget');
+              assert.equal(metrics.hqAssetDetail,'crowd');
+              assert(Number(metrics.hqAvatarTriangles)<155000,'skinned crowd triangle budget');
               assert(Number(metrics.hqTriangles)>0,'actual triangles rendered');
               assert(Number(metrics.hqFps)>0,'render loop responsive');
               assert(Number.isFinite(Number(metrics.hqRenderCpuMs)),'render CPU timing recorded');
@@ -122,7 +123,7 @@ jobs:
               await capture('manager-high-detail');
               const high=await page.locator('#office-workspace').evaluate(e=>({...e.dataset}));
               await page.evaluate(()=>{const q=document.querySelector('#hq-quality');q.value='low';q.dispatchEvent(new Event('change'));});
-              await page.waitForFunction(()=>!document.querySelector('#office-workspace').dataset.hqDetailedPerson,null,{timeout:30000});
+              await page.waitForFunction(()=>!document.querySelector('#office-workspace').dataset.hqDetailedPerson&&document.querySelector('#office-workspace').dataset.hqNearDetailPerson==='manager',null,{timeout:90000});
               const downgraded=await page.locator('#office-workspace').evaluate(e=>({...e.dataset}));
               fs.writeFileSync('office-test-output/detail-switch.json',JSON.stringify({high,downgraded,errors,assetFailures},null,2));
               assert.deepEqual(assetFailures,[]);
@@ -143,10 +144,12 @@ jobs:
               await mobile.locator('#hq-roster [data-role="manager"]').tap({timeout:25000});
               assert.match(await mobile.locator('#hq-greeting').textContent(),/Assalamu Alaikum, Sir/);
               await mobile.waitForTimeout(4500);
+              await mobile.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqNearDetailPerson==='manager',null,{timeout:90000});
               const mobileMetrics=await mobile.locator('#office-workspace').evaluate(e=>({...e.dataset}));
               console.log(JSON.stringify({mobileEmulation:true,softwareWebGL:true,mobileLoadMs,mobileMetrics,mobileErrors}));
               fs.writeFileSync('office-test-output/mobile-metrics.json',JSON.stringify({mobileEmulation:true,softwareWebGL:true,mobileLoadMs,mobileMetrics,mobileErrors},null,2));
               assert.equal(mobileMetrics.hqLoaded,'21');
+              assert.equal(mobileMetrics.hqAssetDetail,'crowd');
               assert.equal(mobileMetrics.hqDepartments,'11');
               assert.equal(mobileMetrics.hqStaticCollisions,'0');
               assert.deepEqual(mobileErrors,[]);

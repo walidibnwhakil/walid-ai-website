@@ -413,7 +413,7 @@ async function exercise(browser, width, height){
   await page.locator('#ops-send').click();
   const working=page.locator('#ops-history .manager-agent-card').filter({hasText:'Check real website and backend HTTP status'});
   await working.waitFor({state:'attached'});
-  const workingPanel=page.locator('#ops-history .manager-delegation-details').filter({has:working});
+  const workingPanel=working.locator('xpath=ancestor::details[1]');
   await workingPanel.locator('summary').waitFor({state:'visible'});
   assert.equal(await working.isVisible(),false,'Active delegation cards start collapsed');
   await workingPanel.locator('summary').click();
@@ -442,7 +442,7 @@ async function exercise(browser, width, height){
   assert.equal(await page.locator('.manager-delegations').count(),0,
     'No legacy always-expanded staff task list');
   const completed=page.locator('#ops-history .manager-agent-card').filter({hasText:'Check real website and backend HTTP status'});
-  const completedPanel=page.locator('#ops-history .manager-delegation-details').filter({has:completed});
+  const completedPanel=completed.locator('xpath=ancestor::details[1]');
   assert.match(await completed.textContent(),/Completed/,'Expanded delegation reports completed state');
   assert.equal(await completed.isVisible(),true,'Expanded state survives task history refresh');
   await completedPanel.locator('summary').click();
@@ -450,7 +450,7 @@ async function exercise(browser, width, height){
   await completedPanel.locator('summary').click();
   await completed.waitFor({state:'visible'});
   const dailyCard=page.locator('#ops-history .manager-agent-card').filter({hasText:'Daily website check'});
-  const dailyPanel=page.locator('#ops-history .manager-delegation-details').filter({has:dailyCard});
+  const dailyPanel=dailyCard.locator('xpath=ancestor::details[1]');
   await dailyPanel.locator('summary').waitFor({state:'visible'});
   assert.equal(await dailyCard.isVisible(),false,'Daily report delegation is collapsed by default');
   await dailyPanel.locator('summary').click();

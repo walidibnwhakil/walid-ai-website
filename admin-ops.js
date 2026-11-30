@@ -195,10 +195,34 @@
     }
     host.hidden=!host.childElementCount;
   }
-  function cardsFor(host,entries,scope){
+  // Keep delegation details out of the normal owner/Manager conversation.
+  function delegationPanel(host){
+    const panel=document.createElement('details');
+    panel.className='manager-delegation-details';panel.hidden=true;
+    const summary=document.createElement('summary');
+    const note=document.createElement('span');note.className='manager-delegation-note';
+    note.textContent='Manager সংশ্লিষ্ট কর্মীদের কাজের দায়িত্ব দিয়েছেন।';
+    const link=document.createElement('span');link.className='manager-delegation-link';
+    const closed=document.createElement('span');closed.className='delegation-show';
+    const opened=document.createElement('span');opened.className='delegation-hide';
+    opened.textContent='কর্মীদের কাজের বিস্তারিত লুকান';
+    link.append(closed,opened);summary.append(note,link);
+    const cards=document.createElement('div');cards.className='manager-agent-cards';
+    panel.append(summary,cards);host.append(panel);return panel;
+  }
+  function updateDelegationPanel(panel,entries,scope){
+    const cards=panel.querySelector('.manager-agent-cards');
+    agentCards(cards,entries,scope);
+    const count=cards.childElementCount;
+    panel.hidden=!count;
+    panel.dataset.delegationKey=scope.noticeId?'notice:'+scope.noticeId:scope.taskId?'task:'+scope.taskId:'';
+    panel.querySelector('.delegation-show').textContent='কর্মীদের কাজের বিস্তারিত দেখুন ('+count+')';
+  }
+  function cardsFor(host,entries,scope,expanded){
     if(!entries?.length)return;
-    const wrapper=document.createElement('div');wrapper.className='manager-agent-cards';host.append(wrapper);
-    agentCards(wrapper,entries,scope);
+    const panel=delegationPanel(host);
+    updateDelegationPanel(panel,entries,scope);
+    panel.open=expanded.has(panel.dataset.delegationKey);
   }
   function rememberTask(task){
     if(!task?.id)return;
@@ -310,7 +334,9 @@
     }else{$('#manager-thread-back')?.focus()}
   }
   function renderHistory(tasks,notices=managerNotices){
-    const host=$('#ops-history');host.replaceChildren();delete host.dataset.lastChatTime;
+    const host=$('#ops-history');
+    const expanded=new Set(Array.from(host.querySelectorAll('.manager-delegation-details[open]'),panel=>panel.dataset.delegationKey));
+    host.replaceChildren();delete host.dataset.lastChatTime;
     const cutoff=Date.now()-CHAT_RETENTION_MS;
     const filtered=(Array.isArray(tasks)?tasks:[])
       .filter(item=>item?.role==='manager'&&Date.parse(item.created_at||'')>=cutoff)
@@ -333,7 +359,7 @@
     for(const item of messageItems){
       if(item.type==='notice'){
         const notice=item.notice;
-        cardsFor(host,notice.daily_delegations,{noticeId:notice.id});
+        cardsFor(host,notice.daily_delegations,{noticeId:notice.id},expanded);
         const bubble=appendChat(host,'answer',
           (notice.kind==='daily_report'
             ?String(notice.message||'').replace(/\\n/g,'\n')
@@ -349,7 +375,7 @@
       const task=item.task;
       appendChat(host,'question',task.instruction||task.title||'',task.created_at);
       const result=task.result||{};
-      cardsFor(host,result.delegations,{taskId:task.id});
+      cardsFor(host,result.delegations,{taskId:task.id},expanded);
       if(['queued','running'].includes(task.status)&&!result.answer){
         const pending=document.createElement('div');pending.className='manager-typing';pending.textContent=result.delegations?.length?'Manager is working…':'Manager is responding…';host.append(pending);continue;
       }
@@ -447,7 +473,7 @@
     const host=$('#ops-history');
     host.querySelector('.manager-chat-greeting')?.remove();
     appendChat(host,'question',instruction,new Date().toISOString());
-    const activeCards=document.createElement('div');activeCards.className='manager-agent-cards';activeCards.hidden=true;host.append(activeCards);
+    const activeCards=delegationPanel(host);
     const pending=document.createElement('div');
     pending.className='manager-typing';pending.setAttribute('role','status');
     pending.textContent='Manager is responding…';host.append(pending);
@@ -462,7 +488,7 @@
         const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(requestId))),n=>n.toString(16).padStart(2,'0')).join('');
         const task=(data.tasks||[]).find(t=>t.idempotency_key===digest);
         if(task){
-          rememberTask(task);agentCards(activeCards,task.result?.delegations,{taskId:task.id});
+          rememberTask(task);updateDelegationPanel(activeCards,task.result?.delegations,{taskId:task.id});
           pending.textContent=task.result?.delegations?.length?'Manager is working…':'Manager is responding…';
         }
       }catch{/* Preserve the last verified progress; never invent it. */}
@@ -477,7 +503,7 @@
       if(!ready||token()!==session)return;
       polling=false;clearTimeout(timer);
       const result=data.task?.result||{};
-      rememberTask(data.task);agentCards(activeCards,result.delegations,{taskId:data.task?.id});
+      rememberTask(data.task);updateDelegationPanel(activeCards,result.delegations,{taskId:data.task?.id});
       if(data.task?.id&&Array.isArray(result.private_messages)&&result.private_messages.length){
         transientHelp.set(data.task.id,result.private_messages.slice(0,3));
         if(transientHelp.size>10)transientHelp.delete(transientHelp.keys().next().value);

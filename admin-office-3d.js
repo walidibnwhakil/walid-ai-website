@@ -1,5 +1,6 @@
 /* Real WebGL office scene. Ambient routines are visual simulation; task states come from the authenticated admin API. */
 import * as THREE from 'three';
+import { greetingAudio } from './assets/office/greeting-audio.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
@@ -1210,11 +1211,34 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   }
   controls.addEventListener('start',()=>{overviewActive=false;focusTween=null;exitPortrait();});
   const staffTag=$('#hq-staff-tag');let staffTagTimer=0;
-  let greetingVoices=[];const refreshVoices=()=>{try{greetingVoices=window.speechSynthesis?.getVoices()||[];}catch{}};refreshVoices();window.speechSynthesis?.addEventListener?.('voiceschanged',refreshVoices);
+  // Voice names differ across Android, Windows and iOS. Use only reliably
+  // gender-labelled local English voices; otherwise play distinct bundled clips.
+  let greetingVoices=[];
+  const refreshVoices=()=>{try{greetingVoices=window.speechSynthesis?.getVoices?.()||[];}catch{}};
+  refreshVoices();window.speechSynthesis?.addEventListener?.('voiceschanged',refreshVoices);
+  const genderVoiceNames={
+    female:/\bfemale\b|\b(samantha|zira|susan|karen|moira|tessa|victoria|siri female|aria|jenny|sonia|hazel|ava|emma|natasha|joanna|amy|salli|raveena|heera|veena|priya|ananya)\b/i,
+    male:/\bmale\b|\b(david|mark|daniel|alex|fred|tom|oliver|james|guy|ryan|thomas|brian|matthew|justin|george|rishi|ravi|neerja male)\b/i
+  };
+  const greetingClips={};
+  if(typeof Audio==='function')for(const gender of ['male','female']){const clip=new Audio(greetingAudio[gender]);clip.preload='auto';greetingClips[gender]=clip;}
+  function stopGreeting(){try{window.speechSynthesis?.cancel?.();}catch{}for(const clip of Object.values(greetingClips)){try{clip.pause();clip.currentTime=0;}catch{}}}
+  function speakGreeting(person){
+    stopGreeting();refreshVoices();
+    const gender=person.gender==='female'?'female':'male';
+    const other=gender==='female'?'male':'female';
+    const matches=greetingVoices.filter(v=>v.localService&&/^en(?:-|$)/i.test(v.lang)&&genderVoiceNames[gender].test(v.name)&&!genderVoiceNames[other].test(v.name));
+    const voice=matches.length?matches[(person.seed||0)%matches.length]:null;
+    if(voice&&typeof SpeechSynthesisUtterance==='function'){
+      try{const u=new SpeechSynthesisUtterance('Assalamu Alaikum, Sir.');u.voice=voice;u.lang=voice.lang;u.rate=1;window.speechSynthesis.speak(u);root.dataset.hqGreetingVoice=gender;root.dataset.hqGreetingSource='local';return;}catch{}
+    }
+    const clip=greetingClips[gender];if(!clip)return;
+    try{clip.playbackRate=1;const played=clip.play();played?.catch?.(()=>{});root.dataset.hqGreetingVoice=gender;root.dataset.hqGreetingSource='bundled';}catch{}
+  }
   function hideStaffTag(){clearTimeout(staffTagTimer);if(staffTag)staffTag.hidden=true;}
   function choose(person, speak = true) {
     // Speak before any camera, LOD or rig work, directly within the tap event.
-    if(speak&&'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window){try{const u=new SpeechSynthesisUtterance('Assalamu Alaikum, Sir.');u.lang='en';u.rate=1;const voice=greetingVoices.find(v=>v.localService&&/^en/i.test(v.lang));if(voice)u.voice=voice;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);}catch{}}
+    if(speak)speakGreeting(person);
     if(speak&&staffTag){hideStaffTag();staffTag.textContent=person.name+' · '+(departments.find(d=>d.id===person.department)?.name||'');staffTag.hidden=false;staffTagTimer=setTimeout(hideStaffTag,2800);}
     if(detailActor&&detailActor!==person)clearDetailRequest();
     selected = person;
@@ -1330,6 +1354,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     renderAnalytics();
   }
   function setActive(on) {
+    if(!on)stopGreeting();
     requestedActive=Boolean(on);
     sceneActive=requestedActive&&!document.hidden;
     if (sceneActive && !loaded) ensureStaffLoaded();

@@ -96,13 +96,47 @@ jobs:
               fs.writeFileSync('office-test-output/metrics.json',JSON.stringify({softwareWebGL:true,loadMs,metrics,errors,assetFailures},null,2));
               console.log(JSON.stringify({softwareWebGL:true,loadMs,metrics,errors,assetFailures}));
               assert.equal(metrics.hqLoaded,'21');
+              assert.equal(metrics.hqDepartments,'11');
+              assert.equal(metrics.hqStaticCollisions,'0');
               assert.equal(metrics.hqAssetDetail,'lod');
               assert(Number(metrics.hqAvatarTriangles)<400000,'LOD triangle budget');
               assert(Number(metrics.hqTriangles)>0,'actual triangles rendered');
               assert(Number(metrics.hqFps)>0,'render loop responsive');
               assert.deepEqual(assetFailures,[]);
               assert.deepEqual(errors,[]);
+              // Isolated fixtures check role wiring, not production authentication.
+              await page.evaluate(()=>window.WalidOffice3D.setTasks([{role:'monitor',status:'running'}],true));
+              await page.locator('#hq-roster [data-role="monitor"]').click();
+              assert.match(await page.locator('#hq-detail').textContent(),/authenticated task active/i);
+              await page.evaluate(()=>window.WalidOffice3D.setTasks([{role:'monitor',status:'running'}],false));
+              assert.match(await page.locator('#hq-detail').textContent(),/not verified/i);
               await page.evaluate(()=>window.WalidOffice3D.active(false));
+              await page.close();
+              const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+              const mobile=await context.newPage();
+              const mobileErrors=[];mobile.on('pageerror',e=>mobileErrors.push(e.message));
+              const mobileFixture='<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}canvas{width:100%;height:500px;display:block}</style><script type="importmap">{"imports":{"three":"/assets/office/vendor/three/build/three.module.js","three/addons/":"/assets/office/vendor/three/examples/jsm/"}}</script>'+admin.slice(start,end)+'<script type="module" src="/admin-office-3d.js"></script>';
+              await mobile.route('**/office-benchmark-fixture',route=>route.fulfill({contentType:'text/html',body:mobileFixture}));
+              await mobile.goto('http://127.0.0.1:8765/office-benchmark-fixture',{waitUntil:'domcontentloaded'});
+              await mobile.waitForFunction(()=>window.WalidOffice3D,null,{timeout:30000});
+              const mt=Date.now();
+              await mobile.evaluate(()=>window.WalidOffice3D.active(true));
+              await mobile.waitForFunction(()=>{const d=document.querySelector('#office-workspace').dataset;return d.hqLoaded==='21'||Boolean(d.hqError);},null,{timeout:120000});
+              const mobileLoadMs=Date.now()-mt;
+              await mobile.locator('#hq-roster [data-role="manager"]').tap({timeout:25000});
+              assert.match(await mobile.locator('#hq-greeting').textContent(),/Assalamu Alaikum, Sir/);
+              await mobile.waitForTimeout(4500);
+              const mobileMetrics=await mobile.locator('#office-workspace').evaluate(e=>({...e.dataset}));
+              console.log(JSON.stringify({mobileEmulation:true,softwareWebGL:true,mobileLoadMs,mobileMetrics,mobileErrors}));
+              fs.writeFileSync('office-test-output/mobile-metrics.json',JSON.stringify({mobileEmulation:true,softwareWebGL:true,mobileLoadMs,mobileMetrics,mobileErrors},null,2));
+              assert.equal(mobileMetrics.hqLoaded,'21');
+              assert.equal(mobileMetrics.hqDepartments,'11');
+              assert.equal(mobileMetrics.hqStaticCollisions,'0');
+              assert.deepEqual(mobileErrors,[]);
+              const img=await mobile.evaluate(()=>{let result;document.querySelector('#hq-canvas').dispatchEvent(new CustomEvent('walid-office-capture',{detail:{receive:data=>{result=data;}}}));return result;});
+              assert(img?.startsWith('data:image/png;base64,'));
+              fs.writeFileSync('office-test-output/mobile-manager.png',Buffer.from(img.split(',')[1],'base64'));
+              await context.close();
             } finally {await browser.close();}
           })().catch(error=>{console.error(error);process.exitCode=1;});
           JS

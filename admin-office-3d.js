@@ -403,6 +403,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     select.addEventListener('change', () => {
       qualityMode = select.value;
       applyQuality(qualityMode === 'auto' ? (lowHardware || !loaded ? 'low' : 'medium') : qualityMode);
+      if(quality==='high'&&selected)upgradeSelected(selected);
     });
     header.append(select);
   }
@@ -448,12 +449,13 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   }
 
   const assetBase = '/assets/office';
-  function assetPath(name) { return `${assetBase}/${name}.glb`; }
-  function loadAsset(name) {
-    if (assets[name]) return assets[name];
+  function assetPath(name, detail = 'lod') { return `${assetBase}/${detail==='full'?'':'lod/'}${name}.glb`; }
+  function loadAsset(name, detail='lod') {
+    const key=detail+':'+name;
+    if (assets[key]) return assets[key];
     const loader = new GLTFLoader();
-    assets[name] = new Promise((resolve, reject) => loader.load(assetPath(name), resolve, undefined, reject));
-    return assets[name];
+    assets[key] = new Promise((resolve, reject) => loader.load(assetPath(name,detail),resolve,undefined,reject)).catch(error=>{delete assets[key];throw error;});
+    return assets[key];
   }
   function findBodyMeshes(rootNode) {
     const meshes = [];
@@ -543,7 +545,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       if (hand) hand.rotation.x = working ? -0.13 : 0;
     }
   }
-  function fitAvatar(person, source) {
+  function fitAvatar(person, source, detail='lod') {
     const group = new THREE.Group(); group.name = `office-person:${person.id}`;
     const body = SkeletonUtils.clone(source.scene);
     body.scale.setScalar(1);
@@ -575,7 +577,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       person.outfit === 'shirt' ? ['clothing_shirt', 'clothing_jeans', 'clothing_shoes'] :
       ['clothing_shirt', 'clothing_jacket', 'clothing_jeans', 'clothing_shoes'];
     const assetsToWear = [...outfitNames, person.hair];
-    return Promise.all(assetsToWear.map(name => loadAsset(name))).then(loadedAssets => {
+    return Promise.all(assetsToWear.map(name => loadAsset(name,detail))).then(loadedAssets => {
       loadedAssets.forEach((wearGLTF, i) => {
         const wearRoot = SkeletonUtils.clone(wearGLTF.scene);
         wearRoot.traverse(node => {
@@ -606,7 +608,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       });
       const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTexture(person.name, 768, 160, { bg: '#122b36', accent: '#c7a16d', color: '#f4f0e5', size: 62 }), depthTest: true }));
       label.scale.set(2.4, 0.52, 1); label.position.set(0, 2.15, 0); label.userData.person = person; group.add(label); person.label = label;
-      person.group = group;
+      person.group = group; person.modelDetail=detail;
     const deskStaff = ['manager','secretary-1','secretary-2','monitor','it-assistant','security','cyber-analyst','code','developer-2','qa','mail','help-assistant'].includes(person.id);
     const startZ = person.pos[1] + (deskStaff ? 1.5 : 0);
     group.position.set(person.pos[0], 0, startZ);
@@ -616,10 +618,12 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       group.visible = actors.length === 0;
       group.traverse(mesh=>{
         if(!mesh.isMesh)return;
+        if(person.isDetailReplacement)return;
         avatarStats.meshes++;
         avatarStats.triangles+=(mesh.geometry.index?.count||mesh.geometry.getAttribute('position')?.count||0)/3;
       });
-      scene.add(group); actors.push(person); actorById.set(person.id, person);
+      scene.add(group); 
+      if(!person.isDetailReplacement){actors.push(person);actorById.set(person.id,person);}
       const mixer = new THREE.AnimationMixer(body);
       const clips = source.animations;
       person.mixer = mixer;
@@ -629,7 +633,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       person.seed = person.seed ?? 1;
       person.routine = person.client ? 'waiting' : person.walker ? 'patrolling' : 'working';
       playClip(person, person.walker ? 'idle_look' : person.client ? 'idle' : 'idle_breathe', 0.18);
-      for (const mesh of findBodyMeshes(body)) { mesh.userData.person = person; clickable.push(mesh); }
+      // Raycast a simple invisible human-sized hit region, not tens of thousands
+      // of deformed triangles. It is only an interaction volume, never rendered.
+      const hit=new THREE.Mesh(new THREE.BoxGeometry(0.65,1.9,0.65),new THREE.MeshBasicMaterial({visible:false}));
+      hit.position.y=0.95;hit.userData.person=person;group.add(hit);clickable.push(hit);person.hit=hit;
       return person;
     });
   }
@@ -742,9 +749,43 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   function focusDepartment(dept) {
     if (!dept) return;
     const [x, z] = dept.center;
-    focusTween = { target: new THREE.Vector3(x, 0.65, z), start: controls.target.clone(), end: new THREE.Vector3(x, 0.65, z), time: 0, duration: 0.75 };
+    focusAt(x,0.65,z,11,0.75);
     controls.minDistance = 5.5; controls.maxDistance = 48;
   }
+  let detailBusy=false;
+  async function upgradeSelected(person) {
+    if(detailBusy||quality!=='high'||!loaded||person.modelDetail==='full'||!person.group)return;
+    detailBusy=true;
+    try{
+      const source=await loadAsset('base_body_anim','full');
+      if(selected!==person||quality!=='high')return;
+      const replacement={...person,isDetailReplacement:true};
+      await fitAvatar(replacement,source,'full');
+      if(selected!==person||quality!=='high'){
+        scene.remove(replacement.group);
+        const i=clickable.indexOf(replacement.hit);if(i>=0)clickable.splice(i,1);
+        replacement.mixer.stopAllAction();
+        return;
+      }
+      // Keep the real actor ID, world location, active routine and task state.
+      const old=person.group, oldMixer=person.mixer, oldHit=person.hit;
+      replacement.group.position.copy(old.position);replacement.group.rotation.copy(old.rotation);
+      replacement.group.visible=true;
+      for(const key of ['group','body','bones','rigPairs','bodyMesh','label','mixer','actions','currentAction','hit','modelDetail'])person[key]=replacement[key];
+      person.hit.userData.person=person;person.label.userData.person=person;
+      oldMixer?.stopAllAction();scene.remove(old);
+      const i=clickable.indexOf(oldHit);if(i>=0)clickable.splice(i,1);
+      playClip(person,person.isWalking?'walk':'idle_look',0.1);
+      root.dataset.hqDetailedPerson=person.id;
+    }catch(e){console.warn('High detail model unavailable; retained rigged LOD',e);}
+    finally{detailBusy=false;}
+  }
+  function focusAt(x,y,z,distance,duration) {
+    const end=new THREE.Vector3(x,y,z),direction=camera.position.clone().sub(controls.target).normalize();
+    if(Math.abs(direction.y)>0.7)direction.set(0.15,0.42,1).normalize();
+    focusTween={start:controls.target.clone(),end,cameraStart:camera.position.clone(),cameraEnd:end.clone().addScaledVector(direction,distance),time:0,duration};
+  }
+  controls.addEventListener('start',()=>{focusTween=null;});
   function choose(person, speak = true) {
     selected = person;
     $('#hq-name').textContent = person.name;
@@ -758,7 +799,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     $('#hq-chat').hidden = !person.backendRole;
     $('#hq-check').hidden = !person.backendRole;
     if (person.group) {
-      focusTween = { target: new THREE.Vector3(person.group.position.x, 1.1, person.group.position.z), start: controls.target.clone(), end: new THREE.Vector3(person.group.position.x, 1.1, person.group.position.z), time: 0, duration: 0.6 };
+      controls.minDistance=2.3;
+      focusAt(person.group.position.x,1.12,person.group.position.z,5.2,0.65);
+      if(quality==='high')upgradeSelected(person);
       playClip(person, 'idle_look', 0.15);
       person.isWalking = false; person.path = [];
       person.routine = 'greeting'; person.greetingUntil = elapsed + 7;
@@ -936,7 +979,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   }
   function updateRoutines(dt) {
     for (const person of actors) {
-      if (person.taskState === 'running' && !person.greetingUntil && person.group.position.distanceTo(person.home) > 0.7 && (!person.isWalking || person.routine !== 'returning')) { person.nextRoutine = 'working'; personWalk(person,[person.home.x,person.home.z],'returning'); }
+      if (person.taskState === 'running' && !person.greetingUntil && elapsed > (person.returnRetryAt || 0) && person.group.position.distanceTo(person.home) > 0.7 && (!person.isWalking || person.routine !== 'returning')) { person.nextRoutine = 'working'; person.returnRetryAt=elapsed+5; personWalk(person,[person.home.x,person.home.z],'returning'); }
       if (person.isWalking) moveActor(person, dt);
       // Distant characters keep their movement and task state but their skeletons
       // are sampled less frequently. Close and selected staff retain full updates.
@@ -970,7 +1013,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   }
   function frame(now) {
     if (!sceneActive || document.hidden) { frameScheduled = false; return; }
-    const interval = loaded ? 1000 / profiles[quality].fps : 1000;
+    const interval = loaded ? 1000 / profiles[quality].fps : 250;
     const wallDelta = lastFrame ? now - lastFrame : interval;
     if (lastFrame && wallDelta < interval - 2) { scheduleFrame(); return; }
     const dt = Math.min(0.25, wallDelta / 1000);
@@ -984,6 +1027,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       const t = clamp(focusTween.time / focusTween.duration, 0, 1);
       const eased = t * t * (3 - 2 * t);
       controls.target.lerpVectors(focusTween.start, focusTween.end, eased);
+      camera.position.lerpVectors(focusTween.cameraStart,focusTween.cameraEnd,eased);
       if (t >= 1) focusTween = null;
     }
     if (loaded) updateRoutines(dt);
@@ -1019,13 +1063,15 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   root.dataset.hqLoaded = '0';
   status.textContent = 'Office scene ready · staff load when opened';
   async function loadStaffSequentially() {
-    const source = await loadAsset('base_body_anim');
+    const source = await loadAsset('base_body_anim','lod');
+    root.dataset.hqAssetDetail='lod';
     root.dataset.hqClips=source.animations.map(clip=>clip.name).join(',');
     // Leave the event loop free between avatars, and do not trigger a separate
     // expensive full-scene render for every attachment.
     for (const [index, person] of staff.entries()) {
       if (person.group) continue;
       person.seed = index + 1;
+      while(!sceneActive)await new Promise(resolve=>setTimeout(resolve,250));
       await new Promise(resolve => setTimeout(resolve, 32));
       await fitAvatar(person, source);
       root.dataset.hqLoaded = String(actors.length);

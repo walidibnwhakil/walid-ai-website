@@ -469,8 +469,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       const dict = node.morphTargetDictionary;
       if (dict.gender_female !== undefined) node.morphTargetInfluences[dict.gender_female] = gender === 'female' ? 1 : 0;
       if (dict.gender_male !== undefined) node.morphTargetInfluences[dict.gender_male] = gender === 'male' ? 1 : 0;
-      if (dict.age_old !== undefined) node.morphTargetInfluences[dict.age_old] = seed % 7 === 0 ? 0.2 : 0.04;
-      if (dict.weight_max !== undefined) node.morphTargetInfluences[dict.weight_max] = seed % 5 === 0 ? 0.18 : 0.04;
+      // On constrained devices, keep only the two shared gender shapes. Baking separate age/weight morphs for each roster role stalls the main thread and duplicates GPU geometry; clothing, hair and skin tone remain varied.
+      if (dict.age_old !== undefined) node.morphTargetInfluences[dict.age_old] = !lowHardware && seed % 7 === 0 ? 0.2 : 0.04;
+      if (dict.weight_max !== undefined) node.morphTargetInfluences[dict.weight_max] = !lowHardware && seed % 5 === 0 ? 0.18 : 0.04;
       if (dict.muscle_max !== undefined) node.morphTargetInfluences[dict.muscle_max] = gender === 'male' ? 0.18 : 0.07;
     });
   }

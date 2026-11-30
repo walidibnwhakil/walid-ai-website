@@ -869,6 +869,26 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     const mat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.96});
     const cloth=new THREE.SkinnedMesh(geo,mat);cloth.name='Cloth_dupatta';cloth.userData.officeUniqueGeometry=true;cloth.position.copy(tunic.position);cloth.quaternion.copy(tunic.quaternion);cloth.scale.copy(tunic.scale);cloth.bind(tunic.skeleton,tunic.bindMatrix.clone());cloth.frustumCulled=false;cloth.castShadow=true;cloth.receiveShadow=true;tunic.parent.add(cloth);
   }
+  const tailoredClothTexture=texturePattern('fabric','#ffffff','#c1c3c4');
+  function tailorWorkwear(mesh,garment,person){
+    if(!mesh.isSkinnedMesh)return;
+    if(garment==='clothing_shirt'&&['formal','executive','uniform'].includes(person.outfit)){
+      const geometry=mesh.geometry.clone(),p=geometry.getAttribute('position');
+      for(let i=0;i<p.count;i++)if(p.getY(i)<.96){
+        const t=clamp((.96-p.getY(i))/.11,0,1);
+        p.setXYZ(i,p.getX(i)*(1-.05*t),.96-(.96-p.getY(i))*.29,p.getZ(i)*(1-.07*t));
+      }
+      p.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
+      mesh.geometry=geometry;mesh.userData.officeUniqueGeometry=true;
+    }
+    // For the salwar, remove the trouser waistband hidden by the tunic,
+    // without removing fabric around the knee or ankles.
+    if(garment==='clothing_jeans'&&person.outfit==='salwar'&&mesh.geometry.index){
+      const geometry=mesh.geometry.clone(),p=geometry.getAttribute('position'),idx=geometry.index,keep=[];
+      for(let i=0;i<idx.count;i+=3){const a=idx.getX(i),b=idx.getX(i+1),c=idx.getX(i+2);if(Math.min(p.getY(a),p.getY(b),p.getY(c))>.72)continue;keep.push(a,b,c)}
+      geometry.setIndex(keep);geometry.computeBoundingSphere();mesh.geometry=geometry;mesh.userData.officeUniqueGeometry=true;
+    }
+  }
   function fitAvatar(person, source, detail='crowd') {
     const group = new THREE.Group(); group.name = `office-person:${person.id}`;
     const avatarRig=new THREE.Group();group.add(avatarRig);person.avatarRig=avatarRig;
@@ -912,6 +932,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
         const pairs = bindWearToBody(wearRoot, bodyBones, person.gender, person.seed);
         person.rigPairs.push(...pairs);
         wearRoot.traverse(bakeFixedShape);
+        if(i<outfitNames.length)wearRoot.traverse(node=>tailorWorkwear(node,assetsToWear[i],person));
         // Remove only fully covered under-layer triangles using authored zone bits.
         if(outfitNames.includes('clothing_jacket')&&['clothing_shirt','clothing_jeans'].includes(assetsToWear[i]))wearRoot.traverse(mesh=>{if(mesh.isSkinnedMesh)hideCoveredSkin(mesh,garmentZones.clothing_jacket);});
         avatarRig.add(wearRoot);
@@ -931,6 +952,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
               garment==='clothing_jeans'?(uniform?'#263d51':salwar?'#d5c3a8':casual?'#294e77':'#343d4a'):
               garment==='clothing_jacket'?jacket:salwar?salwarPalette[person.tone%salwarPalette.length]:professional[person.tone%professional.length];
             material.color?.set(tint);
+            if(garment==='clothing_jeans'&&!casual){material.map=tailoredClothTexture;material.normalMap=null;material.roughnessMap=null;}
             material.roughness=garment==='clothing_shoes'?0.57:0.92;
             material.metalness=0;
           }
@@ -1139,6 +1161,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     const skeletons=new Set(),materials=new Set();
     v.group.traverse(object=>{
       if(object.isSkinnedMesh&&object.skeleton)skeletons.add(object.skeleton);
+      if(object.userData.officeUniqueGeometry)object.geometry?.dispose();
       if(object.isSprite){object.material.map?.dispose();object.material.dispose();}
       if(object.isMesh&&object!==v.hit&&object.material!==contactShadowMaterial&&!object.userData.sharedOfficeProp){
         for(const material of [object.material,object.userData.officeOriginalMaterial].flat())if(material)materials.add(material);

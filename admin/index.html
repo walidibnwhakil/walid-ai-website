@@ -176,6 +176,16 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px;text
 .manager-time-divider{text-align:center;color:#9cb8c9;font-size:.75rem;margin:14px 0 10px;align-self:stretch}
 .manager-agent-cards{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px 35px;max-width:calc(100% - 40px)}
 .manager-agent-cards[hidden]{display:none}
+.manager-delegation-details{align-self:stretch;min-width:0;margin:8px 0 12px}
+.manager-delegation-details[hidden],.manager-delegation-details:not([open])>.manager-agent-cards{display:none}
+.manager-delegation-details>summary{list-style:none;cursor:pointer;text-align:center;padding:6px 10px;color:#9cb8c9;font-size:.8rem;line-height:1.5;overflow-wrap:anywhere}
+.manager-delegation-details>summary::-webkit-details-marker{display:none}
+.manager-delegation-details>summary:focus-visible{outline:2px solid #9ce9f5;outline-offset:2px;border-radius:6px}
+.manager-delegation-note,.manager-delegation-link{display:block}
+.manager-delegation-link{color:#9ce9f5;text-decoration:underline;text-underline-offset:3px;margin-top:2px}
+.manager-delegation-details:not([open]) .delegation-hide,.manager-delegation-details[open] .delegation-show{display:none}
+.manager-delegation-details[open]>.manager-agent-cards{margin-top:8px}
+
 .manager-agent-card{display:flex;align-items:center;gap:9px;text-align:left;border:1px solid #294352;background:#132b3c;color:#e3eff8;border-radius:12px;padding:9px;min-width:0;width:100%;cursor:pointer;font:inherit}
 .manager-agent-card:hover,.manager-agent-card:focus-visible{border-color:#9ce9f5;outline-offset:2px}
 .agent-card-icon{width:32px;height:32px;flex:none;border-radius:50%;background:#193645;color:#9ce9f5;display:grid;place-items:center}
@@ -370,7 +380,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px;text
 <script src="/admin-section-metrics.js?v=20261122-context-columns"></script>
 <script src="/admin-usage.js?v=20261129-fast-auth"></script>
 <script src="/admin-office-3d.js?v=20261130-office-integrated"></script>
-<script src="/admin-ops.js?v=20261130-office-integrated"></script>
+<script src="/admin-ops.js?v=20261130-collapsible-delegations"></script>
 <script src="/admin-approvals.js?v=20261125-custom-question"></script>
 <footer class="legal-footer"><nav aria-label="Site information"><a href="/about-us/">About Us</a><span aria-hidden="true">·</span><a href="/contact-us/">Contact Us</a><span aria-hidden="true">·</span><a href="/privacy-policy/">Privacy Policy</a><span aria-hidden="true">·</span><a href="/terms-of-service/">Terms of Service</a></nav><p>© 2026 Walid AI. All rights reserved.</p></footer>
 </body></html>

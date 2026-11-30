@@ -121,13 +121,15 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     return texture;
   }
   const mat = (color, roughness = 0.78, metalness = 0, map = null) => new THREE.MeshStandardMaterial({ color, roughness, metalness, map });
-  const woodTexture = texturePattern('wood', '#94714f', '#493826');
+  const woodTexture = texturePattern('wood', '#b79c7c', '#796044');
+  woodTexture.repeat.set(2,2);
   const carpetTexture = texturePattern('fabric', '#657b76', '#213a36');
   const tileTexture = texturePattern('tile', '#d9d2c5', '#90877a');
+  tileTexture.repeat.set(5,4);
   const materials = {
-    plaster: mat('#e3ded2', 0.94, 0, carpetTexture), floor: mat('#ffffff', 0.88, 0, tileTexture),
-    trim: mat('#725943'), wood: mat('#98734f', 0.48, 0, woodTexture),
-    oak: mat('#c29b6a', 0.42, 0, woodTexture), charcoal: mat('#303d44', 0.55, 0.2),
+    plaster: mat('#e8e9e4', 0.94), floor: mat('#ffffff', 0.88, 0, tileTexture),
+    trim: mat('#725943'), wood: mat('#b29476', 0.57, 0, woodTexture),
+    oak: mat('#d2b797', 0.53, 0, woodTexture), charcoal: mat('#303d44', 0.55, 0.2),
     rugBlue: mat('#708a91', 0.98, 0, carpetTexture), rugGreen: mat('#6f8274', 0.98, 0, carpetTexture), rugRose: mat('#947e78', 0.98, 0, carpetTexture),
     glass: new THREE.MeshPhysicalMaterial({ color: '#c5dde0', roughness: 0.16, metalness: 0.03, transparent: true, opacity: 0.32, transmission: 0 }),
     carpet: mat('#617b78'),
@@ -260,9 +262,22 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       [-8, 5.3, 0.12, 4.2], [0, 5.3, 0.12, 4.2], [8.5, 5.3, 0.12, 4.2],
       [-8, -5.25, 0.12, 4.5], [0, -5.25, 0.12, 4.5], [8.5, -5.25, 0.12, 4.5],
       [-12, -4.5, 6.0, 0.12], [-4, -4.5, 6.0, 0.12], [4, -4.5, 6.0, 0.12], [12, -4.5, 6.0, 0.12],
-    ]) box(scene, 'glass-partition', [x, 1.22, z], [w, 2.44, d], materials.glass, { collider: true, cast: false });
+    ]) {
+      box(scene,'glass-partition',[x,1.22,z],[w,2.44,d],materials.glass,{collider:true,cast:false});
+      const alongX=w>d,len=Math.max(w,d),at=t=>[x+(alongX?t:0),z+(alongX?0:t)];
+      for(const t of [-len/2,0,len/2]){
+        const [px,pz]=at(t);
+        box(scene,'partition-mullion',[px,1.22,pz],[0.055,2.44,0.055],materials.steel,{cast:false});
+      }
+      for(const y of [0.07,2.42]){
+        box(scene,'partition-rail',[x,y,z],[alongX?w:0.08,0.07,alongX?0.08:d],materials.steel,{cast:false});
+      }
+    }
     const outside = new THREE.Mesh(new THREE.PlaneGeometry(36, 8), mat('#8d9b8c', 0.98));
     outside.rotation.x = -Math.PI / 2; outside.position.set(0, -0.07, 17); outside.receiveShadow = true; scene.add(outside);
+    // Paved exterior entrance, with the gate's central passage kept open.
+    box(scene,'entrance-paving',[0,-0.055,17],[7.3,0.025,6.4],materials.floor,{cast:false});
+    for(const x of [-17.6,17.6])box(scene,'exterior-curb',[x,0.04,17],[0.13,0.12,7.3],materials.steel,{cast:false});
     // Visitor gate and a paved approach.
     box(scene, 'gate-post-west', [-3, 1.25, 14], [0.24, 2.5, 0.24], materials.charcoal, { collider: true });
     box(scene, 'gate-post-east', [3, 1.25, 14], [0.24, 2.5, 0.24], materials.charcoal, { collider: true });
@@ -288,7 +303,11 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       if (dept.kind !== 'outside') {
         const rug = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.25, d - 0.25), materials[dept.rug]);
         rug.rotation.x = -Math.PI / 2; rug.position.set(x, -0.015, z); rug.receiveShadow = true; scene.add(rug);
-        box(scene, `department-marker:${dept.id}`, [x, 0.025, z], [w - 0.5, 0.045, d - 0.5], materials.wood, { collider: false, cast: false });
+        // Keep the textured carpet visible rather than covering it with a wood slab.
+        for(const side of [-1,1]){
+          box(scene,'carpet-edge',[x,0.001,z+side*(d/2-0.13)],[w-0.25,0.01,0.055],materials.trim,{cast:false});
+          box(scene,'carpet-edge',[x+side*(w/2-0.13),0.001,z],[0.055,0.01,d-0.25],materials.trim,{cast:false});
+        }
         const badge = makeLabel(scene, dept.name, [x, 3.0, z - d / 2 + 0.25], [Math.min(w - 0.5, 7.5), 0.9], { bg: '#f4eee2', accent: '#8a6949', color: '#1a333c' });
         badge.rotation.x = -0.06;
       } else {
@@ -307,6 +326,11 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     for (const dx of [-0.91, 0.91]) box(scene, 'desk-leg', [x + dx, 0.38, z], [0.12, 0.72, 0.86], materials.charcoal, { collider: true });
     box(scene, 'monitor-case', [x, 1.36, z - 0.35], [0.94, 0.65, 0.09], materials.black);
     box(scene, 'monitor-glass', [x, 1.38, z - 0.295], [0.83, 0.5, 0.015], materials.monitor, { cast: false });
+    for(let i=0;i<3;i++)box(scene,'monitor-ui-line',[x-0.17,1.47-i*0.075,z-0.282],[0.38-i*0.06,0.018,0.007],materials.steel,{cast:false});
+    box(scene,'document-tray',[x-0.73,0.9,z+0.14],[0.35,0.05,0.27],materials.charcoal,{cast:false});
+    box(scene,'paper-stack',[x-0.73,0.94,z+0.14],[0.28,0.025,0.21],materials.white,{cast:false});
+    box(scene,'desk-drawer',[x+0.76,0.45,z],[0.36,0.6,0.75],materials.wood,{cast:false});
+    for(let i=0;i<2;i++)box(scene,'drawer-handle',[x+0.76,0.38+i*0.24,z+0.39],[0.13,0.02,0.035],materials.steel,{cast:false});
     box(scene, 'monitor-stand', [x, 1.0, z - 0.34], [0.12, 0.22, 0.11], materials.charcoal);
     box(scene, 'keyboard', [x, 0.9, z + 0.15], [0.66, 0.035, 0.22], materials.white);
     for (let i = 0; i < 5; i++) box(scene, 'key-row', [x - 0.25 + i * 0.125, 0.924, z + 0.11], [0.025, 0.008, 0.12], materials.steel, { cast: false });
@@ -314,6 +338,15 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     box(scene, 'desk-chair-seat', [x, 0.48, z + 0.96], [0.68, 0.15, 0.68], materials.charcoal,{collider:true});
     box(scene, 'desk-chair-back', [x, 0.9, z + 1.25], [0.68, 0.76, 0.13], materials.charcoal,{collider:true});
     cylinder(scene, 'chair-pedestal', [x, 0.22, z + 0.96], 0.08, 0.08, 0.4, materials.steel, 12);
+    for(const side of [-1,1]){
+      box(scene,'chair-arm',[x+side*0.36,0.71,z+0.91],[0.09,0.065,0.44],materials.charcoal,{cast:false});
+      box(scene,'chair-arm-support',[x+side*0.36,0.58,z+1.01],[0.045,0.22,0.055],materials.steel,{cast:false});
+    }
+    for(let i=0;i<5;i++){
+      const angle=i*Math.PI*0.4,dx=Math.cos(angle),dz=Math.sin(angle);
+      const spoke=box(scene,'chair-base-spoke',[x+dx*0.23,0.1,z+0.96+dz*0.23],[0.48,0.055,0.065],materials.steel,{cast:false});spoke.rotation.y=-angle;
+      cylinder(scene,'chair-caster',[x+dx*0.43,0.065,z+0.96+dz*0.43],0.065,0.065,0.10,materials.charcoal,8,{cast:false});
+    }
   }
   function addMeetingRoom() {
     box(scene, 'meeting-table', [-13, 0.8, 7.1], [5.8, 0.16, 2.8], materials.oak, { collider: true });
@@ -321,6 +354,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       box(scene, 'meeting-chair-seat', [x, 0.48, z], [0.75, 0.13, 0.7], materials.charcoal);
       box(scene, 'meeting-chair-back', [x, 0.88, z + 0.3], [0.72, 0.75, 0.12], materials.charcoal);
     }
+    for(const side of [-1,1])box(scene,'meeting-table-support',[-13+side*1.8,0.38,7.1],[0.18,0.72,1.95],materials.charcoal,{cast:false});
+    for(const x of [-15,-13,-11]){box(scene,'meeting-notepad',[x,0.9,7.1],[0.35,0.035,0.25],materials.white,{cast:false});cylinder(scene,'meeting-water-glass',[x+0.35,0.98,7.1],0.07,0.065,0.17,materials.glass,10,{cast:false});}
     const board = box(scene, 'meeting-whiteboard', [-13, 1.65, 2.9], [4.8, 1.6, 0.12], materials.white, { clickable: false });
     board.material = new THREE.MeshStandardMaterial({ color: '#f5f3e9', roughness: 0.4, emissive: '#536b6e', emissiveIntensity: 0.12 });
   }
@@ -332,10 +367,17 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     }
     for (const [x, z] of [[10.2, 5], [14.6, 5], [10.2, 9.2], [14.6, 9.2]]) {
       cylinder(scene, 'cafe-table-foot', [x, 0.4, z], 0.1, 0.14, 0.75, materials.steel, 16);
-      cylinder(scene, 'cafe-table', [x, 0.81, z], 0.06, 1.05, 0.12, materials.oak, 28, { collider: true });
-      for (const dx of [-1.35, 1.35]) box(scene, 'cafe-chair-seat', [x + dx, 0.48, z], [0.62, 0.12, 0.62], materials.charcoal);
+      cylinder(scene, 'cafe-table', [x, 0.81, z], 1.05, 1.05, 0.12, materials.oak, 28, { collider: true });
+      cylinder(scene,'cafe-table-base',[x,0.06,z],0.44,0.49,0.08,materials.steel,18,{cast:false});
+      for (const dx of [-1.35,1.35]){
+        box(scene,'cafe-chair-seat',[x+dx,0.48,z],[0.62,0.12,0.62],materials.charcoal,{collider:true});
+        box(scene,'cafe-chair-back',[x+dx+Math.sign(dx)*0.28,0.78,z],[0.10,0.55,0.62],materials.charcoal,{cast:false});
+        for(const a of [-0.23,0.23])for(const b of [-0.23,0.23])box(scene,'cafe-chair-leg',[x+dx+a,0.23,z+b],[0.045,0.44,0.045],materials.steel,{cast:false});
+      }
     }
     box(scene, 'cafe-counter', [16.2, 1.0, 2.5], [2.3, 0.16, 3.7], materials.oak, { collider: true });
+    box(scene,'cafe-cabinet',[16.2,0.46,2.5],[2.1,0.88,3.5],materials.wood,{cast:false});
+    for(let i=0;i<4;i++)box(scene,'cafe-cabinet-handle',[15.12,0.67,1.2+i*0.82],[0.06,0.03,0.18],materials.steel,{cast:false});
     box(scene, 'coffee-machine', [16.3, 1.48, 1.4], [0.82, 0.72, 0.72], materials.charcoal);
     cylinder(scene, 'snack-jar', [15.2, 1.25, 1.6], 0.2, 0.2, 0.45, materials.ceramic);
   }

@@ -198,12 +198,10 @@ def to_record(row, extra_yes=()):
     dead = bool(unquote(row.get("?deathOut", "")).strip())
     if dead:
         yes.add("dead"); no.add("alive")
-    elif year and year >= 1926:
-        yes.add("alive"); no.add("dead")
+    # P570 is open-world: a missing death date does not establish life status.
     countries = {COUNTRIES[qid] for qid in re.findall(r"Q\d+", unquote(row.get("?countries", ""))) if qid in COUNTRIES}
-    if re.search(r"Q\d+", unquote(row.get("?countries", ""))):
-        yes |= countries
-        no.update(item for item in COUNTRIES.values() if item not in countries)
+    # P27 citizenship lists may be incomplete; only observed citizenship is YES.
+    yes |= countries
     occs = set(re.findall(r"Q\d+", unquote(row.get("?occs", ""))))
     if YOUTUBE in occs or "youtube" in extra_yes:
         yes.add("youtube")

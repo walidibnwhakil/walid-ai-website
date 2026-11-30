@@ -595,7 +595,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     const working=person.routine==='working'||person.routine==='typing';
     const talking=person.routine==='talking'||person.routine==='reporting';
     if(working)playClip(person,'idle_breathe',0.3);
-    else if(talking)playClip(person,'idle_look',0.3);
+    else if(talking||['meeting','welcoming','reporting','serving refreshments','lunch service','checking files','speaking with reception','resting'].includes(person.routine))playClip(person,'idle_look',0.3);
   }
   function fitAvatar(person, source, detail='lod') {
     const group = new THREE.Group(); group.name = `office-person:${person.id}`;
@@ -769,22 +769,22 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     if (!person?.group) return;
     person.destination = target.slice();
     const path=planRoute(person,target);
-    if(!path.length){person.isWalking=false;person.routine=person.nextRoutine||'working';playClip(person,'idle_look');return;}
+    if(!path.length){person.isWalking=false;person.routine=person.nextRoutine||'working';playClip(person,'idle_look');return false;}
     person.path=path;person.pathStep=0;person.blockedSince=0;person.replans=0;
     person.pathStarted=elapsed;person.pathDuration=duration;
-    person.routine=routine;person.isWalking=true;playClip(person,'walk',0.45);
+    person.routine=routine;person.isWalking=true;playClip(person,'walk',0.45);return true;
   }
   function moveActor(person, dt) {
     if (!person.isWalking || !person.path?.length) return;
     const goal=person.path[person.pathStep];
-    const stop=()=>{person.isWalking=false;person.routine=person.nextRoutine||'working';playClip(person,'idle_look');};
-    if(!goal){stop();return;}
+    const stop=(arrived=false)=>{person.isWalking=false;person.routine=person.nextRoutine||'working';playClip(person,'idle_look');if(person.visit){if(arrived){person.visit.arrivedAt=elapsed;person.visit.departAt=elapsed+person.visit.wait;facePartner(person,person.visit.partner);}else{person.visit=null;}}};
+    if(!goal){stop(true);return;}
     const pos=person.group.position,dx=goal.x-pos.x,dz=goal.z-pos.z,distance=Math.hypot(dx,dz);
-    if(distance<0.06){person.pathStep++;if(person.pathStep>=person.path.length)stop();return;}
+    if(distance<0.06){person.pathStep++;if(person.pathStep>=person.path.length)stop(true);return;}
     const speed=person.id.startsWith('guard')?1.45:1.12,step=Math.min(distance,speed*dt,0.12);
     const nx=pos.x+dx/distance*step,nz=pos.z+dz/distance*step;
     if(!collidesAt(nx,nz,person)){
-      pos.set(nx,0,nz);person.group.rotation.y=Math.atan2(-dx,-dz);person.blockedSince=0;
+      pos.set(nx,0,nz);person.group.rotation.y=Math.atan2(dx,dz);person.blockedSince=0;
     }else{
       if(!person.blockedSince)person.blockedSince=elapsed;
       if(elapsed-person.blockedSince>1.2){
@@ -875,7 +875,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       person.isWalking = false; person.path = [];
       person.routine = 'greeting'; person.greetingUntil = elapsed + 7;
       const look = camera.position.clone().sub(person.group.position);
-      person.group.rotation.y = Math.atan2(-look.x, -look.z);
+      person.group.rotation.y = Math.atan2(look.x, look.z);
     }
   }
   function stateLabel(person) {
@@ -1019,45 +1019,55 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   const metricObserver = new MutationObserver(() => { if (analyticsContext) renderAnalytics(); });
   for (const node of [$('#daily'), $('#features'), $('#regions')]) if (node) metricObserver.observe(node, { subtree: true, childList: true, characterData: true });
 
+  // Ambient office activities are deliberately separate from the backend task feed.
+  const atRole=id=>actorById.get(id);
+  function facePartner(person,id){
+    const other=atRole(id);if(!other?.group||other===person)return;
+    const delta=other.group.position.clone().sub(person.group.position);
+    person.group.rotation.y=Math.atan2(delta.x,delta.z);
+    if(!other.isWalking&&!other.greetingUntil&&other.taskState!=='running'){
+      other.group.rotation.y=Math.atan2(-delta.x,-delta.z);
+      other.routine='talking';other.socialUntil=elapsed+6;
+    }
+  }
+  function scheduleVisit(person,stops){
+    if(!person?.group||person.isWalking||person.visit||person.greetingUntil||person.taskState==='running')return false;
+    person.agenda=stops.slice();
+    return startVisit(person);
+  }
+  function startVisit(person){
+    const stop=person.agenda?.shift();if(!stop)return false;
+    person.nextRoutine=stop.activity;
+    if(!personWalk(person,stop.to,stop.travel||'walking',stop.wait||6)){person.agenda=[];person.visit=null;return false;}
+    person.visit={...stop,wait:stop.wait||6};return true;
+  }
+  const homeStop=person=>({to:[person.home.x,person.home.z],activity:person.client?'waiting':'working',travel:'returning',wait:2});
   function routineStep() {
-    const manager = actorById.get('manager');
-    const secretaries = [actorById.get('secretary-1'), actorById.get('secretary-2')];
-    const assistant = actorById.get('cafe-assistant');
-    const cycles = [
-      { actor: manager, to: [-10, -1], routine: 'supervising', wait: 8 },
-      { actor: secretaries[routineIndex % 2], to: [-11.3, -9.8], routine: 'reporting', wait: 6 },
-      { actor: assistant, to: [8.2, 7.7], routine: 'serving refreshments', wait: 10 },
-      { actor: manager, to: [4.2, -1], routine: 'supervising', wait: 8 },
-      { actor: assistant, to: [13.2, 9.1], routine: 'lunch service', wait: 10 },
-      { actor: secretaries[(routineIndex + 1) % 2], to: [11.1, -1], routine: 'department visit', wait: 8 },
+    const manager=atRole('manager'), secretary=atRole(routineIndex%2?'secretary-1':'secretary-2'), assistant=atRole('cafe-assistant');
+    const cycles=[
+      [manager,[{to:[-10,-1],activity:'supervising',partner:'monitor',wait:7},{to:[-3,1],activity:'supervising',partner:'security',wait:6}]],
+      [secretary,[{to:[4,1.8],activity:'department visit',partner:'code',wait:7},{to:[-11.3,-9.8],activity:'reporting',partner:'manager',wait:8}]],
+      [assistant,[{to:[15,6.5],activity:'preparing refreshments',wait:5},{to:[-10,-1],activity:'serving refreshments',partner:'monitor',wait:6},{to:[-11.3,-9.8],activity:'serving refreshments',partner:'manager',wait:5}]],
+      [atRole('records'),[{to:[-11,9.8],activity:'checking files',partner:'meeting-host',wait:7}]],
+      [manager,[{to:[-11,9.8],activity:'meeting',partner:'meeting-host',wait:10},{to:[12,1.8],activity:'supervising',partner:'mail',wait:6}]],
+      [assistant,[{to:[13,10.5],activity:'lunch service',wait:8},{to:[12,1.8],activity:'serving refreshments',partner:'mail',wait:6}]],
+      [atRole('developer-2'),[{to:[12,10.5],activity:'resting',partner:'cafe-assistant',wait:9}]],
+      [atRole('help-assistant'),[{to:[-4,8.2],activity:'welcoming',partner:'receptionist',wait:6}]]
     ];
-    const item = cycles[routineIndex % cycles.length];
-    if (item.actor?.group && !item.actor.isWalking && item.actor.taskState !== 'running' && !item.actor.greetingUntil) {
-      item.actor.nextRoutine = item.actor.backendRole ? 'working' : 'talking';
-      personWalk(item.actor, item.to, item.routine, item.wait);
-      item.actor.returnAt = elapsed + item.wait + 5;
-    }
-    const guard = actorById.get(routineIndex % 2 ? 'guard-1' : 'guard-2');
-    if (guard?.group && !guard.isWalking && !guard.greetingUntil) {
-      const post = routineIndex % 2 ? [-1.6, 16.4] : [1.6, 16.4];
-      const patrol = routineIndex % 2 ? [-5.2, 15.6] : [5.2, 15.6];
-      guard.nextRoutine = 'patrolling';
-      const atPost=guard.group.position.distanceTo(new THREE.Vector3(post[0],0,post[1]))<2;
-      personWalk(guard,atPost?patrol:post,'patrolling',6);
-      guard.returnAt = elapsed + 11;
-    }
-    if (routineIndex % 3 === 0) {
-      const client = actorById.get('client-1');
-      if (client?.group && !client.isWalking) {
-        client.nextRoutine = 'waiting';
-        personWalk(client, [-6.2, 7.7], 'speaking with reception', 5);
-        client.returnAt = elapsed + 8;
-      }
+    const [person,stops]=cycles[routineIndex%cycles.length];if(person)scheduleVisit(person,[...stops,homeStop(person)]);
+    const guard=atRole(routineIndex%2?'guard-1':'guard-2');
+    if(guard)scheduleVisit(guard,[{to:[routineIndex%2?-5.2:5.2,15.6],activity:'patrolling',wait:5},{to:[routineIndex%2?-1.6:1.6,16.4],activity:'talking',partner:routineIndex%2?'guard-2':'guard-1',wait:6},homeStop(guard)]);
+    if(routineIndex%3===0){
+      const id=routineIndex%2?'client-1':'client-2',client=atRole(id);
+      if(client)scheduleVisit(client,[{to:[0,16.2],activity:'visitor screening',partner:'guard-1',wait:5},{to:[0,14.8],activity:'entering',wait:1},{to:[-4.4,7.8],activity:'speaking with reception',partner:'receptionist',wait:7},{to:[-11,9.8],activity:'meeting',partner:'meeting-host',wait:10},{to:[0,16.5],activity:'leaving',wait:5},homeStop(client)]);
     }
     routineIndex++;
   }
   function updateRoutines(dt) {
     for (const person of actors) {
+      if(person.taskState==='running'&&person.visit){person.visit=null;person.agenda=[];person.isWalking=false;person.nextRoutine='working';}
+      if(person.visit?.departAt&&elapsed>=person.visit.departAt&&!person.greetingUntil){person.visit=null;if(!startVisit(person))person.routine=person.client?'waiting':'working';}
+      if(person.socialUntil&&elapsed>=person.socialUntil){person.socialUntil=0;if(!person.visit&&!person.greetingUntil)person.routine=person.client?'waiting':'working';}
       if (person.taskState === 'running' && !person.greetingUntil && elapsed > (person.returnRetryAt || 0) && person.group.position.distanceTo(person.home) > 0.7 && (!person.isWalking || person.routine !== 'returning')) { person.nextRoutine = 'working'; person.returnRetryAt=elapsed+5; personWalk(person,[person.home.x,person.home.z],'returning'); }
       if(person.isWalking){const steps=Math.ceil(dt/0.08);for(let i=0;i<steps&&person.isWalking;i++)moveActor(person,dt/steps);}
       // Distant characters keep their movement and task state but their skeletons
@@ -1071,7 +1081,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
         syncClothingRig(person);
         person.poseDelta = 0;
       }
-      if (person.greetingUntil && elapsed > person.greetingUntil && !person.isWalking) { person.greetingUntil = 0; person.routine = 'working'; playClip(person, 'idle_breathe'); }
+      if (person.greetingUntil && elapsed > person.greetingUntil && !person.isWalking) { person.greetingUntil = 0; if(person.visit&&!person.visit.departAt){const destination=person.visit.to;person.nextRoutine=person.visit.activity;if(!personWalk(person,destination,person.visit.travel||'walking'))person.visit=null;}else{person.routine=person.visit?.activity||(person.client?'waiting':'working');playClip(person,'idle_breathe');} }
       if (person.returnAt && elapsed > person.returnAt && !person.isWalking && person.group.position.distanceTo(person.home) > 0.5) {
         person.returnAt = 0; person.nextRoutine = person.client ? 'waiting' : 'working'; personWalk(person, [person.home.x, person.home.z], 'returning', 8);
       }
@@ -1080,7 +1090,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     const supervisors = [actorById.get('manager'), actorById.get('secretary-1'), actorById.get('secretary-2')].filter(person => person?.group && !person.isWalking);
     for (const person of actors.filter(p => p.backendRole && p.id !== 'manager' && p.group && !p.isWalking)) {
       if (supervisors.some(manager => manager.group.position.distanceTo(person.group.position) < 3.2)) {
-        person.routine = 'working'; playClip(person, 'idle_fidget', 0.35);
+        if(!person.greetingUntil&&!person.visit){person.routine='working';playClip(person,'idle_breathe',0.35);}
       }
     }
     if (elapsed > 11 + routineIndex * 16) routineStep();
@@ -1142,6 +1152,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       root.dataset.hqWalking = String(actors.filter(p=>p.isWalking).length);
       root.dataset.hqDepartments=String(departmentMeshes.length);
       root.dataset.hqStaticCollisions=String(actors.filter(p=>staticCollision(p.group.position.x,p.group.position.z)).length);
+      root.dataset.hqRoutineCycles=String(routineIndex);
+      root.dataset.hqActiveVisits=String(actors.filter(p=>p.visit).length);
       lastSample=now;sampleFrames=0;
     }
     const second=Math.floor(elapsed);

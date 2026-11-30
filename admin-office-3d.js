@@ -1120,7 +1120,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       if(person.visit?.departAt&&elapsed>=person.visit.departAt&&!person.greetingUntil){person.visit=null;if(!startVisit(person))person.routine=person.client?'waiting':'working';}
       if(person.socialUntil&&elapsed>=person.socialUntil){person.socialUntil=0;if(!person.visit&&!person.greetingUntil)person.routine=person.client?'waiting':'working';}
       if (person.taskState === 'running' && !person.greetingUntil && elapsed > (person.returnRetryAt || 0) && person.group.position.distanceTo(person.home) > 0.7 && (!person.isWalking || person.routine !== 'returning')) { person.nextRoutine = 'working'; person.returnRetryAt=elapsed+5; personWalk(person,[person.home.x,person.home.z],'returning'); }
-      if(person.isWalking){const steps=Math.ceil(dt/0.08);for(let i=0;i<steps&&person.isWalking;i++)moveActor(person,dt/steps);}
+      if(person.isWalking){const steps=Math.max(1,Math.ceil(dt/0.08));for(let i=0;i<steps&&person.isWalking;i++)moveActor(person,dt/steps);}
       // Distant characters keep their movement and task state but their skeletons
       // are sampled less frequently. Close and selected staff retain full updates.
       person.poseDelta = (person.poseDelta || 0) + dt;
@@ -1128,7 +1128,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       const interval = person === selected || distance < 8 ? 0 : !person.group.visible ? 0.35 : quality === 'low' ? (person.isWalking?0.1:0.25) : distance > 18 ? 0.083 : 0;
       if (person.poseDelta >= interval) {
         if (!person.isWalking) setWorkPose(person);
-        person.mixer?.update(Math.min(person.poseDelta, 0.4));
+        person.mixer?.update(Math.min(person.poseDelta, 1));
         syncClothingRig(person);
         person.poseDelta = 0;
       }
@@ -1156,7 +1156,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     const interval = loaded ? 1000 / profiles[quality].fps : 250;
     const wallDelta = lastFrame ? now - lastFrame : interval;
     if (lastFrame && wallDelta < interval - 2) { scheduleFrame(); return; }
-    const dt = Math.min(0.25, wallDelta / 1000);
+    // Keep simulation time close to wall time even on slow software WebGL.
+    // Movement already uses collision-safe substeps; cap long stalls separately.
+    const dt = Math.min(1, wallDelta / 1000);
     lastFrame = now; elapsed += dt;
     if (loaded && qualityMode === 'auto' && quality !== 'low' && now - lastQualityChange > 3000) {
       slowFrames = wallDelta > 75 ? slowFrames + 1 : Math.max(0, slowFrames - 1);

@@ -13,7 +13,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   if (!root) return;
   const canvas = $('#hq-canvas');
   const status = $('#hq-state');
-  const panel = $('#hq-selection');
+
   const roster = $('#hq-roster');
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const rand = (seed, min, max) => min + (Math.sin(seed * 127.1 + 311.7) * 43758.5453 % 1 + 1) % 1 * (max - min);
@@ -21,9 +21,11 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   const isMobile = matchMedia('(max-width: 700px)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
   const lowHardware = isMobile || !navigator.deviceMemory || navigator.deviceMemory <= 4 || (navigator.hardwareConcurrency || 2) <= 4;
   let qualityMode = 'auto', quality = 'low', slowFrames = 0, lastQualityChange = 0;
-  const profiles = { low: { ratio: 0.7, fps: 24, lights: 0, shadows: false }, medium: { ratio: 1, fps: 30, lights: 2, shadows: false }, high: { ratio: 1.25, fps: 30, lights: 4, shadows: true } };
+  const profiles = { low: { ratio: 1.4, fps: 24, lights: 0, shadows: false }, medium: { ratio: 1.65, fps: 30, lights: 2, shadows: false }, high: { ratio: 2, fps: 30, lights: 4, shadows: true } };
+  // Keep at least one actual framebuffer pixel per CSS pixel; reduce scene complexity, not text legibility.
+  function renderRatio(){const rect=canvas.getBoundingClientRect();const target=Math.min(Math.max(1,devicePixelRatio||1),portraitScale?2:profiles[quality].ratio);const budget=Math.sqrt(1400000/Math.max(1,rect.width*rect.height));return Math.max(1,Math.min(target,budget));}
   const materialVariants=new WeakMap();
-  let resolutionFactor=1, lastResolutionChange=0;
+
   function simpleMaterial(original) {
     if(!original?.isMeshStandardMaterial)return original;
     if(materialVariants.has(original))return materialVariants.get(original);
@@ -46,8 +48,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#c9d7db');
-  scene.fog = new THREE.Fog('#c9d7db', 42, 78);
-  const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 120);
+  scene.fog = null;
+  const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 180);
   camera.position.set(0, 26, 37);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: lowHardware ? 'low-power' : 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -55,14 +57,14 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   renderer.toneMappingExposure = 1.08;
   renderer.shadowMap.enabled = false;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, profiles.low.ratio));
+  renderer.setPixelRatio(1);
 
   const controls = new OrbitControls(camera, canvas);
   controls.target.set(0, 0.8, 1.5);
   controls.enableDamping = true;
   controls.dampingFactor = 0.075;
   controls.minDistance = 7;
-  controls.maxDistance = 48;
+  controls.maxDistance = 115;
   controls.maxPolarAngle = Math.PI * 0.49;
   controls.minPolarAngle = 0.12;
   controls.rotateSpeed = isMobile ? 0.6 : 0.85;
@@ -454,8 +456,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     quality = next;
     if(next!=='high'&&detailActor?.modelDetail==='full')clearDetailRequest();
     const profile = profiles[next];
-    resolutionFactor=1;
-    renderer.setPixelRatio(portraitScale?Math.min(devicePixelRatio||1,isMobile?1:1.15):Math.min(devicePixelRatio||1,profile.ratio));
+    renderer.setPixelRatio(renderRatio());
     if(next!=='low')ensureEnvironment();
     scene.environment=next==='low'?null:environmentTexture;
     scene.environmentIntensity=next==='high'?0.48:0.62;
@@ -695,7 +696,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     person.avatarRig.position.set(0,0,0);person.seated=false;
     if(person.hit)person.hit.position.set(0,0.95,0);
     if(person.contactShadow)person.contactShadow.position.set(0,0.014,0);
-    if(person.label)person.label.position.set(0,2.15,0);
+
   }
   function applySeatPose(person){
     const shouldSit=person.seat&&person.avatarRig&&!person.greetingUntil&&!person.isWalking&&!person.visit&&
@@ -723,7 +724,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     person.seated=true;
     if(person.hit)person.hit.position.set(seatOffset.x,0.78,seatOffset.z);
     if(person.contactShadow)person.contactShadow.position.set(seatOffset.x,0.014,seatOffset.z);
-    if(person.label)person.label.position.set(seatOffset.x,1.75,seatOffset.z);
+
   }
   // Shared real 3D service and work props; no additional human placeholders.
   const propTemplates=new Map();
@@ -872,8 +873,6 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
           if (node.material.color) node.material.color.set(['#7b584b','#a36d51','#c28b6d','#dfa886','#79553f','#b47b59','#c99878','#936b53'][person.tone]);
         }
       });
-      const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTexture(person.name, 384, 80, { bg: '#122b36', accent: '#c7a16d', color: '#f4f0e5', size: 31 }), depthTest: true }));
-      label.scale.set(2.4, 0.52, 1); label.position.set(0, 2.15, 0); label.userData.person = person; group.add(label); person.label = label;
       person.group = group; person.modelDetail=detail;
       // Subpixel face details do not justify separate skinned draw calls in the
       // overview. Retain body, hair, clothing and eyes; restore the exact micro
@@ -1056,7 +1055,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     controls.minDistance = 5.5; controls.maxDistance = 48;
   }
   let detailBusy=false, detailActor=null, detailRequest=null, lastNearCheck=0, detailRetryAfter=0;
-  const visualKeys=['group','avatarRig','body','bones','rigPairs','bodyMesh','label','mixer','actions','currentAction','hit','modelDetail','microMeshes','seated','contactShadow','officeProp','officePropKind'];
+  const visualKeys=['group','avatarRig','body','bones','rigPairs','bodyMesh','mixer','actions','currentAction','hit','modelDetail','microMeshes','seated','contactShadow','officeProp','officePropKind'];
   const snapshotVisual=person=>Object.fromEntries(visualKeys.map(key=>[key,person[key]]));
   function detachVisual(v,dispose=false){
     if(!v?.group)return;
@@ -1078,7 +1077,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   function attachVisual(person,v,position,rotation){
     for(const key of visualKeys)person[key]=v[key];
     person.group.position.copy(position);person.group.rotation.copy(rotation);person.group.visible=true;
-    person.hit.userData.person=person;person.label.userData.person=person;
+    person.hit.userData.person=person;
     if(!clickable.includes(person.hit))clickable.push(person.hit);
     scene.add(person.group);person.group.traverse(setMeshQuality);
     person.currentAction=null;playClip(person,person.isWalking?'walk':'idle_look',0.1);
@@ -1125,17 +1124,19 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     }
   }
   function focusAt(x,y,z,distance,duration) {
+    overviewActive=false;
     const end=new THREE.Vector3(x,y,z),direction=camera.position.clone().sub(controls.target).normalize();
     if(Math.abs(direction.y)>0.7)direction.set(0.15,0.42,1).normalize();
     focusTween={start:controls.target.clone(),end,cameraStart:camera.position.clone(),cameraEnd:end.clone().addScaledVector(direction,distance),time:0,duration};
   }
   function updatePortraitResolution(on){
     if(portraitScale===on)return;portraitScale=on;
-    renderer.setPixelRatio(on?Math.min(devicePixelRatio||1,isMobile?1:1.15):Math.min(devicePixelRatio||1,profiles[quality].ratio)*(quality==='low'?resolutionFactor:1));
+    renderer.setPixelRatio(renderRatio());
     resize();
   }
   function exitPortrait(){portraitActor=null;updatePortraitResolution(false);}
   function focusPerson(person){
+    overviewActive=false;
     const at=person.group.position, target=new THREE.Vector3(at.x,1.16,at.z);
     const current=camera.position.clone().sub(at);const heading=Math.atan2(current.x,current.z);
     // Prefer an unobstructed side of the person so furniture and glass do not
@@ -1158,21 +1159,20 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     portraitActor=person;updatePortraitResolution(true);
     focusTween={start:controls.target.clone(),end:target,cameraStart:camera.position.clone(),cameraEnd,time:0,duration:0.65};
   }
-  controls.addEventListener('start',()=>{focusTween=null;exitPortrait();});
+  controls.addEventListener('start',()=>{overviewActive=false;focusTween=null;exitPortrait();});
   function choose(person, speak = true) {
     if(detailActor&&detailActor!==person)clearDetailRequest();
     selected = person;
     if($('#hq-department'))$('#hq-department').value='';
-    $('#hq-name').textContent = person.name;
-    $('#hq-greeting').textContent = 'Assalamu Alaikum, Sir.';
+    // Speech-only greeting. No floating name board, caption or interaction popup.
+    root.dataset.hqGreetingRole=person.id;
+    root.dataset.hqSelectedTaskState=stateLabel(person);
     if(speak && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window){
       try { const utterance=new SpeechSynthesisUtterance('Assalamu Alaikum, Sir.'); utterance.lang='en'; utterance.rate=0.9; window.speechSynthesis.cancel(); window.speechSynthesis.speak(utterance); } catch {}
     }
-    $('#hq-detail').textContent = stateLabel(person);
-    panel.hidden = false;
+
     for (const button of roster.children) button.setAttribute('aria-pressed', String(button.dataset.role === person.id));
-    $('#hq-chat').hidden = !person.backendRole;
-    $('#hq-check').hidden = !person.backendRole;
+
     if (person.group) {
       standActor(person);
       controls.minDistance=2.3;
@@ -1197,8 +1197,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     if(!dept)return;
     exitPortrait();clearDetailRequest();selected=null;for(const button of roster.children)button.setAttribute('aria-pressed','false');
     focusDepartment(dept);
-    const target = staff.find(person => person.department === dept.id);
-    if (target) { $('#hq-name').textContent = dept.name; $('#hq-greeting').textContent = ''; $('#hq-detail').textContent = `${dept.name} · ${staff.filter(p => p.department === dept.id).length} people in this area`; panel.hidden = false; $('#hq-chat').hidden = true; $('#hq-check').hidden = true; }
+    if($('#hq-department'))$('#hq-department').value=dept.id;
   }
   function interact(event) {
     const rect = canvas.getBoundingClientRect();
@@ -1224,7 +1223,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   canvas.addEventListener('keydown', event => {
     const keys = ['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'];
     if (!keys.includes(event.key.toLowerCase())) return;
-    event.preventDefault();
+    event.preventDefault();overviewActive=false;
     const direction = new THREE.Vector3();
     camera.getWorldDirection(direction); direction.y = 0; direction.normalize();
     const side = new THREE.Vector3().crossVectors(direction, camera.up).normalize();
@@ -1237,13 +1236,21 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     const nx = clamp(controls.target.x + delta.x, -16, 16), nz = clamp(controls.target.z + delta.z, -12, 18);
     if (!collidesAt(nx, nz, null)) { camera.position.add(new THREE.Vector3(nx - controls.target.x, 0, nz - controls.target.z)); controls.target.set(nx, controls.target.y, nz); }
   });
-  $('#hq-reset').addEventListener('click', () => { exitPortrait();clearDetailRequest();selected=null;if($('#hq-department'))$('#hq-department').value='';panel.hidden=true;for(const button of roster.children)button.setAttribute('aria-pressed','false');controls.reset(); controls.target.set(0, 0.8, 1.5); camera.position.set(0, 26, 37); focusTween = null; });
-  $('#hq-plus').addEventListener('click', () => { camera.position.addScaledVector(camera.position.clone().sub(controls.target).normalize(), -2.5); controls.update(); });
-  $('#hq-minus').addEventListener('click', () => { camera.position.addScaledVector(camera.position.clone().sub(controls.target).normalize(), 2.5); controls.update(); });
-  $('#hq-close').addEventListener('click', () => { exitPortrait();clearDetailRequest();panel.hidden = true; selected = null; for (const button of roster.children) button.setAttribute('aria-pressed', 'false'); });
+  let overviewActive=true;
+  function resetOverview(){exitPortrait();clearDetailRequest();selected=null;delete root.dataset.hqGreetingRole;delete root.dataset.hqSelectedTaskState;if($('#hq-department'))$('#hq-department').value='';for(const button of roster.children)button.setAttribute('aria-pressed','false');focusTween=null;overviewActive=true;fitOverview();}
+  function fitOverview(){
+    const target=new THREE.Vector3(0,0.8,3),direction=new THREE.Vector3(0,0.87,0.50).normalize(),right=new THREE.Vector3(1,0,0),up=new THREE.Vector3().crossVectors(direction,right).normalize();
+    const tanY=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),tanX=tanY*Math.max(0.2,camera.aspect);let distance=0;
+    for(const x of [-18.5,18.5])for(const y of [0,3.8])for(const z of [-14.3,20.5]){const v=new THREE.Vector3(x,y,z).sub(target);distance=Math.max(distance,v.dot(direction)+Math.max(Math.abs(v.dot(right))/(tanX*0.94),Math.abs(v.dot(up))/(tanY*0.88)));}
+    controls.minDistance=2.3;controls.maxDistance=Math.max(115,distance+10);controls.target.copy(target);camera.position.copy(target).addScaledVector(direction,distance);controls.update();
+  }
+  $('#hq-reset').addEventListener('click',resetOverview);
+  $('#hq-plus').addEventListener('click', () => { overviewActive=false;camera.position.addScaledVector(camera.position.clone().sub(controls.target).normalize(), -2.5); controls.update(); });
+  $('#hq-minus').addEventListener('click', () => { overviewActive=false;camera.position.addScaledVector(camera.position.clone().sub(controls.target).normalize(), 2.5); controls.update(); });
+
   $('#hq-analytics').addEventListener('click', () => window.WalidAdminOps?.officeAnalytics());
-  $('#hq-chat').addEventListener('click', () => { if (selected?.backendRole) window.WalidAdminOps?.officeChat(selected.backendRole); });
-  $('#hq-check').addEventListener('click', () => { if (selected?.backendRole) window.WalidAdminOps?.officeCheck(selected.backendRole); });
+
+
   $('#hq-full').addEventListener('click', () => {
     if (document.fullscreenElement) document.exitFullscreen?.();
     else $('.hq-wrap').requestFullscreen?.().catch(() => {});
@@ -1266,7 +1273,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       person.taskState = entries.find(entry => entry.status === 'running')?.status || entries[0]?.status || 'unknown';
     }
     status.textContent = available ? 'Authenticated task feed · motion is illustrative' : 'Task feed unavailable · motion is illustrative';
-    if (selected) $('#hq-detail').textContent = stateLabel(selected);
+    if(selected)root.dataset.hqSelectedTaskState=stateLabel(selected);
     renderAnalytics();
   }
   function setActive(on) {
@@ -1299,14 +1306,14 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     return staffLoadPromise;
   }
   function clear() {
-    exitPortrait();clearDetailRequest();analyticsData = null; knownTasks = false; selected = null; panel.hidden = true;
+    exitPortrait();clearDetailRequest();analyticsData = null; knownTasks = false; selected = null;delete root.dataset.hqGreetingRole;delete root.dataset.hqSelectedTaskState;
     updateTasks([], false); setActive(false);
     for(const person of actors){
       standActor(person);person.mixer?.stopAllAction();person.currentAction=null;person.isWalking=false;person.path=[];person.visit=null;person.agenda=[];person.greetingUntil=0;person.socialUntil=0;person.returnAt=0;person.returnRetryAt=0;person.poseDelta=0;person.routine=person.client?'waiting':'working';
       person.group.position.copy(person.home);playClip(person,'idle_breathe',0);
       if(person.officeProp){person.officeProp.removeFromParent();person.officeProp=null;person.officePropKind='';}
     }
-    elapsed=0;routineIndex=0;visitArrivals=0;escortTrips=0;focusTween=null;controls.reset();
+    elapsed=0;routineIndex=0;visitArrivals=0;escortTrips=0;focusTween=null;overviewActive=true;fitOverview();
     for(const button of roster.children)button.setAttribute('aria-pressed','false');
   }
   window.WalidOffice3D = { setAnalytics(value) { analyticsData = value || null; renderAnalytics(); }, active: setActive, setTasks: updateTasks, clear };
@@ -1323,8 +1330,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   function resize() {
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    renderer.setSize(rect.width, rect.height, false);
-    camera.aspect = rect.width / rect.height; camera.updateProjectionMatrix();
+    renderer.setPixelRatio(renderRatio());renderer.setSize(rect.width, rect.height, false);
+    const aspect=rect.width/rect.height,changed=Math.abs(aspect-camera.aspect)>0.005;
+    camera.aspect=aspect;camera.updateProjectionMatrix();if(changed&&overviewActive)fitOverview();
     renderAnalytics();
   }
   resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
@@ -1475,7 +1483,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
         const close=person===selected||quality==='high'||heightPixels>=80;
         for(const mesh of person.microMeshes||[]){mesh.visible=close;if(!close)hiddenMicroMeshes++;}
         if(person.contactShadow)person.contactShadow.visible=quality!=='high'&&heightPixels>=12;
-        if(person.label)person.label.visible=!portraitActor&&(quality!=='low'||person===selected||heightPixels>=26);
+
         if(heightPixels>=(person===detailActor?65:95)&&heightPixels>nearPixels){nearCandidate=person;nearPixels=heightPixels;}
       }
       if(!selected&&!focusTween&&!portraitActor&&now-lastNearCheck>900){
@@ -1499,12 +1507,6 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       root.dataset.hqRenderCpuMs=(renderCpuMs/Math.max(1,sampleFrames)).toFixed(1);
       root.dataset.hqSimulationCpuMs=(simulationCpuMs/Math.max(1,sampleFrames)).toFixed(1);
       renderCpuMs=0;simulationCpuMs=0;
-      // Adaptive low resolution only for poor measured throughput; the real
-      // skinned geometry and textures remain visible and the owner may choose High.
-      if(loaded&&quality==='low'&&!portraitScale&&now-lastResolutionChange>4000){
-        const factor=measuredFps<10?Math.max(0.6,resolutionFactor-0.15):measuredFps>21?Math.min(1,resolutionFactor+0.1):resolutionFactor;
-        if(factor!==resolutionFactor){resolutionFactor=factor;lastResolutionChange=now;renderer.setPixelRatio(Math.min(devicePixelRatio||1,profiles.low.ratio)*factor);resize();}
-      }
       root.dataset.hqDrawCalls = String(renderer.info.render.calls);
       root.dataset.hqTriangles = String(renderer.info.render.triangles);
       root.dataset.hqFrames = String(frameCount);
@@ -1519,6 +1521,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       root.dataset.hqVisitArrivals=String(visitArrivals);
       root.dataset.hqEscortTrips=String(escortTrips);
       root.dataset.hqSelectedStanding=String(Boolean(selected&&!selected.seated));
+      root.dataset.hqStaffBoards=String(actors.filter(p=>p.label?.parent).length);
       lastSample=now;sampleFrames=0;
     }
     const second=Math.floor(elapsed);
@@ -1548,6 +1551,6 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       status.textContent = `Loading rigged staff ${actors.length}/${staff.length}…`;
     }
   }
-  resize(); renderAnalytics();
+  resize();fitOverview();renderAnalytics();
   if (!window.WebGLRenderingContext) status.textContent = 'WebGL is not available in this browser.';
 })();

@@ -126,6 +126,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   let sceneActive = false;
   let loaded = false;
   let loadError = '';
+  let staffLoadPromise = null;
   let lastFrame = 0;
   let elapsed = 0;
   let routineIndex = 0;
@@ -715,7 +716,23 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   }
   function setActive(on) {
     sceneActive = Boolean(on) && !document.hidden;
+    if (sceneActive && !loaded) ensureStaffLoaded();
     if (sceneActive && loaded) { resize(); lastFrame = 0; scheduleFrame(); }
+  }
+  function ensureStaffLoaded() {
+    if (loaded || staffLoadPromise) return staffLoadPromise;
+    status.textContent = 'Loading CC0 rigged staff and animations…';
+    staffLoadPromise = loadStaffSequentially().then(() => {
+      loaded = true;
+      status.textContent = '3D staff ready · authenticated tasks shown separately';
+      if (sceneActive && !document.hidden) { resize(); lastFrame = 0; scheduleFrame(); }
+    }).catch(error => {
+      loadError = error?.message || '3D asset load failed';
+      status.textContent = '3D staff could not load · ' + loadError;
+      canvas.setAttribute('aria-label', 'The WebGL view could not load the rigged staff assets.');
+      staffLoadPromise = null;
+    });
+    return staffLoadPromise;
   }
   function clear() {
     analyticsData = null; knownTasks = false; selected = null; panel.hidden = true;
@@ -819,7 +836,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   function scheduleFrame() { if (frameScheduled) return; frameScheduled = true; requestAnimationFrame(time => { frameScheduled = false; frame(time); }); }
 
   buildRoster(); buildEnvironment(); buildFurniture(); addRoomLighting(); makeAnalyticsScreen(); optimizeStaticScene();
-  status.textContent = 'Loading CC0 rigged staff and animations…';
+  status.textContent = 'Office scene ready · staff load when opened';
   async function loadStaffSequentially() {
     const source = await loadAsset('base_body_anim');
     const batchSize = 3;
@@ -834,14 +851,6 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       if (sceneActive) renderer.render(scene, camera);
     }
   }
-  loadStaffSequentially().then(() => {
-    loaded = true; status.textContent = '3D staff ready · authenticated tasks shown separately';
-    if (sceneActive || (!$('#staff-workspace')?.classList.contains('hidden') && !root.hidden)) setActive(true);
-  }).catch(error => {
-    loadError = error?.message || '3D asset load failed';
-    status.textContent = '3D staff could not load · ' + loadError;
-    canvas.setAttribute('aria-label', 'The WebGL view could not load the rigged staff assets.');
-  });
   resize(); renderAnalytics(); renderer.render(scene, camera);
   if (!window.WebGLRenderingContext) status.textContent = 'WebGL is not available in this browser.';
 })();

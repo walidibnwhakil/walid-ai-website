@@ -19,19 +19,23 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   const rand = (seed, min, max) => min + (Math.sin(seed * 127.1 + 311.7) * 43758.5453 % 1 + 1) % 1 * (max - min);
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isMobile = matchMedia('(max-width: 700px)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
+  const lowHardware = isMobile || !navigator.deviceMemory || navigator.deviceMemory <= 4 || (navigator.hardwareConcurrency || 2) <= 4;
+  let qualityMode = 'auto', quality = 'low', slowFrames = 0, lastQualityChange = 0;
+  const profiles = { low: { ratio: 0.75, fps: 24, lights: 0, shadows: false }, medium: { ratio: 1, fps: 30, lights: 2, shadows: false }, high: { ratio: 1.25, fps: 30, lights: 4, shadows: true } };
+  const roomLights = [];
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#c9d7db');
   scene.fog = new THREE.Fog('#c9d7db', 42, 78);
   const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 120);
   camera.position.set(0, 26, 37);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, alpha: false, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: lowHardware ? 'low-power' : 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = false;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, isMobile ? 1.15 : 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, profiles.low.ratio));
 
   const controls = new OrbitControls(camera, canvas);
   controls.target.set(0, 0.8, 1.5);
@@ -55,7 +59,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   const sun = new THREE.DirectionalLight('#fff0d6', 3.0);
   sun.position.set(-14, 25, 13);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(isMobile ? 768 : 1536, isMobile ? 768 : 1536);
+  sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.left = -23; sun.shadow.camera.right = 23;
   sun.shadow.camera.top = 24; sun.shadow.camera.bottom = -24;
   sun.shadow.normalBias = 0.035;
@@ -101,7 +105,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     trim: mat('#725943'), wood: mat('#98734f', 0.48, 0, woodTexture),
     oak: mat('#c29b6a', 0.42, 0, woodTexture), charcoal: mat('#303d44', 0.55, 0.2),
     rugBlue: mat('#708a91', 0.98, 0, carpetTexture), rugGreen: mat('#6f8274', 0.98, 0, carpetTexture), rugRose: mat('#947e78', 0.98, 0, carpetTexture),
-    glass: new THREE.MeshPhysicalMaterial({ color: '#c5dde0', roughness: 0.16, metalness: 0.03, transparent: true, opacity: 0.32, transmission: 0.08 }),
+    glass: new THREE.MeshPhysicalMaterial({ color: '#c5dde0', roughness: 0.16, metalness: 0.03, transparent: true, opacity: 0.32, transmission: 0 }),
     carpet: mat('#617b78'),
     leaf: mat('#617b54'), soil: mat('#4e4133'), ceramic: mat('#eee9dc', 0.3),
     white: mat('#f2f3ee', 0.28), black: mat('#171d22', 0.32), steel: mat('#69747a', 0.32, 0.72),
@@ -365,10 +369,39 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   function addRoomLighting() {
     for (const [x, z] of [[-12,-9], [-4,-9], [-12,-1], [-4,-1], [4,-1], [12,-1], [-12,7], [3,7], [13,7], [-4,10]]) {
       const bulb = new THREE.PointLight('#fff1d9', isMobile ? 65 : 100, 10, 1.9);
-      bulb.position.set(x, 3.2, z); scene.add(bulb);
+      bulb.position.set(x, 3.2, z); roomLights.push(bulb);
       const fixture = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.09, 20), materials.white);
       fixture.position.set(x, 3.57, z); scene.add(fixture);
     }
+  }
+  function applyQuality(next) {
+    quality = next;
+    const profile = profiles[next];
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, profile.ratio));
+    renderer.shadowMap.enabled = profile.shadows;
+    sun.castShadow = profile.shadows;
+    roomLights.forEach((light, i) => {
+      if (i < profile.lights) { if (!light.parent) scene.add(light); }
+      else if (light.parent) scene.remove(light);
+    });
+    root.dataset.hqQuality = next;
+    lastQualityChange = performance.now();
+    slowFrames = 0;
+    resize();
+  }
+  function addQualityControl() {
+    const header = root.querySelector('.hq-top');
+    if (!header) return;
+    const select = document.createElement('select');
+    select.id = 'hq-quality'; select.setAttribute('aria-label', '3D graphics quality');
+    for (const [value, label] of [['auto','Graphics: Auto'],['low','Graphics: Low'],['medium','Graphics: Medium'],['high','Graphics: High']]) {
+      const option = document.createElement('option'); option.value = value; option.textContent = label; select.append(option);
+    }
+    select.addEventListener('change', () => {
+      qualityMode = select.value;
+      applyQuality(qualityMode === 'auto' ? (lowHardware || !loaded ? 'low' : 'medium') : qualityMode);
+    });
+    header.append(select);
   }
   function optimizeStaticScene() {
     scene.updateMatrixWorld(true);
@@ -717,13 +750,14 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   function setActive(on) {
     sceneActive = Boolean(on) && !document.hidden;
     if (sceneActive && !loaded) ensureStaffLoaded();
-    if (sceneActive && loaded) { resize(); lastFrame = 0; scheduleFrame(); }
+    if (sceneActive) { resize(); lastFrame = 0; scheduleFrame(); }
   }
   function ensureStaffLoaded() {
     if (loaded || staffLoadPromise) return staffLoadPromise;
     status.textContent = 'Loading CC0 rigged staff and animations…';
     staffLoadPromise = loadStaffSequentially().then(() => {
       loaded = true;
+      if (qualityMode === 'auto' && !lowHardware) applyQuality('medium');
       status.textContent = '3D staff ready · authenticated tasks shown separately';
       if (sceneActive && !document.hidden) { resize(); lastFrame = 0; scheduleFrame(); }
     }).catch(error => {
@@ -794,10 +828,18 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   }
   function updateRoutines(dt) {
     for (const person of actors) {
-      person.mixer?.update(dt);
       if (person.isWalking) moveActor(person, dt);
-      if (!person.isWalking) setWorkPose(person);
-      syncClothingRig(person);
+      // Distant characters keep their movement and task state but their skeletons
+      // are sampled less frequently. Close and selected staff retain full updates.
+      person.poseDelta = (person.poseDelta || 0) + dt;
+      const distance = camera.position.distanceTo(person.group.position);
+      const interval = person === selected || distance < 8 ? 0 : quality === 'low' ? 0.125 : distance > 18 ? 0.083 : 0;
+      if (person.poseDelta >= interval) {
+        person.mixer?.update(Math.min(person.poseDelta, 0.25));
+        if (!person.isWalking) setWorkPose(person);
+        syncClothingRig(person);
+        person.poseDelta = 0;
+      }
       if (person.greetingUntil && elapsed > person.greetingUntil && !person.isWalking) { person.greetingUntil = 0; person.routine = 'working'; playClip(person, 'idle_breathe'); }
       if (person.returnAt && elapsed > person.returnAt && !person.isWalking && person.group.position.distanceTo(person.home) > 0.5) {
         person.returnAt = 0; person.nextRoutine = person.client ? 'waiting' : 'working'; personWalk(person, [person.home.x, person.home.z], 'returning', 8);
@@ -819,9 +861,15 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   }
   function frame(now) {
     if (!sceneActive || document.hidden) { frameScheduled = false; return; }
-    const dt = lastFrame ? Math.min(0.06, (now - lastFrame) / 1000) : 1 / 30;
-    if (now - lastFrame < (isMobile ? 42 : 30)) { scheduleFrame(); return; }
+    const interval = loaded ? 1000 / profiles[quality].fps : 250;
+    const wallDelta = lastFrame ? now - lastFrame : interval;
+    if (lastFrame && wallDelta < interval - 2) { scheduleFrame(); return; }
+    const dt = Math.min(0.25, wallDelta / 1000);
     lastFrame = now; elapsed += dt;
+    if (loaded && qualityMode === 'auto' && quality !== 'low' && now - lastQualityChange > 3000) {
+      slowFrames = wallDelta > 75 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+      if (slowFrames >= 8) applyQuality('low');
+    }
     if (focusTween) {
       focusTween.time += dt;
       const t = clamp(focusTween.time / focusTween.duration, 0, 1);
@@ -829,28 +877,28 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       controls.target.lerpVectors(focusTween.start, focusTween.end, eased);
       if (t >= 1) focusTween = null;
     }
-    updateRoutines(dt); controls.update(); renderer.render(scene, camera);
+    if (loaded) updateRoutines(dt);
+    controls.update(); renderer.render(scene, camera);
     if (Math.floor(elapsed) % 4 === 0) $('#hq-clock').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date()) + ' · Dhaka';
     scheduleFrame();
   }
   function scheduleFrame() { if (frameScheduled) return; frameScheduled = true; requestAnimationFrame(time => { frameScheduled = false; frame(time); }); }
 
-  buildRoster(); buildEnvironment(); buildFurniture(); addRoomLighting(); makeAnalyticsScreen(); optimizeStaticScene();
+  buildRoster(); buildEnvironment(); buildFurniture(); addRoomLighting(); makeAnalyticsScreen(); optimizeStaticScene(); addQualityControl(); applyQuality('low');
   status.textContent = 'Office scene ready · staff load when opened';
   async function loadStaffSequentially() {
     const source = await loadAsset('base_body_anim');
-    const batchSize = 3;
-    for (let start = 0; start < staff.length; start += batchSize) {
-      const group = staff.slice(start, start + batchSize);
-      await Promise.all(group.map(async (person, offset) => {
-        const index = start + offset;
-        person.seed = index + 1;
-        await fitAvatar(person, source);
-        status.textContent = `Loading rigged staff ${Math.min(start + group.filter(p => p.group).length, staff.length)}/${staff.length}…`;
-      }));
-      if (sceneActive) renderer.render(scene, camera);
+    // Leave the event loop free between avatars, and do not trigger a separate
+    // expensive full-scene render for every attachment.
+    for (const [index, person] of staff.entries()) {
+      if (person.group) continue;
+      person.seed = index + 1;
+      await new Promise(resolve => setTimeout(resolve, 32));
+      await fitAvatar(person, source);
+      if (selected === person) choose(person);
+      status.textContent = `Loading rigged staff ${actors.length}/${staff.length}…`;
     }
   }
-  resize(); renderAnalytics(); renderer.render(scene, camera);
+  resize(); renderAnalytics();
   if (!window.WebGLRenderingContext) status.textContent = 'WebGL is not available in this browser.';
 })();

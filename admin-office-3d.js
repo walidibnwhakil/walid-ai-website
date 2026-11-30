@@ -408,6 +408,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   }
   function applyQuality(next) {
     quality = next;
+    if(next!=='high'&&fullDetailActor)restoreLod(fullDetailActor);
     const profile = profiles[next];
     resolutionFactor=1;
     renderer.setPixelRatio(portraitScale?Math.min(devicePixelRatio||1,isMobile?1:1.15):Math.min(devicePixelRatio||1,profile.ratio));
@@ -847,7 +848,43 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     focusAt(x,0.65,z,11,0.75);
     controls.minDistance = 5.5; controls.maxDistance = 48;
   }
-  let detailBusy=false;
+  let detailBusy=false, fullDetailActor=null;
+  const visualKeys=['group','body','bones','rigPairs','bodyMesh','label','mixer','actions','currentAction','hit','modelDetail','microMeshes'];
+  const snapshotVisual=person=>Object.fromEntries(visualKeys.map(key=>[key,person[key]]));
+  function detachVisual(v,dispose=false){
+    if(!v?.group)return;
+    v.mixer?.stopAllAction();scene.remove(v.group);
+    const index=clickable.indexOf(v.hit);if(index>=0)clickable.splice(index,1);
+    if(!dispose)return;
+    const skeletons=new Set(),materials=new Set();
+    v.group.traverse(object=>{
+      if(object.isSkinnedMesh&&object.skeleton)skeletons.add(object.skeleton);
+      if(object.isSprite){object.material.map?.dispose();object.material.dispose();}
+      if(object.isMesh&&object!==v.hit){
+        for(const material of [object.material,object.userData.officeOriginalMaterial].flat())if(material)materials.add(material);
+      }
+    });
+    for(const sk of skeletons)sk.dispose();
+    // Source geometry and image textures are shared by cached GLTFs. Only
+    // per-avatar materials and interaction resources are disposed.
+    for(const m of materials)m.dispose();
+    v.hit?.geometry.dispose();v.hit?.material.dispose();
+  }
+  function attachVisual(person,v,position,rotation){
+    for(const key of visualKeys)person[key]=v[key];
+    person.group.position.copy(position);person.group.rotation.copy(rotation);person.group.visible=true;
+    person.hit.userData.person=person;person.label.userData.person=person;
+    if(!clickable.includes(person.hit))clickable.push(person.hit);
+    scene.add(person.group);person.group.traverse(setMeshQuality);
+    person.currentAction=null;playClip(person,person.isWalking?'walk':'idle_look',0.1);
+  }
+  function restoreLod(person){
+    if(!person?.lodVisual)return;
+    const full=snapshotVisual(person),pos=full.group.position.clone(),rot=full.group.rotation.clone(),lod=person.lodVisual;
+    person.lodVisual=null;detachVisual(full,true);attachVisual(person,lod,pos,rot);
+    if(fullDetailActor===person)fullDetailActor=null;
+    delete root.dataset.hqDetailedPerson;
+  }
   async function upgradeSelected(person) {
     if(detailBusy||quality!=='high'||!loaded||person.modelDetail==='full'||!person.group)return;
     detailBusy=true;
@@ -857,27 +894,16 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       const replacement={...person,isDetailReplacement:true};
       await fitAvatar(replacement,source,'full');
       if(selected!==person||quality!=='high'){
-        scene.remove(replacement.group);
-        const i=clickable.indexOf(replacement.hit);if(i>=0)clickable.splice(i,1);
-        replacement.mixer.stopAllAction();
+        detachVisual(snapshotVisual(replacement),true);
         return;
       }
-      // Keep the real actor ID, world location, active routine and task state.
-      const old=person.group, oldMixer=person.mixer, oldHit=person.hit;
-      replacement.group.position.copy(old.position);replacement.group.rotation.copy(old.rotation);
-      replacement.group.visible=true;
-      for(const key of ['group','body','bones','rigPairs','bodyMesh','label','mixer','actions','currentAction','hit','modelDetail','microMeshes'])person[key]=replacement[key];
-      person.hit.userData.person=person;person.label.userData.person=person;
-      oldMixer?.stopAllAction();scene.remove(old);
-      oldHit.geometry.dispose();oldHit.material.dispose();
-      old.traverse(object=>{
-        if(object.isSprite){object.material.map?.dispose();object.material.dispose();}
-      });
-      const i=clickable.indexOf(oldHit);if(i>=0)clickable.splice(i,1);
-      person.currentAction=null;playClip(person,person.isWalking?'walk':'idle_look',0.1);
-      root.dataset.hqDetailedPerson=person.id;
+      if(fullDetailActor&&fullDetailActor!==person)restoreLod(fullDetailActor);
+      const old=snapshotVisual(person),pos=old.group.position.clone(),rot=old.group.rotation.clone();
+      person.lodVisual=old;detachVisual(old);
+      attachVisual(person,snapshotVisual(replacement),pos,rot);
+      fullDetailActor=person;root.dataset.hqDetailedPerson=person.id;
     }catch(e){console.warn('High detail model unavailable; retained rigged LOD',e);}
-    finally{detailBusy=false;}
+    finally{detailBusy=false;if(selected&&selected!==person&&quality==='high')upgradeSelected(selected);}
   }
   function focusAt(x,y,z,distance,duration) {
     const end=new THREE.Vector3(x,y,z),direction=camera.position.clone().sub(controls.target).normalize();
@@ -915,6 +941,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   }
   controls.addEventListener('start',()=>{focusTween=null;exitPortrait();});
   function choose(person, speak = true) {
+    if(fullDetailActor&&fullDetailActor!==person)restoreLod(fullDetailActor);
     selected = person;
     $('#hq-name').textContent = person.name;
     $('#hq-greeting').textContent = 'Assalamu Alaikum, Sir.';
@@ -947,7 +974,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   }
   function selectDepartment(dept) {
     if(!dept)return;
-    exitPortrait();selected=null;for(const button of roster.children)button.setAttribute('aria-pressed','false');
+    exitPortrait();if(fullDetailActor)restoreLod(fullDetailActor);selected=null;for(const button of roster.children)button.setAttribute('aria-pressed','false');
     focusDepartment(dept);
     const target = staff.find(person => person.department === dept.id);
     if (target) { $('#hq-name').textContent = dept.name; $('#hq-greeting').textContent = ''; $('#hq-detail').textContent = `${dept.name} · ${staff.filter(p => p.department === dept.id).length} people in this area`; panel.hidden = false; $('#hq-chat').hidden = true; $('#hq-check').hidden = true; }
@@ -989,10 +1016,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     const nx = clamp(controls.target.x + delta.x, -16, 16), nz = clamp(controls.target.z + delta.z, -12, 18);
     if (!collidesAt(nx, nz, null)) { camera.position.add(new THREE.Vector3(nx - controls.target.x, 0, nz - controls.target.z)); controls.target.set(nx, controls.target.y, nz); }
   });
-  $('#hq-reset').addEventListener('click', () => { exitPortrait();controls.reset(); controls.target.set(0, 0.8, 1.5); camera.position.set(0, 26, 37); focusTween = null; });
+  $('#hq-reset').addEventListener('click', () => { exitPortrait();if(fullDetailActor)restoreLod(fullDetailActor);controls.reset(); controls.target.set(0, 0.8, 1.5); camera.position.set(0, 26, 37); focusTween = null; });
   $('#hq-plus').addEventListener('click', () => { camera.position.addScaledVector(camera.position.clone().sub(controls.target).normalize(), -2.5); controls.update(); });
   $('#hq-minus').addEventListener('click', () => { camera.position.addScaledVector(camera.position.clone().sub(controls.target).normalize(), 2.5); controls.update(); });
-  $('#hq-close').addEventListener('click', () => { exitPortrait();panel.hidden = true; selected = null; for (const button of roster.children) button.setAttribute('aria-pressed', 'false'); });
+  $('#hq-close').addEventListener('click', () => { exitPortrait();if(fullDetailActor)restoreLod(fullDetailActor);panel.hidden = true; selected = null; for (const button of roster.children) button.setAttribute('aria-pressed', 'false'); });
   $('#hq-analytics').addEventListener('click', () => window.WalidAdminOps?.officeAnalytics());
   $('#hq-chat').addEventListener('click', () => { if (selected?.backendRole) window.WalidAdminOps?.officeChat(selected.backendRole); });
   $('#hq-check').addEventListener('click', () => { if (selected?.backendRole) window.WalidAdminOps?.officeCheck(selected.backendRole); });
@@ -1049,7 +1076,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     return staffLoadPromise;
   }
   function clear() {
-    exitPortrait();analyticsData = null; knownTasks = false; selected = null; panel.hidden = true;
+    exitPortrait();if(fullDetailActor)restoreLod(fullDetailActor);analyticsData = null; knownTasks = false; selected = null; panel.hidden = true;
     updateTasks([], false); sceneActive = false; for (const person of actors) { person.mixer?.stopAllAction(); person.isWalking = false; }
     controls.reset();
   }

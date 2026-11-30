@@ -1,0 +1,70 @@
+name: Office WebGL rendering benchmark
+on:
+  pull_request:
+    paths:
+      - 'admin-office-3d.js'
+      - 'admin-office-3d.css'
+      - 'assets/office/**'
+      - '.github/workflows/office-webgl-benchmark.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Render local office with actual models (no production access)
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/office-http.log 2>&1 &
+          node --input-type=commonjs <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          const fs=require('node:fs');
+          (async()=>{
+            fs.mkdirSync('office-test-output',{recursive:true});
+            const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            try {
+              const page=await browser.newPage({viewport:{width:960,height:680}});
+              const errors=[],assetFailures=[];
+              page.on('pageerror',e=>errors.push(e.message));
+              page.on('response',r=>{if(r.url().includes('/assets/office/')&&r.status()>=400)assetFailures.push(r.url()+': '+r.status());});
+              const admin=fs.readFileSync('admin/index.html','utf8');
+              const start=admin.indexOf('<div id="office-workspace"'),end=admin.indexOf('<button id="hq-legacy-toggle"',start);
+              assert(start>=0&&end>start);
+              await page.route('**/office-benchmark-fixture',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><style>body{margin:0}canvas{width:940px;height:510px;display:block}</style><script type="importmap">{"imports":{"three":"/assets/office/vendor/three/build/three.module.js","three/addons/":"/assets/office/vendor/three/examples/jsm/"}}</script>'+admin.slice(start,end)+'<script type="module" src="/admin-office-3d.js"></script>'}));
+              await page.goto('http://127.0.0.1:8765/office-benchmark-fixture',{waitUntil:'domcontentloaded'});
+              await page.waitForFunction(()=>window.WalidOffice3D,{timeout:30000});
+              await page.evaluate(()=>{window.WalidOffice3D.active(true);document.querySelector('#hq-quality').value='low';document.querySelector('#hq-quality').dispatchEvent(new Event('change'));});
+              const t=Date.now();
+              await page.waitForFunction(()=>Number(document.querySelector('#office-workspace').dataset.hqLoaded)===21,null,{timeout:180000});
+              const loadMs=Date.now()-t;
+              await page.waitForFunction(()=>Number(document.querySelector('#office-workspace').dataset.hqFrames)>2,null,{timeout:45000});
+              await page.locator('#hq-roster [data-role="manager"]').click({timeout:20000});
+              assert.match(await page.locator('#hq-greeting').textContent(),/Assalamu Alaikum, Sir/);
+              await page.locator('#hq-reset').click({timeout:20000});
+              await page.waitForTimeout(12000);
+              const metrics=await page.locator('#office-workspace').evaluate(e=>({...e.dataset}));
+              fs.writeFileSync('office-test-output/metrics.json',JSON.stringify({softwareWebGL:true,loadMs,metrics,errors,assetFailures},null,2));
+              console.log(JSON.stringify({softwareWebGL:true,loadMs,metrics,errors,assetFailures}));
+              assert.equal(metrics.hqLoaded,'21');
+              assert(Number(metrics.hqTriangles)>0,'actual triangles rendered');
+              assert(Number(metrics.hqFps)>0,'render loop responsive');
+              assert.deepEqual(assetFailures,[]);
+              assert.deepEqual(errors,[]);
+              await page.locator('#hq-canvas').screenshot({path:'office-test-output/office-overview.png',timeout:30000});
+            } finally {await browser.close();}
+          })().catch(error=>{console.error(error);process.exitCode=1;});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: office-webgl-evidence
+          path: office-test-output/
+          if-no-files-found: warn

@@ -85,11 +85,16 @@ jobs:
               assert.equal(ready.hqLoaded,'21');
               const loadMs=Date.now()-t;
               await page.waitForFunction(()=>Number(document.querySelector('#office-workspace').dataset.hqFrames)>2,null,{timeout:45000});
+              await page.waitForFunction(()=>Number(document.querySelector('#office-workspace').dataset.hqSeated)>=6,null,{timeout:45000});
+              assert.equal(await page.locator('#hq-department option').count(),12);
               await capture('office-overview');
+              await page.locator('#hq-department').selectOption('manager-cabin');
+              await page.waitForTimeout(2200);
+              await capture('manager-cabin-working');
               await page.locator('#hq-roster [data-role="manager"]').click({timeout:20000});
               assert.match(await page.locator('#hq-greeting').textContent(),/Assalamu Alaikum, Sir/);
               await page.waitForTimeout(4500);
-              await page.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqNearDetailPerson==='manager',null,{timeout:90000});
+              await page.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqNearDetailPerson==='manager'&&document.querySelector('#office-workspace').dataset.hqSelectedStanding==='true',null,{timeout:90000});
               await capture('manager-closeup');
               await page.locator('#hq-reset').click({timeout:20000});
               await page.waitForTimeout(12000);
@@ -98,6 +103,7 @@ jobs:
               console.log(JSON.stringify({softwareWebGL:true,loadMs,metrics,errors,assetFailures}));
               assert.equal(metrics.hqLoaded,'21');
               assert.equal(metrics.hqDepartments,'11');
+              assert(Number(metrics.hqSeated)>0,'actual rigged people working seated');
               assert.equal(metrics.hqStaticCollisions,'0');
               assert.equal(metrics.hqAssetDetail,'crowd');
               assert(Number(metrics.hqAvatarTriangles)<155000,'skinned crowd triangle budget');
@@ -144,7 +150,7 @@ jobs:
               await mobile.locator('#hq-roster [data-role="manager"]').tap({timeout:25000});
               assert.match(await mobile.locator('#hq-greeting').textContent(),/Assalamu Alaikum, Sir/);
               await mobile.waitForTimeout(4500);
-              await mobile.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqNearDetailPerson==='manager',null,{timeout:90000});
+              await mobile.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqNearDetailPerson==='manager'&&document.querySelector('#office-workspace').dataset.hqSelectedStanding==='true',null,{timeout:90000});
               const mobileMetrics=await mobile.locator('#office-workspace').evaluate(e=>({...e.dataset}));
               console.log(JSON.stringify({mobileEmulation:true,softwareWebGL:true,mobileLoadMs,mobileMetrics,mobileErrors}));
               fs.writeFileSync('office-test-output/mobile-metrics.json',JSON.stringify({mobileEmulation:true,softwareWebGL:true,mobileLoadMs,mobileMetrics,mobileErrors},null,2));

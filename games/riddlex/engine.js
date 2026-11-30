@@ -830,8 +830,16 @@ function gainOn(state, qi, rows) {
     else if (bit === 1) no += w;
   }
   const known = yes + no;
-  if (known <= 0 || total <= 0 || known < total * 0.07) return 0;
-  return binaryEntropy(yes / known) * (known / total);
+  if (known <= 0 || total <= 0) return 0;
+  const verifiedGain = known >= total * 0.07
+    ? binaryEntropy(yes / known) * (known / total) : 0;
+  // Regional records often have only positive citizenship evidence. Asking
+  // about that region is still useful even when the remaining records are
+  // unknown. This is a question-selection heuristic, never a negative fact.
+  if (REGIONS[pool.questions[qi]?.id] && yes > 0 && yes < total) {
+    return Math.max(verifiedGain, 0.35 * binaryEntropy(yes / total));
+  }
+  return verifiedGain;
 }
 
 function yesMass(state, id, rows) {

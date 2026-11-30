@@ -139,6 +139,18 @@ async function exercise(browser, width, height){
   await page.locator('#hq-roster button[data-role="manager"]').click();
   assert.match(await page.locator('#hq-greeting').textContent(),/Assalamu Alaikum, Sir/);
   assert.equal(await page.locator('#hq-chat').isVisible(),true);
+  await page.locator('#hq-chat').click();
+  await page.locator('#manager-chat-panel').waitFor({state:'visible'});
+  assert.equal(await page.locator('#ops-role-name').textContent(),'Manager','3D Manager opens the actual owner Messenger');
+  await page.locator('#manager-chat-close').click();
+  await page.locator('#manager-chat-panel').waitFor({state:'hidden'});
+  await page.locator('#hq-roster button[data-role="monitor"]').click();
+  await page.locator('#hq-chat').click();
+  await page.locator('#manager-staff-thread').waitFor({state:'visible'});
+  assert.equal(await page.locator('#ops-role-name').textContent(),'IT Technician','3D subordinate opens the actual read-only staff thread');
+  assert.equal(await page.locator('.manager-chat-compose').isVisible(),false);
+  await page.locator('#manager-chat-close').click();
+  await page.locator('#manager-chat-panel').waitFor({state:'hidden'});
   assert.equal(await page.locator('#hq-roster button[data-role^="guard-"]').count(),2,'both security guards remain in the outside roster');
   await page.locator('#hq-roster button[data-role="guard-1"]').click();
   assert.match(await page.locator('#hq-detail').textContent(),/no independent AI agent/);
@@ -513,6 +525,19 @@ async function exercise(browser, width, height){
   }
   assert.equal(new URL(page.url()).pathname,'/admin/','navigating tabs keeps the clean URL');
   assert.equal(new URL(page.url()).hash,'');
+  // Exercise the real AdminOps bridge with the existing isolated API fixture.
+  // This never sends an instruction to the production backend.
+  await page.locator('#sidebar-toggle').click();
+  await page.locator('[data-admin-tab="staff"]').click();
+  if(!(await page.locator('#office-workspace').isVisible()))await page.locator('#hq-legacy-toggle').click();
+  await page.locator('#hq-roster button[data-role="manager"]').click();
+  const officeCheck=page.waitForResponse(response=>response.url().includes('/api/admin/tasks')&&response.request().method()==='POST'&&response.status()===202,{timeout:20000});
+  await page.locator('#hq-check').click();
+  const officeResponse=await officeCheck;
+  const officeRequest=officeResponse.request().postDataJSON();
+  assert.equal(officeRequest.role,'manager','3D Check routes only through Manager');
+  assert.match(officeRequest.instruction,/পুরো অফিসের রিপোর্ট/);
+  await page.locator('#manager-chat-close').click();
   await page.locator('#exit').click();
   assert.equal(await page.locator('#auth-screen').isVisible(),true,'sign-out returns to login');
   assert.equal(await page.locator('#workspace-shell').isVisible(),false,'no sidebar after sign-out');

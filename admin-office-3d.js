@@ -194,12 +194,12 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     { id: 'qa', name: 'Quality Engineer', role: 'Testing and review', gender: 'female', department: 'development', pos: [3.9, 0.2], outfit: 'executive', hair: 'hair_long01', tone: 1, ambient: true },
     { id: 'mail', name: 'Admin & Help Officer', role: 'Help desk', gender: 'female', department: 'admin-help', pos: [12, -1.8], outfit: 'executive', hair: 'hair_ponytail01', tone: 5, backendRole: 'mail' },
     { id: 'records', name: 'Records Assistant', role: 'File management', gender: 'male', department: 'records', pos: [2, 7], outfit: 'executive', hair: 'hair_short02', tone: 6, ambient: true },
-    { id: 'meeting-host', name: 'Meeting Coordinator', role: 'Meeting room', gender: 'female', department: 'meeting', pos: [-13, 7.5], outfit: 'dress', hair: 'hair_bob01', tone: 3, ambient: true },
+    { id: 'meeting-host', name: 'Meeting Coordinator', role: 'Meeting room', gender: 'female', department: 'meeting', pos: [-13, 9.7], outfit: 'dress', hair: 'hair_bob01', tone: 3, ambient: true },
     { id: 'cafe-assistant', name: 'Office Assistant', role: 'Refreshments and lunch', gender: 'female', department: 'cafeteria', pos: [14, 7.3], outfit: 'dress', hair: 'hair_bob01', tone: 7, ambient: true, walker: true },
     { id: 'guard-1', name: 'Security Guard', role: 'Gate and patrol', gender: 'male', department: 'security-gate', pos: [-1.6, 16.4], outfit: 'uniform', hair: 'hair_short02', tone: 2, ambient: true, walker: true },
     { id: 'guard-2', name: 'Security Guard', role: 'Visitor screening', gender: 'male', department: 'security-gate', pos: [1.6, 16.4], outfit: 'uniform', hair: 'hair_short02', tone: 6, ambient: true, walker: true },
-    { id: 'client-1', name: 'Client', role: 'Visitor', gender: 'male', department: 'reception', pos: [-2.7, 11.2], outfit: 'shirt', hair: 'hair_short02', tone: 1, ambient: true, client: true },
-    { id: 'client-2', name: 'Client', role: 'Visitor', gender: 'female', department: 'reception', pos: [-0.8, 11.2], outfit: 'dress', hair: 'hair_long01', tone: 5, ambient: true, client: true },
+    { id: 'client-1', name: 'Client', role: 'Visitor', gender: 'male', department: 'reception', pos: [-2.7, 9.5], outfit: 'shirt', hair: 'hair_short02', tone: 1, ambient: true, client: true },
+    { id: 'client-2', name: 'Client', role: 'Visitor', gender: 'female', department: 'reception', pos: [-0.8, 9.5], outfit: 'dress', hair: 'hair_long01', tone: 5, ambient: true, client: true },
     { id: 'developer-3', name: 'Development Officer', role: 'Web engineering', gender: 'male', department: 'development', pos: [6, 0.2], outfit: 'shirt', hair: 'hair_afro01', tone: 3, ambient: true },
     { id: 'help-assistant', name: 'Help Assistant', role: 'Client support', gender: 'male', department: 'admin-help', pos: [14, 0.2], outfit: 'shirt', hair: 'hair_short02', tone: 4, ambient: true },
   ];
@@ -257,7 +257,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     for (const [x, z, w, d] of [
       [-8, 5.3, 0.12, 4.2], [0, 5.3, 0.12, 4.2], [8.5, 5.3, 0.12, 4.2],
       [-8, -5.25, 0.12, 4.5], [0, -5.25, 0.12, 4.5], [8.5, -5.25, 0.12, 4.5],
-      [-12, -4.5, 7.5, 0.12], [-4, -4.5, 7.5, 0.12], [4, -4.5, 7.5, 0.12], [12, -4.5, 7.5, 0.12],
+      [-12, -4.5, 6.0, 0.12], [-4, -4.5, 6.0, 0.12], [4, -4.5, 6.0, 0.12], [12, -4.5, 6.0, 0.12],
     ]) box(scene, 'glass-partition', [x, 1.22, z], [w, 2.44, d], materials.glass, { collider: true, cast: false });
     const outside = new THREE.Mesh(new THREE.PlaneGeometry(36, 8), mat('#8d9b8c', 0.98));
     outside.rotation.x = -Math.PI / 2; outside.position.set(0, -0.07, 17); outside.receiveShadow = true; scene.add(outside);
@@ -265,7 +265,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     box(scene, 'gate-post-west', [-3, 1.25, 14], [0.24, 2.5, 0.24], materials.charcoal, { collider: true });
     box(scene, 'gate-post-east', [3, 1.25, 14], [0.24, 2.5, 0.24], materials.charcoal, { collider: true });
     box(scene, 'gate-header', [0, 2.45, 14], [6, 0.18, 0.26], materials.wood);
-    for (let x = -2.45; x <= 2.5; x += 0.48) box(scene, 'gate-slat', [x, 1.18, 14], [0.075, 2.14, 0.07], materials.steel);
+    for (let x = -2.45; x <= 2.5; x += 0.48) if(Math.abs(x)>1.25)box(scene, 'gate-slat', [x, 1.18, 14], [0.075, 2.14, 0.07], materials.steel,{collider:true});
     for (let x = -16; x <= 16; x += 2) {
       const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 2.2, 10), materials.charcoal);
       lamp.position.set(x, 1.1, -13.2); scene.add(lamp);
@@ -289,6 +289,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
         box(scene, `department-marker:${dept.id}`, [x, 0.025, z], [w - 0.5, 0.045, d - 0.5], materials.wood, { collider: false, cast: false });
         const badge = makeLabel(scene, dept.name, [x, 3.0, z - d / 2 + 0.25], [Math.min(w - 0.5, 7.5), 0.9], { bg: '#f4eee2', accent: '#8a6949', color: '#1a333c' });
         badge.rotation.x = -0.06;
+      } else {
+        makeLabel(scene,dept.name,[0,2.95,14],[5.8,0.8],{bg:'#f4eee2',accent:'#8a6949',color:'#1a333c'});
       }
     }
     // Full-height glazing and vertical mullions at the public waiting side.
@@ -663,7 +665,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       person.group = group; person.modelDetail=detail;
     const deskStaff = ['manager','secretary-1','secretary-2','monitor','it-assistant','security','cyber-analyst','code','developer-2','qa','mail','help-assistant'].includes(person.id);
     const startZ = person.pos[1] + (deskStaff ? 1.5 : 0);
-    group.position.set(person.pos[0], 0, startZ);
+    const spawn=findOpenSpawn(person.pos[0],startZ,person);
+    group.position.set(spawn[0],0,spawn[1]);
       group.rotation.y = Math.PI;
       // The first rig can be inspected while the remaining avatars are prepared.
       // Do not re-render an ever-growing crowd during GPU program compilation.
@@ -713,6 +716,15 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     return actors.some(other => other !== person && other.group && Math.hypot(x - other.group.position.x, z - other.group.position.z) < 0.72);
   }
   const navPoint = id => [navX + (id % navW) * navStep, navZ + Math.floor(id / navW) * navStep];
+  function findOpenSpawn(x,z,person){
+    if(!collidesAt(x,z,person))return [x,z];
+    let best=null,distance=Infinity;
+    for(let id=0;id<navW*navH;id++){
+      const p=navPoint(id),d=Math.hypot(p[0]-x,p[1]-z);
+      if(d<distance&&!collidesAt(p[0],p[1],person)){best=p;distance=d;}
+    }
+    return best||[x,z];
+  }
   function planRoute(person, target) {
     if (!navBlocked) navBlocked = Uint8Array.from({length:navW*navH}, (_,id) => staticCollision(...navPoint(id)) ? 1 : 0);
     const blocked = navBlocked.slice();
@@ -876,6 +888,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       person.taskState === 'queued' ? 'Task queued' : 'No active backend task reported';
   }
   function selectDepartment(dept) {
+    if(!dept)return;
+    selected=null;for(const button of roster.children)button.setAttribute('aria-pressed','false');
     focusDepartment(dept);
     const target = staff.find(person => person.department === dept.id);
     if (target) { $('#hq-name').textContent = dept.name; $('#hq-greeting').textContent = ''; $('#hq-detail').textContent = `${dept.name} · ${staff.filter(p => p.department === dept.id).length} people in this area`; panel.hidden = false; $('#hq-chat').hidden = true; $('#hq-check').hidden = true; }
@@ -938,8 +952,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     for (const person of staff.filter(p => p.backendRole)) {
       const role = person.backendRole;
       const entries = [];
-      for (const task of rows || []) {
-        if (role === 'manager' && task.role === 'manager') entries.push(task);
+      for (const task of knownTasks && Array.isArray(rows) ? rows : []) {
+        if (task.role === role) entries.push(task);
         for (const delegation of task.result?.delegations || []) if (delegation.role === role) entries.push(delegation);
       }
       entries.sort((a, b) => String(b.updated_at || b.checked_at || b.started_at || '').localeCompare(String(a.updated_at || a.checked_at || a.started_at || '')));
@@ -1024,11 +1038,12 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       item.actor.returnAt = elapsed + item.wait + 5;
     }
     const guard = actorById.get(routineIndex % 2 ? 'guard-1' : 'guard-2');
-    if (guard?.group && !guard.isWalking) {
+    if (guard?.group && !guard.isWalking && !guard.greetingUntil) {
       const post = routineIndex % 2 ? [-1.6, 16.4] : [1.6, 16.4];
       const patrol = routineIndex % 2 ? [-5.2, 15.6] : [5.2, 15.6];
       guard.nextRoutine = 'patrolling';
-      personWalk(guard, routineIndex % 2 ? patrol : post, 'patrolling', 6);
+      const atPost=guard.group.position.distanceTo(new THREE.Vector3(post[0],0,post[1]))<2;
+      personWalk(guard,atPost?patrol:post,'patrolling',6);
       guard.returnAt = elapsed + 11;
     }
     if (routineIndex % 3 === 0) {
@@ -1044,7 +1059,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   function updateRoutines(dt) {
     for (const person of actors) {
       if (person.taskState === 'running' && !person.greetingUntil && elapsed > (person.returnRetryAt || 0) && person.group.position.distanceTo(person.home) > 0.7 && (!person.isWalking || person.routine !== 'returning')) { person.nextRoutine = 'working'; person.returnRetryAt=elapsed+5; personWalk(person,[person.home.x,person.home.z],'returning'); }
-      if (person.isWalking) moveActor(person, dt);
+      if(person.isWalking){const steps=Math.ceil(dt/0.08);for(let i=0;i<steps&&person.isWalking;i++)moveActor(person,dt/steps);}
       // Distant characters keep their movement and task state but their skeletons
       // are sampled less frequently. Close and selected staff retain full updates.
       person.poseDelta = (person.poseDelta || 0) + dt;
@@ -1125,6 +1140,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       root.dataset.hqTriangles = String(renderer.info.render.triangles);
       root.dataset.hqFrames = String(frameCount);
       root.dataset.hqWalking = String(actors.filter(p=>p.isWalking).length);
+      root.dataset.hqDepartments=String(departmentMeshes.length);
+      root.dataset.hqStaticCollisions=String(actors.filter(p=>staticCollision(p.group.position.x,p.group.position.z)).length);
       lastSample=now;sampleFrames=0;
     }
     const second=Math.floor(elapsed);

@@ -506,6 +506,7 @@ async function beginDefeat() {
   const adult = answersImplyAdult(state?.answers || []);
   setStatus(text()[learnStatusKey]);
   learnForm.hidden = false;
+  $("learn-save").disabled = false;
   $("learn-again").hidden = true;
   answers.hidden = true;
   guessBox.hidden = true;

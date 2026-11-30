@@ -126,7 +126,9 @@ async function exercise(browser, width, height){
   await page.locator('#hq-canvas').waitFor({state:'visible'});
   assert.equal(await page.locator('#dashboard').isVisible(),false,'Analytics remains separate from Office');
   assert.equal(await page.locator('#office-workspace .hq-brand img').getAttribute('src'),'/walid-ai-approved-logo.png');
-  assert.equal(await page.locator('#hq-roster button').count(),11);
+  const staffRoleIds=await page.locator('#hq-roster button').evaluateAll(buttons=>buttons.map(button=>button.dataset.role));
+  assert.equal(staffRoleIds.length,21,'the requested office keeps all 21 staff and visitor roles');
+  assert.deepEqual(staffRoleIds,["manager","receptionist","secretary-1","secretary-2","monitor","it-assistant","security","cyber-analyst","code","developer-2","qa","mail","records","meeting-host","cafe-assistant","guard-1","guard-2","client-1","client-2","developer-3","help-assistant"],'every manager, employee, assistant, guard and visitor retains its role ID');
   const scene=page.locator('#hq-canvas');
   await page.waitForFunction(()=>document.querySelector('#hq-canvas').width>100);
   const box=await scene.boundingBox();
@@ -137,7 +139,8 @@ async function exercise(browser, width, height){
   await page.locator('#hq-roster button[data-role="manager"]').click();
   assert.match(await page.locator('#hq-greeting').textContent(),/Assalamu Alaikum, Sir/);
   assert.equal(await page.locator('#hq-chat').isVisible(),true);
-  await page.locator('#hq-roster button[data-role="guard"]').click();
+  assert.equal(await page.locator('#hq-roster button[data-role^="guard-"]').count(),2,'both security guards remain in the outside roster');
+  await page.locator('#hq-roster button[data-role="guard-1"]').click();
   assert.match(await page.locator('#hq-detail').textContent(),/no independent AI agent/);
   assert.equal(await page.locator('#hq-check').isVisible(),false);
   await page.locator('#hq-reset').click();

@@ -44,6 +44,8 @@ const LATE = new Set([
 ]);
 
 export function attrAt(attrs, attrBytes, index, qi) {
+  // A later question cannot borrow the first bits of the next record.
+  if (qi == null || qi < 0 || qi >= attrBytes * 4 || index < 0) return 0;
   const base = index * attrBytes + (qi >> 2);
   if (base < 0 || base >= attrs.length) return 0;
   return (attrs[base] >> ((qi & 3) << 1)) & 3;
@@ -77,14 +79,10 @@ function ensureExtras(pool) {
   pool._extraCount = pool.count;
 }
 
-function regionBit(pool, index, members) {
-  let yes = false;
-  let nos = 0;
-  let present = 0;
+function regionBit(pool, index, members, regionQi) {
   for (const member of members) {
     const mqi = pool.qIndex.get(member);
     if (mqi == null) continue;
-    present += 1;
     // The same source-backed profile override used by factBit must apply
     // to continental regions. Otherwise an incorrect country bit in the
     // archived shard can contradict a verified birthplace or nationality.
@@ -93,12 +91,12 @@ function regionBit(pool, index, members) {
       DOMAIN_PROFILE_FACTS[member]?.[pool.ids[index]];
     const bit = verified !== undefined ? verified :
       attrAt(pool.attrs, pool.attrBytes, index, mqi);
-    if (bit === 2) yes = true;
-    else if (bit === 1) nos += 1;
+    if (bit === 2) return 2;
   }
-  if (yes) return 2;
-  if (present > 0 && nos === present) return 1;
-  return 0;
+  // The country question bank covers only a small subset of the world's
+  // countries. All listed countries being NO cannot prove the region is NO.
+  // Preserve a separately recorded regional fact, otherwise remain unknown.
+  return attrAt(pool.attrs, pool.attrBytes, index, regionQi);
 }
 
 // The real casebook is the one that already contains Fakhrul. Small test
@@ -183,7 +181,7 @@ export function factBit(pool, index, qi) {
   if (DOMAIN_FACTS[id]) return DOMAIN_FACTS[id][pool.ids[index]] || 0;
   if (BROAD_FACTS[id]) return BROAD_FACTS[id][pool.ids[index]] || 0;
   const members = id && REGIONS[id];
-  if (members && members.length > 1) return regionBit(pool, index, members);
+  if (members && members.length > 1) return regionBit(pool, index, members, qi);
   applyPolitics(pool);
   const over = pool._polById?.get(pool.ids[index]);
   if (over && over[qi]) return over[qi];

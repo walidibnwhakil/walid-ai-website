@@ -159,7 +159,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   let lastFrame = 0;
   let elapsed = 0;
   let routineIndex = 0;
-  let focusTween = null;
+  let focusTween = null, portraitActor=null, portraitScale=false;
   let frameScheduled = false, frameCount = 0, lastSample = 0, sampleFrames = 0, clockSecond = -1;
   let resizeObserver;
   const assets = {};
@@ -408,7 +408,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     quality = next;
     const profile = profiles[next];
     resolutionFactor=1;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, profile.ratio));
+    renderer.setPixelRatio(portraitScale?Math.min(devicePixelRatio||1,isMobile?1:1.15):Math.min(devicePixelRatio||1,profile.ratio));
     if(next!=='low')ensureEnvironment();
     scene.environment=next==='low'?null:environmentTexture;
     if(next==='low')scene.remove(interior);else if(!interior.parent)scene.add(interior);
@@ -854,7 +854,36 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     if(Math.abs(direction.y)>0.7)direction.set(0.15,0.42,1).normalize();
     focusTween={start:controls.target.clone(),end,cameraStart:camera.position.clone(),cameraEnd:end.clone().addScaledVector(direction,distance),time:0,duration};
   }
-  controls.addEventListener('start',()=>{focusTween=null;});
+  function updatePortraitResolution(on){
+    if(portraitScale===on)return;portraitScale=on;
+    renderer.setPixelRatio(on?Math.min(devicePixelRatio||1,isMobile?1:1.15):Math.min(devicePixelRatio||1,profiles[quality].ratio)*(quality==='low'?resolutionFactor:1));
+    resize();
+  }
+  function exitPortrait(){portraitActor=null;updatePortraitResolution(false);}
+  function focusPerson(person){
+    const at=person.group.position, target=new THREE.Vector3(at.x,1.16,at.z);
+    const current=camera.position.clone().sub(at);const heading=Math.atan2(current.x,current.z);
+    // Prefer an unobstructed side of the person so furniture and glass do not
+    // cover the face. The character turns toward the selected inspection view.
+    let best=null;
+    for(let i=0;i<12;i++){
+      const angle=heading+i*Math.PI/6;
+      const direction=new THREE.Vector3(Math.sin(angle),0,Math.cos(angle));
+      let score=0;
+      for(let d=0.4;d<=2.6;d+=0.25){
+        const x=at.x+direction.x*d,z=at.z+direction.z*d;
+        if(staticCollision(x,z))score+=2;
+        if(actors.some(other=>other!==person&&other.group&&Math.hypot(x-other.group.position.x,z-other.group.position.z)<0.45))score+=3;
+      }
+      score+=Math.min(i,12-i)*0.07;
+      if(!best||score<best.score)best={direction,score,angle};
+    }
+    const cameraEnd=target.clone().addScaledVector(best.direction,2.8);cameraEnd.y=1.85;
+    person.group.rotation.y=best.angle;
+    portraitActor=person;updatePortraitResolution(true);
+    focusTween={start:controls.target.clone(),end:target,cameraStart:camera.position.clone(),cameraEnd,time:0,duration:0.65};
+  }
+  controls.addEventListener('start',()=>{focusTween=null;exitPortrait();});
   function choose(person, speak = true) {
     selected = person;
     $('#hq-name').textContent = person.name;
@@ -869,13 +898,12 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     $('#hq-check').hidden = !person.backendRole;
     if (person.group) {
       controls.minDistance=2.3;
-      focusAt(person.group.position.x,1.12,person.group.position.z,5.2,0.65);
+      focusPerson(person);
       if(quality==='high')upgradeSelected(person);
       playClip(person, 'idle_look', 0.15);
       person.isWalking = false; person.path = [];
       person.routine = 'greeting'; person.greetingUntil = elapsed + 7;
-      const look = camera.position.clone().sub(person.group.position);
-      person.group.rotation.y = Math.atan2(look.x, look.z);
+      // focusPerson sets the facing direction from the final camera position.
     }
   }
   function stateLabel(person) {
@@ -889,7 +917,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   }
   function selectDepartment(dept) {
     if(!dept)return;
-    selected=null;for(const button of roster.children)button.setAttribute('aria-pressed','false');
+    exitPortrait();selected=null;for(const button of roster.children)button.setAttribute('aria-pressed','false');
     focusDepartment(dept);
     const target = staff.find(person => person.department === dept.id);
     if (target) { $('#hq-name').textContent = dept.name; $('#hq-greeting').textContent = ''; $('#hq-detail').textContent = `${dept.name} · ${staff.filter(p => p.department === dept.id).length} people in this area`; panel.hidden = false; $('#hq-chat').hidden = true; $('#hq-check').hidden = true; }
@@ -931,10 +959,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     const nx = clamp(controls.target.x + delta.x, -16, 16), nz = clamp(controls.target.z + delta.z, -12, 18);
     if (!collidesAt(nx, nz, null)) { camera.position.add(new THREE.Vector3(nx - controls.target.x, 0, nz - controls.target.z)); controls.target.set(nx, controls.target.y, nz); }
   });
-  $('#hq-reset').addEventListener('click', () => { controls.reset(); controls.target.set(0, 0.8, 1.5); camera.position.set(0, 26, 37); focusTween = null; });
+  $('#hq-reset').addEventListener('click', () => { exitPortrait();controls.reset(); controls.target.set(0, 0.8, 1.5); camera.position.set(0, 26, 37); focusTween = null; });
   $('#hq-plus').addEventListener('click', () => { camera.position.addScaledVector(camera.position.clone().sub(controls.target).normalize(), -2.5); controls.update(); });
   $('#hq-minus').addEventListener('click', () => { camera.position.addScaledVector(camera.position.clone().sub(controls.target).normalize(), 2.5); controls.update(); });
-  $('#hq-close').addEventListener('click', () => { panel.hidden = true; selected = null; for (const button of roster.children) button.setAttribute('aria-pressed', 'false'); });
+  $('#hq-close').addEventListener('click', () => { exitPortrait();panel.hidden = true; selected = null; for (const button of roster.children) button.setAttribute('aria-pressed', 'false'); });
   $('#hq-analytics').addEventListener('click', () => window.WalidAdminOps?.officeAnalytics());
   $('#hq-chat').addEventListener('click', () => { if (selected?.backendRole) window.WalidAdminOps?.officeChat(selected.backendRole); });
   $('#hq-check').addEventListener('click', () => { if (selected?.backendRole) window.WalidAdminOps?.officeCheck(selected.backendRole); });
@@ -991,7 +1019,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     return staffLoadPromise;
   }
   function clear() {
-    analyticsData = null; knownTasks = false; selected = null; panel.hidden = true;
+    exitPortrait();analyticsData = null; knownTasks = false; selected = null; panel.hidden = true;
     updateTasks([], false); sceneActive = false; for (const person of actors) { person.mixer?.stopAllAction(); person.isWalking = false; }
     controls.reset();
   }
@@ -1129,6 +1157,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       for(const person of actors){
         viewSphere.center.copy(person.group.position);viewSphere.center.y+=1;
         person.group.visible=viewFrustum.intersectsSphere(viewSphere);
+        if(person.label)person.label.visible=!(portraitActor&&person===portraitActor);
       }
     }
     renderer.render(scene, camera);
@@ -1142,7 +1171,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       root.dataset.hqGpuTextures=String(renderer.info.memory.textures);
       // Adaptive low resolution only for poor measured throughput; the real
       // skinned geometry and textures remain visible and the owner may choose High.
-      if(loaded&&quality==='low'&&now-lastResolutionChange>4000){
+      if(loaded&&quality==='low'&&!portraitScale&&now-lastResolutionChange>4000){
         const factor=measuredFps<10?Math.max(0.6,resolutionFactor-0.15):measuredFps>21?Math.min(1,resolutionFactor+0.1):resolutionFactor;
         if(factor!==resolutionFactor){resolutionFactor=factor;lastResolutionChange=now;renderer.setPixelRatio(Math.min(devicePixelRatio||1,profiles.low.ratio)*factor);resize();}
       }

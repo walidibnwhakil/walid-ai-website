@@ -120,6 +120,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   const visibleGroups = [];
   const actorById = new Map();
   const raycaster = new THREE.Raycaster();
+  const viewMatrix=new THREE.Matrix4(),viewFrustum=new THREE.Frustum(),viewSphere=new THREE.Sphere(new THREE.Vector3(),2.5);
   const pointer = new THREE.Vector2();
   let selected = null;
   let analyticsData = null;
@@ -138,6 +139,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   let frameScheduled = false, frameCount = 0, lastSample = 0, sampleFrames = 0, clockSecond = -1;
   let resizeObserver;
   const assets = {};
+  const bakedGeometryCache = new WeakMap();
+  let avatarStats = { meshes: 0, triangles: 0, baked: 0 };
 
   const departments = [
     { id: 'reception', name: 'Reception & Client Waiting', center: [-4, 10], size: [13, 7], rug: 'rugRose', kind: 'public' },
@@ -468,6 +471,43 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       if (dict.muscle_max !== undefined) node.morphTargetInfluences[dict.muscle_max] = gender === 'male' ? 0.18 : 0.07;
     });
   }
+  // The fixed body shape is not an animation. Bake its current morph weights
+  // into shared skinned geometry once, rather than uploading every morph target
+  // and evaluating it on every vertex of every person each rendered frame.
+  function bakeFixedShape(mesh) {
+    if (!mesh.isMesh || !mesh.morphTargetInfluences?.length || mesh.geometry.userData.officeBaked) return;
+    const source = mesh.geometry, morphs=source.morphAttributes;
+    if (!morphs.position?.length) return;
+    const weights=Array.from(mesh.morphTargetInfluences);
+    const key=weights.map(v=>v.toFixed(4)).join(',');
+    let cache=bakedGeometryCache.get(source);
+    if(!cache){cache=new Map();bakedGeometryCache.set(source,cache);}
+    let geometry=cache.get(key);
+    if(!geometry){
+      geometry=source.clone();
+      for(const name of ['position','normal','tangent']){
+        const base=source.getAttribute(name), dest=geometry.getAttribute(name);
+        const targets=morphs[name];
+        if(!base||!dest||!targets?.length||dest.isInterleavedBufferAttribute)continue;
+        for(let i=0;i<dest.count;i++)for(let axis=0;axis<Math.min(3,dest.itemSize);axis++){
+          const initial=base.getComponent(i,axis);
+          let value=initial;
+          for(let k=0;k<targets.length;k++){
+            if(!weights[k])continue;
+            const sample=targets[k].getComponent(i,axis);
+            value+=(source.morphTargetsRelative?sample:sample-initial)*weights[k];
+          }
+          dest.setComponent(i,axis,value);
+        }
+        dest.needsUpdate=true;
+      }
+      geometry.morphAttributes={};geometry.userData.officeBaked=true;
+      geometry.computeBoundingBox();geometry.computeBoundingSphere();
+      cache.set(key,geometry);
+    }
+    mesh.geometry=geometry;mesh.morphTargetInfluences=undefined;mesh.morphTargetDictionary=undefined;
+    avatarStats.baked++;
+  }
   function bindWearToBody(wearRoot, bodyBones, gender, seed) {
     const bodyByName = new Map(bodyBones.map(bone => [bone.name, bone]));
     const pairs = [];
@@ -524,6 +564,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       }
       if (node.isSkinnedMesh) node.frustumCulled = false;
     });
+    // Preserve clips that actually animate facial morphs; otherwise the fixed
+    // body shape can safely be shared without retaining the GPU morph textures.
+    const hasAnimatedMorph = source.animations.some(clip=>clip.tracks.some(track=>track.name.includes('morphTargetInfluences')));
+    if (!hasAnimatedMorph) body.traverse(bakeFixedShape);
     group.add(body); person.body = body;
     const outfitNames = person.outfit === 'dress' ? ['clothing_dress', 'clothing_shoes'] :
       person.outfit === 'skirt' ? ['clothing_shirt', 'clothing_skirt', 'clothing_shoes'] :
@@ -539,6 +583,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
         });
         const pairs = bindWearToBody(wearRoot, bodyBones, person.gender, person.seed);
         person.rigPairs.push(...pairs);
+        wearRoot.traverse(bakeFixedShape);
         group.add(wearRoot);
         // Keep clothing palettes formal but varied across staff.
         if (i < outfitNames.length) wearRoot.traverse(node => {
@@ -566,6 +611,14 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     const startZ = person.pos[1] + (deskStaff ? 1.5 : 0);
     group.position.set(person.pos[0], 0, startZ);
       group.rotation.y = Math.PI;
+      // The first rig can be inspected while the remaining avatars are prepared.
+      // Do not re-render an ever-growing crowd during GPU program compilation.
+      group.visible = actors.length === 0;
+      group.traverse(mesh=>{
+        if(!mesh.isMesh)return;
+        avatarStats.meshes++;
+        avatarStats.triangles+=(mesh.geometry.index?.count||mesh.geometry.getAttribute('position')?.count||0)/3;
+      });
       scene.add(group); actors.push(person); actorById.set(person.id, person);
       const mixer = new THREE.AnimationMixer(body);
       const clips = source.animations;
@@ -581,7 +634,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     });
   }
   function playClip(person, clipName, fade = 0.4) {
-    const action = person.actions?.get(clipName) || person.actions?.get('idle');
+    const action = person.actions?.get(clipName) || person.actions?.get('idle') || person.actions?.values().next().value;
     if (!action || action === person.currentAction) return;
     action.reset().fadeIn(fade).play();
     person.currentAction?.fadeOut(fade);
@@ -692,10 +745,13 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     focusTween = { target: new THREE.Vector3(x, 0.65, z), start: controls.target.clone(), end: new THREE.Vector3(x, 0.65, z), time: 0, duration: 0.75 };
     controls.minDistance = 5.5; controls.maxDistance = 48;
   }
-  function choose(person) {
+  function choose(person, speak = true) {
     selected = person;
     $('#hq-name').textContent = person.name;
     $('#hq-greeting').textContent = 'Assalamu Alaikum, Sir.';
+    if(speak && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window){
+      try { const utterance=new SpeechSynthesisUtterance('Assalamu Alaikum, Sir.'); utterance.lang='en'; utterance.rate=0.9; window.speechSynthesis.cancel(); window.speechSynthesis.speak(utterance); } catch {}
+    }
     $('#hq-detail').textContent = stateLabel(person);
     panel.hidden = false;
     for (const button of roster.children) button.setAttribute('aria-pressed', String(button.dataset.role === person.id));
@@ -796,18 +852,24 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   function setActive(on) {
     sceneActive = Boolean(on) && !document.hidden;
     if (sceneActive && !loaded) ensureStaffLoaded();
-    if (sceneActive) { resize(); lastFrame = 0; scheduleFrame(); }
+    if (sceneActive) { resize(); lastFrame = 0; lastSample=0; sampleFrames=0; scheduleFrame(); }
   }
   function ensureStaffLoaded() {
     if (loaded || staffLoadPromise) return staffLoadPromise;
     status.textContent = 'Loading CC0 rigged staff and animations…';
     staffLoadPromise = loadStaffSequentially().then(() => {
       loaded = true;
+      for (const person of actors) person.group.visible = true;
+      root.dataset.hqMeshes=String(avatarStats.meshes);
+      root.dataset.hqAvatarTriangles=String(Math.round(avatarStats.triangles));
+      root.dataset.hqBaked=String(avatarStats.baked);
       if (qualityMode === 'auto' && !lowHardware) applyQuality('medium');
       status.textContent = '3D staff ready · authenticated tasks shown separately';
       if (sceneActive && !document.hidden) { resize(); lastFrame = 0; scheduleFrame(); }
     }).catch(error => {
       loadError = error?.message || '3D asset load failed';
+      root.dataset.hqError=loadError;
+      console.error('Office avatar load failed', error);
       status.textContent = '3D staff could not load · ' + loadError;
       canvas.setAttribute('aria-label', 'The WebGL view could not load the rigged staff assets.');
       staffLoadPromise = null;
@@ -880,7 +942,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       // are sampled less frequently. Close and selected staff retain full updates.
       person.poseDelta = (person.poseDelta || 0) + dt;
       const distance = camera.position.distanceTo(person.group.position);
-      const interval = person === selected || distance < 8 ? 0 : quality === 'low' ? 0.125 : distance > 18 ? 0.083 : 0;
+      const interval = person === selected || distance < 8 ? 0 : !person.group.visible ? 0.25 : quality === 'low' ? 0.125 : distance > 18 ? 0.083 : 0;
       if (person.poseDelta >= interval) {
         person.mixer?.update(Math.min(person.poseDelta, 0.25));
         if (!person.isWalking) setWorkPose(person);
@@ -908,7 +970,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   }
   function frame(now) {
     if (!sceneActive || document.hidden) { frameScheduled = false; return; }
-    const interval = loaded ? 1000 / profiles[quality].fps : 250;
+    const interval = loaded ? 1000 / profiles[quality].fps : 1000;
     const wallDelta = lastFrame ? now - lastFrame : interval;
     if (lastFrame && wallDelta < interval - 2) { scheduleFrame(); return; }
     const dt = Math.min(0.25, wallDelta / 1000);
@@ -925,7 +987,18 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       if (t >= 1) focusTween = null;
     }
     if (loaded) updateRoutines(dt);
-    controls.update(); renderer.render(scene, camera);
+    controls.update();
+    // Cull whole actors against the camera's view, using a conservative sphere
+    // instead of potentially incorrect individual skinned-mesh bounds.
+    if(loaded){
+      camera.updateMatrixWorld(); viewMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+      viewFrustum.setFromProjectionMatrix(viewMatrix);
+      for(const person of actors){
+        viewSphere.center.copy(person.group.position);viewSphere.center.y+=1;
+        person.group.visible=viewFrustum.intersectsSphere(viewSphere);
+      }
+    }
+    renderer.render(scene, camera);
     frameCount++; sampleFrames++;
     if (!lastSample) lastSample = now;
     if (now - lastSample >= 2000) {
@@ -947,6 +1020,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   status.textContent = 'Office scene ready · staff load when opened';
   async function loadStaffSequentially() {
     const source = await loadAsset('base_body_anim');
+    root.dataset.hqClips=source.animations.map(clip=>clip.name).join(',');
     // Leave the event loop free between avatars, and do not trigger a separate
     // expensive full-scene render for every attachment.
     for (const [index, person] of staff.entries()) {
@@ -955,7 +1029,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       await new Promise(resolve => setTimeout(resolve, 32));
       await fitAvatar(person, source);
       root.dataset.hqLoaded = String(actors.length);
-      if (selected === person) choose(person);
+      if (selected === person) choose(person, false);
       status.textContent = `Loading rigged staff ${actors.length}/${staff.length}…`;
     }
   }

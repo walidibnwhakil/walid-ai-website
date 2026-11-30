@@ -182,7 +182,52 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px;text
 .agent-card-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.agent-card-copy strong{font-size:.85rem}.agent-card-copy small{font-size:.76rem;color:#b3c8d5;overflow-wrap:anywhere}
 .agent-card-state[data-state="running"]{color:#93c5fd}.agent-card-state[data-state="completed"],.agent-card-state[data-state="ok"]{color:#86efac}.agent-card-state[data-state="failed"],.agent-card-state[data-state="needs_attention"],.agent-card-state[data-state="blocked"]{color:#f5cb85}
 </style>
-<link rel="stylesheet" href="/admin-office-3d.css?v=20261130-desk-interaction-v3">
+<style id="office-critical-css">
+/* Private 3D office view. No external renderer or network assets. */
+#office-workspace{min-width:0}
+.hq-wrap{background:#111c24;border:1px solid #38515f;border-radius:18px;overflow:hidden;color:#eaf2f4;position:relative}
+.hq-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#16242d;flex-wrap:wrap}
+.hq-brand{display:flex;align-items:center;gap:12px}.hq-brand img{width:112px;height:auto;object-fit:contain;background:white;border-radius:6px;padding:3px}
+.hq-brand strong{font-size:1rem}.hq-brand small,.hq-top small{display:block;color:#aec1ce;font-size:.75rem}
+.hq-scene{position:relative;height:clamp(420px,65dvh,780px);background:#243744;overflow:hidden;isolation:isolate}
+.hq-scene canvas{display:block;width:100%;height:100%;touch-action:none;outline:none;cursor:grab}
+.hq-scene canvas:active{cursor:grabbing}
+.hq-scene canvas:focus-visible{outline:2px solid #9ce9f5;outline-offset:-3px}
+.hq-scene canvas{touch-action:none;display:block}
+.hq-state{max-width:min(42vw,420px);line-height:1.35}
+.hq-roster button{min-height:42px}
+.hq-wrap:fullscreen{width:100vw;height:100vh;border:0;border-radius:0;background:#c9d7db}
+.hq-wrap:fullscreen .hq-scene{height:calc(100vh - 128px);min-height:0}
+.hq-clock{position:absolute;top:12px;right:12px;background:#15242cdd;border:1px solid #71838a;border-radius:20px;padding:7px 11px;font-size:.75rem;pointer-events:none}
+.hq-controls{position:absolute;bottom:12px;left:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:95%}
+.hq-wrap button{font:inherit;color:#eef6fa;border:1px solid #566e7c;background:#172a36f2;border-radius:9px;padding:8px 11px;cursor:pointer;min-height:38px}
+.hq-wrap button:hover,.hq-wrap button:focus-visible{background:#2c4957;border-color:#a5e9f0}
+.hq-controls button{min-width:38px;padding:6px 10px}
+.hq-roster{display:flex;gap:8px;padding:10px 14px;overflow:auto;background:#16242d;scrollbar-width:thin}
+.hq-roster button{white-space:nowrap;flex:none;font-size:.78rem}.hq-roster button[aria-pressed=true]{border-color:#e6bc80;background:#354752}
+.hq-note{margin:0;padding:9px 14px;color:#adbec8;font-size:.76rem;background:#101e28}
+.hq-top .hq-state{color:#d5e2e8;font-size:.78rem}
+@media(max-width:600px){.hq-scene{height:clamp(390px,63dvh,640px)}.hq-top{padding:9px}.hq-brand img{width:86px}.hq-top button{font-size:.75rem}.hq-controls{bottom:8px;left:8px}.hq-note{font-size:.7rem}.hq-state{max-width:100%;font-size:.7rem}}
+
+.hq-top select{font:inherit;font-size:.79rem;max-width:100%;color:#eef6fa;background:#172a36;border:1px solid #566e7c;border-radius:9px;padding:8px 11px;min-height:38px}.hq-top select:focus-visible{outline:2px solid #9ce9f5;outline-offset:2px}@media(max-width:600px){.hq-top select{min-width:0;flex:1;font-size:.75rem;min-height:40px}}
+
+/* Clear, unclipped mobile controls; the office canvas has no staff overlays. */
+.hq-top select{min-width:160px;flex:1 1 160px;width:auto}.hq-scene canvas{image-rendering:auto}
+@media(max-width:700px){.hq-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.hq-brand,.hq-state{grid-column:1/-1;max-width:100%}.hq-top button,.hq-top select{width:100%;min-width:0;max-width:100%;font-size:.78rem;box-sizing:border-box;padding:8px 9px}.hq-top select{flex:none}.hq-scene{height:clamp(340px,52dvh,500px)}.hq-wrap:fullscreen .hq-scene{height:calc(100dvh - 185px);min-height:220px}.hq-controls{gap:4px}.hq-controls button{min-width:32px;padding:6px 8px;font-size:.8rem}}
+
+.hq-staff-tag{position:absolute;top:54px;left:50%;transform:translateX(-50%);max-width:calc(100% - 28px);width:max-content;padding:6px 12px;border-radius:9px;background:#15242de8;color:#f5f7f8;font:600 .78rem/1.4 system-ui,sans-serif;box-shadow:0 2px 9px #0002;pointer-events:none;text-align:center;z-index:3}.hq-staff-tag[hidden]{display:none!important}
+@media(max-width:700px){.hq-scene{height:auto;aspect-ratio:1/1;min-height:0}.hq-wrap:fullscreen .hq-scene{aspect-ratio:auto;height:calc(100dvh - 185px);min-height:220px}.hq-staff-tag{font-size:.72rem;top:49px}}
+
+/* The protected staff tab needs the office, not a duplicate page header. */
+.admin-content:has(#staff-workspace:not(.hidden)) .admin-header .header-copy{display:none!important}
+.admin-content:has(#staff-workspace:not(.hidden)) .admin-header{grid-template-areas:". brand actions";padding-bottom:4px;border-bottom:0;margin-bottom:4px}
+#office-workspace .hq-top{padding:8px;gap:6px}
+#office-workspace .hq-state{font-size:.72rem;margin:0;padding:0 9px 5px;max-width:none;background:#16242d}
+#office-workspace .hq-load-error{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;padding:20px;background:#16242d;color:#f1f5f6;z-index:4}
+#office-workspace .hq-load-error[hidden]{display:none!important}
+#office-workspace .hq-load-error button{justify-self:center}
+@media(max-width:700px){#office-workspace .hq-top{grid-template-columns:repeat(2,minmax(0,1fr))}#office-workspace .hq-scene{min-height:280px}.admin-content:has(#staff-workspace:not(.hidden)) .admin-header{min-height:0}}
+</style>
 <script type="importmap">{"imports":{"three":"/assets/office/vendor/three/build/three.module.js","three/addons/":"/assets/office/vendor/three/examples/jsm/"}}</script>
 </head>
 <body class="admin-locked">
@@ -248,15 +293,16 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px;text
   <div id="office-workspace" aria-label="Interactive private office">
     <div class="hq-wrap">
       <header class="hq-top">
-        <div class="hq-brand"><img src="/walid-ai-approved-logo.png" alt="Walid AI official logo"><div><strong>Private Headquarters</strong><small>Interactive office view</small></div></div>
-        <span id="hq-state" class="hq-state" role="status">Task feed unavailable</span>
+
         <button id="hq-analytics" type="button">Analytics screen</button>
         <button id="hq-full" type="button">Full screen</button>
       </header>
+      <p id="hq-state" class="hq-state" role="status">Loading 3D office…</p>
       <div class="hq-scene">
         <canvas id="hq-canvas" tabindex="0" aria-label="3D office. Drag to look around, use arrow keys to move, select a staff member to greet."></canvas>
         <div id="hq-clock" class="hq-clock">Dhaka time</div>
         <div id="hq-staff-tag" class="hq-staff-tag" role="status" hidden></div>
+        <div id="hq-load-error" class="hq-load-error" hidden><span id="hq-load-message">3D office could not load.</span><button id="hq-retry" type="button">Retry 3D office</button></div>
         <div class="hq-controls" aria-label="Office navigation">
           <button id="hq-reset" type="button">Overview</button><button id="hq-plus" type="button" aria-label="Zoom in">+</button><button id="hq-minus" type="button" aria-label="Zoom out">−</button>
           <button data-hq-move="a" type="button" aria-label="Move left">←</button><button data-hq-move="w" type="button" aria-label="Move forward">↑</button><button data-hq-move="s" type="button" aria-label="Move back">↓</button><button data-hq-move="d" type="button" aria-label="Move right">→</button>
@@ -366,8 +412,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px;text
 <script src="/admin-analytics-catalog.js?v=20261122-sections"></script>
 <script src="/admin-section-metrics.js?v=20261122-context-columns"></script>
 <script src="/admin-usage.js?v=20261129-fast-auth"></script>
-<script type="module" src="/admin-office-3d.js?v=20261130-desk-interaction-v3"></script>
-<script src="/admin-ops.js?v=20261130-office-integrated"></script>
+<script src="/admin-ops.js?v=20261130-office-recovery-v4"></script>
 <script src="/admin-approvals.js?v=20261125-custom-question"></script>
 <footer class="legal-footer"><nav aria-label="Site information"><a href="/about-us/">About Us</a><span aria-hidden="true">·</span><a href="/contact-us/">Contact Us</a><span aria-hidden="true">·</span><a href="/privacy-policy/">Privacy Policy</a><span aria-hidden="true">·</span><a href="/terms-of-service/">Terms of Service</a></nav><p>© 2026 Walid AI. All rights reserved.</p></footer>
 </body></html>

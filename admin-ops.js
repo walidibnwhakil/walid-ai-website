@@ -123,6 +123,29 @@
       const el=$(selector);if(el){el.textContent=text;el.dataset.error=bad?'true':'false'}
     }
   }
+  let officeModulePromise=null;
+  function showOfficeLoadFailure(){
+    const error=$('#hq-load-error');if(error)error.hidden=false;
+    const status=$('#hq-state');if(status)status.textContent='3D office failed to load';
+  }
+  function ensureOfficeModule(){
+    if(window.WalidOffice3D)return Promise.resolve(window.WalidOffice3D);
+    if(officeModulePromise)return officeModulePromise;
+    const error=$('#hq-load-error');if(error)error.hidden=true;
+    const status=$('#hq-state');if(status)status.textContent='Loading 3D office…';
+    officeModulePromise=(async()=>{
+      // Try the current asset first, then the stable URL if a cache/proxy
+      // rejects the versioned resource. Import only once per successful load.
+      for(const url of ['/admin-office-3d.js?v=20261130-office-recovery-v4','/admin-office-3d.js']){
+        try{
+          await import(url);
+          if(window.WalidOffice3D)return window.WalidOffice3D;
+        }catch(e){console.warn('Office module unavailable',e);}
+      }
+      throw Error('Office module could not load');
+    })().catch(e=>{showOfficeLoadFailure();console.error(e);return null;}).finally(()=>{officeModulePromise=null;});
+    return officeModulePromise;
+  }
   function selectTab(tab, writeHash=true) {
     if(!tabNames[tab])tab='dashboard';
     currentTab=tab;
@@ -134,7 +157,9 @@
       button.setAttribute('aria-current',on?'page':'false');
       button.setAttribute('aria-selected',String(on));
     });
-    window.WalidOffice3D?.active(tab==='staff'&&!$('#office-workspace').hidden);
+    const officeOpen=tab==='staff'&&!$('#office-workspace').hidden;
+    window.WalidOffice3D?.active(officeOpen);
+    if(officeOpen&&!window.WalidOffice3D)void ensureOfficeModule().then(office=>{if(office&&ready&&currentTab==='staff'&&!$('#office-workspace').hidden){office.active(true);void refreshOffice();}});
     if(tab==='staff'){void refreshOffice();if(!officePoll)officePoll=setInterval(refreshOffice,8000)}
     else if(officePoll){clearInterval(officePoll);officePoll=null}
     if(tab==='staff'){
@@ -609,6 +634,7 @@
   addEventListener('focus',()=>{if(ready)void refreshNotices()});
   document.addEventListener('visibilitychange',()=>{if(ready&&!document.hidden)void refreshNotices()});
   setInterval(()=>{if(ready&&!document.hidden)void refreshNotices()},4*60*1000);
+  $('#hq-retry')?.addEventListener('click',()=>{if(!ready)return;if(window.WalidOffice3D){window.WalidOffice3D.active(true);$('#hq-load-error').hidden=true;}else void ensureOfficeModule().then(office=>{if(office&&ready&&currentTab==='staff'){office.active(true);void refreshOffice();}});});
   $('#hq-legacy-toggle')?.addEventListener('click',()=>{if(!ready)return;const legacy=$('#hq-legacy'),show=legacy.hidden;legacy.hidden=!show;$('#office-workspace').hidden=show;$('#hq-legacy-toggle').setAttribute('aria-expanded',String(show));$('#hq-legacy-toggle').textContent=show?'Return to 3D Office':'Classic staff view';selectTab('staff',false)});
   window.WalidAdminOps={activate:selectTab,async officeAnalytics(){if(!ready)return;if(document.fullscreenElement)await document.exitFullscreen?.();selectTab('dashboard');},async officeChat(role){if(!ready||!roles.some(r=>r.id===role))return;if(document.fullscreenElement)await document.exitFullscreen?.();openManagerChat();if(role!=='manager')showChatView('thread',role)},async officeCheck(role){if(!ready||busy||!roles.some(r=>r.id===role))return;if(document.fullscreenElement)await document.exitFullscreen?.();openManagerChat();const prompts={manager:'পুরো অফিসের রিপোর্ট',monitor:'ওয়েবসাইট ও backend health status পরীক্ষা করো',security:'Security headers ও নিরাপত্তা সংকেত পরীক্ষা করো',code:'Which function has errors?',mail:'Help inbox-এর মেসেজ সংখ্যা পরীক্ষা করো'};$('#ops-input').value=prompts[role];fitComposer();void submit()}};
 })();

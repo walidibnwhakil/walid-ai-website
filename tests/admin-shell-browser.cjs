@@ -94,6 +94,8 @@ async function exercise(browser, width, height){
   }}));
   // Approval UI is tested for section isolation only, not external Firebase sign-in.
   await context.route('**/www.gstatic.com/firebasejs/**',route=>route.abort());
+  let versionedOfficeFailures=0;
+  await context.route('**/admin-office-3d.js?v=20261130-office-recovery-v4',route=>{versionedOfficeFailures++;return route.fulfill({status:404,body:'Simulated CDN cache miss'});});
   const page=await context.newPage(),errors=[];
   await page.addInitScript(()=>{window.__officeSpoken=[];if(!window.SpeechSynthesisUtterance)window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(utterance){window.__officeSpoken.push(utterance.text)}}});});
   page.on('pageerror',error=>errors.push(error.message));
@@ -126,7 +128,12 @@ async function exercise(browser, width, height){
   await page.locator('[data-admin-tab="staff"]').click();
   await page.locator('#hq-canvas').waitFor({state:'visible'});
   assert.equal(await page.locator('#dashboard').isVisible(),false,'Analytics remains separate from Office');
-  assert.equal(await page.locator('#office-workspace .hq-brand img').getAttribute('src'),'/walid-ai-approved-logo.png');
+  await page.waitForFunction(()=>Boolean(window.WalidOffice3D)&&document.querySelectorAll('#hq-roster button').length===21,null,{timeout:45000});
+  assert.equal(versionedOfficeFailures,1,'stable module fallback after versioned CDN miss');
+  assert.equal(await page.locator('#office-workspace .hq-brand').count(),0,'no duplicate office heading');
+  assert.equal(await page.locator('.admin-header .header-copy').isVisible(),false,'hide redundant admin heading on staff tab');
+  assert.equal(await page.locator('#hq-load-error').isVisible(),false);
+  assert.equal(await page.locator('.hq-top').evaluate(e=>getComputedStyle(e).display),width<=700?'grid':'flex','critical office styles work without an external stylesheet');
   const staffRoleIds=await page.locator('#hq-roster button').evaluateAll(buttons=>buttons.map(button=>button.dataset.role));
   assert.equal(staffRoleIds.length,21,'the requested office keeps all 21 staff and visitor roles');
   assert.deepEqual(staffRoleIds,["manager","receptionist","secretary-1","secretary-2","monitor","it-assistant","security","cyber-analyst","code","developer-2","qa","mail","records","meeting-host","cafe-assistant","guard-1","guard-2","client-1","client-2","developer-3","help-assistant"],'every manager, employee, assistant, guard and visitor retains its role ID');

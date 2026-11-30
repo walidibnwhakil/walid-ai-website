@@ -156,7 +156,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   let analyticsCanvas = null;
   let analyticsContext = null;
   let knownTasks = false;
-  let sceneActive = false;
+  let sceneActive = false, requestedActive=false;
   let loaded = false;
   let loadError = '';
   let staffLoadPromise = null;
@@ -979,7 +979,16 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     }
     if(prev[goal]<0)return [];
     const path=[];for(let id=goal;;id=prev[id]){const [x,z]=navPoint(id);path.push(new THREE.Vector3(x,0,z));if(id===start)break;}
-    return path.reverse();
+    path.reverse();
+    // Simplify straight segments only after checking all intermediate positions.
+    // This removes the robotic half-metre cornering while still respecting
+    // walls, furniture and nearby actors.
+    const clearSegment=(a,b)=>{const steps=Math.ceil(a.distanceTo(b)/0.18);for(let i=1;i<=steps;i++){const t=i/steps;if(collidesAt(THREE.MathUtils.lerp(a.x,b.x,t),THREE.MathUtils.lerp(a.z,b.z,t),person))return false;}return true;};
+    const smooth=[];let anchor=from.clone(),i=0;
+    while(i<path.length){let last=i;for(let j=i+1;j<path.length;j++){if(!clearSegment(anchor,path[j]))break;last=j;}
+      smooth.push(path[last]);anchor=path[last];i=last+1;
+    }
+    return smooth;
   }
   function personWalk(person, target, routine = 'walking', duration = 7) {
     if (!person?.group) return;
@@ -1001,7 +1010,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     const speed=person.id.startsWith('guard')?1.45:1.12,step=Math.min(distance,speed*dt,0.12);
     const nx=pos.x+dx/distance*step,nz=pos.z+dz/distance*step;
     if(!collidesAt(nx,nz,person)){
-      pos.set(nx,0,nz);person.group.rotation.y=Math.atan2(dx,dz);person.blockedSince=0;
+      pos.set(nx,0,nz);
+      const heading=Math.atan2(dx,dz),turn=Math.atan2(Math.sin(heading-person.group.rotation.y),Math.cos(heading-person.group.rotation.y));
+      person.group.rotation.y+=turn*Math.min(1,dt*9);person.blockedSince=0;
     }else{
       if(!person.blockedSince)person.blockedSince=elapsed;
       if(elapsed-person.blockedSince>1.2){
@@ -1249,7 +1260,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     renderAnalytics();
   }
   function setActive(on) {
-    sceneActive = Boolean(on) && !document.hidden;
+    requestedActive=Boolean(on);
+    sceneActive=requestedActive&&!document.hidden;
     if (sceneActive && !loaded) ensureStaffLoaded();
     if (sceneActive) { resize(); lastFrame = 0; lastSample=0; sampleFrames=0; renderCpuMs=0;simulationCpuMs=0;scheduleFrame(); }
   }
@@ -1278,8 +1290,14 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   }
   function clear() {
     exitPortrait();clearDetailRequest();analyticsData = null; knownTasks = false; selected = null; panel.hidden = true;
-    updateTasks([], false); sceneActive = false; for (const person of actors) { person.mixer?.stopAllAction(); person.isWalking = false; }
-    controls.reset();
+    updateTasks([], false); setActive(false);
+    for(const person of actors){
+      standActor(person);person.mixer?.stopAllAction();person.currentAction=null;person.isWalking=false;person.path=[];person.visit=null;person.agenda=[];person.greetingUntil=0;person.socialUntil=0;person.returnAt=0;person.returnRetryAt=0;person.poseDelta=0;person.routine=person.client?'waiting':'working';
+      person.group.position.copy(person.home);playClip(person,'idle_breathe',0);
+      if(person.officeProp){person.officeProp.removeFromParent();person.officeProp=null;person.officePropKind='';}
+    }
+    elapsed=0;routineIndex=0;focusTween=null;controls.reset();
+    for(const button of roster.children)button.setAttribute('aria-pressed','false');
   }
   window.WalidOffice3D = { setAnalytics(value) { analyticsData = value || null; renderAnalytics(); }, active: setActive, setTasks: updateTasks, clear };
   // Evidence comes directly from a rendered WebGL frame, never a mock image.
@@ -1290,7 +1308,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     event.detail?.receive?.(canvas.toDataURL('image/png'));
   });
   window.WalidAdminOpsOfficeBridge = { refreshAnalytics() { renderAnalytics(); } };
-  document.addEventListener('visibilitychange', () => setActive(!root.hidden && !$('#staff-workspace')?.classList.contains('hidden') && !$('#workspace-shell')?.classList.contains('hidden')));
+  document.addEventListener('visibilitychange',()=>setActive(requestedActive));
 
   function resize() {
     const rect = canvas.getBoundingClientRect();

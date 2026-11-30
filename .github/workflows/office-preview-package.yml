@@ -32,7 +32,7 @@ jobs:
             try{
               const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,offline:true});
               const page=await context.newPage(),errors=[],external=[];
-              await page.addInitScript(()=>{window.__officeSpoken=[];if(!window.SpeechSynthesisUtterance)window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},speak(utterance){window.__officeSpoken.push(utterance.text)}}});});
+              await page.addInitScript(()=>{window.__officeSpoken=[];window.__officeVoiceNames=[];window.__officeAudio=[];window.__officeVoices=[{name:'Test Male',lang:'en-GB',localService:true},{name:'Test Female',lang:'en-GB',localService:true}];window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},getVoices(){return window.__officeVoices;},speak(utterance){window.__officeSpoken.push(utterance.text);window.__officeVoiceNames.push(utterance.voice.name)}}});window.Audio=class{constructor(src){this.src=src}pause(){}play(){window.__officeAudio.push(this.src);return Promise.resolve()}};});
               page.on('pageerror',e=>errors.push(e.message));
               page.on('request',r=>{if(/^https?:/.test(r.url()))external.push(r.url())});
               await page.goto(pathToFileURL(path.resolve('office-preview-output/Walid-AI-3D-Office-Preview.html')).href,{waitUntil:'domcontentloaded'});
@@ -40,6 +40,8 @@ jobs:
               await page.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqLoaded==='21',null,{timeout:150000});
               await page.locator('#hq-roster [data-role="manager"]').tap({timeout:30000});
               assert.equal(await page.evaluate(()=>window.__officeSpoken.at(-1)),'Assalamu Alaikum, Sir.');
+              assert.equal(await page.evaluate(()=>window.__officeVoiceNames.at(-1)),'Test Male');
+              assert.equal(await page.locator('.hq-note').count(),0);
               await page.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqNearDetailPerson==='manager',null,{timeout:90000});
               const data=await page.evaluate(()=>{let result;document.querySelector('#hq-canvas').dispatchEvent(new CustomEvent('walid-office-capture',{detail:{receive:png=>{result=png;}}}));return result;});
               assert(data?.startsWith('data:image/png;base64,'));

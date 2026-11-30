@@ -21,7 +21,27 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   const isMobile = matchMedia('(max-width: 700px)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
   const lowHardware = isMobile || !navigator.deviceMemory || navigator.deviceMemory <= 4 || (navigator.hardwareConcurrency || 2) <= 4;
   let qualityMode = 'auto', quality = 'low', slowFrames = 0, lastQualityChange = 0;
-  const profiles = { low: { ratio: 0.75, fps: 24, lights: 0, shadows: false }, medium: { ratio: 1, fps: 30, lights: 2, shadows: false }, high: { ratio: 1.25, fps: 30, lights: 4, shadows: true } };
+  const profiles = { low: { ratio: 0.7, fps: 24, lights: 0, shadows: false }, medium: { ratio: 1, fps: 30, lights: 2, shadows: false }, high: { ratio: 1.25, fps: 30, lights: 4, shadows: true } };
+  const materialVariants=new WeakMap();
+  let resolutionFactor=1, lastResolutionChange=0;
+  function simpleMaterial(original) {
+    if(!original?.isMeshStandardMaterial)return original;
+    if(materialVariants.has(original))return materialVariants.get(original);
+    const m=new THREE.MeshLambertMaterial({
+      color:original.color, map:original.map, alphaMap:original.alphaMap,
+      emissive:original.emissive, emissiveMap:original.emissiveMap,
+      emissiveIntensity:original.emissiveIntensity, transparent:original.transparent,
+      opacity:original.opacity, alphaTest:original.alphaTest, side:original.side,
+      depthWrite:original.depthWrite, vertexColors:original.vertexColors
+    });
+    materialVariants.set(original,m);return m;
+  }
+  function setMeshQuality(node){
+    if(!node.isMesh||!node.material)return;
+    if(!node.userData.officeOriginalMaterial)node.userData.officeOriginalMaterial=node.material;
+    const original=node.userData.officeOriginalMaterial;
+    node.material=quality==='low'?(Array.isArray(original)?original.map(simpleMaterial):simpleMaterial(original)):original;
+  }
   const roomLights = [];
 
   const scene = new THREE.Scene();
@@ -52,9 +72,13 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   controls.target0.copy(controls.target);
   controls.position0.copy(camera.position);
 
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  pmrem.dispose();
+  let environmentTexture=null;
+  function ensureEnvironment(){
+    if(environmentTexture)return;
+    const pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();
+    environmentTexture=pmrem.fromScene(room,0.04).texture;
+    room.dispose();pmrem.dispose();
+  }
   scene.add(new THREE.HemisphereLight('#e9f4f4', '#59615e', 2.15));
   const sun = new THREE.DirectionalLight('#fff0d6', 3.0);
   sun.position.set(-14, 25, 13);
@@ -381,7 +405,12 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   function applyQuality(next) {
     quality = next;
     const profile = profiles[next];
+    resolutionFactor=1;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, profile.ratio));
+    if(next!=='low')ensureEnvironment();
+    scene.environment=next==='low'?null:environmentTexture;
+    if(next==='low')scene.remove(interior);else if(!interior.parent)scene.add(interior);
+    scene.traverse(setMeshQuality);
     renderer.shadowMap.enabled = profile.shadows;
     sun.castShadow = profile.shadows;
     roomLights.forEach((light, i) => {
@@ -413,18 +442,19 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     const batches = new Map();
     for (const object of [...scene.children]) {
       if (!object.isMesh || object.isSkinnedMesh || clickable.includes(object) || object.userData.person) continue;
-      const materialKey = object.material.uuid;
-      if (!batches.has(materialKey)) batches.set(materialKey, { material: object.material, geometries: [], cast: false, receive: false });
+      const materialKey = object.material.uuid+'|'+String(Boolean(object.geometry.index))+'|'+Object.keys(object.geometry.attributes).sort().join(',')+'|'+object.castShadow+'|'+object.receiveShadow;
+      if (!batches.has(materialKey)) batches.set(materialKey, { material: object.material, geometries: [], objects:[], cast: false, receive: false });
       const batch = batches.get(materialKey);
       const geometry = object.geometry.clone().applyMatrix4(object.matrixWorld);
       batch.geometries.push(geometry); batch.cast ||= object.castShadow; batch.receive ||= object.receiveShadow;
-      scene.remove(object);
+      batch.objects.push(object);
     }
     for (const batch of batches.values()) {
       if (!batch.geometries.length) continue;
       const geometry = mergeGeometries(batch.geometries, false);
       batch.geometries.forEach(item => item.dispose());
       if (!geometry) continue;
+      for(const object of batch.objects)scene.remove(object);
       const mesh = new THREE.Mesh(geometry, batch.material);
       mesh.name = 'static-environment-batch'; mesh.castShadow = batch.cast; mesh.receiveShadow = batch.receive;
       scene.add(mesh);
@@ -555,20 +585,15 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     });
     return pairs;
   }
+  // The rig's local axes are not world axes. Keep the authored skeletal
+  // animation intact rather than replacing absolute Euler rotations, which
+  // twisted the arms and clothing in the previous preview.
   function setWorkPose(person) {
-    const bone = person.bones;
-    if (!bone) return;
-    const working = person.routine === 'working' || person.routine === 'typing';
-    const talking = person.routine === 'talking' || person.routine === 'reporting';
-    for (const side of ['l', 'r']) {
-      const upper = bone[`upperarm_${side}`], lower = bone[`lowerarm_${side}`], hand = bone[`hand_${side}`];
-      if (!upper || !lower) continue;
-      const phase = elapsed * 8 + (side === 'l' ? 0 : Math.PI);
-      upper.rotation.x = working ? -0.48 + Math.sin(phase) * 0.025 : talking ? -0.18 : 0;
-      upper.rotation.z = (side === 'l' ? 0.34 : -0.34) + (talking ? Math.sin(elapsed * 4) * 0.13 : 0);
-      lower.rotation.x = working ? -1.05 + Math.sin(phase) * 0.035 : talking ? -0.65 : 0.12;
-      if (hand) hand.rotation.x = working ? -0.13 : 0;
-    }
+    if(person.greetingUntil||person.isWalking)return;
+    const working=person.routine==='working'||person.routine==='typing';
+    const talking=person.routine==='talking'||person.routine==='reporting';
+    if(working)playClip(person,'idle_breathe',0.3);
+    else if(talking)playClip(person,'idle_look',0.3);
   }
   function fitAvatar(person, source, detail='lod') {
     const group = new THREE.Group(); group.name = `office-person:${person.id}`;
@@ -649,6 +674,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
         avatarStats.meshes++;
         avatarStats.triangles+=(mesh.geometry.index?.count||mesh.geometry.getAttribute('position')?.count||0)/3;
       });
+      group.traverse(setMeshQuality);
       scene.add(group); 
       if(!person.isDetailReplacement){actors.push(person);actorById.set(person.id,person);}
       const mixer = new THREE.AnimationMixer(body);
@@ -1025,8 +1051,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       const distance = camera.position.distanceTo(person.group.position);
       const interval = person === selected || distance < 8 ? 0 : !person.group.visible ? 0.25 : quality === 'low' ? 0.125 : distance > 18 ? 0.083 : 0;
       if (person.poseDelta >= interval) {
-        person.mixer?.update(Math.min(person.poseDelta, 0.25));
         if (!person.isWalking) setWorkPose(person);
+        person.mixer?.update(Math.min(person.poseDelta, 0.25));
         syncClothingRig(person);
         person.poseDelta = 0;
       }
@@ -1084,7 +1110,17 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     frameCount++; sampleFrames++;
     if (!lastSample) lastSample = now;
     if (now - lastSample >= 2000) {
-      root.dataset.hqFps = (1000*sampleFrames/(now-lastSample)).toFixed(1);
+      const measuredFps=1000*sampleFrames/(now-lastSample);
+      root.dataset.hqFps=measuredFps.toFixed(1);
+      root.dataset.hqPixelRatio=renderer.getPixelRatio().toFixed(2);
+      root.dataset.hqGpuGeometries=String(renderer.info.memory.geometries);
+      root.dataset.hqGpuTextures=String(renderer.info.memory.textures);
+      // Adaptive low resolution only for poor measured throughput; the real
+      // skinned geometry and textures remain visible and the owner may choose High.
+      if(loaded&&quality==='low'&&now-lastResolutionChange>4000){
+        const factor=measuredFps<10?Math.max(0.6,resolutionFactor-0.15):measuredFps>21?Math.min(1,resolutionFactor+0.1):resolutionFactor;
+        if(factor!==resolutionFactor){resolutionFactor=factor;lastResolutionChange=now;renderer.setPixelRatio(Math.min(devicePixelRatio||1,profiles.low.ratio)*factor);resize();}
+      }
       root.dataset.hqDrawCalls = String(renderer.info.render.calls);
       root.dataset.hqTriangles = String(renderer.info.render.triangles);
       root.dataset.hqFrames = String(frameCount);

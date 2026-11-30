@@ -412,8 +412,13 @@ async function exercise(browser, width, height){
   await page.locator('#ops-input').fill('আজকের visitor এবং সাইটের সমস্যা যাচাই করো');
   await page.locator('#ops-send').click();
   const working=page.locator('#ops-history .manager-agent-card').filter({hasText:'Check real website and backend HTTP status'});
+  await working.waitFor({state:'attached'});
+  const workingPanel=page.locator('#ops-history .manager-delegation-details').filter({has:working});
+  await workingPanel.locator('summary').waitFor({state:'visible'});
+  assert.equal(await working.isVisible(),false,'Active delegation cards start collapsed');
+  await workingPanel.locator('summary').click();
   await working.waitFor({state:'visible'});
-  assert.match(await working.textContent(),/Working/,'A real active delegation is visible before response');
+  assert.match(await working.textContent(),/Working/,'Expanded delegation shows real active status before response');
   await working.click();
   assert.equal(await page.locator('#manager-staff-thread').isVisible(),true);
   assert.match(await page.locator('#manager-staff-thread').textContent(),/Check real website and backend HTTP status/);
@@ -435,9 +440,23 @@ async function exercise(browser, width, height){
   assert(finalBubble.y+finalBubble.height>fullTranscript.y+fullTranscript.height-47,
     'Each new reply appears at bottom and earlier chat travels upward');
   assert.equal(await page.locator('.manager-delegations').count(),0,
-    'Detailed staff tasks must never expand below owner Manager messages');
+    'No legacy always-expanded staff task list');
   const completed=page.locator('#ops-history .manager-agent-card').filter({hasText:'Check real website and backend HTTP status'});
-  assert.match(await completed.textContent(),/Completed/,'Inline delegation reports completed state');
+  const completedPanel=page.locator('#ops-history .manager-delegation-details').filter({has:completed});
+  assert.match(await completed.textContent(),/Completed/,'Expanded delegation reports completed state');
+  assert.equal(await completed.isVisible(),true,'Expanded state survives task history refresh');
+  await completedPanel.locator('summary').click();
+  assert.equal(await completed.isVisible(),false,'Clicking summary again collapses staff cards');
+  await completedPanel.locator('summary').click();
+  await completed.waitFor({state:'visible'});
+  const dailyCard=page.locator('#ops-history .manager-agent-card').filter({hasText:'Daily website check'});
+  const dailyPanel=page.locator('#ops-history .manager-delegation-details').filter({has:dailyCard});
+  await dailyPanel.locator('summary').waitFor({state:'visible'});
+  assert.equal(await dailyCard.isVisible(),false,'Daily report delegation is collapsed by default');
+  await dailyPanel.locator('summary').click();
+  await dailyCard.waitFor({state:'visible'});
+  await dailyPanel.locator('summary').click();
+  assert.equal(await dailyCard.isVisible(),false,'Daily report cards can be collapsed again');
   assert.equal(await page.locator('#ops-history .ops-message.question strong').count(),0,'No owner name or timestamp above message');
   await completed.click();
   assert.match(await page.locator('#manager-staff-thread .ops-message.answer').last().textContent(),/Website HTTP 200/);

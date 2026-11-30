@@ -43,7 +43,7 @@ jobs:
   deploy:
     # Never deploy a PR or a feature branch. Only a reviewed main commit.
     needs: validate
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.GCP_WORKLOAD_IDENTITY_PROVIDER != '' && vars.FIREBASE_DEPLOY_SERVICE_ACCOUNT != ''
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.GCP_WORKLOAD_IDENTITY_PROVIDER != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: firestore-production
@@ -53,14 +53,13 @@ jobs:
     env:
       PROJECT_ID: walid-ai-511908
       GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-      FIREBASE_DEPLOY_SERVICE_ACCOUNT: ${{ vars.FIREBASE_DEPLOY_SERVICE_ACCOUNT }}
     steps:
       - uses: actions/checkout@v4
       - name: Require the restricted keyless identity configuration
         shell: bash
         run: |
-          if [[ -z "$GCP_WORKLOAD_IDENTITY_PROVIDER" || -z "$FIREBASE_DEPLOY_SERVICE_ACCOUNT" ]]; then
-            echo "::error::Configure the repository Actions variables GCP_WORKLOAD_IDENTITY_PROVIDER and FIREBASE_DEPLOY_SERVICE_ACCOUNT before deployment."
+          if [[ -z "$GCP_WORKLOAD_IDENTITY_PROVIDER" ]]; then
+            echo "::error::Configure the repository Actions variable GCP_WORKLOAD_IDENTITY_PROVIDER before deployment."
             exit 1
           fi
       - uses: actions/setup-node@v4
@@ -70,23 +69,22 @@ jobs:
         id: gcloud
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ vars.FIREBASE_DEPLOY_SERVICE_ACCOUNT }}
-          token_format: access_token
-          access_token_scopes: https://www.googleapis.com/auth/cloud-platform
+          create_credentials_file: true
+          export_environment_variables: true
       - name: Back up the currently active rules (and refuse loss of unrelated collections)
         env:
-          GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.gcloud.outputs.access_token }}
+          GOOGLE_FEDERATED_TOKEN: ${{ steps.gcloud.outputs.auth_token }}
         shell: bash
         run: |
           set -euo pipefail
           BASE="https://firebaserules.googleapis.com/v1/projects/$PROJECT_ID"
           curl --fail --silent --show-error --retry 2 \
-            -H "Authorization: Bearer $GOOGLE_OAUTH_ACCESS_TOKEN" \
+            -H "Authorization: Bearer $GOOGLE_FEDERATED_TOKEN" \
             "$BASE/releases/cloud.firestore" > "$RUNNER_TEMP/current-firestore-release.json"
           RULESET=$(node -e 'const f=require(process.argv[1]); if(!f.rulesetName)process.exit(1); console.log(f.rulesetName)' \
             "$RUNNER_TEMP/current-firestore-release.json")
           curl --fail --silent --show-error --retry 2 \
-            -H "Authorization: Bearer $GOOGLE_OAUTH_ACCESS_TOKEN" \
+            -H "Authorization: Bearer $GOOGLE_FEDERATED_TOKEN" \
             "https://firebaserules.googleapis.com/v1/$RULESET" > "$RUNNER_TEMP/current-firestore-ruleset.json"
           node scripts/guard-firestore-rules-deploy.mjs "$RUNNER_TEMP/current-firestore-ruleset.json"
       - name: Upload pre-deploy backup for rollback

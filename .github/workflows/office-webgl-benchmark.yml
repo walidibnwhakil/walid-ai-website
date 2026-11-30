@@ -86,7 +86,12 @@ jobs:
               assert.equal(ready.hqLoaded,'21');
               const loadMs=Date.now()-t;
               await page.waitForFunction(()=>Number(document.querySelector('#office-workspace').dataset.hqFrames)>2,null,{timeout:45000});
-              await page.waitForFunction(()=>Number(document.querySelector('#office-workspace').dataset.hqSeated)>=6,null,{timeout:45000});
+              await page.waitForFunction(()=>{const d=document.querySelector('#office-workspace').dataset;return Number(d.hqSeated)>=6&&Number(d.hqDeskHands)>=6;},null,{timeout:45000});
+              const hands=await page.locator('#office-workspace').evaluate(e=>({...e.dataset}));
+              console.log('DESK IK',JSON.stringify({seated:hands.hqSeated,tracked:hands.hqDeskHands,error:hands.hqDeskHandError,minY:hands.hqDeskHandMinY,screens:hands.hqWorkstationScreens}));
+              assert(Number(hands.hqDeskHandMinY)>=0.88,'wrists must remain above desk top');
+              assert(Number(hands.hqDeskHandError)<=0.15,'wrist target error must be at most 15cm');
+              assert(Number(hands.hqWorkstationScreens)>=6,'role-specific screen textures');
               assert.equal(await page.locator('#hq-department option').count(),12);
               await capture('office-overview');
               await page.locator('#hq-department').selectOption('manager-cabin');
@@ -94,6 +99,9 @@ jobs:
               await capture('manager-cabin-working');
               await page.locator('#hq-roster [data-role="manager"]').click({timeout:20000});
               assert.equal(await page.evaluate(()=>window.__officeSpoken.at(-1)),'Assalamu Alaikum, Sir.');
+              assert.match(await page.locator('#hq-staff-tag').textContent(),/Manager · Manager Cabin/);
+              assert.equal(await page.locator('#hq-staff-tag').getAttribute('hidden'),null);
+              await page.waitForFunction(()=>document.querySelector('#hq-staff-tag').hidden,null,{timeout:12000});
               assert.equal(await page.locator('#hq-selection,#hq-chat,#hq-check').count(),0);
               await page.waitForTimeout(4500);
               await page.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqNearDetailPerson==='manager'&&document.querySelector('#office-workspace').dataset.hqSelectedStanding==='true',null,{timeout:90000});
@@ -158,6 +166,8 @@ jobs:
               const mobileLoadMs=Date.now()-mt;
               await mobile.locator('#hq-roster [data-role="manager"]').tap({timeout:25000});
               assert.equal(await mobile.evaluate(()=>window.__officeSpoken.at(-1)),'Assalamu Alaikum, Sir.');
+              assert.match(await mobile.locator('#hq-staff-tag').textContent(),/Manager · Manager Cabin/);
+              await mobile.waitForFunction(()=>document.querySelector('#hq-staff-tag').hidden,null,{timeout:12000});
               assert.equal(await mobile.locator('#hq-selection,#hq-chat,#hq-check').count(),0);
               await mobile.waitForTimeout(4500);
               await mobile.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqNearDetailPerson==='manager'&&document.querySelector('#office-workspace').dataset.hqSelectedStanding==='true',null,{timeout:90000});

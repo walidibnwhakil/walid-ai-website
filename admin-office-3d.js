@@ -309,8 +309,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     box(scene, 'keyboard', [x, 0.9, z + 0.15], [0.66, 0.035, 0.22], materials.white);
     for (let i = 0; i < 5; i++) box(scene, 'key-row', [x - 0.25 + i * 0.125, 0.924, z + 0.11], [0.025, 0.008, 0.12], materials.steel, { cast: false });
     cylinder(scene, 'coffee-cup', [x + 0.76, 0.96, z + 0.2], 0.12, 0.13, 0.15, materials.ceramic, 16);
-    box(scene, 'desk-chair-seat', [x, 0.48, z + 0.96], [0.68, 0.15, 0.68], materials.charcoal);
-    box(scene, 'desk-chair-back', [x, 0.9, z + 1.25], [0.68, 0.76, 0.13], materials.charcoal);
+    box(scene, 'desk-chair-seat', [x, 0.48, z + 0.96], [0.68, 0.15, 0.68], materials.charcoal,{collider:true});
+    box(scene, 'desk-chair-back', [x, 0.9, z + 1.25], [0.68, 0.76, 0.13], materials.charcoal,{collider:true});
     cylinder(scene, 'chair-pedestal', [x, 0.22, z + 0.96], 0.08, 0.08, 0.4, materials.steel, 12);
   }
   function addMeetingRoom() {
@@ -681,10 +681,11 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       label.scale.set(2.4, 0.52, 1); label.position.set(0, 2.15, 0); label.userData.person = person; group.add(label); person.label = label;
       person.group = group; person.modelDetail=detail;
     const deskStaff = ['manager','secretary-1','secretary-2','monitor','it-assistant','security','cyber-analyst','code','developer-2','qa','mail','help-assistant'].includes(person.id);
-    const startZ = person.pos[1] + (deskStaff ? 1.5 : 0);
-    const spawn=findOpenSpawn(person.pos[0],startZ,person);
+    const startZ = person.pos[1] + (deskStaff ? 1.7 : 0);
+    const startX = person.pos[0] + (deskStaff ? 0.95 : 0);
+    const spawn=findOpenSpawn(startX,startZ,person);
     group.position.set(spawn[0],0,spawn[1]);
-      group.rotation.y = Math.PI;
+      group.rotation.y = deskStaff ? Math.atan2(person.pos[0]-spawn[0],person.pos[1]+0.55-spawn[1]) : Math.PI;
       // The first rig can be inspected while the remaining avatars are prepared.
       // Do not re-render an ever-growing crowd during GPU program compilation.
       group.visible = actors.length === 0;

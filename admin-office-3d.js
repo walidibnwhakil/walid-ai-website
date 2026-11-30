@@ -800,8 +800,12 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       for(const key of ['group','body','bones','rigPairs','bodyMesh','label','mixer','actions','currentAction','hit','modelDetail'])person[key]=replacement[key];
       person.hit.userData.person=person;person.label.userData.person=person;
       oldMixer?.stopAllAction();scene.remove(old);
+      oldHit.geometry.dispose();oldHit.material.dispose();
+      old.traverse(object=>{
+        if(object.isSprite){object.material.map?.dispose();object.material.dispose();}
+      });
       const i=clickable.indexOf(oldHit);if(i>=0)clickable.splice(i,1);
-      playClip(person,person.isWalking?'walk':'idle_look',0.1);
+      person.currentAction=null;playClip(person,person.isWalking?'walk':'idle_look',0.1);
       root.dataset.hqDetailedPerson=person.id;
     }catch(e){console.warn('High detail model unavailable; retained rigged LOD',e);}
     finally{detailBusy=false;}
@@ -951,6 +955,13 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     controls.reset();
   }
   window.WalidOffice3D = { setAnalytics(value) { analyticsData = value || null; renderAnalytics(); }, active: setActive, setTasks: updateTasks, clear };
+  // Evidence comes directly from a rendered WebGL frame, never a mock image.
+  // Only allow capture while the owner has an active visible office.
+  canvas.addEventListener('walid-office-capture', event=>{
+    if(!sceneActive||document.hidden||!loaded)return;
+    renderer.render(scene,camera);
+    event.detail?.receive?.(canvas.toDataURL('image/png'));
+  });
   window.WalidAdminOpsOfficeBridge = { refreshAnalytics() { renderAnalytics(); } };
   document.addEventListener('visibilitychange', () => setActive(!root.hidden && !$('#staff-workspace')?.classList.contains('hidden') && !$('#workspace-shell')?.classList.contains('hidden')));
 

@@ -162,7 +162,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   let staffLoadPromise = null;
   let lastFrame = 0;
   let elapsed = 0;
-  let routineIndex = 0;
+  let routineIndex = 0, visitArrivals=0, escortTrips=0;
   let focusTween = null, portraitActor=null, portraitScale=false;
   let frameScheduled = false, frameCount = 0, lastSample = 0, sampleFrames = 0, clockSecond = -1;
   let resizeObserver;
@@ -1013,7 +1013,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   function moveActor(person, dt) {
     if (!person.isWalking || !person.path?.length) return;
     const goal=person.path[person.pathStep];
-    const stop=(arrived=false)=>{person.isWalking=false;person.routine=person.nextRoutine||'working';playClip(person,'idle_look');if(person.visit){if(arrived){person.visit.arrivedAt=elapsed;person.visit.departAt=elapsed+person.visit.wait;facePartner(person,person.visit.partner);}else{person.visit=null;}}};
+    const stop=(arrived=false)=>{person.isWalking=false;person.routine=person.nextRoutine||'working';playClip(person,'idle_look');if(person.visit){if(arrived){person.visit.arrivedAt=elapsed;person.visit.departAt=elapsed+person.visit.wait;visitArrivals++;facePartner(person,person.visit.partner);if(person.client&&person.visit.activity==='visitor screening')escortVisitor(person);}else{person.visit=null;}}};
     if(!goal){stop(true);return;}
     const pos=person.group.position,dx=goal.x-pos.x,dz=goal.z-pos.z,distance=Math.hypot(dx,dz);
     if(distance<0.06){person.pathStep++;if(person.pathStep>=person.path.length)stop(true);return;}
@@ -1306,7 +1306,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       person.group.position.copy(person.home);playClip(person,'idle_breathe',0);
       if(person.officeProp){person.officeProp.removeFromParent();person.officeProp=null;person.officePropKind='';}
     }
-    elapsed=0;routineIndex=0;focusTween=null;controls.reset();
+    elapsed=0;routineIndex=0;visitArrivals=0;escortTrips=0;focusTween=null;controls.reset();
     for(const button of roster.children)button.setAttribute('aria-pressed','false');
   }
   window.WalidOffice3D = { setAnalytics(value) { analyticsData = value || null; renderAnalytics(); }, active: setActive, setTasks: updateTasks, clear };
@@ -1356,6 +1356,11 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     person.visit={...stop,wait:stop.wait||6};return true;
   }
   const homeStop=person=>({to:[person.home.x,person.home.z],activity:person.client?'waiting':'working',travel:'returning',wait:2});
+  function escortVisitor(client){
+    const guard=atRole('guard-1');if(!guard?.group||guard.greetingUntil||guard.taskState==='running')return;
+    if(guard.visit||guard.isWalking)return;
+    if(scheduleVisit(guard,[{to:[-0.9,13.1],activity:'escorting visitor',wait:2},{to:[-5.4,8.5],activity:'welcoming',partner:'receptionist',wait:4},homeStop(guard)]))escortTrips++;
+  }
   function routineStep() {
     const manager=atRole('manager'), secretary=atRole(routineIndex%2?'secretary-1':'secretary-2'), assistant=atRole('cafe-assistant');
     const cycles=[
@@ -1371,6 +1376,13 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       [secretary,[{to:[-11.3,-9.8],activity:'reporting',partner:'manager',wait:7}]]
     ];
     const [person,stops]=cycles[routineIndex%cycles.length];if(person)scheduleVisit(person,[...stops,homeStop(person)]);
+    // Start several independent departments concurrently, not one visitor every
+    // sixteen seconds. Each continues using the same collision-checked agenda.
+    if(routineIndex===0){
+      if(secretary)scheduleVisit(secretary,[...cycles[1][1],homeStop(secretary)]);
+      if(assistant)scheduleVisit(assistant,[...cycles[2][1],homeStop(assistant)]);
+      const records=atRole('records');if(records)scheduleVisit(records,[...cycles[3][1],homeStop(records)]);
+    }
     const guard=atRole(routineIndex%2?'guard-1':'guard-2');
     if(guard)scheduleVisit(guard,[{to:[routineIndex%2?-5.2:5.2,15.6],activity:'patrolling',wait:5},{to:[routineIndex%2?-1.6:1.6,16.4],activity:'talking',partner:routineIndex%2?'guard-2':'guard-1',wait:6},homeStop(guard)]);
     if(routineIndex%3===0){
@@ -1412,7 +1424,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
         if(!person.greetingUntil&&!person.visit){person.routine='working';playClip(person,'idle_breathe',0.35);}
       }
     }
-    if (elapsed > 11 + routineIndex * 16) routineStep();
+    if (elapsed > 5 + routineIndex * 14) routineStep();
     if (!reduceMotion) {
       for (const client of actors.filter(p => p.client)) {
         if (Math.floor(elapsed / 22) % 3 === 1 && !client.isWalking&&!client.visit&&!client.greetingUntil) { client.routine = 'waiting'; playClip(client, 'idle_look', 0.6); }
@@ -1503,6 +1515,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       root.dataset.hqActiveVisits=String(actors.filter(p=>p.visit).length);
       root.dataset.hqSeated=String(actors.filter(p=>p.seated).length);
       root.dataset.hqHeldProps=String(actors.filter(p=>p.officeProp?.visible).length);
+      root.dataset.hqActiveProps=String(actors.filter(p=>p.officePropKind).length);
+      root.dataset.hqVisitArrivals=String(visitArrivals);
+      root.dataset.hqEscortTrips=String(escortTrips);
       root.dataset.hqSelectedStanding=String(Boolean(selected&&!selected.seated));
       lastSample=now;sampleFrames=0;
     }

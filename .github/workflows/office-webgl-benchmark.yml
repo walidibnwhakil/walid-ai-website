@@ -98,12 +98,16 @@ jobs:
               await capture('manager-closeup');
               await page.locator('#hq-reset').click({timeout:20000});
               await page.waitForTimeout(12000);
+              await page.waitForFunction(()=>{const d=document.querySelector('#office-workspace').dataset;return Number(d.hqVisitArrivals)>0&&Number(d.hqActiveProps)>0;},null,{timeout:60000});
+              await capture('office-active-routines');
               const metrics=await page.locator('#office-workspace').evaluate(e=>({...e.dataset}));
               fs.writeFileSync('office-test-output/metrics.json',JSON.stringify({softwareWebGL:true,loadMs,metrics,errors,assetFailures},null,2));
               console.log(JSON.stringify({softwareWebGL:true,loadMs,metrics,errors,assetFailures}));
               assert.equal(metrics.hqLoaded,'21');
               assert.equal(metrics.hqDepartments,'11');
               assert(Number(metrics.hqSeated)>0,'actual rigged people working seated');
+              assert(Number(metrics.hqVisitArrivals)>0,'actual staff reached an activity destination');
+              assert(Number(metrics.hqActiveProps)>0,'physical service or report prop attached to a live actor');
               assert.equal(metrics.hqStaticCollisions,'0');
               assert.equal(metrics.hqAssetDetail,'crowd');
               assert(Number(metrics.hqAvatarTriangles)<155000,'skinned crowd triangle budget');

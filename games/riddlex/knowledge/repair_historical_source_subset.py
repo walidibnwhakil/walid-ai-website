@@ -123,7 +123,7 @@ def main():
         ident, root = qid_of(row["?item"]), qid_of(row["?root"])
         if root in COUNTRIES:
             evidence[ident].append(["P31=Q5", "P27", root])
-            fixes[ident][COUNTRIES[root]] = 2
+            # P27 is citizenship, not necessarily the place the player means\n            # by "from". Retain it as review evidence, not an automatic bit.
     roots = " ".join("wd:" + x for x in ANIMAL_ROOTS)
     memberships = collections.defaultdict(set)
     for row in source_rows(selected.get("animal", []),
@@ -171,7 +171,7 @@ def main():
             if ident not in selected.get(category, []):
                 continue
             for key, new in fixes[ident].items():
-                if category == "character" and key not in ("alive","dead", *COUNTRIES.values()):
+                if category == "character" and key not in ("alive","dead"):
                     continue
                 if category == "animal" and key not in CLASSES:
                     continue

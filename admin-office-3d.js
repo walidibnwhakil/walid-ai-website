@@ -47,9 +47,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   const roomLights = [];
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#c9d7db');
+  scene.background = new THREE.Color('#adb5ae');
   scene.fog = null;
-  const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 180);
+  const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 250);
   camera.position.set(0, 26, 37);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: lowHardware ? 'low-power' : 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -254,6 +254,12 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     return mesh;
   }
   function buildEnvironment() {
+    const siteGround=new THREE.Mesh(new THREE.PlaneGeometry(240,240),new THREE.MeshLambertMaterial({color:'#a5aaa0'}));siteGround.rotation.x=-Math.PI/2;siteGround.position.y=-0.10;scene.add(siteGround);
+    // Surround the building with a continuous paved compound, not a floating island.
+    for(const x of [-19.3,19.3])box(scene,'compound-sidewalk',[x,-0.052,2],[2.4,0.03,38],materials.floor,{cast:false});
+    box(scene,'rear-sidewalk',[0,-0.052,-15.2],[40,0.03,2.4],materials.floor,{cast:false});
+    box(scene,'front-road',[0,-0.06,23],[80,0.03,5],materials.charcoal,{cast:false});
+    for(const x of [-19.8,19.8])box(scene,'compound-border',[x,0.37,3],[0.18,0.74,36],materials.plaster,{cast:false});
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(36, 28), materials.floor);
     floor.name = 'office-floor'; floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.04, -0.5); floor.receiveShadow = true; scene.add(floor);
     box(scene, 'rear-wall', [0, 1.85, -14], [36, 3.7, 0.24], materials.plaster, { collider: true });
@@ -325,20 +331,34 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       box(scene, 'window-mullion', [x, 2.2, -13.75], [0.045, 2.55, 0.06], materials.white);
     }
   }
-  function addDesk(x, z, style = 'work') {
+  const monitorMaterials=new Map();
+  function workstationScreen(role){
+    if(monitorMaterials.has(role))return monitorMaterials.get(role);
+    const c=document.createElement('canvas');c.width=1024;c.height=640;const ctx=c.getContext('2d');
+    const configs={manager:['MANAGER / OFFICE','TASK OVERVIEW','Team coordination','Pending review','Daily report'],monitor:['IT / SYSTEMS','SYSTEM HEALTH','Service status','Network monitor','Maintenance'],security:['CYBER SECURITY','SECURITY CONSOLE','Access review','Alert queue','Security checks'],code:['DEVELOPMENT','CODE WORKSPACE','Project files','Build & test','Change review'],mail:['ADMIN & HELP','SUPPORT DESK','Incoming requests','Case review','Response drafts']};
+    const [title,heading,...items]=configs[role]||['WALID AI / WORKSPACE','DAILY WORK','Documents','Work queue','Office notes'];
+    ctx.fillStyle='#122431';ctx.fillRect(0,0,1024,640);ctx.fillStyle='#23556e';ctx.fillRect(0,0,1024,75);ctx.fillStyle='#fff';ctx.font='bold 33px Arial';ctx.fillText(title,28,48);
+    ctx.fillStyle='#1a3444';ctx.fillRect(0,75,260,565);ctx.fillStyle='#d4e4ed';ctx.font='26px Arial';['Overview','Workspace','Documents','Activity'].forEach((v,i)=>ctx.fillText(v,26,130+i*65));
+    ctx.fillStyle='#e9f0f2';ctx.font='bold 40px Arial';ctx.fillText(heading,295,145);
+    ctx.font='32px Arial';items.forEach((v,i)=>{ctx.fillStyle='#294b5c';ctx.fillRect(290,185+i*112,700,88);ctx.fillStyle='#edf5f6';ctx.fillText(v,320,240+i*112);ctx.fillStyle='#77c4b6';ctx.fillRect(890,214+i*112,70,9)});
+    ctx.fillStyle='#aac4d1';ctx.font='22px Arial';ctx.fillText('Illustrative workstation · no live data',295,600);
+    const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+    const material=new THREE.MeshBasicMaterial({map:texture,toneMapped:false});monitorMaterials.set(role,material);return material;
+  }
+  function addDesk(x, z, style = 'work', role='staff') {
     const top = style === 'executive' ? materials.oak : materials.wood;
     box(scene, 'desk-top', [x, 0.79, z], [2.15, 0.14, 1.05], top, { collider: true });
     for (const dx of [-0.91, 0.91]) box(scene, 'desk-leg', [x + dx, 0.38, z], [0.12, 0.72, 0.86], materials.charcoal, { collider: true });
     box(scene, 'monitor-case', [x, 1.36, z - 0.35], [0.94, 0.65, 0.09], materials.black);
-    box(scene, 'monitor-glass', [x, 1.38, z - 0.295], [0.83, 0.5, 0.015], materials.monitor, { cast: false });
-    for(let i=0;i<3;i++)box(scene,'monitor-ui-line',[x-0.17,1.47-i*0.075,z-0.282],[0.38-i*0.06,0.018,0.007],materials.steel,{cast:false});
+    const display=new THREE.Mesh(new THREE.PlaneGeometry(0.87,0.54),workstationScreen(role));display.name='workstation-display';display.position.set(x,1.38,z-0.293);scene.add(display);
     box(scene,'document-tray',[x-0.73,0.9,z+0.14],[0.35,0.05,0.27],materials.charcoal,{cast:false});
     box(scene,'paper-stack',[x-0.73,0.94,z+0.14],[0.28,0.025,0.21],materials.white,{cast:false});
     box(scene,'desk-drawer',[x+0.76,0.45,z],[0.36,0.6,0.75],materials.wood,{cast:false});
     for(let i=0;i<2;i++)box(scene,'drawer-handle',[x+0.76,0.38+i*0.24,z+0.39],[0.13,0.02,0.035],materials.steel,{cast:false});
     box(scene, 'monitor-stand', [x, 1.0, z - 0.34], [0.12, 0.22, 0.11], materials.charcoal);
-    box(scene, 'keyboard', [x, 0.9, z + 0.15], [0.66, 0.035, 0.22], materials.white);
-    for (let i = 0; i < 5; i++) box(scene, 'key-row', [x - 0.25 + i * 0.125, 0.924, z + 0.11], [0.025, 0.008, 0.12], materials.steel, { cast: false });
+    box(scene,'keyboard',[x,0.879,z+0.36],[0.62,0.027,0.23],materials.black,{cast:false});
+    for(let r=0;r<4;r++)for(let k=0;k<11;k++)box(scene,'keyboard-key',[x-0.26+k*0.052,0.898,z+0.278+r*0.052],[0.044,0.009,0.041],materials.white,{cast:false});
+    const mouse=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),materials.charcoal);mouse.scale.set(0.052,0.032,0.084);mouse.position.set(x+0.43,0.887,z+0.36);scene.add(mouse);
     cylinder(scene, 'coffee-cup', [x + 0.76, 0.96, z + 0.2], 0.12, 0.13, 0.15, materials.ceramic, 16);
     box(scene, 'desk-chair-seat', [x, 0.48, z + 0.96], [0.68, 0.15, 0.68], materials.charcoal,{collider:true});
     box(scene, 'desk-chair-back', [x, 0.9, z + 1.25], [0.68, 0.76, 0.13], materials.charcoal,{collider:true});
@@ -530,7 +550,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   function buildFurniture() {
     for (const p of staff.filter(person => ['manager','monitor','security','code','mail','it-assistant','cyber-analyst','developer-2','qa','help-assistant','secretary-1','secretary-2'].includes(person.id))) {
       const kind = p.id === 'manager' ? 'executive' : 'work';
-      addDesk(p.pos[0], p.pos[1] + 0.55, kind);
+      addDesk(p.pos[0],p.pos[1]+0.55,kind,p.backendRole||'staff');
     }
     box(scene, 'reception-counter', [-6.4, 0.93, 6.3], [4.4, 0.18, 1.15], materials.oak, { collider: true });
     for (const x of [-8.1, -5.0]) box(scene, 'reception-counter-support', [x, 0.45, 6.3], [0.18, 0.82, 0.85], materials.charcoal, { collider: true });
@@ -769,7 +789,36 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     person.group.getWorldQuaternion(propOrientation);
     person.officeProp.quaternion.copy(propOrientation.invert());
   }
+  // Analytical two-bone IK places wrists above the actual keyboard and mouse, with an outward elbow pole.
+  const ikS=new THREE.Vector3(),ikE=new THREE.Vector3(),ikW=new THREE.Vector3(),ikD=new THREE.Vector3(),ikPole=new THREE.Vector3(),ikTarget=new THREE.Vector3(),ikAchieved=new THREE.Vector3();
+  function deskArm(person,side,target){
+    const upper=person.bones['upperarm_'+side],lower=person.bones['lowerarm_'+side],hand=person.bones['hand_'+side];if(!upper||!lower||!hand)return null;
+    upper.getWorldPosition(ikS);lower.getWorldPosition(ikE);hand.getWorldPosition(ikW);
+    const a=ikS.distanceTo(ikE),b=ikE.distanceTo(ikW);if(a<0.01||b<0.01)return null;
+    ikD.copy(target).sub(ikS);const raw=ikD.length();ikD.normalize();const d=clamp(raw,Math.abs(a-b)+0.002,a+b-0.002);
+    ikPole.set(side==='r'?1:-1,-0.25,0.15);ikPole.addScaledVector(ikD,-ikPole.dot(ikD)).normalize();
+    const along=(a*a+d*d-b*b)/(2*d),height=Math.sqrt(Math.max(0,a*a-along*along));
+    ikTarget.copy(ikS).addScaledVector(ikD,along).addScaledVector(ikPole,height);
+    gestureDir.copy(ikTarget).sub(ikS).normalize();aimRigBone(upper,lower,gestureDir,1);
+    lower.getWorldPosition(ikE);gestureDir.copy(target).sub(ikE).normalize();aimRigBone(lower,hand,gestureDir,1);
+    const finger=hand.children.find(child=>child.isBone&&/middle|index/i.test(child.name))||hand.children.find(child=>child.isBone);
+    if(finger){gestureDir.set(0,-0.05,-1).normalize();aimRigBone(hand,finger,gestureDir,0.95);}
+    hand.getWorldPosition(ikAchieved);return {error:ikAchieved.distanceTo(target),height:ikAchieved.y};
+  }
+  function applyDeskHands(person){
+    const x=person.pos[0],z=person.pos[1]+0.55;
+    const mouse=Math.sin(elapsed*0.36+person.seed)>0.65;
+    let maxError=0,minHeight=Infinity,count=0;
+    for(const side of ['l','r']){
+      const phase=elapsed*7+person.seed+(side==='r'?1.9:0),isMouse=side==='r'&&mouse;
+      const target=new THREE.Vector3(x+(side==='r'?(isMouse?0.43:0.15):-0.15)+Math.sin(phase*0.5)*0.012,0.955+(isMouse?0.012:Math.max(0,Math.sin(phase))*0.018),z+0.46);
+      const result=deskArm(person,side,target);if(result){maxError=Math.max(maxError,result.error);minHeight=Math.min(minHeight,result.height);count++;}
+    }
+    person.deskHandError=count===2?maxError:null;person.deskHandHeight=count===2?minHeight:null;
+  }
   function applyWorkGesture(person){
+    if(person.seated&&!person.greetingUntil&&!person.isWalking){applyDeskHands(person);return;}
+    person.deskHandError=null;person.deskHandHeight=null;
     if(person.greetingUntil||!person.group.visible||person.group.position.distanceTo(camera.position)>18)return;
     const activity=person.isWalking?(person.visit?.activity||person.nextRoutine):person.routine;
     const working=!person.isWalking&&['working','typing'].includes(activity);
@@ -1160,16 +1209,20 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     focusTween={start:controls.target.clone(),end:target,cameraStart:camera.position.clone(),cameraEnd,time:0,duration:0.65};
   }
   controls.addEventListener('start',()=>{overviewActive=false;focusTween=null;exitPortrait();});
+  const staffTag=$('#hq-staff-tag');let staffTagTimer=0;
+  let greetingVoices=[];const refreshVoices=()=>{try{greetingVoices=window.speechSynthesis?.getVoices()||[];}catch{}};refreshVoices();window.speechSynthesis?.addEventListener?.('voiceschanged',refreshVoices);
+  function hideStaffTag(){clearTimeout(staffTagTimer);if(staffTag)staffTag.hidden=true;}
   function choose(person, speak = true) {
+    // Speak before any camera, LOD or rig work, directly within the tap event.
+    if(speak&&'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window){try{const u=new SpeechSynthesisUtterance('Assalamu Alaikum, Sir.');u.lang='en';u.rate=1;const voice=greetingVoices.find(v=>v.localService&&/^en/i.test(v.lang));if(voice)u.voice=voice;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);}catch{}}
+    if(speak&&staffTag){hideStaffTag();staffTag.textContent=person.name+' · '+(departments.find(d=>d.id===person.department)?.name||'');staffTag.hidden=false;staffTagTimer=setTimeout(hideStaffTag,2800);}
     if(detailActor&&detailActor!==person)clearDetailRequest();
     selected = person;
     if($('#hq-department'))$('#hq-department').value='';
     // Speech-only greeting. No floating name board, caption or interaction popup.
     root.dataset.hqGreetingRole=person.id;
     root.dataset.hqSelectedTaskState=stateLabel(person);
-    if(speak && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window){
-      try { const utterance=new SpeechSynthesisUtterance('Assalamu Alaikum, Sir.'); utterance.lang='en'; utterance.rate=0.9; window.speechSynthesis.cancel(); window.speechSynthesis.speak(utterance); } catch {}
-    }
+
 
     for (const button of roster.children) button.setAttribute('aria-pressed', String(button.dataset.role === person.id));
 
@@ -1195,7 +1248,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   }
   function selectDepartment(dept) {
     if(!dept)return;
-    exitPortrait();clearDetailRequest();selected=null;for(const button of roster.children)button.setAttribute('aria-pressed','false');
+    hideStaffTag();exitPortrait();clearDetailRequest();selected=null;for(const button of roster.children)button.setAttribute('aria-pressed','false');
     focusDepartment(dept);
     if($('#hq-department'))$('#hq-department').value=dept.id;
   }
@@ -1237,11 +1290,11 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     if (!collidesAt(nx, nz, null)) { camera.position.add(new THREE.Vector3(nx - controls.target.x, 0, nz - controls.target.z)); controls.target.set(nx, controls.target.y, nz); }
   });
   let overviewActive=true;
-  function resetOverview(){exitPortrait();clearDetailRequest();selected=null;delete root.dataset.hqGreetingRole;delete root.dataset.hqSelectedTaskState;if($('#hq-department'))$('#hq-department').value='';for(const button of roster.children)button.setAttribute('aria-pressed','false');focusTween=null;overviewActive=true;fitOverview();}
+  function resetOverview(){hideStaffTag();exitPortrait();clearDetailRequest();selected=null;delete root.dataset.hqGreetingRole;delete root.dataset.hqSelectedTaskState;if($('#hq-department'))$('#hq-department').value='';for(const button of roster.children)button.setAttribute('aria-pressed','false');focusTween=null;overviewActive=true;fitOverview();}
   function fitOverview(){
-    const target=new THREE.Vector3(0,0.8,3),direction=new THREE.Vector3(0,0.87,0.50).normalize(),right=new THREE.Vector3(1,0,0),up=new THREE.Vector3().crossVectors(direction,right).normalize();
+    const target=new THREE.Vector3(0,0.6,3),direction=new THREE.Vector3(0,0.97,0.24).normalize(),right=new THREE.Vector3(1,0,0),up=new THREE.Vector3().crossVectors(direction,right).normalize();
     const tanY=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),tanX=tanY*Math.max(0.2,camera.aspect);let distance=0;
-    for(const x of [-18.5,18.5])for(const y of [0,3.8])for(const z of [-14.3,20.5]){const v=new THREE.Vector3(x,y,z).sub(target);distance=Math.max(distance,v.dot(direction)+Math.max(Math.abs(v.dot(right))/(tanX*0.94),Math.abs(v.dot(up))/(tanY*0.88)));}
+    for(const x of [-18.5,18.5])for(const y of [0,3.8])for(const z of [-14.3,20.5]){const v=new THREE.Vector3(x,y,z).sub(target);distance=Math.max(distance,v.dot(direction)+Math.max(Math.abs(v.dot(right))/(tanX*0.99),Math.abs(v.dot(up))/(tanY*0.97)));}
     controls.minDistance=2.3;controls.maxDistance=Math.max(115,distance+10);controls.target.copy(target);camera.position.copy(target).addScaledVector(direction,distance);controls.update();
   }
   $('#hq-reset').addEventListener('click',resetOverview);
@@ -1306,7 +1359,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     return staffLoadPromise;
   }
   function clear() {
-    exitPortrait();clearDetailRequest();analyticsData = null; knownTasks = false; selected = null;delete root.dataset.hqGreetingRole;delete root.dataset.hqSelectedTaskState;
+    hideStaffTag();exitPortrait();clearDetailRequest();analyticsData = null; knownTasks = false; selected = null;delete root.dataset.hqGreetingRole;delete root.dataset.hqSelectedTaskState;
     updateTasks([], false); setActive(false);
     for(const person of actors){
       standActor(person);person.mixer?.stopAllAction();person.currentAction=null;person.isWalking=false;person.path=[];person.visit=null;person.agenda=[];person.greetingUntil=0;person.socialUntil=0;person.returnAt=0;person.returnRetryAt=0;person.poseDelta=0;person.routine=person.client?'waiting':'working';
@@ -1522,6 +1575,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       root.dataset.hqEscortTrips=String(escortTrips);
       root.dataset.hqSelectedStanding=String(Boolean(selected&&!selected.seated));
       root.dataset.hqStaffBoards=String(actors.filter(p=>p.label?.parent).length);
+      const seatedHands=actors.filter(p=>p.seated&&p.deskHandError!==null&&p.deskHandError!==undefined);
+      root.dataset.hqDeskHands=String(seatedHands.length);root.dataset.hqDeskHandError=String(Math.max(0,...seatedHands.map(p=>p.deskHandError)).toFixed(3));root.dataset.hqDeskHandMinY=String(Math.min(10,...seatedHands.map(p=>p.deskHandHeight)).toFixed(3));root.dataset.hqWorkstationScreens=String(monitorMaterials.size);
       lastSample=now;sampleFrames=0;
     }
     const second=Math.floor(elapsed);

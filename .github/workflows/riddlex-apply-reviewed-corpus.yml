@@ -1,0 +1,89 @@
+name: Riddlex apply reviewed corpus evidence
+on:
+  push:
+    branches: [fix/riddlex-apply-verified-corpus-20261201]
+    paths: [".github/workflows/riddlex-apply-reviewed-corpus.yml"]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  apply:
+    if: github.repository == 'walidibnwhakil/walid-ai-website'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download pinned successful source artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/"$GITHUB_REPOSITORY"/actions/runs/46572636230 --jq '.head_sha + " " + .conclusion' | grep -Fx '91f05a4a9898d5c28f14014543f52e8dada5b4dd success'
+          mkdir -p /tmp/riddlex-evidence
+          gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/15451740322/zip > /tmp/riddlex-evidence/human.zip
+          gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/15451870935/zip > /tmp/riddlex-evidence/nonhuman.zip
+          cd /tmp/riddlex-evidence
+          echo '8481b81635e8bbd12b8fa977e903ce16332fc8c45ffe6ddbc84b83957c970714  human.zip' | sha256sum -c
+          echo 'dc04f9cf5382d548267ff8bef2439fa4c521deff01329a5dda0b66f190f695f7  nonhuman.zip' | sha256sum -c
+      - name: Independently reconstruct exact byte changes from evidence ledger
+        run: |
+          PYTHONPATH=games/riddlex/knowledge python3 - <<'PY'
+          import collections, datetime, hashlib, json, pathlib, zipfile
+          from repair_historical_source_subset import unpack
+          from reconcile_corpus_sources import category
+          root=pathlib.Path("games/riddlex/kb")
+          pos={q["id"]:i for i,q in enumerate(json.loads((root/"manifest.json").read_text())["questions"])}
+          provenance=pathlib.Path("games/riddlex/knowledge/evidence/2026-12-01")
+          provenance.mkdir(parents=True,exist_ok=True)
+          for kind,expected in (("human",2330),("nonhuman",24)):
+              with zipfile.ZipFile("/tmp/riddlex-evidence/"+kind+".zip") as z:
+                  report=json.loads(z.read("summary.json"))
+                  raw=z.read("changes.jsonl")
+                  grouped=collections.defaultdict(list)
+                  for line in raw.splitlines():
+                      row=json.loads(line)
+                      proof=row["evidence"]
+                      if kind=="human":
+                          assert row["category"]=="human" and proof["P31"]=="Q5"
+                          a,b=map(datetime.date.fromisoformat,proof["P570_min_max"])
+                          assert a<=b<=datetime.date(2026,12,1)
+                          assert (row["question"],row["new"]) in (("alive",1),("dead",2))
+                      else:
+                          assert row["category"]=="object" and row["question"]=="food" and row["new"]==2 and "Q2095" in proof["P279+"]
+                      grouped[row["shard"]].append(row)
+                  assert sum(map(len,grouped.values()))==expected
+                  assert set(grouped)==set(report["shards"])
+                  for name,changes in grouped.items():
+                      assert not name.startswith("/") and ".." not in pathlib.PurePosixPath(name).parts
+                      path=root/name
+                      blob,rows,bit=unpack(path,pos)
+                      hashes=report["shards"][name]
+                      assert hashlib.sha256(blob).hexdigest()==hashes["before_sha256"]
+                      offsets=collections.defaultdict(list)
+                      for ident,_,off in rows: offsets[ident].append(off)
+                      used=set()
+                      for row in changes:
+                          matches=[off for off in offsets[row["id"]] if category(bit,off)==row["category"] and bit(off,row["question"])==row["old"] and (off,row["question"]) not in used]
+                          assert len(matches)==1,(name,row)
+                          off=matches[0]
+                          used.add((off,row["question"]))
+                          i=pos[row["question"]]
+                          assert i<int.from_bytes(blob[6:8],"little")*4
+                          p=off+i//4
+                          shift=(i%4)*2
+                          blob[p]=(blob[p]&~(3<<shift))|(row["new"]<<shift)
+                      assert blob==z.read("patched/"+name)
+                      assert hashlib.sha256(blob).hexdigest()==hashes["after_sha256"]
+                      path.write_bytes(blob)
+                  (provenance/(kind+"-changes.jsonl")).write_bytes(raw)
+                  (provenance/(kind+"-summary.json")).write_bytes(z.read("summary.json"))
+                  print("APPLIED_VERIFIED",kind,expected,len(grouped))
+          PY
+          python3 games/riddlex/knowledge/audit_all_shards.py > /tmp/riddlex-structural-after.json
+      - name: Commit only verified data and provenance to topic branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add games/riddlex/kb games/riddlex/knowledge/evidence/2026-12-01
+          git diff --cached --stat
+          git commit -m 'Apply 2354 independently reconstructed source-backed corpus corrections'
+          git push origin HEAD:refs/heads/fix/riddlex-apply-verified-corpus-20261201

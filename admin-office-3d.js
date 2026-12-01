@@ -1223,10 +1223,16 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     renderer.setPixelRatio(renderRatio());
     resize();
   }
-  function exitPortrait(){portraitActor=null;updatePortraitResolution(false);}
+  const portraitHidden=new Map();
+  function setPortraitIsolation(person){
+    for(const [object,visible] of portraitHidden)object.visible=visible;portraitHidden.clear();
+    if(!person)return;
+    for(const object of scene.children){if(object===person.group||object.isLight||object.isCamera)continue;if(object.isMesh){portraitHidden.set(object,object.visible);object.visible=false;}}
+  }
+  function exitPortrait(){setPortraitIsolation(null);portraitActor=null;updatePortraitResolution(false);}
   function focusPerson(person){
-    overviewActive=false;
-    const at=person.group.position, target=new THREE.Vector3(at.x,1.16,at.z);
+    overviewActive=false;setPortraitIsolation(null);
+    const at=person.group.position, target=new THREE.Vector3(at.x,0.91,at.z);
     const current=camera.position.clone().sub(at);const heading=Math.atan2(current.x,current.z);
     scene.updateMatrixWorld(true);
     const obstacles=scene.children.filter(o=>o.isMesh&&!o.isSkinnedMesh&&!o.userData.person&&o.material?.visible!==false);
@@ -1236,25 +1242,34 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     let best=null;
     for(let i=0;i<24;i++){
       const angle=heading+i*Math.PI/12,direction=new THREE.Vector3(Math.sin(angle),0,Math.cos(angle));
+      const side=new THREE.Vector3(direction.z,0,-direction.x);
       for(const distance of [2.65,2.35,1.95]){
-        const end=target.clone().addScaledVector(direction,distance);end.y=1.62;
+        const end=target.clone().addScaledVector(direction,distance);end.y=1.68;
         let blocked=0;
-        for(const height of [0.35,0.95,1.45,1.65]){
-          const point=new THREE.Vector3(at.x,height,at.z),delta=end.clone().sub(point);
-          ray.set(point,delta.clone().normalize());ray.far=delta.length()+0.04;ray.near=0.08;
-          if(ray.intersectObjects(obstacles,false).some(h=>!h.object.material?.transparent))blocked++;
+        // Cast from the prospective camera toward the figure. FrontSide
+        // materials can reject rays cast in the opposite direction.
+        for(const height of [0.15,0.38,0.60,0.82,1.04,1.26,1.48,1.66]){
+          for(const offset of [-0.20,0,0.20]){
+            const point=new THREE.Vector3(at.x,height,at.z).addScaledVector(side,offset),delta=point.sub(end);
+            ray.set(end,delta.clone().normalize());ray.far=Math.max(0,delta.length()-0.09);ray.near=0.02;
+            if(ray.intersectObjects(obstacles,false).some(h=>!h.object.material?.transparent))blocked++;
+          }
         }
         const score=blocked*100+Math.min(i,24-i)*0.07+(2.65-distance)*2;
         if(!best||score<best.score)best={angle,score,end,blocked};
+        if(blocked===0&&i===0&&distance===2.65)break;
       }
+      if(best?.score===0)break;
     }
     const cameraEnd=best.end;
     root.dataset.hqPortraitOcclusion=String(best.blocked);
-    // In a cramped room a high-angle view is safer than framing an opaque wall.
-    if(best.blocked){cameraEnd.y=3.9;cameraEnd.x=at.x+Math.sin(best.angle)*1.4;cameraEnd.z=at.z+Math.cos(best.angle)*1.4;}
+    // Keep close-up in the real room. If a desk/wall blocks every angle,
+    // temporarily use a close inspection view with only the actual selected
+    // rig and its own shadow; restore normal visibility on exit.
+    setPortraitIsolation(best.blocked>0?person:null);
     person.group.rotation.y=best.angle;
     portraitActor=person;updatePortraitResolution(true);
-    focusTween={start:controls.target.clone(),end:target,cameraStart:camera.position.clone(),cameraEnd,time:0,duration:0.65};
+    root.dataset.hqCameraSettled='false';focusTween={start:controls.target.clone(),end:target,cameraStart:camera.position.clone(),cameraEnd,time:0,duration:0.65};
   }
   controls.addEventListener('start',()=>{overviewActive=false;focusTween=null;exitPortrait();});
   const staffTag=$('#hq-staff-tag');let staffTagTimer=0;
@@ -1606,7 +1621,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       const eased = t * t * (3 - 2 * t);
       controls.target.lerpVectors(focusTween.start, focusTween.end, eased);
       camera.position.lerpVectors(focusTween.cameraStart,focusTween.cameraEnd,eased);
-      if (t >= 1) focusTween = null;
+      if (t >= 1){focusTween=null;root.dataset.hqCameraSettled='true';}
     }
     const simulationStart=performance.now();
     if (loaded) updateRoutines(dt);

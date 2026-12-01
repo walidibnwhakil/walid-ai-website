@@ -585,6 +585,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     rootNode.traverse(node => {
       if (!node.morphTargetDictionary || !node.morphTargetInfluences) return;
       const dict = node.morphTargetDictionary;
+      // The exported GLBs initialize all 92 targets to 1, including opposing
+      // age, height, expression, corrective and dynamic targets. Reset before
+      // applying one compatible body/clothing/hair shape.
+      node.morphTargetInfluences.fill(0);
       if (dict.gender_female !== undefined) node.morphTargetInfluences[dict.gender_female] = gender === 'female' ? 1 : 0;
       if (dict.gender_male !== undefined) node.morphTargetInfluences[dict.gender_male] = gender === 'male' ? 1 : 0;
       // On constrained devices, keep only the two shared gender shapes. Baking separate age/weight morphs for each roster role stalls the main thread and duplicates GPU geometry; clothing, hair and skin tone remain varied.
@@ -872,7 +876,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     const source=mesh.geometry,p=source.getAttribute('position'),idx=source.index,zones=source.getAttribute('_cczone');
     if(!p||!mesh.skeleton)return;
     const skin=[],lining=[];
-    const covered=i=>p.getY(i)>=0.79&&p.getY(i)<=1.13&&Math.abs(p.getX(i))<0.27;
+    const covered=i=>p.getY(i)>=0.77&&p.getY(i)<=1.13&&Math.abs(p.getX(i))<0.27;
     for(let i=0;i<(idx?.count||p.count);i+=3){const a=idx?idx.getX(i):i,b=idx?idx.getX(i+1):i+1,c=idx?idx.getX(i+2):i+2;if(covered(a)&&covered(b)&&covered(c)){lining.push(a,b,c);continue;}if(zones&&[a,b,c].every(v=>(Math.round(zones.getX(v))&mask)!==0))continue;skin.push(a,b,c);}
     if(!lining.length)return;
     const g=source.clone();g.setIndex([...skin,...lining]);g.clearGroups();g.addGroup(0,skin.length,0);g.addGroup(skin.length,lining.length,1);mesh.geometry=g;mesh.userData.officeUniqueGeometry=true;
@@ -905,6 +909,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     // Preserve clips that actually animate facial morphs; otherwise the fixed
     // body shape can safely be shared without retaining the GPU morph textures.
     const hasAnimatedMorph = source.animations.some(clip=>clip.tracks.some(track=>track.name.includes('morphTargetInfluences')));
+    if(!root.dataset.hqMorphDefaultsCleared){const bodyMesh=bodyMeshes[0];root.dataset.hqMorphDefaultsCleared=String(bodyMesh?.morphTargetInfluences?.filter(w=>Math.abs(w)>0.00001).length||0);}
     if (!hasAnimatedMorph) body.traverse(bakeFixedShape);
     avatarRig.add(body); person.body = body;
     const outfitNames=person.outfit==='executive'?['clothing_shirt','clothing_jacket','clothing_jeans','clothing_shoes']:['clothing_shirt','clothing_jeans','clothing_shoes'];
@@ -1223,22 +1228,30 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     overviewActive=false;
     const at=person.group.position, target=new THREE.Vector3(at.x,1.16,at.z);
     const current=camera.position.clone().sub(at);const heading=Math.atan2(current.x,current.z);
+    scene.updateMatrixWorld(true);
+    const obstacles=scene.children.filter(o=>o.isMesh&&!o.isSkinnedMesh&&!o.userData.person&&o.material?.visible!==false);
+    const ray=new THREE.Raycaster();
     // Prefer an unobstructed side of the person so furniture and glass do not
     // cover the face. The character turns toward the selected inspection view.
     let best=null;
-    for(let i=0;i<12;i++){
-      const angle=heading+i*Math.PI/6;
-      const direction=new THREE.Vector3(Math.sin(angle),0,Math.cos(angle));
-      let score=0;
-      for(let d=0.4;d<=2.6;d+=0.25){
-        const x=at.x+direction.x*d,z=at.z+direction.z*d;
-        if(staticCollision(x,z))score+=2;
-        if(actors.some(other=>other!==person&&other.group&&Math.hypot(x-other.group.position.x,z-other.group.position.z)<0.45))score+=3;
+    for(let i=0;i<24;i++){
+      const angle=heading+i*Math.PI/12,direction=new THREE.Vector3(Math.sin(angle),0,Math.cos(angle));
+      for(const distance of [2.65,2.35,1.95]){
+        const end=target.clone().addScaledVector(direction,distance);end.y=1.62;
+        let blocked=0;
+        for(const height of [0.35,0.95,1.45,1.65]){
+          const point=new THREE.Vector3(at.x,height,at.z),delta=end.clone().sub(point);
+          ray.set(point,delta.clone().normalize());ray.far=delta.length()+0.04;ray.near=0.08;
+          if(ray.intersectObjects(obstacles,false).some(h=>!h.object.material?.transparent))blocked++;
+        }
+        const score=blocked*100+Math.min(i,24-i)*0.07+(2.65-distance)*2;
+        if(!best||score<best.score)best={angle,score,end,blocked};
       }
-      score+=Math.min(i,12-i)*0.07;
-      if(!best||score<best.score)best={direction,score,angle};
     }
-    const cameraEnd=target.clone().addScaledVector(best.direction,2.65);cameraEnd.y=1.62;
+    const cameraEnd=best.end;
+    root.dataset.hqPortraitOcclusion=String(best.blocked);
+    // In a cramped room a high-angle view is safer than framing an opaque wall.
+    if(best.blocked){cameraEnd.y=3.9;cameraEnd.x=at.x+Math.sin(best.angle)*1.4;cameraEnd.z=at.z+Math.cos(best.angle)*1.4;}
     person.group.rotation.y=best.angle;
     portraitActor=person;updatePortraitResolution(true);
     focusTween={start:controls.target.clone(),end:target,cameraStart:camera.position.clone(),cameraEnd,time:0,duration:0.65};
@@ -1286,7 +1299,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
     if (person.group) {
       standActor(person);
-      controls.minDistance=2.3;
+      controls.minDistance=1.9;
       focusPerson(person);
       requestDetail(person,quality==='high'?'full':'lod');
       playClip(person, 'idle_look', 0.15);

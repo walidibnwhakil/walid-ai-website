@@ -578,7 +578,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   }
   function findBodyMeshes(rootNode) {
     const meshes = [];
-    rootNode.traverse(node => { if (node.isSkinnedMesh && node.name === 'base') meshes.push(node); });
+    rootNode.traverse(node=>{if(!node.isSkinnedMesh)return;const g=node.geometry,m=node.material;const name=node.name+' '+(m?.name||'');if(g?.getAttribute('_cczone')||/^base(?:[_ .-]|$)/i.test(node.name)||/\bskin\b/i.test(name))meshes.push(node);});
     return meshes;
   }
   function morphGender(rootNode, gender, seed) {
@@ -870,10 +870,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   // primitive human or a fabricated traditional outfit. Face and limbs stay skin.
   function protectWaist(mesh,person,mask){
     const source=mesh.geometry,p=source.getAttribute('position'),idx=source.index,zones=source.getAttribute('_cczone');
-    if(!p||!idx||!mesh.skeleton)return;
+    if(!p||!mesh.skeleton)return;
     const skin=[],lining=[];
     const covered=i=>p.getY(i)>=0.79&&p.getY(i)<=1.13&&Math.abs(p.getX(i))<0.27;
-    for(let i=0;i<idx.count;i+=3){const a=idx.getX(i),b=idx.getX(i+1),c=idx.getX(i+2);if(covered(a)&&covered(b)&&covered(c)){lining.push(a,b,c);continue;}if(zones&&[a,b,c].every(v=>(Math.round(zones.getX(v))&mask)!==0))continue;skin.push(a,b,c);}
+    for(let i=0;i<(idx?.count||p.count);i+=3){const a=idx?idx.getX(i):i,b=idx?idx.getX(i+1):i+1,c=idx?idx.getX(i+2):i+2;if(covered(a)&&covered(b)&&covered(c)){lining.push(a,b,c);continue;}if(zones&&[a,b,c].every(v=>(Math.round(zones.getX(v))&mask)!==0))continue;skin.push(a,b,c);}
     if(!lining.length)return;
     const g=source.clone();g.setIndex([...skin,...lining]);g.clearGroups();g.addGroup(0,skin.length,0);g.addGroup(skin.length,lining.length,1);mesh.geometry=g;mesh.userData.officeUniqueGeometry=true;
     const color=person.outfit==='uniform'?'#577c9b':person.outfit==='assistant'?'#a9a19a':person.outfit==='female-formal'?femaleOfficeColors[person.tone%femaleOfficeColors.length]:['#e0e5e7','#cedceb','#e9e5d9','#e8e9ec','#bdd3e3','#f0e6dc','#cbd4d0'][person.tone%7];
@@ -885,7 +885,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     const body = SkeletonUtils.clone(source.scene);
     body.scale.setScalar(1);
     body.position.y = 0;
-    const bodyMeshes = findBodyMeshes(body);
+    const bodyMeshes=findBodyMeshes(body);
+    if(!root.dataset.hqBodyMeshDiagnostic){const info=[];body.traverse(n=>{if(n.isSkinnedMesh){n.geometry.computeBoundingBox();const b=n.geometry.boundingBox;info.push({name:n.name,material:n.material?.name,attributes:Object.keys(n.geometry.attributes),min:b.min.toArray(),max:b.max.toArray()});}});root.dataset.hqBodyMeshDiagnostic=JSON.stringify(info);}
     const bodyBones = [];
     body.traverse(node => { if (node.isBone) bodyBones.push(node); });
     person.bones = Object.fromEntries(bodyBones.map(bone => [bone.name, bone]));
@@ -949,7 +950,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
       });
       group.traverse(node => {
-        if (node.isSkinnedMesh && node.name === 'base') {
+        if (bodyMeshes.includes(node)) {
           person.bodyMesh = node;
           const skin=Array.isArray(node.material)?node.material[0]:node.material;
           if (skin.color) skin.color.set(['#7b584b','#a36d51','#c28b6d','#dfa886','#79553f','#b47b59','#c99878','#936b53'][person.tone]);
@@ -1137,7 +1138,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     controls.minDistance = 5.5; controls.maxDistance = 48;
   }
   let detailBusy=false, detailActor=null, detailRequest=null, lastNearCheck=0, detailRetryAfter=0;
-  const visualKeys=['group','avatarRig','body','bones','rigPairs','bodyMesh','mixer','actions','currentAction','hit','modelDetail','microMeshes','seated','contactShadow','officeProp','officePropKind'];
+  const visualKeys=['group','avatarRig','body','bones','rigPairs','waistLining','bodyMesh','mixer','actions','currentAction','hit','modelDetail','microMeshes','seated','contactShadow','officeProp','officePropKind'];
   const snapshotVisual=person=>Object.fromEntries(visualKeys.map(key=>[key,person[key]]));
   function detachVisual(v,dispose=false){
     if(!v?.group)return;

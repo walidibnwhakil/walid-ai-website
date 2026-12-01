@@ -30,7 +30,7 @@ jobs:
             try{
               const page=await browser.newPage({viewport:{width:1000,height:800}}),errors=[];
               page.on('pageerror',e=>{errors.push(e.message);console.log('PAGE ERROR',e.message)});
-              page.on('console',m=>{if(m.type()==='error')console.log('CONSOLE',m.text().slice(0,500))});
+              page.on('console',m=>{if(m.type()==='error'){console.log('CONSOLE',m.text().slice(0,500));if(/Shader Error|VALIDATE_STATUS false/i.test(m.text()))errors.push(m.text().slice(0,500))}});
               await page.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(kind,...args){return kind==='webgl2'?null:get.call(this,kind,...args)};});
               await page.route('**/*',route=>route.request().url().startsWith('http://127.0.0.1:8765/')?route.continue():route.abort());
               await page.goto('http://127.0.0.1:8765/admin/',{waitUntil:'domcontentloaded'});
@@ -42,10 +42,14 @@ jobs:
               const metrics=await page.locator('#office-workspace').evaluate(e=>({...e.dataset}));
               console.log('WEBGL1_RESULT',JSON.stringify(metrics));
               assert.equal(metrics.hqWebGL,'1');assert.equal(metrics.hqRenderer,'compatibility');assert.equal(metrics.hqLoaded,'21');assert(!metrics.hqError);assert.deepEqual(errors,[]);
-              await page.screenshot({path:'/tmp/webgl1-office.png',timeout:30000});
+              const shot=await page.evaluate(()=>new Promise(resolve=>document.querySelector('#hq-canvas').dispatchEvent(new CustomEvent('walid-office-capture',{detail:{receive:resolve}}))));require('fs').writeFileSync('/tmp/webgl1-office.png',Buffer.from(shot.split(',')[1],'base64'));
             }finally{await browser.close()}
           })().catch(e=>{console.error(e);process.exitCode=1});
           JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: actual-webgl1-office
+          path: /tmp/webgl1-office.png
       - name: Commit only the verified compatibility bundle
         run: |
           git config user.name 'github-actions[bot]'

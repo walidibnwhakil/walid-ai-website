@@ -123,27 +123,39 @@
       const el=$(selector);if(el){el.textContent=text;el.dataset.error=bad?'true':'false'}
     }
   }
-  let officeModulePromise=null;
-  function showOfficeLoadFailure(){
-    const error=$('#hq-load-error');if(error)error.hidden=false;
+  let officeModulePromise=null,officeLoadAttempt=0;
+  function showOfficeLoadFailure(cause){
+    const error=$('#hq-load-error'),message=$('#hq-load-message');
+    if(error)error.hidden=false;
+    if(message)message.textContent='3D office unavailable: '+String(cause?.message||cause||'Unknown loading error').slice(0,160);
     const status=$('#hq-state');if(status)status.textContent='3D office failed to load';
+  }
+  function loadCompatibility(attempt){
+    return new Promise((resolve,reject)=>{
+      const old=$('#hq-canvas');if(old){const canvas=old.cloneNode(false);old.replaceWith(canvas);}
+      $('#hq-quality')?.remove();$('#hq-department')?.remove();
+      const script=document.createElement('script');script.src='/assets/office/office-compatibility.js?v=20261201-v7'+(attempt>1?'&retry='+attempt:'');
+      script.onload=()=>{script.remove();window.WalidOffice3D?resolve(window.WalidOffice3D):reject(Error('Compatibility renderer initialization failed'));};
+      script.onerror=()=>{script.remove();reject(Error('Compatibility renderer download failed'));};
+      document.head.append(script);
+    });
   }
   function ensureOfficeModule(){
     if(window.WalidOffice3D)return Promise.resolve(window.WalidOffice3D);
     if(officeModulePromise)return officeModulePromise;
     const error=$('#hq-load-error');if(error)error.hidden=true;
     const status=$('#hq-state');if(status)status.textContent='Loading 3D office…';
+    const attempt=++officeLoadAttempt;
     officeModulePromise=(async()=>{
-      // Try the current asset first, then the stable URL if a cache/proxy
-      // rejects the versioned resource. Import only once per successful load.
-      for(const url of ['/admin-office-3d.js?v=20261201-office-wardrobe-v6','/admin-office-3d.js']){
+      let lastError;
+      for(const url of ['/admin-office-3d.js?v=20261201-office-compat-v7','/admin-office-3d.js']){
         try{
-          await import(url);
+          await import(url+(attempt>1?(url.includes('?')?'&':'?')+'retry='+attempt:''));
           if(window.WalidOffice3D)return window.WalidOffice3D;
-        }catch(e){console.warn('Office module unavailable',e);}
+        }catch(e){lastError=e;console.warn('Office module unavailable',e);}
       }
-      throw Error('Office module could not load');
-    })().catch(e=>{showOfficeLoadFailure();console.error(e);return null;}).finally(()=>{officeModulePromise=null;});
+      try{return await loadCompatibility(attempt);}catch(e){throw Error((lastError?.message||'Modern renderer unavailable')+'; '+e.message);}
+    })().catch(e=>{showOfficeLoadFailure(e);console.error(e);return null;}).finally(()=>{officeModulePromise=null;});
     return officeModulePromise;
   }
   function selectTab(tab, writeHash=true) {
@@ -634,7 +646,7 @@
   addEventListener('focus',()=>{if(ready)void refreshNotices()});
   document.addEventListener('visibilitychange',()=>{if(ready&&!document.hidden)void refreshNotices()});
   setInterval(()=>{if(ready&&!document.hidden)void refreshNotices()},4*60*1000);
-  $('#hq-retry')?.addEventListener('click',()=>{if(!ready)return;if(window.WalidOffice3D){window.WalidOffice3D.active(true);$('#hq-load-error').hidden=true;}else void ensureOfficeModule().then(office=>{if(office&&ready&&currentTab==='staff'){office.active(true);void refreshOffice();}});});
+  $('#hq-retry')?.addEventListener('click',()=>{if(!ready)return;if(window.WalidOffice3D){$('#hq-load-error').hidden=true;window.WalidOffice3D.active(true);}else void ensureOfficeModule().then(office=>{if(office&&ready&&currentTab==='staff'){office.active(true);void refreshOffice();}});});
   $('#hq-legacy-toggle')?.addEventListener('click',()=>{if(!ready)return;const legacy=$('#hq-legacy'),show=legacy.hidden;legacy.hidden=!show;$('#office-workspace').hidden=show;$('#hq-legacy-toggle').setAttribute('aria-expanded',String(show));$('#hq-legacy-toggle').textContent=show?'Return to 3D Office':'Classic staff view';selectTab('staff',false)});
   window.WalidAdminOps={activate:selectTab,async officeAnalytics(){if(!ready)return;if(document.fullscreenElement)await document.exitFullscreen?.();selectTab('dashboard');},async officeChat(role){if(!ready||!roles.some(r=>r.id===role))return;if(document.fullscreenElement)await document.exitFullscreen?.();openManagerChat();if(role!=='manager')showChatView('thread',role)},async officeCheck(role){if(!ready||busy||!roles.some(r=>r.id===role))return;if(document.fullscreenElement)await document.exitFullscreen?.();openManagerChat();const prompts={manager:'পুরো অফিসের রিপোর্ট',monitor:'ওয়েবসাইট ও backend health status পরীক্ষা করো',security:'Security headers ও নিরাপত্তা সংকেত পরীক্ষা করো',code:'Which function has errors?',mail:'Help inbox-এর মেসেজ সংখ্যা পরীক্ষা করো'};$('#ops-input').value=prompts[role];fitComposer();void submit()}};
 })();

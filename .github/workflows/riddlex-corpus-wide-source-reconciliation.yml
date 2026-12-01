@@ -1,0 +1,67 @@
+name: Riddlex corpus-wide source reconciliation
+on:
+  pull_request:
+    paths:
+      - "games/riddlex/knowledge/reconcile_corpus_sources.py"
+      - ".github/workflows/riddlex-corpus-wide-source-reconciliation.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reconcile:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        kind: [human, nonhuman]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate parser and taxonomy behavior
+        working-directory: games/riddlex/knowledge
+        run: |
+          python3 -m py_compile reconcile_corpus_sources.py
+          python3 - <<'PY'
+          import datetime
+          from reconcile_corpus_sources import parse_date, classify_animal
+          assert parse_date('"2000-01-01T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>') == datetime.date(2000,1,1)
+          assert parse_date("unknown") is None
+          assert classify_animal({"Q729","Q5113","Q10811"})["reptile"]==1
+          assert classify_animal({"Q729","Q7377"})["mammal"]==2
+          assert classify_animal({"Q729","Q756"})=={}
+          assert classify_animal({"Q729","Q10908"})=={}
+          PY
+      - name: Reconcile source predicates and generate actual packed patches
+        run: |
+          python3 games/riddlex/knowledge/reconcile_corpus_sources.py --kind "${{ matrix.kind }}" --output bulk-repair
+      - name: Verify proposed binary changes before publication
+        run: |
+          python3 - <<'PY'
+          import pathlib, shutil, json, hashlib
+          root=pathlib.Path("games/riddlex/kb")
+          out=pathlib.Path("bulk-repair")
+          report=json.loads((out/"summary.json").read_text())
+          counts={}
+          with (out/"changes.jsonl").open() as ledger:
+              for line in ledger:
+                  row=json.loads(line)
+                  assert row["evidence"] and row["old"]!=row["new"]
+                  counts[row["shard"]]=counts.get(row["shard"],0)+1
+          assert set(counts)==set(report["shards"])
+          for name, hashes in report["shards"].items():
+              old=(root/name).read_bytes()
+              new=(out/"patched"/name).read_bytes()
+              assert len(old)==len(new) and old[:12]==new[:12]
+              assert hashlib.sha256(old).hexdigest()==hashes["before_sha256"]
+              assert hashlib.sha256(new).hexdigest()==hashes["after_sha256"]
+              assert counts[name]==hashes["changed_bits"]
+              shutil.copyfile(out/"patched"/name,root/name)
+          PY
+          python3 games/riddlex/knowledge/audit_all_shards.py > bulk-repair/structural-after.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: riddlex-corpus-source-${{ matrix.kind }}
+          path: bulk-repair/
+          if-no-files-found: warn

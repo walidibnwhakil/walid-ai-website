@@ -95,7 +95,7 @@ async function exercise(browser, width, height){
   // Approval UI is tested for section isolation only, not external Firebase sign-in.
   await context.route('**/www.gstatic.com/firebasejs/**',route=>route.abort());
   let versionedOfficeFailures=0;
-  await context.route('**/admin-office-3d.js?v=20261201-office-voice-v5',route=>{versionedOfficeFailures++;return route.fulfill({status:404,body:'Simulated CDN cache miss'});});
+  await context.route('**/admin-office-3d.js?v=20261201-office-wardrobe-v6',route=>{versionedOfficeFailures++;return route.fulfill({status:404,body:'Simulated CDN cache miss'});});
   const page=await context.newPage(),errors=[];
   await page.addInitScript(()=>{window.__officeSpoken=[];window.__officeVoiceNames=[];window.__officeAudio=[];window.__officeVoices=[{name:'Test Male',lang:'en-GB',localService:true},{name:'Test Female',lang:'en-GB',localService:true}];window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{cancel(){},getVoices(){return window.__officeVoices;},speak(utterance){window.__officeSpoken.push(utterance.text);window.__officeVoiceNames.push(utterance.voice.name)}}});window.Audio=class{constructor(src){this.src=src}pause(){}play(){window.__officeAudio.push(this.src);return Promise.resolve()}};});
   page.on('pageerror',error=>errors.push(error.message));

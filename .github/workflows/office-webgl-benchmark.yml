@@ -116,8 +116,10 @@ jobs:
               assert.equal(metrics.hqLoaded,'21');
               assert.equal(metrics.hqDepartments,'11');
               assert.equal(metrics.hqStaffBoards,'0');
-              assert.equal(metrics.hqSalwar,'8','eight salwar-kameez-inspired outfits');
-              assert.equal(metrics.hqDupatta,'8','eight rigged dupattas');
+              assert.equal(metrics.hqFemaleFormal,'8','eight temporary office shirt and trousers outfits');
+              assert.equal(metrics.hqBrokenTraditional,'0','broken improvised traditional clothes removed');
+              assert.equal(metrics.hqWardrobeLining,'21','every human has rigged waist coverage');
+              assert(Number(metrics.hqMorphDefaultsCleared)<=5,'only intended gender and body morphs remain active');
               assert(Number(metrics.hqPixelRatio)>=1,'native resolution floor');
               assert(Number(metrics.hqSeated)>0,'actual rigged people working seated');
               assert(Number(metrics.hqVisitArrivals)>0,'actual staff reached an activity destination');
@@ -150,6 +152,11 @@ jobs:
               await page.waitForFunction(()=>!document.querySelector('#office-workspace').dataset.hqDetailedPerson&&document.querySelector('#office-workspace').dataset.hqNearDetailPerson==='manager',null,{timeout:90000});
               const downgraded=await page.locator('#office-workspace').evaluate(e=>({...e.dataset}));
               fs.writeFileSync('office-test-output/detail-switch.json',JSON.stringify({high,downgraded,errors,assetFailures},null,2));
+              await page.locator('#hq-roster [data-role="secretary-1"]').click({timeout:30000});
+              await page.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqNearDetailPerson==='secretary-1',null,{timeout:90000});
+              await page.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqCameraSettled==='true',null,{timeout:30000});
+              await page.waitForTimeout(1800);
+              await capture('female-office-wardrobe');
               assert.deepEqual(assetFailures,[]);
               assert.deepEqual(errors,[]);
               await page.evaluate(()=>window.WalidOffice3D.active(false));

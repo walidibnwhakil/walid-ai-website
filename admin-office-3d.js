@@ -45,6 +45,33 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     if(!node.userData.officeOriginalMaterial)node.userData.officeOriginalMaterial=node.material;
     const original=node.userData.officeOriginalMaterial;
     node.material=quality==='low'?(Array.isArray(original)?original.map(simpleMaterial):simpleMaterial(original)):original;
+    if(legacyContext&&node.isSkinnedMesh&&node.skeleton){
+      const size=Math.max(4,Math.ceil(Math.sqrt(node.skeleton.bones.length*4)/4)*4);
+      for(const m of [node.material].flat()){
+        if(m.userData.officeLegacyBoneSize===size)continue;
+        m.userData.officeLegacyBoneSize=size;
+        m.onBeforeCompile=shader=>{
+          shader.uniforms.officeBoneTextureSize={value:size};
+          shader.vertexShader=shader.vertexShader.replace('#include <skinning_pars_vertex>',`
+#ifdef USE_SKINNING
+uniform mat4 bindMatrix;
+uniform mat4 bindMatrixInverse;
+uniform highp sampler2D boneTexture;
+uniform float officeBoneTextureSize;
+mat4 getBoneMatrix(const in float i){
+  float j=i*4.0;
+  float x=mod(j,officeBoneTextureSize);
+  float y=floor(j/officeBoneTextureSize);
+  vec2 uv=(vec2(x,y)+vec2(0.5))/officeBoneTextureSize;
+  float dx=1.0/officeBoneTextureSize;
+  return mat4(texture2D(boneTexture,uv),texture2D(boneTexture,uv+vec2(dx,0.0)),texture2D(boneTexture,uv+vec2(2.0*dx,0.0)),texture2D(boneTexture,uv+vec2(3.0*dx,0.0)));
+}
+#endif`);
+        };
+        m.customProgramCacheKey=()=> 'office-webgl1-skin-'+size;
+        m.needsUpdate=true;
+      }
+    }
   }
   const roomLights = [];
 

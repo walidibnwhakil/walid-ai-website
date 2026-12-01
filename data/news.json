@@ -1,21 +1,154 @@
 {
   "kind": "news",
-  "updatedAt": "2026-11-30T20:48:38.091064+00:00",
+  "updatedAt": "2026-12-01T10:23:51.016225+00:00",
   "status": "ok",
   "items": [
+    {
+      "title": "Banking transaction hours: 10am to 4pm",
+      "url": "https://en.prothomalo.com/business/local/8wfutqrvpj",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-01T10:09:28+00:00",
+      "category": "World"
+    },
+    {
+      "title": "US judge pauses planned firing squad execution of Fort Hood attacker",
+      "url": "https://www.bbc.co.uk/news/articles/cw30gv1myq3vo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-01T09:58:55+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Bangladesh will never be allowed to become a subservient state: PM",
+      "url": "https://en.prothomalo.com/bangladesh/ng6uu2qmrf",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-01T08:51:00+00:00",
+      "category": "Bangladesh"
+    },
+    {
+      "title": "Home Ministry forms 2 committees in every upazila to curb youth gangs",
+      "url": "https://en.prothomalo.com/bangladesh/pdcglspnwy",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-01T08:45:05+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Anthropic says it has found theoretical weaknesses in encryption technology",
+      "url": "https://www.bbc.co.uk/news/articles/c6y80vl349zko?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-01T08:40:34+00:00",
+      "category": "Technology"
+    },
+    {
+      "title": "Bangladesh elect to bat against South Africa, Rishad left out",
+      "url": "https://en.prothomalo.com/sports/cricket/gkf24dv9vn",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-01T08:09:42+00:00",
+      "category": "Bangladesh"
+    },
+    {
+      "title": "‘Gold paste’ weighing 29.5kg, worth Tk 480m, smuggled in underwear and rectum",
+      "url": "https://en.prothomalo.com/bangladesh/oqy6qrcohz",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-01T08:04:43+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Nvidia's Huang faces national security questions from Congress over alleged China spy",
+      "url": "https://www.bbc.co.uk/news/articles/cv5y1l4k1gwdo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-01T07:59:30+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Tarique Rahman to address BNP rally as activists gather in Naya Paltan",
+      "url": "https://en.prothomalo.com/bangladesh/politics/szes4b0wg5",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-01T07:47:38+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Pakistan asks Netflix to block Indian content in tit-for-tat move",
+      "url": "https://www.bbc.co.uk/news/articles/c9n70e4g3r7yo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-01T07:33:52+00:00",
+      "category": "Bangladesh"
+    },
+    {
+      "title": "Month of Victory begins",
+      "url": "https://en.prothomalo.com/bangladesh/30e3mzh01z",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-01T07:19:05+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Bangladesh garment industry: Some major buyers agree to raise prices slightly",
+      "url": "https://en.prothomalo.com/business/local/5bkra6adqe",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-01T07:11:49+00:00",
+      "category": "Bangladesh"
+    },
+    {
+      "title": "BNP rally in Naya Paltan: Traffic police advise using alternative routes",
+      "url": "https://en.prothomalo.com/bangladesh/city/sshsf70wvo",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-01T07:05:39+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Primary scholarship examination schedule changed, exam to continue for 4 days",
+      "url": "https://en.prothomalo.com/youth/education/d5paopjjbv",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-01T06:59:30+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Jamaat to change party logo and flag; committee to submit proposal",
+      "url": "https://en.prothomalo.com/bangladesh/politics/n4lc2cze4a",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-01T06:56:43+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Eight people arrested in Australia for allegedly assisting fugitive who gunned down police",
+      "url": "https://www.bbc.co.uk/news/articles/cqx2el4knly2o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-01T06:41:45+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Los Angeles braces for 'life-threatening' storms and flash floods",
+      "url": "https://www.bbc.co.uk/news/articles/cvze760e47ddo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-01T02:05:08+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Bodies of woman and two children found in Sydney a day after husband drowned while fishing",
+      "url": "https://www.bbc.co.uk/news/articles/ck9d762pew2zo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-01T00:57:54+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Estonia's border shutdown with Russia poses dilemma for families",
+      "url": "https://www.bbc.co.uk/news/articles/ck0531v1551yo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-11-30T22:03:24+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Rihanna speaks about 'terrifying' drive-by shooting at her home for first time",
+      "url": "https://www.bbc.co.uk/news/articles/cr0jxd6w5zevo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-11-30T20:25:07+00:00",
+      "category": "World"
+    },
     {
       "title": "Lebanon arrests Syrian ex-general wanted in connection with chemical weapons attacks",
       "url": "https://www.bbc.co.uk/news/articles/cmly74nvjglzo?at_medium=RSS&at_campaign=rss",
       "source": "BBC World",
       "publishedAt": "2026-11-30T19:37:09+00:00",
       "category": "World"
-    },
-    {
-      "title": "What Spain's election means for Europe",
-      "url": "https://www.bbc.co.uk/news/articles/c9kgmz28x484o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-11-30T19:23:04+00:00",
-      "category": "Technology"
     },
     {
       "title": "New Israeli government is opportunity for reset, Unrwa chief tells BBC",
@@ -25,74 +158,11 @@
       "category": "World"
     },
     {
-      "title": "Former state minister Murad Hassan’s house vandalised and set on fire again",
-      "url": "https://en.prothomalo.com/bangladesh/politics/ma9do6s5n3",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-11-30T17:00:44+00:00",
+      "title": "Ex-president Duterte pleads not guilty as his crimes against humanity trial opens",
+      "url": "https://www.bbc.co.uk/news/articles/ckjre0jn2y9zo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-11-30T17:12:42+00:00",
       "category": "Technology"
-    },
-    {
-      "title": "Spain's right wing seeks coalition as PM resigns as party leader over election loss",
-      "url": "https://www.bbc.co.uk/news/articles/cmly52nyq0ldo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-11-30T15:46:43+00:00",
-      "category": "Technology"
-    },
-    {
-      "title": "Court rejects Sarkozy appeal in Libya campaign financing case",
-      "url": "https://www.bbc.co.uk/news/articles/cmp3vxqnk3p4o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-11-30T15:42:06+00:00",
-      "category": "Technology"
-    },
-    {
-      "title": "Ghana limits bank withdrawals over cyber-attack targeting financial system",
-      "url": "https://www.bbc.co.uk/news/articles/ckj05e7gzq6go?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-11-30T12:45:13+00:00",
-      "category": "Technology"
-    },
-    {
-      "title": "Pregnant inmate who took police vehicle recaptured in New Mexico",
-      "url": "https://www.bbc.co.uk/news/articles/c6wy9prq22jgo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-11-30T12:15:33+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Russian tourist killed in South Africa hippo attack",
-      "url": "https://www.bbc.co.uk/news/articles/c6qj5wedydrzo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-11-30T12:09:09+00:00",
-      "category": "World"
-    },
-    {
-      "title": "More than 100 aftershocks so far recorded after Los Angeles earthquake",
-      "url": "https://www.bbc.co.uk/news/articles/cwp835zjx5d8o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-11-30T10:37:42+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Modi revives bill to dramatically redraw India's political map",
-      "url": "https://www.bbc.co.uk/news/articles/c3y0xk5488v9o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-11-30T10:07:27+00:00",
-      "category": "Bangladesh"
-    },
-    {
-      "title": "Kim Jong Un to visit China, says state media",
-      "url": "https://www.bbc.co.uk/news/articles/c6zjrp3lk84zo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-11-30T09:53:36+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Chile arrests 14 French athletes for allegedly desecrating archaeological site",
-      "url": "https://www.bbc.co.uk/news/articles/cwe9kdjzex99o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-11-30T06:29:34+00:00",
-      "category": "World"
     }
   ],
   "sources": [

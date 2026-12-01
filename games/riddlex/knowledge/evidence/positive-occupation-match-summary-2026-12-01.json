@@ -1,0 +1,19 @@
+{
+  "mode": "positive occupations",
+  "source": "Wikidata P31=Q5 + direct P106; exact English/Bengali labels",
+  "candidate_unique_ids": 5000,
+  "matched_unique_ids": 4274,
+  "counts": {
+    "already_known_or_conflicting": 7348,
+    "changed_bits": 1,
+    "changed_rows": 1
+  },
+  "changed_shards": {
+    "curated-extra.bin": {
+      "before_sha256": "c384d789bcf342b143ec57bc0892fa1f9b906c5146b9c4c502692fa33d92f973",
+      "after_sha256": "aef110efbaef4bdcff0a6f4885d835a1c241c03e30dd02fa16a38736550baaa2"
+    }
+  },
+  "complete_factual_validation": false,
+  "scope": "positive occupation label matches only; unmapped and missing claims remain unknown"
+}

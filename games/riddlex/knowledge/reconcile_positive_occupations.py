@@ -84,7 +84,8 @@ def batches(seq, size=64):
     for start in range(0, len(seq), size):
         yield seq[start:start + size]
 
-def run(output, limit, identities=False):
+def run(output, limit, identities=False, offset=0):
+    assert offset >= 0 and limit >= 0
     names = sorted(set(MANIFEST["shards"]) | {b["file"] for b in INDEX["buckets"]} | {INDEX["top"], INDEX["fiction"]})
     blobs, row_map, identity_map, popularity = {}, collections.defaultdict(list), collections.defaultdict(list), collections.defaultdict(int)
     conflicting_categories = set()
@@ -109,8 +110,8 @@ def run(output, limit, identities=False):
     else:
         candidates = row_map
     ids = sorted(candidates, key=lambda q: (-popularity[q], int(q[1:])))
-    if limit:
-        ids = ids[:limit]
+    all_candidates = len(ids)
+    ids = ids[offset:offset+limit] if limit else ids[offset:]
     facts, proofs = collections.defaultdict(set), collections.defaultdict(list)
     for batch_i, batch in enumerate(batches(ids), 1):
         body = qlever(id_query(batch), timeout=180).decode("utf-8", "strict").splitlines()
@@ -172,7 +173,8 @@ def run(output, limit, identities=False):
             changed_shards[name] = {"before_sha256": before[name], "after_sha256": after}
     report = {"mode": "P31 human identity and positive occupations" if identities else "positive occupations",
         "source": "Wikidata P31=Q5; direct P106 with exact English/Bengali labels",
-        "candidate_unique_ids": len(ids), "matched_unique_ids": len(facts), "counts": counts,
+        "candidate_unique_ids": len(ids), "candidate_total": all_candidates, "offset": offset,
+        "next_offset": offset+len(ids), "matched_unique_ids": len(facts), "counts": counts,
         "changed_shards": changed_shards, "complete_factual_validation": False,
         "scope": ("positive P31 human identity and mapped occupation labels only; other facts remain unknown"
                   if identities else "positive occupation label matches only; unmapped and missing claims remain unknown")}
@@ -183,6 +185,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=pathlib.Path, required=True)
     parser.add_argument("--limit", type=int, default=0, help="zero scans all distinct candidate IDs")
+    parser.add_argument("--offset", type=int, default=0, help="resume at a previously completed population offset")
     parser.add_argument("--identities", action="store_true", help="add only verified P31 human identity positives to unclassified rows")
     args = parser.parse_args()
-    run(args.output, args.limit, args.identities)
+    run(args.output, args.limit, args.identities, args.offset)

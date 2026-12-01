@@ -15,7 +15,7 @@ import json
 import pathlib
 import re
 import time
-from harvest import qlever, qid_of, unquote
+from harvest import qlever, qid_of, unquote, FICTION_TYPES
 from repair_historical_source_subset import BASE, ANIMAL_ROOTS, CLASSES, unpack
 from harvest_objects import ROOTS
 
@@ -132,11 +132,12 @@ def run(kind,out):
             _,rows,bit=unpack(BASE/name,pos)
             for ident,_,off in rows:
                 cat=category(bit,off)
-                if cat in ("animal","object"):ids[cat].add(ident)
+                if cat in ("animal","object","fiction"):ids[cat].add(ident)
         animal=membership(ids["animal"],"wdt:P171*",ANIMAL_ROOTS)
         roots={k:v for k,v in ROOTS.items() if v}
         objects=membership(ids["object"],"wdt:P279+",roots)
-        source={"animal":animal,"object":objects}
+        fiction=membership(ids["fiction"],"wdt:P31/wdt:P279*",FICTION_TYPES)
+        source={"animal":animal,"object":objects,"fiction":fiction}
         meta={"queried_unique_ids":{k:len(v) for k,v in ids.items()},
               "matched_unique_ids":{k:len(v) for k,v in source.items()}}
     out.mkdir(parents=True,exist_ok=True)
@@ -165,6 +166,11 @@ def run(kind,out):
                     facts=classify_animal(evidence)
                     proof={"P171*":sorted(evidence)}
                     if not facts:counts[cat]["no_unambiguous_primary_class"]+=1
+                elif cat=="fiction":
+                    # A positive fictional type confirms the existing class;
+                    # missing type ancestry never proves the category wrong.
+                    counts[cat]["confirmed_category_rows"]+=1
+                    continue
                 else:
                     facts={key:2 for root in evidence for key in ROOTS[root]}
                     proof={"P279+":sorted(evidence)}

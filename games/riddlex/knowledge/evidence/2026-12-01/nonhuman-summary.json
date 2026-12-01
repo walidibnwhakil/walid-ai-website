@@ -1,0 +1,47 @@
+{
+  "mode": "nonhuman",
+  "source": "public Wikidata direct properties via QLever",
+  "retrieved_utc": "2026-12-01T04:05:04.657926+00:00",
+  "scope": "specified source predicates only; not full factual certification",
+  "source_meta": {
+    "queried_unique_ids": {
+      "animal": 15679,
+      "object": 33617,
+      "fiction": 15235
+    },
+    "matched_unique_ids": {
+      "animal": 15675,
+      "object": 27798,
+      "fiction": 15222
+    }
+  },
+  "shards": {
+    "objects-nature.bin": {
+      "before_sha256": "fa4f86e9434088572599095693ba69bfa8db2b08475eaa628d3092741a0a7c86",
+      "after_sha256": "6b6461719bc4d1c2e49ca29a3ee1a58c3f8c42144105db090758141376015434",
+      "changed_bits": 24
+    }
+  },
+  "counts": {
+    "animal": {
+      "eligible_rows": 15679,
+      "matched_source_rows": 15675,
+      "source_backed_bit_checks": 68835,
+      "no_unambiguous_primary_class": 1908
+    },
+    "object": {
+      "eligible_rows": 33622,
+      "matched_source_rows": 27798,
+      "source_backed_bit_checks": 31681,
+      "changed_bits": 24,
+      "changed_rows": 24
+    },
+    "fiction": {
+      "eligible_rows": 15235,
+      "matched_source_rows": 15222,
+      "confirmed_category_rows": 15222
+    }
+  },
+  "scanned_shards": 7,
+  "complete_factual_validation": false
+}

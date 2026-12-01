@@ -1364,3 +1364,22 @@ test("unpacked question slots never borrow facts from the following record", () 
   assert.equal(attrAt(attrs, 1, 1, 0), 2);
   assert.equal(attrAt(attrs, 1, 0, -1), 0);
 });
+
+
+test("general public marriage clues use explicit evidence only, not private relations or missing spouses",async()=>{
+  const { PUBLIC_MARRIAGE_QUESTIONS, publicMarriageBit }=await import("./public-marriage-facts.js");
+  const qs=[...questions,...PUBLIC_MARRIAGE_QUESTIONS];
+  const pool=poolFromEntries(qs,[
+    entry("Q7462919",100,["real","actor"]),
+    entry("Q9557",100,["real","actor"]),
+    entry("Q9543",100,["real","actor"]),
+    entry("unverified-marriage",100,["real","actor"]),
+    entry("riddlex-role-friend",100,["real"]),
+    entry("story",100,["fictional"]),
+  ]);
+  const ever=pool.qIndex.get("public_ever_married"),multi=pool.qIndex.get("public_multiple_marriages");
+  assert.deepEqual(pool.ids.map((_,i)=>factBit(pool,i,ever)),[2,2,1,0,0,0]);
+  assert.deepEqual(pool.ids.map((_,i)=>factBit(pool,i,multi)),[2,2,1,0,0,0]);
+  assert.equal(publicMarriageBit("Q9543","actor"),undefined);
+  assert.ok(PUBLIC_MARRIAGE_QUESTIONS.every(q=>q.en&&q.bn));
+});

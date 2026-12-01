@@ -13,6 +13,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   const root = $('#office-workspace');
   if (!root) return;
   const canvas = $('#hq-canvas');
+  const compatibility = Number(THREE.REVISION)<=160;
   const status = $('#hq-state');
 
   const roster = $('#hq-roster');
@@ -52,7 +53,22 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   scene.fog = null;
   const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 250);
   camera.position.set(0, 26, 37);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: lowHardware ? 'low-power' : 'high-performance' });
+  // Try low-power, then default GPU selection. The compatibility bundle uses
+  // the same real rigged scene with Three.js r160's WebGL 1 support.
+  const contextOptions={alpha:false,antialias:false,depth:true,stencil:false,failIfMajorPerformanceCaveat:false};
+  let gl=null;
+  for(const kind of compatibility?['webgl2','webgl','experimental-webgl']:['webgl2']){
+    for(const powerPreference of ['low-power','default','high-performance']){
+      try{gl=canvas.getContext(kind,{...contextOptions,powerPreference});}catch{}
+      if(gl)break;
+    }
+    if(gl)break;
+  }
+  if(!gl)throw new Error(compatibility?'WebGL 1 and 2 unavailable':'WebGL 2 unavailable');
+  const renderer = new THREE.WebGLRenderer({canvas,context:gl,antialias:false,alpha:false,failIfMajorPerformanceCaveat:false});
+  root.dataset.hqRenderer=compatibility?'compatibility':'modern';
+  root.dataset.hqWebGL=renderer.capabilities.isWebGL2===false?'1':'2';
+  const legacyContext=compatibility&&renderer.capabilities.isWebGL2===false;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
@@ -474,6 +490,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     }
   }
   function applyQuality(next) {
+    if(legacyContext)next='low';
     quality = next;
     if(next!=='high'&&detailActor?.modelDetail==='full')clearDetailRequest();
     const profile = profiles[next];
@@ -616,14 +633,14 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
         const targets=morphs[name];
         if(!base||!dest||!targets?.length||dest.isInterleavedBufferAttribute)continue;
         for(let i=0;i<dest.count;i++)for(let axis=0;axis<Math.min(3,dest.itemSize);axis++){
-          const initial=base.getComponent(i,axis);
+          const initial=base[['getX','getY','getZ'][axis]](i);
           let value=initial;
           for(let k=0;k<targets.length;k++){
             if(!weights[k])continue;
-            const sample=targets[k].getComponent(i,axis);
+            const sample=targets[k][['getX','getY','getZ'][axis]](i);
             value+=(source.morphTargetsRelative?sample:sample-initial)*weights[k];
           }
-          dest.setComponent(i,axis,value);
+          dest[['setX','setY','setZ'][axis]](i,value);
         }
         dest.needsUpdate=true;
       }
@@ -910,7 +927,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     // body shape can safely be shared without retaining the GPU morph textures.
     const hasAnimatedMorph = source.animations.some(clip=>clip.tracks.some(track=>track.name.includes('morphTargetInfluences')));
     if(!root.dataset.hqMorphDefaultsCleared){const bodyMesh=bodyMeshes[0];root.dataset.hqMorphDefaultsCleared=String(bodyMesh?.morphTargetInfluences?.filter(w=>Math.abs(w)>0.00001).length||0);}
-    if (!hasAnimatedMorph) body.traverse(bakeFixedShape);
+    if (!hasAnimatedMorph||legacyContext) body.traverse(bakeFixedShape);
     avatarRig.add(body); person.body = body;
     const outfitNames=person.outfit==='executive'?['clothing_shirt','clothing_jacket','clothing_jeans','clothing_shoes']:['clothing_shirt','clothing_jeans','clothing_shoes'];
     const mask=outfitNames.reduce((m,name)=>m|(garmentZones[name]||0),0);
@@ -993,7 +1010,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       scene.add(group); 
       if(!person.isDetailReplacement){actors.push(person);actorById.set(person.id,person);}
       const mixer = new THREE.AnimationMixer(body);
-      const clips = source.animations;
+      const clips = legacyContext?source.animations.map(clip=>new THREE.AnimationClip(clip.name,clip.duration,clip.tracks.filter(track=>!track.name.includes('morphTargetInfluences')))):source.animations;
       person.mixer = mixer;
       person.actions = new Map(clips.map(clip => [clip.name, mixer.clipAction(clip)]));
       person.currentAction = null;
@@ -1459,6 +1476,18 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     for(const button of roster.children)button.setAttribute('aria-pressed','false');
   }
   const officeAPI={setAnalytics(value){analyticsData=value||null;renderAnalytics();},active:setActive,setTasks:updateTasks,clear};
+  canvas.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();sceneActive=false;
+    root.dataset.hqError='WebGL context lost';
+    const panel=$('#hq-load-error'),message=$('#hq-load-message');
+    if(message)message.textContent='Graphics connection interrupted. Retry the office.';
+    if(panel)panel.hidden=false;
+  });
+  canvas.addEventListener('webglcontextrestored',()=>{
+    delete root.dataset.hqError;
+    const panel=$('#hq-load-error');if(panel)panel.hidden=true;
+    setActive(requestedActive);
+  });
   // Evidence comes directly from a rendered WebGL frame, never a mock image.
   // Only allow capture while the owner has an active visible office.
   canvas.addEventListener('walid-office-capture', event=>{
@@ -1655,7 +1684,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       }
     }
     const renderStart=performance.now();
-    renderer.render(scene, camera);
+    try{renderer.render(scene,camera);}catch(error){sceneActive=false;root.dataset.hqError=String(error?.message||error).slice(0,220);const panel=$('#hq-load-error'),message=$('#hq-load-message');if(message)message.textContent='3D rendering interrupted. Retry the office.';if(panel)panel.hidden=false;return;}
     renderCpuMs+=performance.now()-renderStart;
     frameCount++; sampleFrames++;
     if (!lastSample) lastSample = now;

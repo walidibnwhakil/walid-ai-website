@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Add only exact-label, positive Wikidata occupation matches to packed humans.
 
-Reads Q5 humans already present in the shipped corpus and their direct P106
-claims. It never writes a NO, changes a category, or infers life status.
-Generated shards and a per-bit source ledger are written outside the repo.
+Reads records already present in the shipped corpus and checks direct Wikidata
+claims. Occupation mode adds exact-label positive P106 matches only. Optional
+identity mode adds real=YES only for direct P31=Q5 matches. It never writes a
+NO or infers life status. Generated shards and a per-bit source ledger are
+written outside the repo.
 """
 import argparse
 import collections
@@ -172,7 +174,8 @@ def run(output, limit, identities=False):
         "source": "Wikidata P31=Q5; direct P106 with exact English/Bengali labels",
         "candidate_unique_ids": len(ids), "matched_unique_ids": len(facts), "counts": counts,
         "changed_shards": changed_shards, "complete_factual_validation": False,
-        "scope": "positive occupation label matches only; unmapped and missing claims remain unknown"}
+        "scope": ("positive P31 human identity and mapped occupation labels only; other facts remain unknown"
+                  if identities else "positive occupation label matches only; unmapped and missing claims remain unknown")}
     (output / "summary.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False), flush=True)
 

@@ -1,0 +1,55 @@
+name: Build and verify office WebGL1 compatibility once
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/office-compatibility-build-once.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'codex/office-browser-compatibility'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: npm install --no-save --package-lock=false three@0.160.1 esbuild@0.25.12 playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Bundle the same scene using the last WebGL1-capable Three.js
+        run: |
+          npx esbuild admin-office-3d.js --bundle --format=iife --minify --legal-comments=inline --outfile=assets/office/office-compatibility.js
+          test -s assets/office/office-compatibility.js
+      - name: Real Chromium WebGL1 test
+        run: |
+          python -m http.server 8765 >/tmp/office-server.log 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright');const assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            try{
+              const page=await browser.newPage({viewport:{width:1000,height:800}}),errors=[];
+              page.on('pageerror',e=>{errors.push(e.message);console.log('PAGE ERROR',e.message)});
+              page.on('console',m=>{if(m.type()==='error')console.log('CONSOLE',m.text().slice(0,500))});
+              await page.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(kind,...args){return kind==='webgl2'?null:get.call(this,kind,...args)};});
+              await page.route('**/*',route=>route.request().url().startsWith('http://127.0.0.1:8765/')?route.continue():route.abort());
+              await page.goto('http://127.0.0.1:8765/admin/',{waitUntil:'domcontentloaded'});
+              await page.evaluate(()=>{const el=document.querySelector('#office-workspace');const copy=el.cloneNode(true);document.body.replaceChildren(copy);copy.style.display='block';copy.style.width='900px';});
+              await page.addScriptTag({url:'/assets/office/office-compatibility.js'});
+              await page.evaluate(()=>window.WalidOffice3D.active(true));
+              await page.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqLoaded==='21',null,{timeout:120000});
+              await page.waitForFunction(()=>Number(document.querySelector('#office-workspace').dataset.hqFrames)>5&&Number(document.querySelector('#office-workspace').dataset.hqTriangles)>0,null,{timeout:60000});
+              const metrics=await page.locator('#office-workspace').evaluate(e=>({...e.dataset}));
+              console.log('WEBGL1_RESULT',JSON.stringify(metrics));
+              assert.equal(metrics.hqWebGL,'1');assert.equal(metrics.hqRenderer,'compatibility');assert.equal(metrics.hqLoaded,'21');assert(!metrics.hqError);assert.deepEqual(errors,[]);
+              await page.screenshot({path:'/tmp/webgl1-office.png',timeout:30000});
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+      - name: Commit only the verified compatibility bundle
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/office/office-compatibility.js
+          git commit -m 'Add browser-tested WebGL1 compatibility bundle'
+          git push origin HEAD:refs/heads/codex/office-browser-compatibility

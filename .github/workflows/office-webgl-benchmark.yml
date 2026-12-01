@@ -154,6 +154,8 @@ jobs:
               fs.writeFileSync('office-test-output/detail-switch.json',JSON.stringify({high,downgraded,errors,assetFailures},null,2));
               await page.locator('#hq-roster [data-role="secretary-1"]').click({timeout:30000});
               await page.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqNearDetailPerson==='secretary-1',null,{timeout:90000});
+              await page.waitForFunction(()=>document.querySelector('#office-workspace').dataset.hqCameraSettled==='true',null,{timeout:30000});
+              await page.waitForTimeout(1800);
               await capture('female-office-wardrobe');
               assert.deepEqual(assetFailures,[]);
               assert.deepEqual(errors,[]);

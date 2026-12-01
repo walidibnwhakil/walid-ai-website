@@ -136,7 +136,7 @@
     officeModulePromise=(async()=>{
       // Try the current asset first, then the stable URL if a cache/proxy
       // rejects the versioned resource. Import only once per successful load.
-      for(const url of ['/admin-office-3d.js?v=20261201-office-voice-v5','/admin-office-3d.js']){
+      for(const url of ['/admin-office-3d.js?v=20261201-office-wardrobe-v6','/admin-office-3d.js']){
         try{
           await import(url);
           if(window.WalidOffice3D)return window.WalidOffice3D;

@@ -15,7 +15,7 @@ import json
 import pathlib
 import re
 import time
-from harvest import qlever, qid_of, unquote, FICTION_TYPES
+from harvest import qlever, qid_of, unquote, FICTION_TYPES, TYPE_FLAGS
 from repair_historical_source_subset import BASE, ANIMAL_ROOTS, CLASSES, unpack
 from harvest_objects import ROOTS
 
@@ -45,20 +45,21 @@ def parse_date(value):
     except ValueError:
         return None
 
-def human_deaths():
-    pattern = "?item wdt:P31 wd:Q5 ; wdt:P570 ?death ."
+def human_dates(prop):
+    assert prop in ('P569', 'P570')
+    pattern = f"?item wdt:P31 wd:Q5 ; wdt:{prop} ?date ."
     count_rows = list(tsv("SELECT (COUNT(DISTINCT ?item) AS ?count) WHERE { " + pattern + " }", ["?count"]))
     if len(count_rows) != 1:
         raise ValueError("Missing human death source count")
     m = re.match(r'^"?(\d+)(?:"|$)', count_rows[0][0])
     if not m:
-        raise ValueError("Bad human death source count")
+        raise ValueError("Bad human date source count")
     count = int(m.group(1))
     if count < 100000:
-        raise ValueError("Unexpectedly small global human-death source")
+        raise ValueError("Unexpectedly small global human-date source")
     # Explicit limit and count check prevent silently treating a truncated
     # public endpoint response as complete source coverage.
-    query = ("SELECT ?item (MIN(?death) AS ?first) (MAX(?death) AS ?last) WHERE { "
+    query = ("SELECT ?item (MIN(?date) AS ?first) (MAX(?date) AS ?last) WHERE { "
              + pattern + " } GROUP BY ?item LIMIT " + str(count+1))
     seen = set()
     valid = {}
@@ -72,8 +73,35 @@ def human_deaths():
         if a and b and a <= b <= today:
             valid[ident] = [str(a), str(b)]
     if len(seen) != count:
-        raise ValueError(f"Incomplete human death snapshot: {len(seen)} != {count}")
-    return valid, {"source_count":count,"valid_past_death_dates":len(valid)}
+        raise ValueError(f"Incomplete human date snapshot: {len(seen)} != {count}")
+    return valid, {"property":prop,"source_count":count,"valid_past_dates":len(valid)}
+
+def human_deaths():
+    return human_dates("P570")
+
+BIRTH_BUCKETS = ("born_pre1900", "born_1900_1949", "born_1950_1969",
+                 "born_1970_1979", "born_1980_1989", "born_1990_1999", "born_2000_plus")
+
+def birth_bucket(date):
+    year = datetime.date.fromisoformat(date).year
+    if year < 1900: return BIRTH_BUCKETS[0]
+    if year < 1950: return BIRTH_BUCKETS[1]
+    if year < 1970: return BIRTH_BUCKETS[2]
+    if year < 1980: return BIRTH_BUCKETS[3]
+    if year < 1990: return BIRTH_BUCKETS[4]
+    if year < 2000: return BIRTH_BUCKETS[5]
+    # The question says after 2000. Do not infer a positive for 2000.
+    if year == 2000: return None
+    return BIRTH_BUCKETS[6]
+
+def birth_facts(evidence, bit, off):
+    a, b = map(birth_bucket, evidence)
+    if not a or a != b: return {}
+    # Preserve existing contradictory answers for separate review rather than
+    # making two mutually exclusive birth ranges positive.
+    if bit(off, a) == 1 or any(bit(off,k)==2 for k in BIRTH_BUCKETS if k!=a):
+        return {}
+    return {a:2}
 
 def membership(ids, relation, roots):
     ids = sorted(set(ids), key=lambda s:int(s[1:]))
@@ -119,14 +147,14 @@ def run(kind,out):
     index=json.loads((BASE/"index.json").read_text())
     pos={q["id"]:i for i,q in enumerate(manifest["questions"])}
     names=sorted(set(manifest["shards"])|{b["file"] for b in index["buckets"]}|{index["top"],index["fiction"]})
-    if kind!="human":
+    if kind not in ("human","birth"):
         # Real-only index shards need not be downloaded again for the
         # nonhuman pass; inspect all other shards including the mixed top.
         names=[n for n in names if not n.startswith("ix/r-")]
     ids=collections.defaultdict(set)
-    if kind=="human":
-        deaths,meta=human_deaths()
-        source={"human":deaths}
+    if kind in ("human","birth"):
+        dates,meta=human_dates("P570" if kind=="human" else "P569")
+        source={"human":dates}
     else:
         for name in names:
             _,rows,bit=unpack(BASE/name,pos)
@@ -160,8 +188,13 @@ def run(kind,out):
                 if not evidence:continue
                 counts[cat]["matched_source_rows"]+=1
                 if cat=="human":
-                    facts={"alive":1,"dead":2}
-                    proof={"P31":"Q5","P570_min_max":evidence}
+                    if kind=="birth":
+                        facts=birth_facts(evidence,bit,off)
+                        proof={"P31":"Q5","P569_min_max":evidence}
+                        if not facts: counts[cat]["ambiguous_or_conflicting_birth_rows"]+=1
+                    else:
+                        facts={"alive":1,"dead":2}
+                        proof={"P31":"Q5","P570_min_max":evidence}
                 elif cat=="animal":
                     facts=classify_animal(evidence)
                     proof={"P171*":sorted(evidence)}
@@ -202,7 +235,7 @@ def run(kind,out):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
-    p.add_argument("--kind",choices=["human","nonhuman"],required=True)
+    p.add_argument("--kind",choices=["human","nonhuman","birth"],required=True)
     p.add_argument("--output",type=pathlib.Path,required=True)
     a=p.parse_args()
     run(a.kind,a.output)

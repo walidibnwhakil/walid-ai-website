@@ -868,15 +868,15 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   // A secondary fabric lining covers the waist if a pose opens a gap between
   // the two garments. It uses the original skin weights and topology, not a
   // primitive human or a fabricated traditional outfit. Face and limbs stay skin.
-  function protectWaist(mesh,person){
-    const source=mesh.geometry,p=source.getAttribute('position'),idx=source.index;
+  function protectWaist(mesh,person,mask){
+    const source=mesh.geometry,p=source.getAttribute('position'),idx=source.index,zones=source.getAttribute('_cczone');
     if(!p||!idx||!mesh.skeleton)return;
     const skin=[],lining=[];
     const covered=i=>p.getY(i)>=0.79&&p.getY(i)<=1.13&&Math.abs(p.getX(i))<0.27;
-    for(let i=0;i<idx.count;i+=3){const a=idx.getX(i),b=idx.getX(i+1),c=idx.getX(i+2);(covered(a)&&covered(b)&&covered(c)?lining:skin).push(a,b,c);}
+    for(let i=0;i<idx.count;i+=3){const a=idx.getX(i),b=idx.getX(i+1),c=idx.getX(i+2);if(covered(a)&&covered(b)&&covered(c)){lining.push(a,b,c);continue;}if(zones&&[a,b,c].every(v=>(Math.round(zones.getX(v))&mask)!==0))continue;skin.push(a,b,c);}
     if(!lining.length)return;
     const g=source.clone();g.setIndex([...skin,...lining]);g.clearGroups();g.addGroup(0,skin.length,0);g.addGroup(skin.length,lining.length,1);mesh.geometry=g;mesh.userData.officeUniqueGeometry=true;
-    const color=person.gender==='female'?femaleOfficeColors[person.tone%femaleOfficeColors.length]:'#dce2e5';
+    const color=person.outfit==='uniform'?'#577c9b':person.outfit==='assistant'?'#a9a19a':person.outfit==='female-formal'?femaleOfficeColors[person.tone%femaleOfficeColors.length]:['#e0e5e7','#cedceb','#e9e5d9','#e8e9ec','#bdd3e3','#f0e6dc','#cbd4d0'][person.tone%7];
     mesh.material=[mesh.material,new THREE.MeshStandardMaterial({color,roughness:.94,metalness:0})];person.waistLining=true;
   }
   function fitAvatar(person, source, detail='crowd') {
@@ -908,7 +908,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     avatarRig.add(body); person.body = body;
     const outfitNames=person.outfit==='executive'?['clothing_shirt','clothing_jacket','clothing_jeans','clothing_shoes']:['clothing_shirt','clothing_jeans','clothing_shoes'];
     const mask=outfitNames.reduce((m,name)=>m|(garmentZones[name]||0),0);
-    for(const mesh of bodyMeshes){protectWaist(mesh,person);if(!person.waistLining)hideCoveredSkin(mesh,mask);}
+    for(const mesh of bodyMeshes){protectWaist(mesh,person,mask);if(!person.waistLining)hideCoveredSkin(mesh,mask);}
     const assetsToWear = [...outfitNames, person.hair];
     return Promise.all(assetsToWear.map(name=>loadAsset(name,detail==='full'?'full':detail==='lod'?'full':'lod'))).then(loadedAssets => {
       loadedAssets.forEach((wearGLTF, i) => {
@@ -1560,10 +1560,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       }
       if (!person.isWalking && person.routine === 'talking' && person.actions?.has('idle_look')) playClip(person, 'idle_look');
     }
-    const supervisors = [actorById.get('manager'), actorById.get('secretary-1'), actorById.get('secretary-2')].filter(person => person?.group && !person.isWalking);
-    for (const person of actors.filter(p => p.backendRole && p.id !== 'manager' && p.group && !p.isWalking)) {
+    const supervisors=[actorById.get('manager'),actorById.get('secretary-1'),actorById.get('secretary-2')].filter(person=>person?.group&&(person.isWalking||['supervising','department visit'].includes(person.routine)));
+    for (const person of actors.filter(p=>p.seat&&p.id!=='manager'&&!p.id.startsWith('secretary')&&p.group&&!p.isWalking)) {
       if (supervisors.some(manager => manager.group.position.distanceTo(person.group.position) < 3.2)) {
-        if(!person.greetingUntil&&!person.visit){person.routine='working';playClip(person,'idle_breathe',0.35);}
+        if(!person.greetingUntil&&!person.visit&&person.group.position.distanceTo(person.home)<0.6){person.socialUntil=0;person.routine='working';playClip(person,'idle_breathe',0.35);}
       }
     }
     if (!reduceMotion){if(elapsed>5+routineIndex*14)routineStep();scheduleGroupActivities();}

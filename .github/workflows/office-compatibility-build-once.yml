@@ -50,6 +50,9 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin refs/heads/codex/office-browser-compatibility:refs/remotes/origin/codex/office-browser-compatibility
+          git diff --exit-code HEAD origin/codex/office-browser-compatibility -- admin-office-3d.js assets/office/greeting-audio.js
+          git checkout --detach origin/codex/office-browser-compatibility
           git add assets/office/office-compatibility.js
           git commit -m 'Add browser-tested WebGL1 compatibility bundle'
           git push origin HEAD:refs/heads/codex/office-browser-compatibility

@@ -106,3 +106,24 @@ test("source-reclassified nature records are in the Object shard, with bilingual
     assert.equal(sourceTaxonomyBit(shard.ids[i],SOURCE_TAXONOMY[shard.ids[i]]==="plant"?"obj_plant":"obj_fungus"),2);
   }
 });
+
+
+test("the 12 source-confirmed edible plants have their food attributes in the shipped binary",()=>{
+  const manifest=JSON.parse(readFileSync(new URL("./kb/manifest.json",import.meta.url),"utf8"));
+  const file=readFileSync(new URL("./kb/objects-nature.bin",import.meta.url));
+  const shard=decodeShard(file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength),manifest.questions);
+  const sourceIds=["Q23400","Q12104","Q38859","Q83124","Q227997","Q41611",
+    "Q23425","Q43511","Q83193","Q80024","Q81464","Q37937"];
+  assert.equal(shard.count,4551);
+  for(const id of sourceIds){
+    const i=shard.ids.indexOf(id);
+    assert.ok(i>=0,id);
+    const bit=qid=>{
+      const qi=shard.qIndex.get(qid);
+      return (shard.attrs[i*shard.attrBytes+(qi>>2)]>>((qi&3)*2))&3;
+    };
+    assert.equal(bit("food"),2,id);
+    assert.equal(bit("object"),2,id);
+    assert.equal(bit("animal"),1,id);
+  }
+});

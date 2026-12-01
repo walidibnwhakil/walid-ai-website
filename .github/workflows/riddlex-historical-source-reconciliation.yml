@@ -1,0 +1,41 @@
+name: Riddlex historical source reconciliation
+on:
+  pull_request:
+    paths:
+      - "games/riddlex/knowledge/repair_historical_source_subset.py"
+      - ".github/workflows/riddlex-historical-source-reconciliation.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-reconciliation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate bounded evidence and proposed binary repairs
+        run: |
+          python3 -m py_compile games/riddlex/knowledge/repair_historical_source_subset.py
+          python3 games/riddlex/knowledge/repair_historical_source_subset.py --limit 256 --output source-repair
+      - name: Verify patched shards retain record counts and valid packed structure
+        run: |
+          python3 - <<'PY'
+          import pathlib, shutil, struct, json, hashlib
+          root=pathlib.Path("games/riddlex/kb")
+          out=pathlib.Path("source-repair")
+          report=json.loads((out/"evidence.json").read_text())
+          for name, hashes in report["shards"].items():
+              old=(root/name).read_bytes()
+              new=(out/"patched"/name).read_bytes()
+              assert len(old)==len(new) and old[:12]==new[:12]
+              assert hashlib.sha256(old).hexdigest()==hashes["before_sha256"]
+              assert hashlib.sha256(new).hexdigest()==hashes["after_sha256"]
+              shutil.copyfile(out/"patched"/name,root/name)
+          PY
+          python3 games/riddlex/knowledge/audit_all_shards.py > source-repair/structural-after.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: riddlex-historical-source-repair
+          path: source-repair/
+          if-no-files-found: error

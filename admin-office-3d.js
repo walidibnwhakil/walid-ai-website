@@ -165,7 +165,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   let staffLoadPromise = null;
   let lastFrame = 0;
   let elapsed = 0;
-  let routineIndex = 0, visitArrivals=0, escortTrips=0;
+  let routineIndex = 0, visitArrivals=0, escortTrips=0, groupMeetings=0, lunchBreaks=0, nextGroupMeeting=52, nextLunchBreak=105;
   let focusTween = null, portraitActor=null, portraitScale=false;
   let frameScheduled = false, frameCount = 0, lastSample = 0, sampleFrames = 0, clockSecond = -1;
   let resizeObserver;
@@ -192,24 +192,24 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   ];
   const staff = [
     { id: 'manager', name: 'Manager', role: 'Coordination hub', gender: 'male', department: 'manager-cabin', pos: [-13, -10.2], outfit: 'executive', hair: 'hair_short02', tone: 2, backendRole: 'manager' },
-    { id: 'receptionist', name: 'Receptionist', role: 'Client welcome', gender: 'female', department: 'reception', pos: [-6, 9.2], outfit: 'salwar', hair: 'hair_bob01', tone: 4, ambient: true },
-    { id: 'secretary-1', name: 'Secretary · Ayesha', role: 'Manager reporting', gender: 'female', department: 'secretaries', pos: [-4.4, -9.5], outfit: 'salwar', hair: 'hair_ponytail01', tone: 1, ambient: true, walker: true },
-    { id: 'secretary-2', name: 'Secretary · Nabila', role: 'Department liaison', gender: 'female', department: 'secretaries', pos: [-2.2, -9.5], outfit: 'salwar', hair: 'hair_long01', tone: 3, ambient: true, walker: true },
+    { id: 'receptionist', name: 'Receptionist', role: 'Client welcome', gender: 'female', department: 'reception', pos: [-6, 9.2], outfit: 'female-formal', hair: 'hair_bob01', tone: 4, ambient: true },
+    { id: 'secretary-1', name: 'Secretary · Ayesha', role: 'Manager reporting', gender: 'female', department: 'secretaries', pos: [-4.4, -9.5], outfit: 'female-formal', hair: 'hair_ponytail01', tone: 1, ambient: true, walker: true },
+    { id: 'secretary-2', name: 'Secretary · Nabila', role: 'Department liaison', gender: 'female', department: 'secretaries', pos: [-2.2, -9.5], outfit: 'female-formal', hair: 'hair_long01', tone: 3, ambient: true, walker: true },
     { id: 'monitor', name: 'IT Technician', role: 'Systems watch', gender: 'male', department: 'it', pos: [-14.4, -1.8], outfit: 'formal', hair: 'hair_short02', tone: 5, backendRole: 'monitor' },
     { id: 'it-assistant', name: 'IT Assistant', role: 'Device support', gender: 'female', department: 'it', pos: [-11.2, -1.8], outfit: 'casual-female', hair: 'hair_bob01', tone: 2, ambient: true },
     { id: 'security', name: 'Cyber Security Engineer', role: 'Security watch', gender: 'female', department: 'cyber', pos: [-5.4, -1.8], outfit: 'casual-female', hair: 'hair_ponytail01', tone: 6, backendRole: 'security' },
     { id: 'cyber-analyst', name: 'Security Analyst', role: 'Threat review', gender: 'male', department: 'cyber', pos: [-2.5, -1.8], outfit: 'formal', hair: 'hair_short02', tone: 2, ambient: true },
     { id: 'code', name: 'CSE Engineer', role: 'Development desk', gender: 'male', department: 'development', pos: [2.5, -1.8], outfit: 'formal', hair: 'hair_short02', tone: 4, backendRole: 'code' },
     { id: 'developer-2', name: 'Software Engineer', role: 'Application development', gender: 'female', department: 'development', pos: [5.4, -1.8], outfit: 'casual-female', hair: 'hair_bob01', tone: 7, ambient: true },
-    { id: 'qa', name: 'Quality Engineer', role: 'Testing and review', gender: 'female', department: 'development', pos: [3.9, 0.2], outfit: 'salwar', hair: 'hair_long01', tone: 1, ambient: true },
-    { id: 'mail', name: 'Admin & Help Officer', role: 'Help desk', gender: 'female', department: 'admin-help', pos: [12, -1.8], outfit: 'salwar', hair: 'hair_ponytail01', tone: 5, backendRole: 'mail' },
+    { id: 'qa', name: 'Quality Engineer', role: 'Testing and review', gender: 'female', department: 'development', pos: [3.9, 0.2], outfit: 'female-formal', hair: 'hair_long01', tone: 1, ambient: true },
+    { id: 'mail', name: 'Admin & Help Officer', role: 'Help desk', gender: 'female', department: 'admin-help', pos: [12, -1.8], outfit: 'female-formal', hair: 'hair_ponytail01', tone: 5, backendRole: 'mail' },
     { id: 'records', name: 'Records Assistant', role: 'File management', gender: 'male', department: 'records', pos: [2, 7], outfit: 'formal', hair: 'hair_short02', tone: 6, ambient: true },
-    { id: 'meeting-host', name: 'Meeting Coordinator', role: 'Meeting room', gender: 'female', department: 'meeting', pos: [-13, 9.7], outfit: 'salwar', hair: 'hair_bob01', tone: 3, ambient: true },
-    { id: 'cafe-assistant', name: 'Office Assistant', role: 'Refreshments and lunch', gender: 'female', department: 'cafeteria', pos: [14, 7.3], outfit: 'salwar', hair: 'hair_bob01', tone: 7, ambient: true, walker: true },
+    { id: 'meeting-host', name: 'Meeting Coordinator', role: 'Meeting room', gender: 'female', department: 'meeting', pos: [-13, 9.7], outfit: 'female-formal', hair: 'hair_bob01', tone: 3, ambient: true },
+    { id: 'cafe-assistant', name: 'Office Assistant', role: 'Refreshments and lunch', gender: 'female', department: 'cafeteria', pos: [14, 7.3], outfit: 'female-formal', hair: 'hair_bob01', tone: 7, ambient: true, walker: true },
     { id: 'guard-1', name: 'Security Guard', role: 'Gate and patrol', gender: 'male', department: 'security-gate', pos: [-1.6, 16.4], outfit: 'uniform', hair: 'hair_short02', tone: 2, ambient: true, walker: true },
     { id: 'guard-2', name: 'Security Guard', role: 'Visitor screening', gender: 'male', department: 'security-gate', pos: [1.6, 16.4], outfit: 'uniform', hair: 'hair_short02', tone: 6, ambient: true, walker: true },
     { id: 'client-1', name: 'Client', role: 'Visitor', gender: 'male', department: 'reception', pos: [-4.4, 18.2], outfit: 'formal', hair: 'hair_short02', tone: 1, ambient: true, client: true },
-    { id: 'client-2', name: 'Client', role: 'Visitor', gender: 'female', department: 'reception', pos: [4.4, 18.2], outfit: 'salwar', hair: 'hair_long01', tone: 5, ambient: true, client: true },
+    { id: 'client-2', name: 'Client', role: 'Visitor', gender: 'female', department: 'reception', pos: [4.4, 18.2], outfit: 'female-formal', hair: 'hair_long01', tone: 5, ambient: true, client: true },
     { id: 'developer-3', name: 'Development Officer', role: 'Web engineering', gender: 'male', department: 'development', pos: [6, 0.2], outfit: 'formal', hair: 'hair_afro01', tone: 3, ambient: true },
     { id: 'help-assistant', name: 'Help Assistant', role: 'Client support', gender: 'male', department: 'admin-help', pos: [14, 0.2], outfit: 'assistant', hair: 'hair_short02', tone: 4, ambient: true },
   ];
@@ -847,47 +847,37 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     if(working)playClip(person,'idle_breathe',0.3);
     else if(talking||['meeting','welcoming','reporting','serving refreshments','lunch service','checking files','speaking with reception','resting'].includes(person.routine))playClip(person,'idle_look',0.3);
   }
-  const salwarPalette=['#4d755f','#9a4564','#466b91','#77578e','#ad7545','#397d80','#a44e50','#686b98'];
-  // Adapt the CC0 knee-length skinned tunic and trousers with a new
-  // shoulder-draped dupatta, sharing the underlying character skeleton.
-  function makeDupatta(tunic,person){
-    const position=tunic.geometry.getAttribute('position'),joints=tunic.geometry.getAttribute('skinIndex'),weights=tunic.geometry.getAttribute('skinWeight');
-    if(!position||!joints||!weights||!tunic.skeleton)return;
-    const rows=[[0.14,0.86,0.215],[0.14,1.04,0.231],[0.14,1.22,0.214],[0.15,1.35,0.143],[0.16,1.43,0.028],[0.16,1.36,-0.135],[0.15,1.20,-0.199],[0.14,1.00,-0.216],[0.13,0.86,-0.205]];
-    const pos=[],skin=[],sw=[],colors=[],indices=[];
-    const main=new THREE.Color('#d8c3aa'),border=new THREE.Color(salwarPalette[person.tone%salwarPalette.length]).multiplyScalar(0.8);
-    for(let i=0;i<rows.length;i++)for(let j=0;j<7;j++){
-      const [x,y,z]=rows[i],u=j/6-.5,px=x+u*.15,py=y+Math.cos(j*Math.PI/3)*.005,pz=z+Math.sin(j*Math.PI/3)*.008;
-      pos.push(px,py,pz);
-      let nearest=0,dist=Infinity;
-      for(let k=0;k<position.count;k++){const d=(position.getX(k)-px)**2+(position.getY(k)-py)**2+(position.getZ(k)-pz)**2;if(d<dist){dist=d;nearest=k}}
-      for(let k=0;k<4;k++){skin.push(joints.getComponent(nearest,k));sw.push(weights.getComponent(nearest,k))}
-      const c=j===0||j===6?border:main;colors.push(c.r,c.g,c.b);
-      if(i&&j){const a=(i-1)*7+j-1,b=a+1,c=i*7+j-1,d=c+1;indices.push(a,c,b,b,c,d)}
-    }
-    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(skin,4));geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals();geo.computeBoundingSphere();
-    const mat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.96});
-    const cloth=new THREE.SkinnedMesh(geo,mat);cloth.name='Cloth_dupatta';cloth.userData.officeUniqueGeometry=true;cloth.position.copy(tunic.position);cloth.quaternion.copy(tunic.quaternion);cloth.scale.copy(tunic.scale);cloth.bind(tunic.skeleton,tunic.bindMatrix.clone());cloth.frustumCulled=false;cloth.castShadow=true;cloth.receiveShadow=true;tunic.parent.add(cloth);
-  }
   const tailoredClothTexture=texturePattern('fabric','#ffffff','#c1c3c4');
-  function tailorWorkwear(mesh,garment,person){
-    if(!mesh.isSkinnedMesh)return;
-    if(garment==='clothing_shirt'&&['formal','executive','uniform'].includes(person.outfit)){
-      const geometry=mesh.geometry.clone(),p=geometry.getAttribute('position');
-      for(let i=0;i<p.count;i++)if(p.getY(i)<.96){
-        const t=clamp((.96-p.getY(i))/.11,0,1);
-        p.setXYZ(i,p.getX(i)*(1-.05*t),.96-(.96-p.getY(i))*.29,p.getZ(i)*(1-.07*t));
+  const femaleOfficeColors=['#547b6f','#8f526a','#527392','#80678e','#ae8059','#438082','#9a5d62','#757ba0'];
+  // Preserve all authored garment triangles and their shared rig. Do not cut
+  // shirt hems or trouser waistbands. A small radial clearance around the
+  // fitted cloth prevents the underlying skin protruding in ordinary poses.
+  const garmentFitCache=new WeakMap();
+  function fitCloth(mesh,garment){
+    if(!mesh.isSkinnedMesh||!['clothing_shirt','clothing_jeans','clothing_jacket'].includes(garment))return;
+    const source=mesh.geometry;let cached=garmentFitCache.get(source);
+    if(!cached){
+      cached=source.clone();const p=cached.getAttribute('position'),n=cached.getAttribute('normal');
+      if(n){const distance=garment==='clothing_jacket'?0.014:0.012;
+        for(let i=0;i<p.count;i++){p.setXYZ(i,p.getX(i)+n.getX(i)*distance,p.getY(i)+n.getY(i)*distance,p.getZ(i)+n.getZ(i)*distance);}
       }
-      p.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
-      mesh.geometry=geometry;mesh.userData.officeUniqueGeometry=true;
+      p.needsUpdate=true;cached.computeBoundingBox();cached.computeBoundingSphere();garmentFitCache.set(source,cached);
     }
-    // For the salwar, remove the trouser waistband hidden by the tunic,
-    // without removing fabric around the knee or ankles.
-    if(garment==='clothing_jeans'&&person.outfit==='salwar'&&mesh.geometry.index){
-      const geometry=mesh.geometry.clone(),p=geometry.getAttribute('position'),idx=geometry.index,keep=[];
-      for(let i=0;i<idx.count;i+=3){const a=idx.getX(i),b=idx.getX(i+1),c=idx.getX(i+2);if(Math.min(p.getY(a),p.getY(b),p.getY(c))>.72)continue;keep.push(a,b,c)}
-      geometry.setIndex(keep);geometry.computeBoundingSphere();mesh.geometry=geometry;mesh.userData.officeUniqueGeometry=true;
-    }
+    mesh.geometry=cached;
+  }
+  // A secondary fabric lining covers the waist if a pose opens a gap between
+  // the two garments. It uses the original skin weights and topology, not a
+  // primitive human or a fabricated traditional outfit. Face and limbs stay skin.
+  function protectWaist(mesh,person){
+    const source=mesh.geometry,p=source.getAttribute('position'),idx=source.index;
+    if(!p||!idx||!mesh.skeleton)return;
+    const skin=[],lining=[];
+    const covered=i=>p.getY(i)>=0.79&&p.getY(i)<=1.13&&Math.abs(p.getX(i))<0.27;
+    for(let i=0;i<idx.count;i+=3){const a=idx.getX(i),b=idx.getX(i+1),c=idx.getX(i+2);(covered(a)&&covered(b)&&covered(c)?lining:skin).push(a,b,c);}
+    if(!lining.length)return;
+    const g=source.clone();g.setIndex([...skin,...lining]);g.clearGroups();g.addGroup(0,skin.length,0);g.addGroup(skin.length,lining.length,1);mesh.geometry=g;mesh.userData.officeUniqueGeometry=true;
+    const color=person.gender==='female'?femaleOfficeColors[person.tone%femaleOfficeColors.length]:'#dce2e5';
+    mesh.material=[mesh.material,new THREE.MeshStandardMaterial({color,roughness:.94,metalness:0})];person.waistLining=true;
   }
   function fitAvatar(person, source, detail='crowd') {
     const group = new THREE.Group(); group.name = `office-person:${person.id}`;
@@ -916,13 +906,11 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     const hasAnimatedMorph = source.animations.some(clip=>clip.tracks.some(track=>track.name.includes('morphTargetInfluences')));
     if (!hasAnimatedMorph) body.traverse(bakeFixedShape);
     avatarRig.add(body); person.body = body;
-    const outfitNames = person.outfit==='salwar'?['clothing_dress','clothing_jeans','clothing_shoes']:
-      person.outfit==='executive'?['clothing_shirt','clothing_jacket','clothing_jeans','clothing_shoes']:
-      ['clothing_shirt','clothing_jeans','clothing_shoes'];
+    const outfitNames=person.outfit==='executive'?['clothing_shirt','clothing_jacket','clothing_jeans','clothing_shoes']:['clothing_shirt','clothing_jeans','clothing_shoes'];
     const mask=outfitNames.reduce((m,name)=>m|(garmentZones[name]||0),0);
-    for(const mesh of bodyMeshes)hideCoveredSkin(mesh,mask);
+    for(const mesh of bodyMeshes){protectWaist(mesh,person);if(!person.waistLining)hideCoveredSkin(mesh,mask);}
     const assetsToWear = [...outfitNames, person.hair];
-    return Promise.all(assetsToWear.map(name => loadAsset(name,detail))).then(loadedAssets => {
+    return Promise.all(assetsToWear.map(name=>loadAsset(name,detail==='full'?'full':detail==='lod'?'full':'lod'))).then(loadedAssets => {
       loadedAssets.forEach((wearGLTF, i) => {
         const wearRoot = SkeletonUtils.clone(wearGLTF.scene);
         wearRoot.traverse(node => {
@@ -932,9 +920,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
         const pairs = bindWearToBody(wearRoot, bodyBones, person.gender, person.seed);
         person.rigPairs.push(...pairs);
         wearRoot.traverse(bakeFixedShape);
-        if(i<outfitNames.length)wearRoot.traverse(node=>tailorWorkwear(node,assetsToWear[i],person));
+        if(i<outfitNames.length)wearRoot.traverse(node=>fitCloth(node,assetsToWear[i]));
         // Remove only fully covered under-layer triangles using authored zone bits.
-        if(outfitNames.includes('clothing_jacket')&&['clothing_shirt','clothing_jeans'].includes(assetsToWear[i]))wearRoot.traverse(mesh=>{if(mesh.isSkinnedMesh)hideCoveredSkin(mesh,garmentZones.clothing_jacket);});
+        // Do not remove visible lower garment triangles.
         avatarRig.add(wearRoot);
         // Keep clothing palettes formal but varied across staff.
         if (i < outfitNames.length) wearRoot.traverse(node => {
@@ -946,11 +934,11 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
             const shirts=['#e0e5e7','#cedceb','#e9e5d9','#e8e9ec','#bdd3e3','#f0e6dc','#cbd4d0'];
             const uniform=person.outfit==='uniform';
             const jacket=person.id==='manager'?'#25364b':professional[person.tone%professional.length];
-            const salwar=person.outfit==='salwar',casual=person.outfit==='casual-female',assistant=person.outfit==='assistant';
+            const femaleFormal=person.outfit==='female-formal',casual=person.outfit==='casual-female',assistant=person.outfit==='assistant';
             const tint=garment==='clothing_shoes'?'#262b30':
-              garment==='clothing_shirt'?(uniform?'#577c9b':assistant?'#a9a19a':shirts[person.tone%shirts.length]):
-              garment==='clothing_jeans'?(uniform?'#263d51':salwar?'#d5c3a8':casual?'#294e77':'#343d4a'):
-              garment==='clothing_jacket'?jacket:salwar?salwarPalette[person.tone%salwarPalette.length]:professional[person.tone%professional.length];
+              garment==='clothing_shirt'?(uniform?'#577c9b':assistant?'#a9a19a':femaleFormal?femaleOfficeColors[person.tone%femaleOfficeColors.length]:shirts[person.tone%shirts.length]):
+              garment==='clothing_jeans'?(uniform?'#263d51':casual?'#294e77':'#343d4a'):
+              garment==='clothing_jacket'?jacket:professional[person.tone%professional.length];
             material.color?.set(tint);
             if(garment==='clothing_jeans'&&!casual){material.map=tailoredClothTexture;material.normalMap=null;material.roughnessMap=null;}
             material.roughness=garment==='clothing_shoes'?0.57:0.92;
@@ -958,15 +946,13 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
           }
           node.material = material;
         });
-        if(person.outfit==='salwar'&&assetsToWear[i]==='clothing_dress'){
-          const tunics=[];wearRoot.traverse(node=>{if(node.isSkinnedMesh)tunics.push(node)});for(const tunic of tunics)makeDupatta(tunic,person);
-        }
+
       });
       group.traverse(node => {
         if (node.isSkinnedMesh && node.name === 'base') {
           person.bodyMesh = node;
-          node.material = node.material.clone();
-          if (node.material.color) node.material.color.set(['#7b584b','#a36d51','#c28b6d','#dfa886','#79553f','#b47b59','#c99878','#936b53'][person.tone]);
+          const skin=Array.isArray(node.material)?node.material[0]:node.material;
+          if (skin.color) skin.color.set(['#7b584b','#a36d51','#c28b6d','#dfa886','#79553f','#b47b59','#c99878','#936b53'][person.tone]);
         }
       });
       person.group = group; person.modelDetail=detail;
@@ -1440,7 +1426,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       person.group.position.copy(person.home);playClip(person,'idle_breathe',0);
       if(person.officeProp){person.officeProp.removeFromParent();person.officeProp=null;person.officePropKind='';}
     }
-    elapsed=0;routineIndex=0;visitArrivals=0;escortTrips=0;focusTween=null;overviewActive=true;fitOverview();
+    elapsed=0;routineIndex=0;visitArrivals=0;escortTrips=0;groupMeetings=0;lunchBreaks=0;nextGroupMeeting=52;nextLunchBreak=105;focusTween=null;overviewActive=true;fitOverview();
     for(const button of roster.children)button.setAttribute('aria-pressed','false');
   }
   const officeAPI={setAnalytics(value){analyticsData=value||null;renderAnalytics();},active:setActive,setTasks:updateTasks,clear};
@@ -1526,6 +1512,27 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
     }
     routineIndex++;
   }
+  function scheduleGroupActivities(){
+    const idle=p=>p?.group&&!p.isWalking&&!p.visit&&!p.greetingUntil&&p.taskState!=='running';
+    const manager=atRole('manager');
+    if(elapsed>=nextGroupMeeting){
+      nextGroupMeeting=elapsed+95;
+      const members=['monitor','security','code','mail','secretary-1','secretary-2'].map(atRole).filter(idle).slice(0,3);
+      if(idle(manager)&&members.length>=2){
+        const spots=[[-11,9.8],[-15.3,9.8],[-13.2,10.4],[-10,7.1]];
+        let count=0;
+        for(const [i,p] of [manager,...members].entries())if(scheduleVisit(p,[{to:spots[i],activity:'meeting',partner:i?'manager':'meeting-host',wait:25},homeStop(p)]))count++;
+        if(count>=3)groupMeetings++;
+      }
+    }
+    if(elapsed>=nextLunchBreak){
+      nextLunchBreak=elapsed+130;
+      const members=['developer-2','qa','records','it-assistant','help-assistant'].map(atRole).filter(idle).slice(0,3);
+      const spots=[[12,10.5],[15,10.5],[13,6.5]];
+      let count=0;for(const [i,p] of members.entries())if(scheduleVisit(p,[{to:spots[i],activity:'lunch break',partner:'cafe-assistant',wait:18},homeStop(p)]))count++;
+      if(count>0)lunchBreaks++;
+    }
+  }
   function updateRoutines(dt) {
     for (const person of actors) {
       if(person.taskState==='running'&&person.visit){person.visit=null;person.agenda=[];person.isWalking=false;person.nextRoutine='working';}
@@ -1559,7 +1566,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
         if(!person.greetingUntil&&!person.visit){person.routine='working';playClip(person,'idle_breathe',0.35);}
       }
     }
-    if (elapsed > 5 + routineIndex * 14) routineStep();
+    if (!reduceMotion){if(elapsed>5+routineIndex*14)routineStep();scheduleGroupActivities();}
     if (!reduceMotion) {
       for (const client of actors.filter(p => p.client)) {
         if (Math.floor(elapsed / 22) % 3 === 1 && !client.isWalking&&!client.visit&&!client.greetingUntil) { client.routine = 'waiting'; playClip(client, 'idle_look', 0.6); }
@@ -1646,11 +1653,11 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
       root.dataset.hqHeldProps=String(actors.filter(p=>p.officeProp?.visible).length);
       root.dataset.hqActiveProps=String(actors.filter(p=>p.officePropKind).length);
       root.dataset.hqVisitArrivals=String(visitArrivals);
-      root.dataset.hqEscortTrips=String(escortTrips);
+      root.dataset.hqEscortTrips=String(escortTrips);root.dataset.hqGroupMeetings=String(groupMeetings);root.dataset.hqLunchBreaks=String(lunchBreaks);
       root.dataset.hqSelectedStanding=String(Boolean(selected&&!selected.seated));
       root.dataset.hqStaffBoards=String(actors.filter(p=>p.label?.parent).length);
       const seatedHands=actors.filter(p=>p.seated&&p.deskHandError!==null&&p.deskHandError!==undefined);
-      root.dataset.hqDeskHands=String(seatedHands.length);root.dataset.hqDeskHandError=String(Math.max(0,...seatedHands.map(p=>p.deskHandError)).toFixed(3));root.dataset.hqDeskHandMinY=String(Math.min(10,...seatedHands.map(p=>p.deskHandHeight)).toFixed(3));root.dataset.hqWorkstationScreens=String(monitorMaterials.size);root.dataset.hqSalwar=String(actors.filter(p=>p.outfit==='salwar').length);root.dataset.hqDupatta=String(actors.filter(p=>p.group.getObjectByName('Cloth_dupatta')).length);
+      root.dataset.hqDeskHands=String(seatedHands.length);root.dataset.hqDeskHandError=String(Math.max(0,...seatedHands.map(p=>p.deskHandError)).toFixed(3));root.dataset.hqDeskHandMinY=String(Math.min(10,...seatedHands.map(p=>p.deskHandHeight)).toFixed(3));root.dataset.hqWorkstationScreens=String(monitorMaterials.size);root.dataset.hqFemaleFormal=String(actors.filter(p=>p.outfit==='female-formal').length);root.dataset.hqWardrobeLining=String(actors.filter(p=>p.waistLining).length);root.dataset.hqBrokenTraditional=String(actors.filter(p=>p.group.getObjectByName('Cloth_dupatta')).length);
       lastSample=now;sampleFrames=0;
     }
     const second=Math.floor(elapsed);

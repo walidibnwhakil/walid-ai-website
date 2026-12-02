@@ -1381,6 +1381,8 @@ test("general public marriage clues use explicit evidence only, not private rela
   assert.equal(Object.keys(PUBLIC_MARRIAGE_SOURCE).length,2259);
   assert.ok(Object.values(PUBLIC_MARRIAGE_SOURCE).every(value=>value===2));
   assert.equal(PUBLIC_MARRIAGE_SOURCE.Q10011,2);
+  assert.equal(PUBLIC_MARRIAGE_SOURCE.Q296,2);
+  assert.equal(PUBLIC_MARRIAGE_SOURCE.Q124382437,2);
   assert.equal(publicMarriageBit("Q9543","actor"),undefined);
   assert.ok(PUBLIC_MARRIAGE_QUESTIONS.every(q=>q.en&&q.bn));
 });

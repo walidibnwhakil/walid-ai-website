@@ -26,7 +26,7 @@ def collect():
 
 def main(out):
  data,count=collect(); out.mkdir(parents=True,exist_ok=True)
- code=("// Direct public Wikidata P26 evidence; absent means unknown.\\nexport const PUBLIC_MARRIAGE_SOURCE=Object.freeze("+json.dumps(data,sort_keys=True,separators=(",",":"))+");\\n")
+ code=("// Direct public Wikidata P26 evidence; absent means unknown.\nexport const PUBLIC_MARRIAGE_SOURCE=Object.freeze("+json.dumps(data,sort_keys=True,separators=(",",":"))+");\n")
  (out/"public-marriage-source.js").write_text(code)
  report={"source":"Wikidata P31=Q5, direct P26, subject >=20 sitelinks, spouse P31=Q5","checked_top_index_humans":count,"ever_married_positive":len(data),"multiple_marriages_positive":sum(v==2 for v in data.values()),"sha256":hashlib.sha256(code.encode()).hexdigest(),"not_full_factual_validation":True}
  (out/"summary.json").write_text(json.dumps(report,indent=2)); print("PUBLIC_MARRIAGE_BATCH",json.dumps(report),flush=True)

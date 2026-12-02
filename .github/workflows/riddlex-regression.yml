@@ -50,7 +50,7 @@ jobs:
           persist-credentials: true
       - name: Download the already completed source artifact
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --location \

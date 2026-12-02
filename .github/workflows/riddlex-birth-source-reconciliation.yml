@@ -1,0 +1,63 @@
+name: Riddlex birth-range source reconciliation
+on:
+  pull_request:
+    paths:
+      - "games/riddlex/knowledge/reconcile_corpus_sources.py"
+      - "games/riddlex/knowledge/harvest.py"
+      - ".github/workflows/riddlex-birth-source-reconciliation.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  birth-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test conservative birth-range mapping
+        working-directory: games/riddlex/knowledge
+        run: |
+          python3 -m py_compile reconcile_corpus_sources.py reconcile_positive_occupations.py harvest.py
+          python3 - <<'PY'
+          from reconcile_corpus_sources import birth_bucket, birth_facts
+          assert birth_bucket("1899-12-31")=="born_pre1900"
+          assert birth_bucket("2000-01-01") is None
+          assert birth_bucket("2001-01-01")=="born_2000_plus"
+          assert birth_facts(["1980-01-01","1989-12-31"],lambda off,k:0,0)=={"born_1980_1989":2}
+          assert birth_facts(["1989-01-01","1990-01-01"],lambda off,k:0,0)=={}
+          assert birth_facts(["1980-01-01","1989-12-31"],lambda off,k:1 if k=="born_1980_1989" else 0,0)=={}
+          assert birth_facts(["1980-01-01","1989-12-31"],lambda off,k:2 if k=="born_1990_1999" else 0,0)=={}
+          PY
+      - name: Generate source-confirmed birth-range patches
+        run: python3 games/riddlex/knowledge/reconcile_corpus_sources.py --kind birth --output birth-repair
+      - name: Check proposed patches and complete packed structure
+        run: |
+          python3 - <<'PY'
+          import pathlib, shutil, json, hashlib
+          root=pathlib.Path("games/riddlex/kb")
+          out=pathlib.Path("birth-repair")
+          report=json.loads((out/"summary.json").read_text())
+          counts={}
+          with (out/"changes.jsonl").open() as ledger:
+              for line in ledger:
+                  row=json.loads(line)
+                  assert row["evidence"]["P31"]=="Q5" and row["evidence"]["P569_min_max"]
+                  assert row["question"].startswith("born_") and row["old"]==0 and row["new"]==2
+                  counts[row["shard"]]=counts.get(row["shard"],0)+1
+          assert set(counts)==set(report["shards"])
+          for name, hashes in report["shards"].items():
+              old=(root/name).read_bytes()
+              new=(out/"patched"/name).read_bytes()
+              assert len(old)==len(new) and old[:12]==new[:12]
+              assert hashlib.sha256(old).hexdigest()==hashes["before_sha256"]
+              assert hashlib.sha256(new).hexdigest()==hashes["after_sha256"]
+              assert counts[name]==hashes["changed_bits"]
+              shutil.copyfile(out/"patched"/name,root/name)
+          PY
+          python3 games/riddlex/knowledge/audit_all_shards.py > birth-repair/structural-after.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: riddlex-birth-source-repair
+          path: birth-repair/
+          if-no-files-found: warn

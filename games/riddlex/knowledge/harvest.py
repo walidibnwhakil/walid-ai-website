@@ -13,6 +13,7 @@ import re
 import time
 import urllib.parse
 import urllib.request
+import urllib.error
 from pathlib import Path
 
 ROOT = Path("/tmp/riddlex-harvest")
@@ -66,6 +67,15 @@ def http_post(url, fields, accept="text/tab-separated-values", timeout=180, retr
             if body[:1] in (b"{", b"<") and b"exception" in body[:400].lower():
                 raise RuntimeError(body[:400].decode("utf-8", "replace"))
             return body
+        except urllib.error.HTTPError as error:
+            if error.code == 429:
+                # Stop rather than retrying a throttled public endpoint.
+                # The caller may resume from its last saved checkpoint.
+                raise
+            if error.code in (400, 401, 403, 404):
+                raise
+            last = error
+            time.sleep(1.5 * (attempt + 1))
         except Exception as error:  # noqa: BLE001
             last = error
             time.sleep(1.5 * (attempt + 1))

@@ -1217,7 +1217,6 @@ function skippedAsDuplicate(state, id) {
   if (id === "named") return true;
   if(id==="public_multiple_marriages" && said(state,"public_ever_married",["no","probably_not"]))return true;
   if(id==="public_ever_married" && said(state,"public_multiple_marriages",["yes","probably"]))return true;
-  if(PUBLIC_MARRIAGE_IDS.has(id) && said(state,"screen_india_unmarried",["yes"]))return true;
   const equivalents = EQUIVALENT_QUESTION_INDEX.get(id);
   if (equivalents && state.answers.some(row=>row.qid!==id &&
       equivalents.includes(row.qid) && row.value!=="unknown")) return true;

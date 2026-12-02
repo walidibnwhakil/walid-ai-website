@@ -1,8 +1,8 @@
 name: Riddlex one-time P570 death-status patch
 on:
-  push:
+  pull_request:
     branches:
-      - fix/riddlex-p570-death-status-20261202
+      - main
     paths:
       - ".github/workflows/riddlex-apply-p570-batch.yml"
 permissions:
@@ -10,12 +10,13 @@ permissions:
   contents: write
 jobs:
   apply-source-backed-patch:
-    if: github.event.head_commit.message == 'Run verified P570 batch application'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.ref }}
           persist-credentials: true
       - name: Download the already completed source artifact
         env:
@@ -163,5 +164,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git diff --cached --stat
           git commit -m "Apply source-backed P570 death-status corrections"
-          git push origin "HEAD:$GITHUB_REF_NAME"
+          git push origin "HEAD:$PR_HEAD_REF"
           echo "Verified packed-data commit: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"

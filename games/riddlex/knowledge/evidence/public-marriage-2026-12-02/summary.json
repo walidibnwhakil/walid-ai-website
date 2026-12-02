@@ -1,0 +1,20 @@
+{
+  "retrieved_utc": "2026-12-01T19:14:31.1955791Z",
+  "source": "Wikidata direct P26 claims via QLever; subject P31=Q5; spouse P31=Q5; subject has >=20 Wikimedia sitelinks",
+  "source_workflow_run": 46723828902,
+  "source_artifact_id": 15528031291,
+  "original_source_module_sha256": "fe828be7a06bb6a5978356e27ff2f38e3ad28fc533928c546de5a3e8daeb0ca3",
+  "checked_top_index_humans": 19192,
+  "source_observed_ever_married_positive": 8828,
+  "source_observed_multiple_marriages_positive": 2259,
+  "applied_multiple_marriages_positive": 2259,
+  "applied_values_only": [
+    2
+  ],
+  "spouse_names_retained": false,
+  "exact_marriage_counts_retained": false,
+  "negative_facts_written": 0,
+  "missing_source_means_no": false,
+  "complete_factual_validation": false,
+  "scope": "Multiple-marriage positives only. One spouse does not prove exactly one marriage; absent or incomplete spouse claims remain unknown."
+}

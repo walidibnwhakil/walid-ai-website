@@ -17,6 +17,7 @@ import { IDENTITY_FACTS, IDENTITY_DISTINCTIVE_IDS, EXTRA_IDENTITY_QUESTIONS, EXT
 import { DOMAIN_QUESTIONS, DOMAIN_FACTS, DOMAIN_PROFILE_FACTS } from "./domain-facts.js?v=riddlex-60";
 import { BROAD_QUESTIONS, BROAD_FACTS, BROAD_PROFILE_FACTS } from "./broad-facts.js?v=riddlex-73";
 
+import { PUBLIC_MARRIAGE_IDS, publicMarriageBit } from "./public-marriage-facts.js";
 import { sourceTaxonomyBit } from "./taxonomy-questions.js?v=conservation-20261202";
 
 export const ANSWERS = ["yes", "probably", "probably_not", "no", "unknown"];
@@ -160,6 +161,7 @@ export function factBit(pool, index, qi) {
   const id = pool.questions[qi]?.id;
   const override=pool._ownerFacts?.get(pool.ids[index]);
   if(override?.has(id))return override.get(id);
+  if(PUBLIC_MARRIAGE_IDS.has(id))return publicMarriageBit(pool.ids[index],id);
   const taxonomyBit=sourceTaxonomyBit(pool.ids[index],id);
   if(taxonomyBit!==undefined)return taxonomyBit;
   if(pool.questions[qi]?.ownerQuestion)return 0; // no fact recorded means unknown
@@ -914,6 +916,7 @@ function gated(state, question, rows) {
   const fictional = () => yesMass(state, "fictional", rows);
   const animal = () => yesMass(state, "animal", rows);
   const object = () => yesMass(state, "object", rows);
+  if(PUBLIC_MARRIAGE_IDS.has(id))return state.category==="character" && said(state,"real",["yes","probably"]) && !said(state,"knows_you",["yes","probably"]);
   if (group === "life" || group === "birth" || group === "country") return real() > 0.48;
   if (group === "job") {
     if (id === "all_rounder") return yesMass(state, "cricketer", rows) > 0.35;
@@ -1205,12 +1208,16 @@ const EQUIVALENT_QUESTION_GROUPS = [
   ["screen_hindi_cinema","career_hindi_films"],
   ["screen_telugu_cinema","career_telugu_films"],
   ["film_aashram","profile_film_aashram"],
+  ["screen_known_multiple_marriages","public_multiple_marriages"],
 ];
 const EQUIVALENT_QUESTION_INDEX=new Map(EQUIVALENT_QUESTION_GROUPS.flatMap(group=>group.map(id=>[id,group])));
 function skippedAsDuplicate(state, id) {
   // Real/fictional and story-medium clues already classify the character.
   // Keep the historical named bit for compatibility, never ask it aloud.
   if (id === "named") return true;
+  if(id==="public_multiple_marriages" && said(state,"public_ever_married",["no","probably_not"]))return true;
+  if(id==="public_ever_married" && said(state,"public_multiple_marriages",["yes","probably"]))return true;
+  if(PUBLIC_MARRIAGE_IDS.has(id) && said(state,"screen_india_unmarried",["yes"]))return true;
   const equivalents = EQUIVALENT_QUESTION_INDEX.get(id);
   if (equivalents && state.answers.some(row=>row.qid!==id &&
       equivalents.includes(row.qid) && row.value!=="unknown")) return true;

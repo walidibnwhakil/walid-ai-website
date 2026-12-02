@@ -17,7 +17,7 @@ import { IDENTITY_FACTS, IDENTITY_DISTINCTIVE_IDS, EXTRA_IDENTITY_QUESTIONS, EXT
 import { DOMAIN_QUESTIONS, DOMAIN_FACTS, DOMAIN_PROFILE_FACTS } from "./domain-facts.js?v=riddlex-60";
 import { BROAD_QUESTIONS, BROAD_FACTS, BROAD_PROFILE_FACTS } from "./broad-facts.js?v=riddlex-73";
 
-import { sourceTaxonomyBit } from "./taxonomy-questions.js?v=ecology-20261202";
+import { sourceTaxonomyBit } from "./taxonomy-questions.js?v=conservation-20261202";
 
 export const ANSWERS = ["yes", "probably", "probably_not", "no", "unknown"];
 

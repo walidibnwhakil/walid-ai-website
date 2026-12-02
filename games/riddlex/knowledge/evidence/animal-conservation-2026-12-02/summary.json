@@ -1,0 +1,30 @@
+{
+  "complete_factual_validation": false,
+  "direct_status_claims": 14177,
+  "eligible_animal_ids": 15679,
+  "matched_status_ids": 14166,
+  "matched_status_values": [
+    "Q158862",
+    "Q211005",
+    "Q219127",
+    "Q237350",
+    "Q239509",
+    "Q278113",
+    "Q719675",
+    "Q3245245",
+    "Q3350324",
+    "Q96377276"
+  ],
+  "missing_status_means_no": false,
+  "negative_facts_written": 0,
+  "positive_animal_ids": 2647,
+  "property_definition": "conservation status assigned by the International Union for Conservation of Nature",
+  "retrieved_utc": "2026-12-02T07:46:27.227547+00:00",
+  "source": "Wikidata direct P141 (IUCN conservation status) via QLever",
+  "threatened_question": "animal_iucn_threatened",
+  "threatened_status_values": [
+    "Q219127",
+    "Q278113",
+    "Q719675"
+  ]
+}

@@ -1,0 +1,3611 @@
+{
+  "scope": {
+    "shards": 1338,
+    "manifest_records": 3157058,
+    "packed_question_count": 125,
+    "physical_rows": 3157074,
+    "counting_unit": "physical packed rows; duplicates across index/shards are possible",
+    "structural_coverage": "all packed rows; not factual certification"
+  },
+  "structural_findings": {
+    "animal": {
+      "shards": 1,
+      "records": 15836,
+      "missing_bn": 14624,
+      "animal_taxonomy_unknown": 1558
+    },
+    "mixed": {
+      "shards": 1,
+      "records": 21
+    },
+    "fiction": {
+      "shards": 1,
+      "records": 15039,
+      "missing_bn": 14433
+    },
+    "real": {
+      "shards": 1331,
+      "records": 3073117,
+      "missing_bn": 2905114,
+      "invalid_utf8_credit": 1
+    },
+    "top": {
+      "shards": 1,
+      "records": 19432,
+      "animal_taxonomy_unknown": 3,
+      "missing_bn": 10367
+    },
+    "object": {
+      "shards": 3,
+      "records": 33629,
+      "missing_bn": 30284
+    }
+  },
+  "known_fact_coverage": {
+    "animal": {
+      "real": 15836,
+      "fictional": 15836,
+      "animal": 15836,
+      "object": 15836,
+      "named": 15836,
+      "male": 15836,
+      "female": 15836,
+      "alive": 15836,
+      "dead": 15836,
+      "born_pre1900": 15836,
+      "born_1900_1949": 15836,
+      "born_1950_1969": 15836,
+      "born_1970_1979": 15836,
+      "born_1980_1989": 15836,
+      "born_1990_1999": 15836,
+      "born_2000_plus": 15836,
+      "from_bd": 15836,
+      "from_in": 15836,
+      "from_pk": 15836,
+      "from_us": 15836,
+      "from_gb": 15836,
+      "from_jp": 15836,
+      "from_kr": 15836,
+      "from_cn": 15836,
+      "from_fr": 15836,
+      "from_de": 15836,
+      "from_ru": 15836,
+      "from_br": 15836,
+      "from_ca": 15836,
+      "from_au": 15836,
+      "from_es": 15836,
+      "from_it": 15836,
+      "from_mx": 15836,
+      "from_ng": 15836,
+      "from_eg": 15836,
+      "from_tr": 15836,
+      "from_id": 15836,
+      "from_sa": 15836,
+      "from_ar": 15836,
+      "from_za": 15836,
+      "actor": 15836,
+      "singer": 15836,
+      "politician": 15836,
+      "writer": 15836,
+      "cricketer": 15836,
+      "footballer": 15836,
+      "athlete": 15836,
+      "scientist": 15836,
+      "musician": 15836,
+      "director": 15836,
+      "business": 15836,
+      "youtube": 15836,
+      "all_rounder": 15836,
+      "adult_ent": 15836,
+      "from_novel": 15836,
+      "from_film": 15836,
+      "from_anime": 15836,
+      "from_cartoon": 15836,
+      "from_game": 15836,
+      "from_comics": 15836,
+      "from_bengali_lit": 15836,
+      "detective_role": 15836,
+      "wears_yellow": 15836,
+      "superhero": 15836,
+      "chases_mouse": 15836,
+      "by_humayun": 15836,
+      "by_zafar": 15836,
+      "by_ray": 15836,
+      "mammal": 14278,
+      "pet": 92,
+      "farm": 4,
+      "can_fly": 22,
+      "bigger_than_person": 14,
+      "wild": 88,
+      "is_cat": 54,
+      "electronic": 15836,
+      "kitchen": 15836,
+      "clothing": 15836,
+      "vehicle": 15836,
+      "food": 15836,
+      "tool": 15836,
+      "furniture": 15836,
+      "handheld": 15836,
+      "pocket": 15836,
+      "metal": 15836,
+      "container": 15836,
+      "cooking": 15836,
+      "uses_pressure": 15836,
+      "music_item": 15836,
+      "sport_item": 15836,
+      "soft": 15836,
+      "party_bnp": 15836,
+      "bird": 14273,
+      "water_life": 11,
+      "fish": 14266,
+      "reptile": 14265,
+      "insect": 14264,
+      "is_dog": 45,
+      "orange": 1,
+      "is_mouse": 3,
+      "black_color": 1,
+      "talks": 1
+    },
+    "mixed": {
+      "real": 21,
+      "fictional": 15,
+      "animal": 21,
+      "object": 21,
+      "named": 21,
+      "male": 14,
+      "female": 14,
+      "adult_ent": 21,
+      "from_novel": 9,
+      "from_bengali_lit": 4,
+      "from_in": 7,
+      "alive": 2,
+      "dead": 3,
+      "from_sa": 1,
+      "writer": 1,
+      "electronic": 7,
+      "kitchen": 7,
+      "clothing": 7,
+      "vehicle": 7,
+      "food": 7,
+      "tool": 7,
+      "furniture": 7,
+      "metal": 3,
+      "cooking": 7,
+      "uses_pressure": 7,
+      "music_item": 7,
+      "sport_item": 7,
+      "soft": 1,
+      "handheld": 2,
+      "party_bnp": 2,
+      "pocket": 1
+    },
+    "fiction": {
+      "real": 15039,
+      "fictional": 15039,
+      "object": 15039,
+      "named": 15039,
+      "male": 13733,
+      "female": 13733,
+      "adult_ent": 15039,
+      "from_novel": 15039,
+      "from_film": 15039,
+      "from_anime": 15039,
+      "from_cartoon": 15039,
+      "from_game": 15039,
+      "from_comics": 15039,
+      "from_bengali_lit": 15039,
+      "detective_role": 15039,
+      "wears_yellow": 15039,
+      "superhero": 15039,
+      "chases_mouse": 15039,
+      "by_humayun": 15039,
+      "by_zafar": 15039,
+      "by_ray": 15039,
+      "is_mouse": 15039,
+      "mammal": 15039,
+      "bird": 15039,
+      "fish": 15039,
+      "reptile": 15039,
+      "insect": 15039,
+      "pet": 15039,
+      "farm": 15039,
+      "can_fly": 15039,
+      "water_life": 15039,
+      "bigger_than_person": 15039,
+      "wild": 15039,
+      "is_cat": 15039,
+      "is_dog": 15039,
+      "electronic": 15039,
+      "kitchen": 15039,
+      "clothing": 15039,
+      "vehicle": 15039,
+      "food": 15039,
+      "tool": 15039,
+      "furniture": 15039,
+      "handheld": 15039,
+      "pocket": 15039,
+      "metal": 15039,
+      "container": 15039,
+      "cooking": 15039,
+      "uses_pressure": 15039,
+      "music_item": 15039,
+      "sport_item": 15039,
+      "soft": 15039,
+      "party_bnp": 15039
+    },
+    "real": {
+      "real": 3073117,
+      "fictional": 3073117,
+      "animal": 3073117,
+      "object": 3073117,
+      "named": 3073117,
+      "male": 3046384,
+      "female": 3046384,
+      "alive": 2806974,
+      "dead": 2806974,
+      "born_pre1900": 2801059,
+      "born_1900_1949": 2801059,
+      "born_1950_1969": 2801059,
+      "born_1970_1979": 2801059,
+      "born_1980_1989": 2801059,
+      "born_1990_1999": 2801059,
+      "born_2000_plus": 2801059,
+      "from_bd": 2571372,
+      "from_in": 2571372,
+      "from_pk": 2571372,
+      "from_us": 2571372,
+      "from_gb": 2571372,
+      "from_jp": 2571372,
+      "from_kr": 2571372,
+      "from_cn": 2571372,
+      "from_fr": 2571372,
+      "from_de": 2571372,
+      "from_ru": 2571372,
+      "from_br": 2571372,
+      "from_ca": 2571372,
+      "from_au": 2571372,
+      "from_es": 2571372,
+      "from_it": 2571372,
+      "from_mx": 2571372,
+      "from_ng": 2571372,
+      "from_eg": 2571372,
+      "from_tr": 2571372,
+      "from_id": 2571372,
+      "from_sa": 2571372,
+      "from_ar": 2571372,
+      "from_za": 2571372,
+      "actor": 222602,
+      "singer": 214275,
+      "politician": 617164,
+      "writer": 224078,
+      "cricketer": 211633,
+      "footballer": 220399,
+      "athlete": 229461,
+      "scientist": 213741,
+      "musician": 217440,
+      "director": 213929,
+      "business": 211602,
+      "youtube": 215589,
+      "adult_ent": 3073117,
+      "from_novel": 308392,
+      "from_film": 308392,
+      "from_anime": 308392,
+      "from_cartoon": 308392,
+      "from_game": 308392,
+      "from_comics": 308392,
+      "from_bengali_lit": 308392,
+      "detective_role": 308392,
+      "wears_yellow": 308392,
+      "superhero": 308392,
+      "chases_mouse": 308392,
+      "by_humayun": 308392,
+      "by_zafar": 308392,
+      "by_ray": 308392,
+      "is_mouse": 308392,
+      "mammal": 308392,
+      "bird": 308392,
+      "fish": 308392,
+      "reptile": 308392,
+      "insect": 308392,
+      "pet": 308392,
+      "farm": 308392,
+      "can_fly": 308392,
+      "water_life": 308392,
+      "bigger_than_person": 308392,
+      "wild": 308392,
+      "is_cat": 308392,
+      "is_dog": 308392,
+      "electronic": 308392,
+      "kitchen": 308392,
+      "clothing": 308392,
+      "vehicle": 308392,
+      "food": 308392,
+      "tool": 308392,
+      "furniture": 308392,
+      "handheld": 308392,
+      "pocket": 308392,
+      "metal": 308392,
+      "container": 308392,
+      "cooking": 308392,
+      "uses_pressure": 308392,
+      "music_item": 308392,
+      "sport_item": 308392,
+      "soft": 308392,
+      "party_bnp": 308392,
+      "all_rounder": 734
+    },
+    "top": {
+      "real": 19432,
+      "fictional": 19427,
+      "animal": 19253,
+      "object": 19432,
+      "named": 19432,
+      "male": 19381,
+      "female": 19381,
+      "adult_ent": 19432,
+      "from_novel": 19413,
+      "from_film": 19406,
+      "from_anime": 19406,
+      "from_cartoon": 19406,
+      "from_game": 19406,
+      "from_comics": 19406,
+      "from_bengali_lit": 19409,
+      "detective_role": 19406,
+      "wears_yellow": 19406,
+      "superhero": 19406,
+      "talks": 50,
+      "chases_mouse": 19406,
+      "by_humayun": 19406,
+      "by_zafar": 19406,
+      "by_ray": 19406,
+      "is_mouse": 19400,
+      "mammal": 19403,
+      "bird": 19397,
+      "fish": 19396,
+      "reptile": 19396,
+      "insect": 19396,
+      "pet": 19401,
+      "farm": 19396,
+      "can_fly": 19397,
+      "water_life": 19396,
+      "bigger_than_person": 19396,
+      "wild": 19396,
+      "is_cat": 19406,
+      "is_dog": 19400,
+      "electronic": 19413,
+      "kitchen": 19413,
+      "clothing": 19413,
+      "vehicle": 19413,
+      "food": 19413,
+      "tool": 19413,
+      "furniture": 19413,
+      "handheld": 19408,
+      "pocket": 19407,
+      "metal": 19409,
+      "container": 19406,
+      "cooking": 19413,
+      "uses_pressure": 19413,
+      "music_item": 19413,
+      "sport_item": 19413,
+      "soft": 19407,
+      "party_bnp": 19418,
+      "alive": 19182,
+      "dead": 19182,
+      "born_pre1900": 19044,
+      "born_1900_1949": 19044,
+      "born_1950_1969": 19044,
+      "born_1970_1979": 19044,
+      "born_1980_1989": 19044,
+      "born_1990_1999": 19044,
+      "born_2000_plus": 19044,
+      "from_bd": 18548,
+      "from_in": 18553,
+      "from_pk": 18548,
+      "from_us": 18548,
+      "from_gb": 18548,
+      "from_jp": 18548,
+      "from_kr": 18548,
+      "from_cn": 18548,
+      "from_fr": 18548,
+      "from_de": 18548,
+      "from_ru": 18548,
+      "from_br": 18548,
+      "from_ca": 18548,
+      "from_au": 18548,
+      "from_es": 18548,
+      "from_it": 18548,
+      "from_mx": 18548,
+      "from_ng": 18548,
+      "from_eg": 18548,
+      "from_tr": 18548,
+      "from_id": 18548,
+      "from_sa": 18548,
+      "from_ar": 18548,
+      "from_za": 18548,
+      "actor": 19131,
+      "singer": 19131,
+      "politician": 19131,
+      "writer": 19131,
+      "cricketer": 19131,
+      "footballer": 19131,
+      "athlete": 19131,
+      "scientist": 19132,
+      "musician": 19131,
+      "director": 19131,
+      "business": 19131,
+      "youtube": 19131,
+      "all_rounder": 48,
+      "party_al": 10,
+      "led_gov": 10,
+      "zia_family": 10,
+      "mujib_family": 10,
+      "lives_abroad": 4,
+      "orange": 2,
+      "grey": 3,
+      "white_color": 2,
+      "played_barcelona": 8,
+      "ballon_dor": 9
+    },
+    "object": {
+      "real": 33629,
+      "fictional": 33629,
+      "animal": 33629,
+      "object": 33629,
+      "named": 33629,
+      "adult_ent": 33629,
+      "food": 29098,
+      "electronic": 9393,
+      "clothing": 29076,
+      "vehicle": 29078,
+      "tool": 17227,
+      "furniture": 29063,
+      "uses_pressure": 22515,
+      "music_item": 27770,
+      "sport_item": 7938,
+      "kitchen": 15828,
+      "cooking": 14624,
+      "soft": 1488,
+      "handheld": 345,
+      "pocket": 342,
+      "male": 18,
+      "female": 18,
+      "alive": 18,
+      "dead": 18,
+      "born_pre1900": 18,
+      "born_1900_1949": 18,
+      "born_1950_1969": 18,
+      "born_1970_1979": 18,
+      "born_1980_1989": 18,
+      "born_1990_1999": 18,
+      "born_2000_plus": 18,
+      "from_bd": 18,
+      "from_in": 18,
+      "from_pk": 18,
+      "from_us": 18,
+      "from_gb": 18,
+      "from_jp": 18,
+      "from_kr": 18,
+      "from_cn": 18,
+      "from_fr": 18,
+      "from_de": 18,
+      "from_ru": 18,
+      "from_br": 18,
+      "from_ca": 18,
+      "from_au": 18,
+      "from_es": 18,
+      "from_it": 18,
+      "from_mx": 18,
+      "from_ng": 18,
+      "from_eg": 18,
+      "from_tr": 18,
+      "from_id": 18,
+      "from_sa": 18,
+      "from_ar": 18,
+      "from_za": 18,
+      "actor": 18,
+      "singer": 18,
+      "politician": 18,
+      "writer": 18,
+      "cricketer": 18,
+      "footballer": 18,
+      "athlete": 18,
+      "scientist": 18,
+      "musician": 18,
+      "director": 18,
+      "business": 18,
+      "youtube": 18,
+      "all_rounder": 18,
+      "from_novel": 18,
+      "from_film": 18,
+      "from_anime": 18,
+      "from_cartoon": 18,
+      "from_game": 18,
+      "from_comics": 18,
+      "from_bengali_lit": 18,
+      "detective_role": 18,
+      "wears_yellow": 18,
+      "superhero": 18,
+      "chases_mouse": 18,
+      "by_humayun": 18,
+      "by_zafar": 18,
+      "by_ray": 18,
+      "is_mouse": 18,
+      "mammal": 18,
+      "bird": 18,
+      "fish": 18,
+      "reptile": 18,
+      "insect": 18,
+      "pet": 18,
+      "farm": 18,
+      "can_fly": 18,
+      "water_life": 18,
+      "bigger_than_person": 18,
+      "wild": 18,
+      "is_cat": 18,
+      "is_dog": 18,
+      "metal": 12,
+      "container": 4,
+      "party_bnp": 13
+    }
+  },
+  "category_rows": {
+    "animal": 15836,
+    "character": 3107595,
+    "object": 33643
+  },
+  "category_question_coverage": {
+    "character": {
+      "real": {
+        "yes": 3092327,
+        "no": 15268,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "fictional": {
+        "yes": 15268,
+        "no": 3092316,
+        "unknown_or_not_encoded": 11,
+        "invalid": 0
+      },
+      "animal": {
+        "yes": 10,
+        "no": 3092367,
+        "unknown_or_not_encoded": 15218,
+        "invalid": 0
+      },
+      "object": {
+        "yes": 0,
+        "no": 3107595,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "named": {
+        "yes": 3107595,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "male": {
+        "yes": 2457600,
+        "no": 621912,
+        "unknown_or_not_encoded": 28083,
+        "invalid": 0
+      },
+      "female": {
+        "yes": 621911,
+        "no": 2457601,
+        "unknown_or_not_encoded": 28083,
+        "invalid": 0
+      },
+      "alive": {
+        "yes": 1370186,
+        "no": 1455972,
+        "unknown_or_not_encoded": 281437,
+        "invalid": 0
+      },
+      "dead": {
+        "yes": 1455963,
+        "no": 1370196,
+        "unknown_or_not_encoded": 281436,
+        "invalid": 0
+      },
+      "born_pre1900": {
+        "yes": 798736,
+        "no": 2021367,
+        "unknown_or_not_encoded": 287492,
+        "invalid": 0
+      },
+      "born_1900_1949": {
+        "yes": 765436,
+        "no": 2054667,
+        "unknown_or_not_encoded": 287492,
+        "invalid": 0
+      },
+      "born_1950_1969": {
+        "yes": 480306,
+        "no": 2339797,
+        "unknown_or_not_encoded": 287492,
+        "invalid": 0
+      },
+      "born_1970_1979": {
+        "yes": 236612,
+        "no": 2583491,
+        "unknown_or_not_encoded": 287492,
+        "invalid": 0
+      },
+      "born_1980_1989": {
+        "yes": 246296,
+        "no": 2573807,
+        "unknown_or_not_encoded": 287492,
+        "invalid": 0
+      },
+      "born_1990_1999": {
+        "yes": 208969,
+        "no": 2611134,
+        "unknown_or_not_encoded": 287492,
+        "invalid": 0
+      },
+      "born_2000_plus": {
+        "yes": 83738,
+        "no": 2736365,
+        "unknown_or_not_encoded": 287492,
+        "invalid": 0
+      },
+      "from_bd": {
+        "yes": 7079,
+        "no": 2582841,
+        "unknown_or_not_encoded": 517675,
+        "invalid": 0
+      },
+      "from_in": {
+        "yes": 61288,
+        "no": 2528644,
+        "unknown_or_not_encoded": 517663,
+        "invalid": 0
+      },
+      "from_pk": {
+        "yes": 9748,
+        "no": 2580172,
+        "unknown_or_not_encoded": 517675,
+        "invalid": 0
+      },
+      "from_us": {
+        "yes": 392780,
+        "no": 2197140,
+        "unknown_or_not_encoded": 517675,
+        "invalid": 0
+      },
+      "from_gb": {
+        "yes": 138977,
+        "no": 2450943,
+        "unknown_or_not_encoded": 517675,
+        "invalid": 0
+      },
+      "from_jp": {
+        "yes": 84635,
+        "no": 2505285,
+        "unknown_or_not_encoded": 517675,
+        "invalid": 0
+      },
+      "from_kr": {
+        "yes": 18962,
+        "no": 2570958,
+        "unknown_or_not_encoded": 517675,
+        "invalid": 0
+      },
+      "from_cn": {
+        "yes": 24427,
+        "no": 2565493,
+        "unknown_or_not_encoded": 517675,
+        "invalid": 0
+      },
+      "from_fr": {
+        "yes": 156618,
+        "no": 2433302,
+        "unknown_or_not_encoded": 517675,
+        "invalid": 0
+      },
+      "from_de": {
+        "yes": 169332,
+        "no": 2420588,
+        "unknown_or_not_encoded": 517675,
+        "invalid": 0
+      },
+      "from_ru": {
+        "yes": 51137,
+        "no": 2538783,
+        "unknown_or_not_encoded": 517675,
+        "invalid": 0
+      },
+      "from_br": {
+        "yes": 43815,
+        "no": 2546105,
+        "unknown_or_not_encoded": 517675,
+        "invalid": 0
+      },
+      "from_ca": {
+        "yes": 64812,
+        "no": 2525108,
+        "unknown_or_not_encoded": 517675,
+        "invalid": 0
+      },
+      "from_au": {
+        "yes": 46162,
+        "no": 2543758,
+        "unknown_or_not_encoded": 517675,
+        "invalid": 0
+      },
+      "from_es": {
+        "yes": 88615,
+        "no": 2501305,
+        "unknown_or_not_encoded": 517675,
+        "invalid": 0
+      },
+      "from_it": {
+        "yes": 79554,
+        "no": 2510366,
+        "unknown_or_not_encoded": 517675,
+        "invalid": 0
+      },
+      "from_mx": {
+        "yes": 21506,
+        "no": 2568414,
+        "unknown_or_not_encoded": 517675,
+        "invalid": 0
+      },
+      "from_ng": {
+        "yes": 10598,
+        "no": 2579322,
+        "unknown_or_not_encoded": 517675,
+        "invalid": 0
+      },
+      "from_eg": {
+        "yes": 7608,
+        "no": 2582312,
+        "unknown_or_not_encoded": 517675,
+        "invalid": 0
+      },
+      "from_tr": {
+        "yes": 23273,
+        "no": 2566647,
+        "unknown_or_not_encoded": 517675,
+        "invalid": 0
+      },
+      "from_id": {
+        "yes": 14176,
+        "no": 2575744,
+        "unknown_or_not_encoded": 517675,
+        "invalid": 0
+      },
+      "from_sa": {
+        "yes": 2901,
+        "no": 2587020,
+        "unknown_or_not_encoded": 517674,
+        "invalid": 0
+      },
+      "from_ar": {
+        "yes": 27709,
+        "no": 2562211,
+        "unknown_or_not_encoded": 517675,
+        "invalid": 0
+      },
+      "from_za": {
+        "yes": 13131,
+        "no": 2576789,
+        "unknown_or_not_encoded": 517675,
+        "invalid": 0
+      },
+      "actor": {
+        "yes": 47453,
+        "no": 194280,
+        "unknown_or_not_encoded": 2865862,
+        "invalid": 0
+      },
+      "singer": {
+        "yes": 19267,
+        "no": 214139,
+        "unknown_or_not_encoded": 2874189,
+        "invalid": 0
+      },
+      "politician": {
+        "yes": 437906,
+        "no": 198389,
+        "unknown_or_not_encoded": 2471300,
+        "invalid": 0
+      },
+      "writer": {
+        "yes": 56076,
+        "no": 187134,
+        "unknown_or_not_encoded": 2864385,
+        "invalid": 0
+      },
+      "cricketer": {
+        "yes": 2573,
+        "no": 228191,
+        "unknown_or_not_encoded": 2876831,
+        "invalid": 0
+      },
+      "footballer": {
+        "yes": 46692,
+        "no": 192838,
+        "unknown_or_not_encoded": 2868065,
+        "invalid": 0
+      },
+      "athlete": {
+        "yes": 76989,
+        "no": 171603,
+        "unknown_or_not_encoded": 2859003,
+        "invalid": 0
+      },
+      "scientist": {
+        "yes": 16194,
+        "no": 216679,
+        "unknown_or_not_encoded": 2874722,
+        "invalid": 0
+      },
+      "musician": {
+        "yes": 30688,
+        "no": 205883,
+        "unknown_or_not_encoded": 2871024,
+        "invalid": 0
+      },
+      "director": {
+        "yes": 15438,
+        "no": 217622,
+        "unknown_or_not_encoded": 2874535,
+        "invalid": 0
+      },
+      "business": {
+        "yes": 6739,
+        "no": 223994,
+        "unknown_or_not_encoded": 2876862,
+        "invalid": 0
+      },
+      "youtube": {
+        "yes": 6230,
+        "no": 228490,
+        "unknown_or_not_encoded": 2872875,
+        "invalid": 0
+      },
+      "all_rounder": {
+        "yes": 1,
+        "no": 781,
+        "unknown_or_not_encoded": 3106813,
+        "invalid": 0
+      },
+      "adult_ent": {
+        "yes": 1079,
+        "no": 3106516,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_novel": {
+        "yes": 3400,
+        "no": 339453,
+        "unknown_or_not_encoded": 2764742,
+        "invalid": 0
+      },
+      "from_film": {
+        "yes": 27,
+        "no": 342810,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "from_anime": {
+        "yes": 1630,
+        "no": 341207,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "from_cartoon": {
+        "yes": 17,
+        "no": 342820,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "from_game": {
+        "yes": 1892,
+        "no": 340945,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "from_comics": {
+        "yes": 3455,
+        "no": 339382,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "from_bengali_lit": {
+        "yes": 24,
+        "no": 342820,
+        "unknown_or_not_encoded": 2764751,
+        "invalid": 0
+      },
+      "detective_role": {
+        "yes": 4,
+        "no": 342833,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "wears_yellow": {
+        "yes": 1,
+        "no": 342836,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "superhero": {
+        "yes": 10,
+        "no": 342827,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "talks": {
+        "yes": 46,
+        "no": 4,
+        "unknown_or_not_encoded": 3107545,
+        "invalid": 0
+      },
+      "chases_mouse": {
+        "yes": 1,
+        "no": 342836,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "by_humayun": {
+        "yes": 4,
+        "no": 342833,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "by_zafar": {
+        "yes": 1,
+        "no": 342836,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "by_ray": {
+        "yes": 5,
+        "no": 342832,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "is_mouse": {
+        "yes": 2,
+        "no": 342829,
+        "unknown_or_not_encoded": 2764764,
+        "invalid": 0
+      },
+      "orange": {
+        "yes": 1,
+        "no": 1,
+        "unknown_or_not_encoded": 3107593,
+        "invalid": 0
+      },
+      "grey": {
+        "yes": 1,
+        "no": 2,
+        "unknown_or_not_encoded": 3107592,
+        "invalid": 0
+      },
+      "white_color": {
+        "yes": 1,
+        "no": 1,
+        "unknown_or_not_encoded": 3107593,
+        "invalid": 0
+      },
+      "black_color": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 3107595,
+        "invalid": 0
+      },
+      "mammal": {
+        "yes": 6,
+        "no": 342828,
+        "unknown_or_not_encoded": 2764761,
+        "invalid": 0
+      },
+      "bird": {
+        "yes": 1,
+        "no": 342827,
+        "unknown_or_not_encoded": 2764767,
+        "invalid": 0
+      },
+      "fish": {
+        "yes": 0,
+        "no": 342827,
+        "unknown_or_not_encoded": 2764768,
+        "invalid": 0
+      },
+      "reptile": {
+        "yes": 0,
+        "no": 342827,
+        "unknown_or_not_encoded": 2764768,
+        "invalid": 0
+      },
+      "insect": {
+        "yes": 0,
+        "no": 342827,
+        "unknown_or_not_encoded": 2764768,
+        "invalid": 0
+      },
+      "pet": {
+        "yes": 4,
+        "no": 342828,
+        "unknown_or_not_encoded": 2764763,
+        "invalid": 0
+      },
+      "farm": {
+        "yes": 0,
+        "no": 342827,
+        "unknown_or_not_encoded": 2764768,
+        "invalid": 0
+      },
+      "can_fly": {
+        "yes": 1,
+        "no": 342827,
+        "unknown_or_not_encoded": 2764767,
+        "invalid": 0
+      },
+      "water_life": {
+        "yes": 1,
+        "no": 342826,
+        "unknown_or_not_encoded": 2764768,
+        "invalid": 0
+      },
+      "bigger_than_person": {
+        "yes": 0,
+        "no": 342827,
+        "unknown_or_not_encoded": 2764768,
+        "invalid": 0
+      },
+      "wild": {
+        "yes": 0,
+        "no": 342827,
+        "unknown_or_not_encoded": 2764768,
+        "invalid": 0
+      },
+      "is_cat": {
+        "yes": 4,
+        "no": 342833,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "is_dog": {
+        "yes": 1,
+        "no": 342830,
+        "unknown_or_not_encoded": 2764764,
+        "invalid": 0
+      },
+      "electronic": {
+        "yes": 0,
+        "no": 342837,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "kitchen": {
+        "yes": 0,
+        "no": 342837,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "clothing": {
+        "yes": 0,
+        "no": 342837,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "vehicle": {
+        "yes": 0,
+        "no": 342837,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "food": {
+        "yes": 0,
+        "no": 342837,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "tool": {
+        "yes": 0,
+        "no": 342837,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "furniture": {
+        "yes": 0,
+        "no": 342837,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "handheld": {
+        "yes": 0,
+        "no": 342837,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "pocket": {
+        "yes": 0,
+        "no": 342837,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "metal": {
+        "yes": 0,
+        "no": 342837,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "container": {
+        "yes": 0,
+        "no": 342837,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "cooking": {
+        "yes": 0,
+        "no": 342837,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "uses_pressure": {
+        "yes": 0,
+        "no": 342837,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "music_item": {
+        "yes": 0,
+        "no": 342837,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "sport_item": {
+        "yes": 0,
+        "no": 342837,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "soft": {
+        "yes": 0,
+        "no": 342837,
+        "unknown_or_not_encoded": 2764758,
+        "invalid": 0
+      },
+      "party_bnp": {
+        "yes": 4,
+        "no": 342843,
+        "unknown_or_not_encoded": 2764748,
+        "invalid": 0
+      },
+      "party_al": {
+        "yes": 4,
+        "no": 6,
+        "unknown_or_not_encoded": 3107585,
+        "invalid": 0
+      },
+      "led_gov": {
+        "yes": 7,
+        "no": 3,
+        "unknown_or_not_encoded": 3107585,
+        "invalid": 0
+      },
+      "zia_family": {
+        "yes": 3,
+        "no": 7,
+        "unknown_or_not_encoded": 3107585,
+        "invalid": 0
+      },
+      "mujib_family": {
+        "yes": 3,
+        "no": 7,
+        "unknown_or_not_encoded": 3107585,
+        "invalid": 0
+      },
+      "lives_abroad": {
+        "yes": 0,
+        "no": 4,
+        "unknown_or_not_encoded": 3107591,
+        "invalid": 0
+      },
+      "daily_use": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 3107595,
+        "invalid": 0
+      },
+      "played_barcelona": {
+        "yes": 8,
+        "no": 0,
+        "unknown_or_not_encoded": 3107587,
+        "invalid": 0
+      },
+      "ballon_dor": {
+        "yes": 9,
+        "no": 0,
+        "unknown_or_not_encoded": 3107586,
+        "invalid": 0
+      },
+      "been_minister": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 3107595,
+        "invalid": 0
+      },
+      "been_premier": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 3107595,
+        "invalid": 0
+      },
+      "head_of_state": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 3107595,
+        "invalid": 0
+      },
+      "party_jp": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 3107595,
+        "invalid": 0
+      },
+      "party_jamaat": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 3107595,
+        "invalid": 0
+      },
+      "party_chief": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 3107595,
+        "invalid": 0
+      },
+      "party_secretary": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 3107595,
+        "invalid": 0
+      },
+      "in_government": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 3107595,
+        "invalid": 0
+      },
+      "from_south_america": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 3107595,
+        "invalid": 0
+      },
+      "from_europe": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 3107595,
+        "invalid": 0
+      },
+      "from_asia": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 3107595,
+        "invalid": 0
+      },
+      "from_africa": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 3107595,
+        "invalid": 0
+      },
+      "from_north_america": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 3107595,
+        "invalid": 0
+      }
+    },
+    "animal": {
+      "real": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "fictional": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "animal": {
+        "yes": 15836,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "object": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "named": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "male": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "female": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "alive": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "dead": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "born_pre1900": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "born_1900_1949": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "born_1950_1969": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "born_1970_1979": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "born_1980_1989": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "born_1990_1999": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "born_2000_plus": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_bd": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_in": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_pk": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_us": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_gb": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_jp": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_kr": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_cn": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_fr": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_de": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_ru": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_br": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_ca": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_au": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_es": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_it": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_mx": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_ng": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_eg": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_tr": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_id": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_sa": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_ar": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_za": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "actor": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "singer": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "politician": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "writer": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "cricketer": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "footballer": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "athlete": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "scientist": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "musician": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "director": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "business": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "youtube": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "all_rounder": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "adult_ent": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_novel": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_film": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_anime": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_cartoon": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_game": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_comics": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_bengali_lit": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "detective_role": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "wears_yellow": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "superhero": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "talks": {
+        "yes": 1,
+        "no": 0,
+        "unknown_or_not_encoded": 15835,
+        "invalid": 0
+      },
+      "chases_mouse": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "by_humayun": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "by_zafar": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "by_ray": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "is_mouse": {
+        "yes": 1,
+        "no": 2,
+        "unknown_or_not_encoded": 15833,
+        "invalid": 0
+      },
+      "orange": {
+        "yes": 1,
+        "no": 0,
+        "unknown_or_not_encoded": 15835,
+        "invalid": 0
+      },
+      "grey": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 15836,
+        "invalid": 0
+      },
+      "white_color": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 15836,
+        "invalid": 0
+      },
+      "black_color": {
+        "yes": 1,
+        "no": 0,
+        "unknown_or_not_encoded": 15835,
+        "invalid": 0
+      },
+      "mammal": {
+        "yes": 3429,
+        "no": 10849,
+        "unknown_or_not_encoded": 1558,
+        "invalid": 0
+      },
+      "bird": {
+        "yes": 8871,
+        "no": 5402,
+        "unknown_or_not_encoded": 1563,
+        "invalid": 0
+      },
+      "fish": {
+        "yes": 7,
+        "no": 14259,
+        "unknown_or_not_encoded": 1570,
+        "invalid": 0
+      },
+      "reptile": {
+        "yes": 680,
+        "no": 13585,
+        "unknown_or_not_encoded": 1571,
+        "invalid": 0
+      },
+      "insect": {
+        "yes": 801,
+        "no": 13463,
+        "unknown_or_not_encoded": 1572,
+        "invalid": 0
+      },
+      "pet": {
+        "yes": 4,
+        "no": 88,
+        "unknown_or_not_encoded": 15744,
+        "invalid": 0
+      },
+      "farm": {
+        "yes": 3,
+        "no": 1,
+        "unknown_or_not_encoded": 15832,
+        "invalid": 0
+      },
+      "can_fly": {
+        "yes": 7,
+        "no": 15,
+        "unknown_or_not_encoded": 15814,
+        "invalid": 0
+      },
+      "water_life": {
+        "yes": 8,
+        "no": 3,
+        "unknown_or_not_encoded": 15825,
+        "invalid": 0
+      },
+      "bigger_than_person": {
+        "yes": 4,
+        "no": 10,
+        "unknown_or_not_encoded": 15822,
+        "invalid": 0
+      },
+      "wild": {
+        "yes": 84,
+        "no": 4,
+        "unknown_or_not_encoded": 15748,
+        "invalid": 0
+      },
+      "is_cat": {
+        "yes": 43,
+        "no": 11,
+        "unknown_or_not_encoded": 15782,
+        "invalid": 0
+      },
+      "is_dog": {
+        "yes": 40,
+        "no": 5,
+        "unknown_or_not_encoded": 15791,
+        "invalid": 0
+      },
+      "electronic": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "kitchen": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "clothing": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "vehicle": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "food": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "tool": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "furniture": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "handheld": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "pocket": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "metal": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "container": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "cooking": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "uses_pressure": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "music_item": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "sport_item": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "soft": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "party_bnp": {
+        "yes": 0,
+        "no": 15836,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "party_al": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 15836,
+        "invalid": 0
+      },
+      "led_gov": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 15836,
+        "invalid": 0
+      },
+      "zia_family": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 15836,
+        "invalid": 0
+      },
+      "mujib_family": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 15836,
+        "invalid": 0
+      },
+      "lives_abroad": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 15836,
+        "invalid": 0
+      },
+      "daily_use": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 15836,
+        "invalid": 0
+      },
+      "played_barcelona": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 15836,
+        "invalid": 0
+      },
+      "ballon_dor": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 15836,
+        "invalid": 0
+      },
+      "been_minister": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 15836,
+        "invalid": 0
+      },
+      "been_premier": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 15836,
+        "invalid": 0
+      },
+      "head_of_state": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 15836,
+        "invalid": 0
+      },
+      "party_jp": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 15836,
+        "invalid": 0
+      },
+      "party_jamaat": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 15836,
+        "invalid": 0
+      },
+      "party_chief": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 15836,
+        "invalid": 0
+      },
+      "party_secretary": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 15836,
+        "invalid": 0
+      },
+      "in_government": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 15836,
+        "invalid": 0
+      },
+      "from_south_america": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 15836,
+        "invalid": 0
+      },
+      "from_europe": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 15836,
+        "invalid": 0
+      },
+      "from_asia": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 15836,
+        "invalid": 0
+      },
+      "from_africa": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 15836,
+        "invalid": 0
+      },
+      "from_north_america": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 15836,
+        "invalid": 0
+      }
+    },
+    "object": {
+      "real": {
+        "yes": 0,
+        "no": 33643,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "fictional": {
+        "yes": 0,
+        "no": 33643,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "animal": {
+        "yes": 0,
+        "no": 33643,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "object": {
+        "yes": 33643,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "named": {
+        "yes": 14,
+        "no": 33629,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "male": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "female": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "alive": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "dead": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "born_pre1900": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "born_1900_1949": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "born_1950_1969": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "born_1970_1979": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "born_1980_1989": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "born_1990_1999": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "born_2000_plus": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_bd": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_in": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_pk": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_us": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_gb": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_jp": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_kr": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_cn": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_fr": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_de": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_ru": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_br": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_ca": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_au": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_es": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_it": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_mx": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_ng": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_eg": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_tr": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_id": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_sa": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_ar": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_za": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "actor": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "singer": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "politician": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "writer": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "cricketer": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "footballer": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "athlete": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "scientist": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "musician": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "director": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "business": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "youtube": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "all_rounder": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "adult_ent": {
+        "yes": 0,
+        "no": 33643,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_novel": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_film": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_anime": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_cartoon": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_game": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_comics": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "from_bengali_lit": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "detective_role": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "wears_yellow": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "superhero": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "talks": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "chases_mouse": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "by_humayun": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "by_zafar": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "by_ray": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "is_mouse": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "orange": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "grey": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "white_color": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "black_color": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "mammal": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "bird": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "fish": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "reptile": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "insect": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "pet": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "farm": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "can_fly": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "water_life": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "bigger_than_person": {
+        "yes": 3,
+        "no": 15,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "wild": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "is_cat": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "is_dog": {
+        "yes": 0,
+        "no": 18,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "electronic": {
+        "yes": 1454,
+        "no": 7953,
+        "unknown_or_not_encoded": 24236,
+        "invalid": 0
+      },
+      "kitchen": {
+        "yes": 1530,
+        "no": 14312,
+        "unknown_or_not_encoded": 17801,
+        "invalid": 0
+      },
+      "clothing": {
+        "yes": 1487,
+        "no": 27603,
+        "unknown_or_not_encoded": 4553,
+        "invalid": 0
+      },
+      "vehicle": {
+        "yes": 11763,
+        "no": 17329,
+        "unknown_or_not_encoded": 4551,
+        "invalid": 0
+      },
+      "food": {
+        "yes": 6486,
+        "no": 22626,
+        "unknown_or_not_encoded": 4531,
+        "invalid": 0
+      },
+      "tool": {
+        "yes": 10501,
+        "no": 6740,
+        "unknown_or_not_encoded": 16402,
+        "invalid": 0
+      },
+      "furniture": {
+        "yes": 331,
+        "no": 28746,
+        "unknown_or_not_encoded": 4566,
+        "invalid": 0
+      },
+      "handheld": {
+        "yes": 13,
+        "no": 336,
+        "unknown_or_not_encoded": 33294,
+        "invalid": 0
+      },
+      "pocket": {
+        "yes": 1,
+        "no": 343,
+        "unknown_or_not_encoded": 33299,
+        "invalid": 0
+      },
+      "metal": {
+        "yes": 5,
+        "no": 13,
+        "unknown_or_not_encoded": 33625,
+        "invalid": 0
+      },
+      "container": {
+        "yes": 4,
+        "no": 0,
+        "unknown_or_not_encoded": 33639,
+        "invalid": 0
+      },
+      "cooking": {
+        "yes": 4,
+        "no": 14634,
+        "unknown_or_not_encoded": 19005,
+        "invalid": 0
+      },
+      "uses_pressure": {
+        "yes": 1,
+        "no": 22528,
+        "unknown_or_not_encoded": 11114,
+        "invalid": 0
+      },
+      "music_item": {
+        "yes": 1049,
+        "no": 26735,
+        "unknown_or_not_encoded": 5859,
+        "invalid": 0
+      },
+      "sport_item": {
+        "yes": 3,
+        "no": 7949,
+        "unknown_or_not_encoded": 25691,
+        "invalid": 0
+      },
+      "soft": {
+        "yes": 1487,
+        "no": 3,
+        "unknown_or_not_encoded": 32153,
+        "invalid": 0
+      },
+      "party_bnp": {
+        "yes": 17,
+        "no": 0,
+        "unknown_or_not_encoded": 33626,
+        "invalid": 0
+      },
+      "party_al": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "led_gov": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "zia_family": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "mujib_family": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "lives_abroad": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "daily_use": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "played_barcelona": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "ballon_dor": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "been_minister": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "been_premier": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "head_of_state": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "party_jp": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "party_jamaat": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "party_chief": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "party_secretary": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "in_government": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "from_south_america": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "from_europe": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "from_asia": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "from_africa": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      },
+      "from_north_america": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 33643,
+        "invalid": 0
+      }
+    },
+    "ambiguous": {
+      "real": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "fictional": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "animal": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "object": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "named": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "male": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "female": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "alive": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "dead": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "born_pre1900": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "born_1900_1949": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "born_1950_1969": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "born_1970_1979": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "born_1980_1989": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "born_1990_1999": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "born_2000_plus": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_bd": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_in": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_pk": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_us": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_gb": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_jp": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_kr": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_cn": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_fr": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_de": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_ru": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_br": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_ca": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_au": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_es": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_it": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_mx": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_ng": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_eg": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_tr": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_id": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_sa": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_ar": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_za": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "actor": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "singer": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "politician": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "writer": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "cricketer": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "footballer": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "athlete": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "scientist": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "musician": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "director": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "business": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "youtube": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "all_rounder": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "adult_ent": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_novel": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_film": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_anime": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_cartoon": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_game": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_comics": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_bengali_lit": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "detective_role": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "wears_yellow": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "superhero": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "talks": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "chases_mouse": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "by_humayun": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "by_zafar": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "by_ray": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "is_mouse": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "orange": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "grey": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "white_color": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "black_color": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "mammal": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "bird": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "fish": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "reptile": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "insect": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "pet": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "farm": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "can_fly": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "water_life": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "bigger_than_person": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "wild": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "is_cat": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "is_dog": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "electronic": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "kitchen": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "clothing": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "vehicle": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "food": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "tool": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "furniture": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "handheld": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "pocket": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "metal": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "container": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "cooking": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "uses_pressure": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "music_item": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "sport_item": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "soft": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "party_bnp": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "party_al": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "led_gov": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "zia_family": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "mujib_family": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "lives_abroad": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "daily_use": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "played_barcelona": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "ballon_dor": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "been_minister": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "been_premier": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "head_of_state": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "party_jp": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "party_jamaat": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "party_chief": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "party_secretary": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "in_government": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_south_america": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_europe": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_asia": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_africa": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      },
+      "from_north_america": {
+        "yes": 0,
+        "no": 0,
+        "unknown_or_not_encoded": 0,
+        "invalid": 0
+      }
+    }
+  },
+  "targeted_source_coverage": {
+    "scope": "targeted generated positive taxonomy subset; category agreement only",
+    "source_run": 46278088300,
+    "source_unique_ids": 5040,
+    "present_unique_ids": 5040,
+    "absent_unique_ids": 0,
+    "category_agrees_without_conflicts": 5040,
+    "category_conflict_unique_ids": 0,
+    "quarantined_unique_ids": 0,
+    "conflict_examples": [],
+    "by_source_type": {
+      "amphibian": {
+        "rows": 246,
+        "category_agrees": 246
+      },
+      "mollusc": {
+        "rows": 85,
+        "category_agrees": 85
+      },
+      "arachnid": {
+        "rows": 95,
+        "category_agrees": 95
+      },
+      "annelid": {
+        "rows": 13,
+        "category_agrees": 13
+      },
+      "crustacean": {
+        "rows": 50,
+        "category_agrees": 50
+      },
+      "plant": {
+        "rows": 4094,
+        "category_agrees": 4094
+      },
+      "fungus": {
+        "rows": 457,
+        "category_agrees": 457
+      }
+    },
+    "complete_factual_verification": false,
+    "character_source_verification": "not covered by this taxonomy subset",
+    "ordinary_object_source_verification": "not covered by this taxonomy subset",
+    "animal_source_verification": "targeted taxonomy subset only"
+  }
+}

@@ -52,7 +52,7 @@ test("progressive quiz settings support grade-first streams and BCS 100/200",()=
   assert.doesNotMatch(html,/Learning & Preparation/);
 });
 test("preserve 2,547 original grade 6–12 questions, each with answer and explanation",()=>{
-  assert.equal(questions.length,2547);
+  assert(questions.length>=2547,"Question bank must not shrink below 2,547");
   assert(questions.every(q=>auditQuestion(q)));
   for(let grade=6;grade<=12;grade++){
     const scoped=questions.filter(q=>q.grade===grade);

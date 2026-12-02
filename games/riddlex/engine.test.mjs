@@ -1376,8 +1376,8 @@ test("general public marriage clues use explicit evidence only, not private rela
     entry("riddlex-role-friend",100,["real"]),entry("story",100,["fictional"]),
   ]);
   const ever=pool.qIndex.get("public_ever_married"),multi=pool.qIndex.get("public_multiple_marriages");
-  assert.deepEqual(pool.ids.map((_,i)=>factBit(pool,i,ever)),[2,2,1,0,0,0]);
-  assert.deepEqual(pool.ids.map((_,i)=>factBit(pool,i,multi)),[2,2,1,0,0,0]);
+  assert.deepEqual(pool.ids.map((_,i)=>factBit(pool,i,ever)),[2,2,0,0,0,0]);
+  assert.deepEqual(pool.ids.map((_,i)=>factBit(pool,i,multi)),[2,2,0,0,0,0]);
   assert.equal(Object.keys(PUBLIC_MARRIAGE_SOURCE).length,2259);
   assert.ok(Object.values(PUBLIC_MARRIAGE_SOURCE).every(value=>value===2));
   assert.equal(PUBLIC_MARRIAGE_SOURCE.Q10011,2);

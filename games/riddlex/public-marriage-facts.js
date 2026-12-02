@@ -10,12 +10,13 @@ export const PUBLIC_MARRIAGE_QUESTIONS = Object.freeze([
 export const PUBLIC_MARRIAGE_IDS=new Set(PUBLIC_MARRIAGE_QUESTIONS.map(q=>q.id));
 export function publicMarriageBit(entity,id) {
   if(!PUBLIC_MARRIAGE_IDS.has(id))return undefined;
-  const never=SCREEN_CAREER_DETAILS.screen_india_unmarried?.[entity];
-  if(never===2)return 1;
+  // The existing screen_india_unmarried bit means someone publicly said they
+  // had never married; it is not proof of their actual marriage history.
+  // Only independently supported multiple-marriage evidence yields a positive.
   const multi=SCREEN_CAREER_DETAILS.screen_known_multiple_marriages?.[entity]===2 ||
     SCREEN_CAREER_DETAILS.screen_india_third_marriage?.[entity]===2 ||
     PUBLIC_MARRIAGE_SOURCE[entity]===2;
   if(id==="public_multiple_marriages")return multi?2:0;
-  if(never===1||multi)return 2;
+  if(multi)return 2;
   return 0;
 }

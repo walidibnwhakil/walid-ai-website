@@ -1,0 +1,60 @@
+name: Riddlex live submission diagnostic
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/riddlex-live-submission-diagnostic.yml"
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install playwright --no-save --package-lock=false
+      - run: npx playwright install chromium --with-deps
+      - name: Diagnose live Firebase and submit one clearly labelled pending QA record
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium } from "playwright";
+          const browser=await chromium.launch({headless:true});
+          const context=await browser.newContext({serviceWorkers:"block"});
+          const page=await context.newPage();
+          const errors=new Set();
+          page.on("console",msg=>{
+            if(msg.type()!=="error")return;
+            for(const code of msg.text().match(/(?:auth|firestore)\/[a-z0-9-]+|permission-denied|PERMISSION_DENIED|OPERATION_NOT_ALLOWED/gi)||[])errors.add(code);
+          });
+          try{
+            await page.goto("https://walid-ai.com/games/riddlex/",{waitUntil:"domcontentloaded",timeout:45000});
+            const result=await page.evaluate(async()=>{
+              const outcome={stage:"load"};
+              const safeError=e=>{
+                const code=String(e?.code||e?.message||"unknown");
+                return /^(?:[a-z]+\/)?[a-z0-9_-]{1,80}$/i.test(code)?code:"unclassified";
+              };
+              try{
+                const learn=await import(new URL("./learn.js?v=live-qa-20261129",location.href));
+                outcome.stage="owner-records";
+                try { await learn.loadOwnerRecords(); outcome.ownerRecordsReadable=true; }
+                catch(e){outcome.ownerRecordsReadable=false;outcome.ownerReadError=safeError(e);}
+                outcome.stage="submit-known-animal";
+                const result=await learn.submitLearning({
+                  name:"Riddlex QA Snake",nameBn:"",file:null,adult:false,category:"animal",
+                  knownIds:["c-snake"],answers:[
+                    {qid:"reptile",value:"yes"},{qid:"mammal",value:"no"},
+                    {qid:"bird",value:"no"},{qid:"fish",value:"no"},
+                    {qid:"can_fly",value:"no"},{qid:"wild",value:"yes"}
+                  ]
+                });
+                outcome.status=result.status;
+                outcome.stored=result.stored===true;
+                outcome.stage="complete";
+              }catch(e){outcome.error=safeError(e);}
+              return outcome;
+            });
+            console.log("LIVE_RIDDLEX_SUBMISSION "+JSON.stringify(result));
+            console.log("SANITIZED_FIREBASE_ERRORS "+JSON.stringify([...errors]));
+            if(!result.stored||result.status!=="pending")process.exitCode=1;
+          }finally{await browser.close();}
+          JS

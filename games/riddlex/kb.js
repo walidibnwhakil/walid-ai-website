@@ -11,7 +11,7 @@ import { BROAD_QUESTIONS } from "./broad-facts.js?v=riddlex-73";
 import { NARRATIVE_QUESTIONS } from "./narrative-facts.js";
 import { EVERYDAY_QUESTIONS } from "./everyday-facts.js?v=riddlex-71";
 import { RECOGNITION_QUESTIONS } from "./recognition-facts.js?v=riddlex-71";
-import { TAXONOMY_QUESTIONS } from "./taxonomy-questions.js?v=conservation-20261202";
+import { TAXONOMY_QUESTIONS } from "./taxonomy-questions.js?v=iucn-detail-20261202";
 import { PUBLIC_MARRIAGE_QUESTIONS } from "./public-marriage-facts.js";
 import { ownerBengaliFallback } from "./owner-bengali-labels.js";
 

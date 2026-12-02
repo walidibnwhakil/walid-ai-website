@@ -1386,3 +1386,57 @@ test("general public marriage clues use explicit evidence only, not private rela
   assert.equal(publicMarriageBit("Q9543","actor"),undefined);
   assert.ok(PUBLIC_MARRIAGE_QUESTIONS.every(q=>q.en&&q.bn));
 });
+
+test("IUCN status detail questions use positive source claims and avoid redundant follow-ups", async () => {
+  const { TAXONOMY_QUESTIONS, sourceTaxonomyBit } =
+    await import("./taxonomy-questions.js?v=iucn-detail-20261202");
+  const { SOURCE_ANIMAL_CONSERVATION } =
+    await import("./animal-conservation-facts.js?v=iucn-detail-20261202");
+  const kbSource = readFileSync(new URL("./kb.js", import.meta.url), "utf8");
+  const appSource = readFileSync(new URL("./app.js", import.meta.url), "utf8");
+  const htmlSource = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+  assert.match(kbSource, /taxonomy-questions\.js\?v=iucn-detail-20261202/);
+  assert.match(appSource, /kb\.js\?v=iucn-detail-20261202/);
+  assert.match(appSource, /engine\.js\?v=iucn-detail-20261202/);
+  assert.match(htmlSource, /app\.js\?v=riddlex-77/);
+  const statusQuestions = [
+    "animal_iucn_vulnerable",
+    "animal_iucn_endangered",
+    "animal_iucn_critically_endangered",
+  ];
+  const expected = {
+    animal_iucn_threatened: 2647,
+    animal_iucn_vulnerable: 1079,
+    animal_iucn_endangered: 1071,
+    animal_iucn_critically_endangered: 497,
+  };
+  assert.equal(TAXONOMY_QUESTIONS.length, 18);
+  assert.equal(new Set(TAXONOMY_QUESTIONS.map(q => q.id)).size, TAXONOMY_QUESTIONS.length);
+  assert.ok(TAXONOMY_QUESTIONS.every(q => q.en?.trim() && q.bn?.trim()));
+  for (const [qid, count] of Object.entries(expected)) {
+    assert.equal(SOURCE_ANIMAL_CONSERVATION[qid].length, count, qid);
+    assert.equal(new Set(SOURCE_ANIMAL_CONSERVATION[qid]).size, count, qid);
+    assert.ok(SOURCE_ANIMAL_CONSERVATION[qid].every(id => /^Q\d+$/.test(id)), qid);
+    assert.equal(sourceTaxonomyBit(SOURCE_ANIMAL_CONSERVATION[qid][0], qid), 2, qid);
+    assert.equal(sourceTaxonomyBit("Q999999999", qid), 0, qid);
+  }
+  const allSpecific = statusQuestions.flatMap(qid => SOURCE_ANIMAL_CONSERVATION[qid]);
+  assert.equal(new Set(allSpecific).size, allSpecific.length,
+    "the existing source snapshot has disjoint direct threatened-status groups");
+  assert.equal(allSpecific.length, SOURCE_ANIMAL_CONSERVATION.animal_iucn_threatened.length);
+
+  const pool = poolFromEntries([...questions, ...TAXONOMY_QUESTIONS], [
+    ...statusQuestions.map(qid => entry(SOURCE_ANIMAL_CONSERVATION[qid][0], 100, ["animal"])),
+    entry("Q999999999", 1, ["animal"]),
+  ]);
+  const broadNo = createState(pool, { category: "animal" });
+  recompute(broadNo);
+  answer(broadNo, "animal_iucn_threatened", "no");
+  for (const qid of statusQuestions)
+    assert.equal(questionBlocked(broadNo, qid), true, qid);
+
+  const specificYes = createState(pool, { category: "animal" });
+  recompute(specificYes);
+  answer(specificYes, "animal_iucn_endangered", "yes");
+  assert.equal(questionBlocked(specificYes, "animal_iucn_threatened"), true);
+});

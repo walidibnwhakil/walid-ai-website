@@ -18,7 +18,7 @@ import { DOMAIN_QUESTIONS, DOMAIN_FACTS, DOMAIN_PROFILE_FACTS } from "./domain-f
 import { BROAD_QUESTIONS, BROAD_FACTS, BROAD_PROFILE_FACTS } from "./broad-facts.js?v=riddlex-73";
 
 import { PUBLIC_MARRIAGE_IDS, publicMarriageBit } from "./public-marriage-facts.js";
-import { sourceTaxonomyBit } from "./taxonomy-questions.js?v=conservation-20261202";
+import { sourceTaxonomyBit } from "./taxonomy-questions.js?v=iucn-detail-20261202";
 
 export const ANSWERS = ["yes", "probably", "probably_not", "no", "unknown"];
 
@@ -1211,6 +1211,11 @@ const EQUIVALENT_QUESTION_GROUPS = [
   ["screen_known_multiple_marriages","public_multiple_marriages"],
 ];
 const EQUIVALENT_QUESTION_INDEX=new Map(EQUIVALENT_QUESTION_GROUPS.flatMap(group=>group.map(id=>[id,group])));
+const IUCN_DETAIL_QUESTIONS = [
+  "animal_iucn_vulnerable",
+  "animal_iucn_endangered",
+  "animal_iucn_critically_endangered",
+];
 function skippedAsDuplicate(state, id) {
   // Real/fictional and story-medium clues already classify the character.
   // Keep the historical named bit for compatibility, never ask it aloud.
@@ -1222,6 +1227,13 @@ function skippedAsDuplicate(state, id) {
       equivalents.includes(row.qid) && row.value!=="unknown")) return true;
   const yes = (qid) => said(state, qid, ["yes", "probably"]);
   const answered = (qid) => state.answers.some((answer) => answer.qid === qid && answer.value !== "unknown");
+  // The broad IUCN question gates the three more-specific status clues.
+  // A broad "no" makes them redundant; a specific "yes" makes the broad one redundant.
+  if (IUCN_DETAIL_QUESTIONS.includes(id) &&
+      said(state, "animal_iucn_threatened", ["no", "probably_not"])) return true;
+  if (id === "animal_iucn_threatened" &&
+      (IUCN_DETAIL_QUESTIONS.some(qid => said(state, qid, ["yes", "probably"])) ||
+       IUCN_DETAIL_QUESTIONS.every(qid => said(state, qid, ["no", "probably_not"])))) return true;
   // Alive and dead are the same binary fact. An "unknown" answer should
   // not trigger the opposite wording immediately afterwards.
   if ((id === "dead" && state.answers.some((row) => row.qid === "alive")) ||

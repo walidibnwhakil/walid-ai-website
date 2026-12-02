@@ -1,0 +1,21 @@
+{
+  "retrieved_utc": "2026-12-02T07:12:16.705307+00:00",
+  "source": "Wikidata direct P2974 habitat and P1034 main food source via QLever",
+  "eligible_animal_ids": 15679,
+  "matched_habitat_ids": 710,
+  "matched_food_ids": 244,
+  "matched_unique_habitat_values": 128,
+  "matched_unique_food_values": 743,
+  "positive_question_rows": {
+    "animal_habitat_forest": 489,
+    "animal_habitat_mountain": 55,
+    "animal_habitat_grassland": 106,
+    "animal_habitat_shrubland": 181,
+    "animal_habitat_desert": 17,
+    "animal_habitat_aquatic": 50,
+    "animal_main_food_includes_animals": 132
+  },
+  "complete_factual_validation": false,
+  "missing_source_means_no": false,
+  "negative_facts_written": 0
+}

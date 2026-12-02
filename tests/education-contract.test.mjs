@@ -51,8 +51,14 @@ test("progressive quiz settings support grade-first streams and BCS 100/200",()=
   assert.doesNotMatch(html,/id="bcsNotice"|class="supporting-copy"|class="edu-sources"|class="quiz-instruction"/);
   assert.doesNotMatch(html,/Learning & Preparation/);
 });
-test("preserve 2,547 original grade 6–12 questions, each with answer and explanation",()=>{
-  assert.equal(questions.length,2547);
+test("keep 1,218 grade 6–12 questions without cross-grade copies, each with answer and explanation",()=>{
+  assert.equal(questions.length,1218);
+  const seen=new Map();
+  for(const q of questions){
+    const key=q.q.trim().replace(/\s+/g," ")+"\u0000"+String(q.options[q.answer]).trim();
+    assert(!seen.has(key),"Question copied across grades: "+q.q+" ("+seen.get(key)+", "+q.grade+")");
+    seen.set(key,q.grade);
+  }
   assert(questions.every(q=>auditQuestion(q)));
   for(let grade=6;grade<=12;grade++){
     const scoped=questions.filter(q=>q.grade===grade);

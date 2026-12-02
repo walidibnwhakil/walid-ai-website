@@ -1,5 +1,6 @@
 {
   "complete_factual_validation": false,
+  "derived_utc": "2026-12-02T09:43:37.714Z",
   "direct_status_claims": 14177,
   "eligible_animal_ids": 15679,
   "matched_status_ids": 14166,
@@ -18,27 +19,26 @@
   "missing_status_means_no": false,
   "negative_facts_written": 0,
   "positive_animal_ids": 2647,
+  "positive_question_rows": {
+    "animal_iucn_critically_endangered": 497,
+    "animal_iucn_endangered": 1071,
+    "animal_iucn_threatened": 2647,
+    "animal_iucn_vulnerable": 1079
+  },
   "property_definition": "conservation status assigned by the International Union for Conservation of Nature",
   "retrieved_utc": "2026-12-02T07:46:27.227547+00:00",
   "source": "Wikidata direct P141 (IUCN conservation status) via QLever",
+  "source_snapshot": "direct.json",
+  "source_snapshot_reused": true,
+  "status_specific_question_values": {
+    "animal_iucn_critically_endangered": "Q219127",
+    "animal_iucn_endangered": "Q719675",
+    "animal_iucn_vulnerable": "Q278113"
+  },
   "threatened_question": "animal_iucn_threatened",
   "threatened_status_values": [
     "Q219127",
     "Q278113",
     "Q719675"
-  ],
-  "derived_utc": "2026-12-02T09:43:37.714Z",
-  "source_snapshot_reused": true,
-  "source_snapshot": "direct.json",
-  "positive_question_rows": {
-    "animal_iucn_threatened": 2647,
-    "animal_iucn_vulnerable": 1079,
-    "animal_iucn_endangered": 1071,
-    "animal_iucn_critically_endangered": 497
-  },
-  "status_specific_question_values": {
-    "animal_iucn_vulnerable": "Q278113",
-    "animal_iucn_endangered": "Q719675",
-    "animal_iucn_critically_endangered": "Q219127"
-  }
+  ]
 }

@@ -1371,6 +1371,13 @@ test("IUCN status detail questions use positive source claims and avoid redundan
     await import("./taxonomy-questions.js?v=iucn-detail-20261202");
   const { SOURCE_ANIMAL_CONSERVATION } =
     await import("./animal-conservation-facts.js?v=iucn-detail-20261202");
+  const kbSource = readFileSync(new URL("./kb.js", import.meta.url), "utf8");
+  const appSource = readFileSync(new URL("./app.js", import.meta.url), "utf8");
+  const htmlSource = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+  assert.match(kbSource, /taxonomy-questions\.js\?v=iucn-detail-20261202/);
+  assert.match(appSource, /kb\.js\?v=iucn-detail-20261202/);
+  assert.match(appSource, /engine\.js\?v=iucn-detail-20261202/);
+  assert.match(htmlSource, /app\.js\?v=riddlex-77/);
   const statusQuestions = [
     "animal_iucn_vulnerable",
     "animal_iucn_endangered",

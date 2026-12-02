@@ -92,7 +92,7 @@ test("source-reclassified nature records are in the Object shard, with bilingual
   assert.equal(raw.counts.animal,15836);
   assert.ok(raw.groups.object.includes("objects-nature.bin"));
   const {TAXONOMY_QUESTIONS,sourceTaxonomyBit}=await import("./taxonomy-questions.js");
-  assert.equal(TAXONOMY_QUESTIONS.length,15);
+  assert.equal(TAXONOMY_QUESTIONS.length,18);
   assert.ok(TAXONOMY_QUESTIONS.every(q=>q.en&&q.bn));
   const {SOURCE_TAXONOMY}=await import("./source-taxonomy-facts.js");
   const file=readFileSync(new URL("./kb/objects-nature.bin",import.meta.url));

@@ -1,0 +1,17 @@
+name: Office production read-only browser diagnosis
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/office-production-diagnosis.yml'
+      - 'tests/office-production-diagnosis.cjs'
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/office-production-diagnosis.cjs

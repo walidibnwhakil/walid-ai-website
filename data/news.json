@@ -1,168 +1,161 @@
 {
   "kind": "news",
-  "updatedAt": "2026-12-01T10:23:51.016225+00:00",
+  "updatedAt": "2026-12-02T10:06:50.211974+00:00",
   "status": "ok",
   "items": [
     {
-      "title": "Banking transaction hours: 10am to 4pm",
-      "url": "https://en.prothomalo.com/business/local/8wfutqrvpj",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-01T10:09:28+00:00",
-      "category": "World"
-    },
-    {
-      "title": "US judge pauses planned firing squad execution of Fort Hood attacker",
-      "url": "https://www.bbc.co.uk/news/articles/cw30gv1myq3vo?at_medium=RSS&at_campaign=rss",
+      "title": "Obama and Clinton lead tributes after billionaire investor Warren Buffett dies aged 96",
+      "url": "https://www.bbc.co.uk/news/articles/cm1dvznyq7eko?at_medium=RSS&at_campaign=rss",
       "source": "BBC World",
-      "publishedAt": "2026-12-01T09:58:55+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Bangladesh will never be allowed to become a subservient state: PM",
-      "url": "https://en.prothomalo.com/bangladesh/ng6uu2qmrf",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-01T08:51:00+00:00",
-      "category": "Bangladesh"
-    },
-    {
-      "title": "Home Ministry forms 2 committees in every upazila to curb youth gangs",
-      "url": "https://en.prothomalo.com/bangladesh/pdcglspnwy",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-01T08:45:05+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Anthropic says it has found theoretical weaknesses in encryption technology",
-      "url": "https://www.bbc.co.uk/news/articles/c6y80vl349zko?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-01T08:40:34+00:00",
+      "publishedAt": "2026-12-02T09:37:40+00:00",
       "category": "Technology"
     },
     {
-      "title": "Bangladesh elect to bat against South Africa, Rishad left out",
-      "url": "https://en.prothomalo.com/sports/cricket/gkf24dv9vn",
+      "title": "Ugandan music legend Jose Chameleone dies aged 47",
+      "url": "https://www.bbc.co.uk/news/articles/c6rrgk2vvgdpo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-02T09:25:26+00:00",
+      "category": "World"
+    },
+    {
+      "title": "CCTV footage captures petrol bomb attack on Grameen Bank branch",
+      "url": "https://en.prothomalo.com/video/u91l8j5pb6",
       "source": "Prothom Alo English",
-      "publishedAt": "2026-12-01T08:09:42+00:00",
-      "category": "Bangladesh"
+      "publishedAt": "2026-12-02T09:11:47+00:00",
+      "category": "World"
     },
     {
-      "title": "‘Gold paste’ weighing 29.5kg, worth Tk 480m, smuggled in underwear and rectum",
-      "url": "https://en.prothomalo.com/bangladesh/oqy6qrcohz",
+      "title": "High Court suspends notification granting executive magistrates additional powers",
+      "url": "https://en.prothomalo.com/bangladesh/nt1uu7ro9p",
       "source": "Prothom Alo English",
-      "publishedAt": "2026-12-01T08:04:43+00:00",
+      "publishedAt": "2026-12-02T08:59:21+00:00",
       "category": "World"
     },
     {
-      "title": "Nvidia's Huang faces national security questions from Congress over alleged China spy",
-      "url": "https://www.bbc.co.uk/news/articles/cv5y1l4k1gwdo?at_medium=RSS&at_campaign=rss",
+      "title": "Chinese cuisine gains Unesco cultural heritage status",
+      "url": "https://www.bbc.co.uk/news/articles/cqd01k4znkpko?at_medium=RSS&at_campaign=rss",
       "source": "BBC World",
-      "publishedAt": "2026-12-01T07:59:30+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Tarique Rahman to address BNP rally as activists gather in Naya Paltan",
-      "url": "https://en.prothomalo.com/bangladesh/politics/szes4b0wg5",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-01T07:47:38+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Pakistan asks Netflix to block Indian content in tit-for-tat move",
-      "url": "https://www.bbc.co.uk/news/articles/c9n70e4g3r7yo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-01T07:33:52+00:00",
-      "category": "Bangladesh"
-    },
-    {
-      "title": "Month of Victory begins",
-      "url": "https://en.prothomalo.com/bangladesh/30e3mzh01z",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-01T07:19:05+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Bangladesh garment industry: Some major buyers agree to raise prices slightly",
-      "url": "https://en.prothomalo.com/business/local/5bkra6adqe",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-01T07:11:49+00:00",
-      "category": "Bangladesh"
-    },
-    {
-      "title": "BNP rally in Naya Paltan: Traffic police advise using alternative routes",
-      "url": "https://en.prothomalo.com/bangladesh/city/sshsf70wvo",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-01T07:05:39+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Primary scholarship examination schedule changed, exam to continue for 4 days",
-      "url": "https://en.prothomalo.com/youth/education/d5paopjjbv",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-01T06:59:30+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Jamaat to change party logo and flag; committee to submit proposal",
-      "url": "https://en.prothomalo.com/bangladesh/politics/n4lc2cze4a",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-01T06:56:43+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Eight people arrested in Australia for allegedly assisting fugitive who gunned down police",
-      "url": "https://www.bbc.co.uk/news/articles/cqx2el4knly2o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-01T06:41:45+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Los Angeles braces for 'life-threatening' storms and flash floods",
-      "url": "https://www.bbc.co.uk/news/articles/cvze760e47ddo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-01T02:05:08+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Bodies of woman and two children found in Sydney a day after husband drowned while fishing",
-      "url": "https://www.bbc.co.uk/news/articles/ck9d762pew2zo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-01T00:57:54+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Estonia's border shutdown with Russia poses dilemma for families",
-      "url": "https://www.bbc.co.uk/news/articles/ck0531v1551yo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-11-30T22:03:24+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Rihanna speaks about 'terrifying' drive-by shooting at her home for first time",
-      "url": "https://www.bbc.co.uk/news/articles/cr0jxd6w5zevo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-11-30T20:25:07+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Lebanon arrests Syrian ex-general wanted in connection with chemical weapons attacks",
-      "url": "https://www.bbc.co.uk/news/articles/cmly74nvjglzo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-11-30T19:37:09+00:00",
-      "category": "World"
-    },
-    {
-      "title": "New Israeli government is opportunity for reset, Unrwa chief tells BBC",
-      "url": "https://www.bbc.co.uk/news/articles/cm2l5pxvw0xlo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-11-30T18:41:40+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Ex-president Duterte pleads not guilty as his crimes against humanity trial opens",
-      "url": "https://www.bbc.co.uk/news/articles/ckjre0jn2y9zo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-11-30T17:12:42+00:00",
+      "publishedAt": "2026-12-02T08:23:26+00:00",
       "category": "Technology"
+    },
+    {
+      "title": "PM urges new BAF officers to uphold national interest in every decision",
+      "url": "https://en.prothomalo.com/bangladesh/lbuodglbze",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-02T08:17:20+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Attracting int’l sukuk investors difficult without improving Bangladesh’s credit rating",
+      "url": "https://en.prothomalo.com/business/local/druvu28r4y",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-02T08:12:24+00:00",
+      "category": "Bangladesh"
+    },
+    {
+      "title": "A contraceptive injection women can administer themselves",
+      "url": "https://en.prothomalo.com/lifestyle/v9iq3p8l95",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-02T07:37:52+00:00",
+      "category": "World"
+    },
+    {
+      "title": "3 police officers dismissed",
+      "url": "https://en.prothomalo.com/bangladesh/g5i9hkpg77",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-02T07:36:04+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Tongi’s Mazar slum: Drug sales like a fish market, guards posted at entrance",
+      "url": "https://en.prothomalo.com/bangladesh/crime-and-law/a3vd15zfdy",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-02T07:24:41+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Chinese man to be charged with murder after pushing woman onto Tokyo train tracks",
+      "url": "https://www.bbc.co.uk/news/articles/c5n4edjzjx7jo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-02T07:19:41+00:00",
+      "category": "Technology"
+    },
+    {
+      "title": "6th Bangladesh-India joint Boundary conference begins in New Delhi",
+      "url": "https://en.prothomalo.com/bangladesh/vz5p586wov",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-02T07:14:41+00:00",
+      "category": "Bangladesh"
+    },
+    {
+      "title": "‘Rule No. 1: Never lose money’: 15 Warren Buffett aphorisms on business, investing and life",
+      "url": "https://en.prothomalo.com/business/global/tabiy13pwg",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-02T06:54:45+00:00",
+      "category": "World"
+    },
+    {
+      "title": "2-day workshop on AI transformation of news media concludes in Dhaka",
+      "url": "https://en.prothomalo.com/science-technology/uxgp9j39it",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-02T06:24:55+00:00",
+      "category": "Bangladesh"
+    },
+    {
+      "title": "North Korea and China pledged closer ties in Kim's first state visit",
+      "url": "https://www.bbc.co.uk/news/articles/c6j9myvpx1xvo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-02T05:04:02+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Republicans say Jensen Huang was evasive in hearing and had 'wilful blindness' in Chinese spy scandal",
+      "url": "https://www.bbc.co.uk/news/articles/ckjrej1x8zdno?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-02T04:45:43+00:00",
+      "category": "World"
+    },
+    {
+      "title": "China tested a new space-based weapon, Pentagon says",
+      "url": "https://www.bbc.co.uk/news/articles/cqzjr0mk9g1do?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-02T04:17:13+00:00",
+      "category": "World"
+    },
+    {
+      "title": "California officials vote to strip John Wayne's name from airport",
+      "url": "https://www.bbc.co.uk/news/articles/cqe85ngn8g7mo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-02T02:40:16+00:00",
+      "category": "Technology"
+    },
+    {
+      "title": "Asbestos in the air: Russian strikes spark fears of hidden health crisis in Ukraine",
+      "url": "https://www.bbc.co.uk/news/articles/cmedqgwegjzqo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-02T00:23:36+00:00",
+      "category": "Technology"
+    },
+    {
+      "title": "Mass trial of more than 560 alleged gang members begins in El Salvador",
+      "url": "https://www.bbc.co.uk/news/articles/cmn50lx161g2o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-01T22:32:29+00:00",
+      "category": "World"
+    },
+    {
+      "title": "UN says Israel and Hezbollah may have committed war crimes in Lebanon conflict",
+      "url": "https://www.bbc.co.uk/news/articles/cqj6l9z18rn5o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-01T17:47:29+00:00",
+      "category": "World"
+    },
+    {
+      "title": "More than 220 migrants die after boat capsizes off Mauritania, official says",
+      "url": "https://www.bbc.co.uk/news/articles/cqkg7d1z4yv1o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-01T17:24:49+00:00",
+      "category": "World"
     }
   ],
   "sources": [

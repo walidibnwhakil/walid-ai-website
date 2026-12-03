@@ -1,3 +1,4 @@
+import {topicLesson} from "./topic-lessons.mjs";
 /*
  * Curriculum-aligned practice categories, not official past examination papers.
  * School streams follow science / business studies / humanities; admission follows
@@ -179,9 +180,9 @@ export function conceptNotes(stream,level){
     id:"concept-note-"+level+"-"+stream+"-"+i,scope:String(level),stream,subject,
     title:q.replace(/[?？]$/,""),
     concept:correct+" — "+why,
-    explanation:why+" বিষয়টির মূল সংজ্ঞা ও ব্যবহার বুঝে তারপর কাছাকাছি বিকল্পগুলোর সঙ্গে পার্থক্য করুন।",
-    example:"সঠিক ধারণা: "+correct+"। ভুল বিকল্পের উদাহরণ: "+wrong[0]+"—এই দুটি ধারণা যেন গুলিয়ে না যায়।",
-    steps:"প্রথমে প্রশ্নের বিষয় শনাক্ত করুন। মূল সংজ্ঞা পড়ুন। ভুল বিকল্পগুলো কেন প্রযোজ্য নয় তা যাচাই করুন।",
+    explanation:why,
+    example:"প্রশ্ন: "+q+"\nউত্তর: "+correct+"।\nকারণ: "+why,
+    steps:"১) প্রশ্নের মূল শব্দটি চিহ্নিত করুন।\n২) "+why+"\n৩) তাই সঠিক উত্তর "+correct+"; ‘"+wrong[0]+"’ এই প্রশ্নের উত্তর নয়।",
     practice:q,
     solution:correct+"। "+why
   }));
@@ -288,9 +289,10 @@ function arithmetic(subject,level,kind,index){
       why="সবৃদ্ধিমূল = P(১ + r/১০০)ⁿ = "+(base*100)+" × ১.১ × ১.১ = "+(base*121)+"; সুদ = "+(base*121)+" − "+(base*100)+" = "+correct+" টাকা।";
       break;
     case "growth":
-      q="একটি এলাকার জনসংখ্যা "+base*100+"; এক বছরে "+c+"% বাড়লে নতুন জনসংখ্যা কত?";
-      correct=base*(100+c);
-      why="বৃদ্ধি = "+(base*100)+" × "+c+"/১০০ = "+(base*c)+"; নতুন জনসংখ্যা = "+(base*100)+" + "+(base*c)+" = "+correct+"।";
+      /* Annual growth of 1–4.5%, the range seen in real towns, not 10%. */
+      q="একটি পৌর এলাকার জনসংখ্যা "+base*1000+"; এক বছরে "+String(c/2)+"% বাড়লে নতুন জনসংখ্যা কত?";
+      correct=base*1000+base*5*c;
+      why="বৃদ্ধি = "+(base*1000)+" × "+String(c/2)+"/১০০ = "+(base*5*c)+"; নতুন জনসংখ্যা = "+(base*1000)+" + "+(base*5*c)+" = "+correct+"।";
       break;
     case "population":
       q="এক অঞ্চলের আয়তন "+b+" বর্গকিমি ও জনসংখ্যা "+(base*b)+" হলে প্রতি বর্গকিমিতে জনঘনত্ব কত?";
@@ -330,35 +332,18 @@ export function createWorkedPractice(level,stream,perTemplate=130){
     common;
   return types.flatMap(([subject,kind])=>Array.from({length:perTemplate},(_,i)=>arithmetic(subject,numeric,kind,i)));
 }
+const WORKED_TOPIC={arithmetic:"operation",algebra:"unknown",percent:"percent",ratio:"ratio",average:"average",
+  geometry:"perimeter",equation:"equation",square:"square",sequence:"sequence",force:"force",power:"electricalPower",
+  interest:"interest",accounting:"equity",profit:"profitAmount",cost:"sale",population:"population",
+  quadSum:"quadSum",derivative:"derivative",compound:"compound",growth:"growth"};
 export function createWorkedLessons(level,stream){
   const all=createWorkedPractice(level,stream,2);
-  const practiceByType=new Map();
+  const byType=new Map();
   for(const question of all){
     const key=question.topic+"|"+question.subject;
-    if(!practiceByType.has(key))practiceByType.set(key,[]);
-    practiceByType.get(key).push(question);
+    if(!byType.has(key))byType.set(key,[]);
+    byType.get(key).push(question);
   }
-  const seen=new Set();
-  return all.filter(q=>{
-    const kind=q.topic+"|"+q.subject;
-    if(seen.has(kind))return false;
-    seen.add(kind);return true;
-  }).map((q,i)=>({
-    id:"worked-lesson-"+level+"-"+stream+"-"+i,scope:String(level),stream,subject:q.subject,
-    title:({
-      arithmetic:"বন্ধনী ও গাণিতিক ক্রম",algebra:"রৈখিক সমীকরণ",
-      percent:"শতকরা নির্ণয়",ratio:"অনুপাতের ভাগ",average:"গড় ও কেন্দ্রীয় প্রবণতা",
-      geometry:"আয়তক্ষেত্রের পরিসীমা",equation:"সমীকরণে ভগ্নাংশ",square:"বর্গক্ষেত্রের ক্ষেত্রফল",
-      sequence:"সংখ্যাধারার সূত্র",force:"নিউটনের দ্বিতীয় সূত্র",power:"বৈদ্যুতিক ক্ষমতা",
-      interest:"সরল সুদের হিসাব",accounting:"হিসাব সমীকরণ",
-      profit:"বিক্রয়লাভ নির্ণয়",cost:"মোট বিক্রয় নির্ণয়",population:"জনঘনত্ব নির্ণয়",
-      quadSum:"দ্বিঘাত সমীকরণের মূল",derivative:"অন্তরজ নির্ণয়",compound:"চক্রবৃদ্ধি সুদ",growth:"জনসংখ্যা বৃদ্ধির হার"
-    })[q.topic]+" — উদাহরণসহ",
-    concept:q.why,
-    explanation:"প্রশ্নের প্রদত্ত রাশি, একক ও সূত্র আগে আলাদা করুন। তারপর গাণিতিক ক্রম মেনে হিসাব করুন এবং বিপরীত পদ্ধতিতে ফল যাচাই করুন।",
-    example:"উদাহরণ: "+q.q+"\nসমাধানের ধাপ: "+q.why+"\nউত্তর: "+q.options[q.answer]+"।",
-    steps:"১) প্রশ্নে দেওয়া মান ও নির্ণেয় রাশি লিখুন।\n২) প্রয়োজনীয় সূত্র বা নিয়ম নির্বাচন করুন।\n৩) "+q.why+"\n৪) ফলটি প্রশ্নের সঙ্গে মিলিয়ে যাচাই করুন।",
-    practice:(practiceByType.get(q.topic+"|"+q.subject)?.[1]||q).q,
-    solution:(()=>{const p=practiceByType.get(q.topic+"|"+q.subject)?.[1]||q;return "সমাধান: "+p.why+"\nসঠিক উত্তর: "+p.options[p.answer]+"।";})()
-  }));
+  return [...byType.values()].map(([example,practice],i)=>topicLesson(WORKED_TOPIC[example.topic],level,{
+    id:"worked-lesson-"+level+"-"+stream+"-"+i,stream,subject:example.subject,chapter:example.subject,example,practice}));
 }

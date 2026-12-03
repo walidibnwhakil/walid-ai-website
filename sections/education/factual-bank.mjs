@@ -1,3 +1,5 @@
+/* Bengali genitive: vowel-final names take -র, consonant-final names take -ের (ভারতের, শ্রীলঙ্কার). */
+const gen=name=>/[ইঈ]$/.test(name)?name+"য়ের":/[ািীুূৃেৈোৌঅআউঊএঐওঔ]$/.test(name)?name+"র":name+"ের";
 
 /* Source-linked factual questions, snapshot 2026-12-03.
  * Each entry maps to one independent proposition, not numerical variants.
@@ -30,9 +32,9 @@ function alternatives(items,index,getValue){
 }
 CAPITALS.forEach((row,i)=>add(
  "আন্তর্জাতিক বিষয়াবলি","বিশ্বের রাজধানী — "+row.continent,
- row.country+"-এর রাজধানী কোনটি?",row.capital,
+ gen(row.country)+" রাজধানী কোনটি?",row.capital,
  alternatives(CAPITALS,i,x=>x.capital),
- row.country+"-এর রাজধানী "+row.capital+"; অঞ্চল: "+row.continent+"।",
+ gen(row.country)+" রাজধানী "+row.capital+"; অঞ্চল: "+row.continent+"।",
  CAP_SOURCE
 ));
 SDGS.forEach((goal,i)=>add(
@@ -150,6 +152,7 @@ export function createFactQuestions(level="bcs"){
     checkedOn:row.checkedOn,eventDate:row.eventDate,contentKind:row.kind};
  });
 }
+const bn=v=>String(v).replace(/[0-9]/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
 export function createFactNotes(level="bcs"){
  if(level!=="bcs")return [];
  const groups=new Map();
@@ -161,11 +164,12 @@ export function createFactNotes(level="bcs"){
  return [...groups.values()].map((items,i)=>({
   id:"factual-note-"+i,scope:"bcs",subject:items[0].subject,chapter:items[0].chapter,
   title:items[0].chapter,
-  concept:items.map((r,j)=>String(j+1).replace(/[0-9]/g,d=>"০১২৩৪৫৬৭৮৯"[d])+". "+r.q+" — "+r.correct+"।").join("\n"),
+  concept:items.map((r,j)=>bn(j+1)+". "+r.q+" — "+r.correct+"।").join("\n"),
   explanation:items.map(r=>r.why).join("\n"),
-  example:"প্রশ্ন: "+items[0].q+"\nউত্তর: "+items[0].correct+"।",
-  steps:"বিষয়টির মূল তথ্য, সময়কাল ও প্রাতিষ্ঠানিক ভূমিকা তুলনা করে পড়ুন। সাম্প্রতিক বিষয়গুলোতে ঘটনাটির নির্দিষ্ট তারিখ মনে রাখুন।",
-  practice:items.at(-1).q,solution:items.at(-1).correct+"। "+items.at(-1).why,
+  example:"প্রশ্ন: "+items[0].q+"\nবিকল্প: "+[items[0].correct,...items[0].wrong].sort((a,b)=>a.localeCompare(b,"bn")).join(" / ")+"\nসমাধান: "+items[0].why+"\nউত্তর: "+items[0].correct+"।",
+  steps:items.slice(0,8).map((r,j)=>bn(j+1)+") উত্তর না দেখে বলুন: "+r.q).concat([bn(Math.min(items.length,8)+1)+") যেগুলো ভুল হলো, ওপরের তালিকা থেকে আবার পড়ে এক দিন পর আবার যাচাই করুন।"]).join("\n"),
+  practice:items.slice(-3).map((r,j)=>bn(j+1)+". "+r.q+"\n   "+[r.correct,...r.wrong].sort((a,b)=>a.localeCompare(b,"bn")).join(" / ")).join("\n"),
+  solution:items.slice(-3).map((r,j)=>bn(j+1)+". "+r.correct+" — "+r.why).join("\n"),
   sourceUrl:items[0].source,checkedOn:FACT_CHECKED_ON,
   contentKind:items.some(r=>r.kind==="dated-current-affairs")?"dated-current-affairs":"factual"
  }));

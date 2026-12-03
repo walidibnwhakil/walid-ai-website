@@ -1,3 +1,4 @@
+import {topicLesson} from "./topic-lessons.mjs";
 /*
  * 103,000 deterministic, distinct multi-subject practice items across 19
  * education scopes. Every item contains numeric inputs, an independently
@@ -34,8 +35,11 @@ export function skillKinds(level,stream) {
   return familiesByScope[String(level)+":"+(stream||"common")]?.slice()||[];
 }
 const p=(q,answer,why)=>({q,answer,why});
-/* Keep speeds realistic for the operand range: about 0.7–3.5 km/h, 14–29 km/h, 29–44 km/h. */
-const mover=a=>a<231?"একটি খেলনা রোবট":a<481?"একজন সাইকেলচালক":"একটি মোটরসাইকেল";
+/* Match the mover to the speed in metres per minute: 11–60 m/min ≈ 0.7–3.6 km/h (toy robot),
+   61–130 ≈ 3.7–7.8 km/h (walking), 131–230 ≈ 7.9–13.8 km/h (jogging), 231–480 ≈ 14–29 km/h
+   (bicycle) and 481–730 ≈ 29–44 km/h (motorcycle in town). */
+const mover=a=>a<61?"একটি খেলনা রোবট":a<131?"একজন পথচারী":a<231?"একজন দৌড়বিদ":a<481?"একজন সাইকেলচালক":"একটি মোটরসাইকেল";
+const decimal=v=>String(Math.round(v*100)/100);
 const formulas={
   operation:({a,b,c})=>p("("+a+" + "+b+") × "+c+" = কত?",(a+b)*c,
     "আগে বন্ধনীর যোগ "+(a+b)+"; এরপর "+c+" দিয়ে গুণ করলে "+((a+b)*c)+"।"),
@@ -67,14 +71,15 @@ const formulas={
     "নিউটনের দ্বিতীয় সূত্র F=ma = "+a+"×"+b+" = "+(a*b)+" N।"),
   electricalPower:({a,b})=>p("বিভব পার্থক্য "+a+" V এবং তড়িৎপ্রবাহ "+b+" A হলে বৈদ্যুতিক ক্ষমতা কত ওয়াট?",a*b,
     "P=VI = "+a+"×"+b+" = "+(a*b)+" ওয়াট।"),
-  density:({a,b})=>p("একটি হালকা ফোমের ব্লকের ভর "+(a*b)+" kg ও আয়তন "+a+" m³। ঘনত্ব কত kg/m³?",b,
-    "ঘনত্ব = ভর/আয়তন = "+(a*b)+"/"+a+" = "+b+" kg/m³।"),
+  /* A hand-sized to bucket-sized sample (2–7 litres) with density 600–2600 kg/m³, like wood to stone. */
+  density:({a,b})=>p("একটি কঠিন পদার্থের নমুনার আয়তন "+(10*a)+" cm³ এবং ভর "+(a*b)+" g। পদার্থটির ঘনত্ব কত kg/m³?",100*b,
+    "ঘনত্ব = ভর/আয়তন = "+(a*b)+"/"+(10*a)+" = "+decimal(b/10)+" g/cm³; ১ g/cm³ = ১০০০ kg/m³, তাই ঘনত্ব "+(100*b)+" kg/m³।"),
   oxygenCount:({a,b})=>p(a+"টি H₂O অণু এবং "+b+"টি CO₂ অণুতে মোট অক্সিজেন পরমাণু কয়টি?",a+2*b,
     "প্রতিটি H₂O-তে একটি ও প্রতিটি CO₂-তে দুটি অক্সিজেন; মোট "+a+"+২×"+b+"="+(a+2*b)+"।"),
-  kineticEnergy:({a,b})=>p("ভর "+(2*a)+" kg ও দ্রুতি "+b+" m/s হলে গতিশক্তি কত জুল?",a*b*b,
+  kineticEnergy:({a,b})=>p(""+(2*a)+" kg ভরের একটি গাড়ি "+b+" m/s দ্রুতিতে চলছে। গাড়িটির গতিশক্তি কত জুল?",a*b*b,
     "E=১/২ mv² = ১/২×"+(2*a)+"×"+b+"² = "+(a*b*b)+" জুল।"),
-  pressure:({a,b})=>p("একটি পৃষ্ঠে "+(a*b)+" N বল "+a+" m² ক্ষেত্রফলে সমভাবে প্রয়োগ করলে গড় চাপ কত Pa?",b,
-    "চাপ = লম্ব বল/ক্ষেত্রফল = "+(a*b)+"/"+a+" = "+b+" Pa।"),
+  pressure:({a,b})=>p("একটি ভারী যন্ত্র মেঝেতে "+(a*b)+" N বল প্রয়োগ করে এবং যন্ত্রটির ভিত্তির সঙ্গে মেঝের স্পর্শতলের ক্ষেত্রফল "+a+" cm²। মেঝেতে গড় চাপ কত N/cm²?",b,
+    "চাপ = লম্ব বল/ক্ষেত্রফল = "+(a*b)+"/"+a+" = "+b+" N/cm² (অর্থাৎ "+(b*10000)+" Pa)।"),
   sale:({a,b})=>p("এক দোকানে "+a+"টি পণ্য প্রতিটি "+b+" টাকায় বিক্রি হলে মোট বিক্রয় কত টাকা?",a*b,
     "মোট বিক্রয় = পণ্যের সংখ্যা × একক মূল্য = "+(a*b)+" টাকা।"),
   interest:({a,b})=>p((a*100)+" টাকা মূলধনে বার্ষিক "+b+"% সরল সুদে এক বছরে সুদ কত টাকা?",a*b,
@@ -93,10 +98,10 @@ const formulas={
     "সমচ্ছেদ পরিমাণ = স্থির ব্যয়/একক অবদান = "+(a*b*10)+"/"+(b*10)+" = "+a+"।"),
   commission:({a,b})=>p("মোট বিক্রয় "+(a*100)+" টাকা এবং কমিশন "+b+"% হলে কমিশন কত টাকা?",a*b,
     "কমিশন = বিক্রয়×হার/১০০ = "+(a*b)+" টাকা।"),
-  population:({a,b})=>p("একটি অঞ্চলের আয়তন "+b+" বর্গকিমি ও জনসংখ্যা "+(a*b*100)+" জন। জনঘনত্ব কত জন/বর্গকিমি?",a*100,
-    "জনঘনত্ব = জনসংখ্যা/আয়তন = "+(a*b*100)+"/"+b+" = "+(a*100)+"।"),
-  mapScale:({a,b})=>p("মানচিত্রে "+(a/10)+" সেমি দূরত্ব। প্রতি সেমিতে "+(b*10)+" কিমি হলে বাস্তব দূরত্ব কত কিমি?",a*b,
-    "বাস্তব দূরত্ব = মানচিত্র দূরত্ব × স্কেল = "+(a/10)+"×"+(b*10)+" = "+(a*b)+" কিমি।"),
+  population:({a,b})=>p("একটি পৌর এলাকার আয়তন "+b+" বর্গকিমি ও জনসংখ্যা "+(a*b*10)+" জন। জনঘনত্ব কত জন/বর্গকিমি?",a*10,
+    "জনঘনত্ব = জনসংখ্যা/আয়তন = "+(a*b*10)+"/"+b+" = "+(a*10)+" জন/বর্গকিমি।"),
+  mapScale:({a,b})=>p("একটি মানচিত্রের স্কেল ১ সেমি = "+(b*100)+" মিটার। মানচিত্রে দুটি স্থানের দূরত্ব "+decimal(a/100)+" সেমি হলে বাস্তব দূরত্ব কত মিটার?",a*b,
+    "বাস্তব দূরত্ব = মানচিত্রের দূরত্ব × স্কেল = "+decimal(a/100)+"×"+(b*100)+" = "+(a*b)+" মিটার।"),
   votes:({a,b})=>p("এক নির্বাচনে মোট "+(a*100)+"টি ভোটের "+b+"% এক প্রার্থী পেলে তিনি কতটি ভোট পান?",a*b,
     "ভোটসংখ্যা = মোট ভোট×শতকরা হার/১০০ = "+(a*b)+"।"),
   speed:({a,b})=>p(mover(a)+" "+(a*b)+" মিটার পথ "+b+" মিনিটে অতিক্রম করল। গড় দ্রুতি কত মিটার/মিনিট?",a,
@@ -234,14 +239,9 @@ export function createSkillPractice(level,stream,perFamily=DEFAULT_VARIANTS_PER_
 }
 export function createSkillNotes(level,stream){
   return skillKinds(level,stream).map((kind,i)=>{
-    const item=createSkillItem(level,stream,kind,i+2);
-    return {id:"skill-note-"+level+"-"+(stream||"common")+"-"+kind,
-      scope:String(level),stream:stream||null,subject:item.subject,chapter:item.chapter,
-      title:SKILL_LESSON_METADATA[kind][0]+" — উদাহরণ ও অনুশীলন",
-      concept:SKILL_LESSON_METADATA[kind][1],
-      explanation:item.why,
-      example:item.q+" উত্তর: "+item.options[item.answer]+"। "+item.why,
-      steps:"১. প্রশ্নে দেওয়া রাশিগুলো আলাদা করুন। ২. প্রাসঙ্গিক সূত্র নির্বাচন করুন। ৩. এককসহ হিসাব করুন। ৪. বিপরীত পদ্ধতিতে বা অন্যভাবে ফল যাচাই করুন।",
-      practice:item.q,solution:item.options[item.answer]+"। "+item.why};
+    const example=createSkillItem(level,stream,kind,(i*37+11)%DEFAULT_VARIANTS_PER_FAMILY);
+    const practice=createSkillItem(level,stream,kind,(i*37+263)%DEFAULT_VARIANTS_PER_FAMILY);
+    return topicLesson(kind,level,{id:"skill-note-"+level+"-"+(stream||"common")+"-"+kind,
+      stream,subject:example.subject,chapter:example.chapter,example,practice});
   });
 }

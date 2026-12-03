@@ -17,20 +17,37 @@ export function makeQuestion(row,index){
     grade:Number(row.level)||null,stream:row.stream||null,subject:row.subject,chapter:row.chapter,
     q:row.q,answer:slot,options,why:row.why};
 }
+/* Authored lesson text for each chapter row and an introduction for each
+   chapter group, loaded with the study notes (chapter-lessons.json). */
+const AUTHORED={rows:{},groups:{}};
+export function registerChapterLessons(data){
+  if(data&&typeof data==="object"){AUTHORED.rows=data.rows||{};AUTHORED.groups=data.groups||{}}
+}
+export const rowKey=row=>[row.level,row.stream||"common",row.q].join("|");
+export const groupKey=row=>[row.level,row.stream||"common",row.chapter,row.subject].join("|");
+const BN="০১২৩৪৫৬৭৮৯";
+const bnNum=v=>String(v).replace(/[0-9]/g,d=>BN[d]);
+const numbered=list=>list.map((s,i)=>bnNum(i+1)+") "+s).join("\n");
+const optionLine=row=>{const q=makeQuestion(row,0);return q.options.map((o,i)=>"কখগঘ"[i]+") "+o).join("  ")};
+const statement=row=>row.why.includes(row.correct)?row.why:row.correct+" — "+row.why;
+export function lessonTitle(row){return AUTHORED.rows[rowKey(row)]?.t||row.q.replace(/[?？]$/,"")}
 export function makeLesson(row,index){
+  const a=AUTHORED.rows[rowKey(row)];
   const lesson={id:"lesson-"+row.level+"-"+(row.stream||"common")+"-"+index,
     scope:String(row.level),stream:row.stream||null,subject:row.subject,chapter:row.chapter,
-    title:row.chapter+" — "+row.q.replace(/[?？]$/,""),
-    concept:row.correct+"। "+row.why,
-    explanation:row.why+" বিষয়টির পরিভাষা, প্রয়োগ এবং কাছাকাছি ধারণার পার্থক্য বুঝে তারপর উত্তর নির্বাচন করুন।",
-    example:"প্রশ্ন: "+row.q+"\nধারণা/কারণ: "+row.why+"\nসঠিক উত্তর: "+row.correct+"।",
-    steps:"১) প্রশ্নটি পড়ুন: "+row.q+"\n২) প্রাসঙ্গিক নিয়ম বা তথ্য: "+row.why+"\n৩) সেই কারণে সঠিক উত্তর: "+row.correct+"।\n৪) '"+row.wrong[0]+"' বিকল্পটি কেন এই প্রশ্নের জন্য উপযুক্ত নয়, মিলিয়ে দেখুন।",
-    practice:"ব্যাখ্যা করুন: '"+row.correct+"' কেন সঠিক এবং '"+row.wrong[0]+"' কেন নয়?\nমূল প্রশ্ন: "+row.q,solution:"সঠিক: "+row.correct+"। "+row.why+"\nবিকল্পের অর্থ মিলিয়ে দেখার সময় প্রশ্নের নির্দিষ্ট শর্ত খেয়াল করুন।"};
+    title:row.chapter+" — "+lessonTitle(row),
+    concept:statement(row),
+    explanation:a?a.x:row.why,
+    example:"প্রশ্ন: "+row.q+"\nবিকল্প: "+optionLine(row)+"\nসমাধান: "+row.why+" তাই সঠিক উত্তর ‘"+row.correct+"’।",
+    steps:a?numbered(a.s):numbered(["প্রশ্নে কী জানতে চাওয়া হয়েছে তা চিহ্নিত করুন: "+row.q,"মূল তথ্যটি মনে করুন: "+row.why,"বিকল্পগুলোর মধ্যে ‘"+row.correct+"’ এই তথ্যের সঙ্গে মেলে; ‘"+row.wrong[0]+"’ মেলে না।"]),
+    practice:a?a.p:row.q,
+    solution:a?a.a:row.correct+"। "+row.why,
+    authored:Boolean(a)};
   return {...lesson,...(GUIDED_WORKED_EXAMPLES[row.q]||{})};
 }
 
-/* One multi-concept overview per chapter and subject, so students can
-   read several connected ideas before answering the chapter questions. */
+/* One review lesson per chapter and subject: key points, an introduction,
+   a worked example, self-check prompts and a short test of the chapter. */
 export function makeChapterOverviews(rows){
   const grouped=new Map();
   for(const row of rows){
@@ -39,15 +56,17 @@ export function makeChapterOverviews(rows){
     grouped.get(key).push(row);
   }
   return [...grouped.entries()].map(([key,items],index)=>{
-    const first=items[0],last=items.at(-1);
+    const first=items[0],test=(items.length>1?items.slice(1):items).slice(0,6);
+    const intro=AUTHORED.groups[groupKey(first)];
     return {
       id:"overview-"+index+"-"+key,scope:first.level,stream:first.stream,subject:first.subject,
-      chapter:first.chapter,title:first.chapter+" — বিষয়সংক্ষেপ",
-      concept:items.map((item,i)=>(i+1)+". "+item.correct+" — "+item.why).join("\n"),
-      explanation:"এই পাঠে "+items.length+"টি ধারণা একসঙ্গে তুলনা করা হয়েছে। প্রতিটি ধারণার সংজ্ঞা, প্রয়োগ ও মূল পার্থক্য বুঝে পড়ুন। বিষয়গুলো একই পাঠক্ষেত্রের হলেও তাদের অর্থ এক নয়; তাই প্রশ্নের মূল শব্দের সঙ্গে সঠিক ধারণা মিলিয়ে উত্তর নির্বাচন করুন।",
-      example:"উদাহরণ ১: "+first.q+"\nব্যাখ্যা: "+first.why+"\nউত্তর: "+first.correct+"।"+(items.length>1?"\n\nউদাহরণ ২: "+items[1].q+"\nব্যাখ্যা: "+items[1].why+"\nউত্তর: "+items[1].correct+"।":""),
-      steps:"১) উপরের ধারণাগুলো আলাদা করে পড়ুন। ২) প্রতিটির সঙ্গে বাস্তব বা পাঠ্য উদাহরণ মিলিয়ে দেখুন। ৩) নিচের অনুশীলনটি সমাধান করুন এবং উত্তরের কারণ ব্যাখ্যা করুন।",
-      practice:last.q,solution:last.correct+"। "+last.why
+      chapter:first.chapter,title:first.chapter+" — "+first.subject+": অধ্যায় পুনরালোচনা",
+      concept:numbered(items.map(item=>statement(item))),
+      explanation:intro||items.map(item=>item.why).join(" "),
+      example:"প্রশ্ন: "+first.q+"\nবিকল্প: "+optionLine(first)+"\nসমাধান: "+first.why+" তাই সঠিক উত্তর ‘"+first.correct+"’।",
+      steps:numbered(items.map(item=>"‘"+lessonTitle(item)+"’ — উত্তর না দেখে বলুন: "+item.q)),
+      practice:test.map((item,i)=>bnNum(i+1)+". "+item.q+"\n   "+optionLine(item)).join("\n"),
+      solution:test.map((item,i)=>bnNum(i+1)+". "+item.correct+" — "+item.why).join("\n")
     };
   });
 }

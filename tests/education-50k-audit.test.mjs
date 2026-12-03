@@ -28,7 +28,7 @@ function independentExpected(family,{a,b,c}) {
     case "quadratic":return a;
     case "force":return a*b;
     case "electricalPower":return a*b;
-    case "density":return b;
+    case "density":return 100*b; /* sample density in kg/m³ from g and cm³ */
     case "oxygenCount":return a+2*b;
     case "kineticEnergy":return a*b*b;
     case "pressure":return b;
@@ -41,7 +41,7 @@ function independentExpected(family,{a,b,c}) {
     case "inventory":return a*b;
     case "breakEven":return a;
     case "commission":return a*b;
-    case "population":return 100*a;
+    case "population":return 10*a; /* realistic municipal density */
     case "mapScale":return a*b;
     case "votes":return a*b;
     case "speed":return a;

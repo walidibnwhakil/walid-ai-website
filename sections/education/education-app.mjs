@@ -1,6 +1,6 @@
 import {createExamExtras,auditQuestion} from "./question-content.mjs";
 import {STREAMS,needsStream,isAllowedSubject,createWorkedPractice,createWorkedLessons} from "./extended-practice.mjs";
-import {makeQuestion,makeLesson,makeChapterOverviews} from "./chapter-utils.mjs";
+import {makeQuestion,makeLesson,makeChapterOverviews,registerChapterLessons} from "./chapter-utils.mjs";
 import {SCHOOL_ROWS} from "./grade-chapters.mjs";
 import {BCS_ROWS} from "./bcs-chapters.mjs";
 import {ADMISSION_ROWS} from "./admission-chapters.mjs";
@@ -64,9 +64,11 @@ async function fetchBank(){
 }
 async function fetchNotes(){
   if(baseNotes)return baseNotes;
-  if(!notesPromise)notesPromise=fetch("/sections/education/notes.json")
-    .then(r=>{if(!r.ok)throw Error("Study Notes unavailable");return r.json()})
-    .then(data=>{if(!Array.isArray(data.notes)||data.notes.length<170)throw Error("Invalid study notes");baseNotes=data.notes;return baseNotes})
+  if(!notesPromise)notesPromise=Promise.all([
+      fetch("/sections/education/notes.json").then(r=>{if(!r.ok)throw Error("Study Notes unavailable");return r.json()}),
+      fetch("/sections/education/chapter-lessons.json").then(r=>r.ok?r.json():null).catch(()=>null)])
+    .then(([data,lessons])=>{if(!Array.isArray(data.notes)||data.notes.length<170)throw Error("Invalid study notes");
+      registerChapterLessons(lessons);baseNotes=data.notes;return baseNotes})
     .finally(()=>{notesPromise=null});
   return notesPromise;
 }
@@ -347,7 +349,14 @@ function notePool(level,stream){
   const rows=chapterRowsFor(level,stream);
   const generated=makeChapterOverviews(rows).concat(
     rows.map((row,i)=>makeLesson(row,i)),createWorkedLessons(level,stream),createSkillNotes(level,stream),createFactNotes(level));
-  return fixed.concat(generated).filter(isValidNote);
+  /* A numerical topic is taught once per subject even if both practice generators cover it. */
+  const taught=new Set();
+  return fixed.concat(generated).filter(isValidNote).filter(n=>{
+    if(!n.topic)return true;
+    const key=n.topic+"|"+n.subject;
+    if(taught.has(key))return false;
+    taught.add(key);return true;
+  });
 }
 let currentNotes=[];
 function updateSubjects(){

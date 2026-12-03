@@ -262,3 +262,41 @@ class Pipeline(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CuratedTests(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        import curated
+        import rules_def
+        self.curated, self.R = curated, rules_def
+        self.dir = tempfile.mkdtemp()
+
+    def parse(self, text):
+        from pathlib import Path
+        p = Path(self.dir) / "o.txt"
+        p.write_text(text, encoding="utf-8")
+        return self.curated.parse(p, self.R.curated_codes())
+
+    def test_archetype_line_extra_and_item_override(self):
+        items, warn = self.parse("@cloth: +wear -elec\ncloth | shirt, hat{+head -wear} | +sit\n")
+        self.assertEqual(warn, [])
+        self.assertEqual(items["shirt"]["xo_c_wear"], 2)
+        self.assertEqual(items["shirt"]["xo_c_sit"], 2)
+        self.assertEqual(items["hat"]["xo_c_wear"], 1)       # item answer wins
+        self.assertEqual(items["hat"]["xo_c_head"], 2)
+
+    def test_unknown_code_warns_and_is_ignored(self):
+        items, warn = self.parse("@a: +elec\na | thing | +nonsense\n")
+        self.assertTrue(any("nonsense" in w for w in warn))
+        self.assertNotIn("nonsense", str(items))
+
+    def test_unwritten_code_stays_absent(self):
+        items, _ = self.parse("@a: +elec\na | thing\n")
+        self.assertNotIn("xo_c_wear", items["thing"])         # Unknown, never No
+
+    def test_repository_file_parses_without_warnings(self):
+        from pathlib import Path
+        items, warn = self.curated.parse(Path(__file__).resolve().parents[1] / "curated" / "objects.txt", self.R.curated_codes())
+        self.assertEqual(warn, [])
+        self.assertGreater(len(items), 300)

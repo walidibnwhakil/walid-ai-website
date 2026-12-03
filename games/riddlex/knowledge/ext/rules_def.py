@@ -181,6 +181,77 @@ OBJECT_QUESTIONS = [
     O("xo_compound", "Is it a chemical compound?", "এটি কি কোনো রাসায়নিক যৌগ?", ["compound"], [k for k in OBJECT_DISJOINT if k != "compound"]),
 ]
 
+
+# ------------------------------------------------------- hand-written everyday facts
+# Wikidata has almost no material/size/use data for everyday objects (probe: ~11% material,
+# ~10% size, 12% use, 0.5% colour), so these answers are written by hand in
+# curated/objects.txt and merged by build_ext.py. Unknown stays Unknown.
+CURATED_NEW = [  # code, English, Bangla
+    ("home", "Is it usually kept or used inside a home?", "এটি কি সাধারণত বাড়ির ভেতরে রাখা বা ব্যবহার করা হয়?"),
+    ("elec", "Does it need electricity or a battery to work?", "এটি কি চলতে বিদ্যুৎ বা ব্যাটারি লাগে?"),
+    ("sit", "Do people sit or lie on it?", "এতে কি মানুষ বসে বা শোয়?"),
+    ("wear", "Do people wear it on their body?", "এটি কি মানুষ শরীরে পরে?"),
+    ("head", "Is it worn on the head or face?", "এটি কি মাথায় বা মুখে পরা হয়?"),
+    ("foot", "Is it worn on the feet?", "এটি কি পায়ে পরা হয়?"),
+    ("legs", "Does it stand on legs?", "এটি কি পায়ার ওপর দাঁড়িয়ে থাকে?"),
+    ("wheels", "Does it have wheels?", "এর কি চাকা আছে?"),
+    ("two_wheels", "Does it have exactly two wheels?", "এর কি ঠিক দুটো চাকা?"),
+    ("rail", "Does it run on rails?", "এটি কি রেললাইনে চলে?"),
+    ("screen", "Does it have a screen?", "এর কি পর্দা (স্ক্রিন) আছে?"),
+    ("fruit", "Is it a fruit?", "এটি কি ফল?"),
+    ("veg", "Is it a vegetable?", "এটি কি সবজি?"),
+    ("meat", "Is it meat or made from an animal's body?", "এটি কি মাংস বা প্রাণীর শরীর থেকে তৈরি?"),
+    ("dairy", "Is it a dairy product (made from milk)?", "এটি কি দুধজাত খাবার?"),
+    ("grain", "Is it made from grain (rice, wheat, corn)?", "এটি কি শস্য (চাল, গম, ভুট্টা) থেকে তৈরি?"),
+    ("spice", "Is it a spice or seasoning?", "এটি কি মসলা বা স্বাদ বাড়ানোর উপকরণ?"),
+    ("plant", "Does it come from a plant?", "এটি কি উদ্ভিদ থেকে পাওয়া?"),
+    ("sweet", "Does it taste sweet?", "এর স্বাদ কি মিষ্টি?"),
+    ("hot", "Is it usually eaten, drunk or used hot?", "এটি কি সাধারণত গরম অবস্থায় খাওয়া, পান বা ব্যবহার করা হয়?"),
+    ("cold", "Is it usually cold or chilled?", "এটি কি সাধারণত ঠান্ডা অবস্থায় থাকে?"),
+    ("liquid", "Is it a liquid?", "এটি কি তরল?"),
+    ("alcohol", "Does it contain alcohol?", "এতে কি অ্যালকোহল আছে?"),
+    ("sharp", "Does it have a sharp edge or point?", "এর কি ধারালো প্রান্ত বা তীক্ষ্ণ ডগা আছে?"),
+    ("heavy", "Is it too heavy for one person to carry easily?", "এটি কি এত ভারী যে একজনের বহন করা কঠিন?"),
+    ("long", "Is it long and thin?", "এটি কি লম্বা ও সরু?"),
+    ("round", "Is it round?", "এটি কি গোলাকার?"),
+    ("wood", "Is it made of wood?", "এটি কি কাঠের তৈরি?"),
+    ("glass", "Is it made of glass?", "এটি কি কাচের তৈরি?"),
+    ("plastic", "Is it made of plastic?", "এটি কি প্লাস্টিকের তৈরি?"),
+    ("fabric", "Is it made of cloth or fabric?", "এটি কি কাপড়ের তৈরি?"),
+    ("paper", "Is it made of paper?", "এটি কি কাগজের তৈরি?"),
+    ("light", "Does it give off light?", "এটি কি আলো দেয়?"),
+    ("sound", "Does it make sound or music?", "এটি কি শব্দ বা সুর তৈরি করে?"),
+    ("string", "Does it have strings?", "এতে কি তার (স্ট্রিং) আছে?"),
+    ("wind", "Do you blow air into it to play it?", "এতে কি ফুঁ দিয়ে বাজাতে হয়?"),
+    ("office", "Is it used for writing, study or office work?", "এটি কি লেখা, পড়াশোনা বা অফিসের কাজে ব্যবহার হয়?"),
+    ("outdoor", "Is it mainly used outdoors?", "এটি কি মূলত বাইরে ব্যবহার করা হয়?"),
+    ("medical", "Is it used in medicine or health care?", "এটি কি চিকিৎসা বা স্বাস্থ্যসেবায় ব্যবহার হয়?"),
+    ("danger", "Can it seriously hurt someone?", "এটি কি কাউকে গুরুতর আঘাত করতে পারে?"),
+    ("firearm", "Is it a gun?", "এটি কি বন্দুক-জাতীয় আগ্নেয়াস্ত্র?"),
+    ("explosive", "Does it explode?", "এটি কি বিস্ফোরিত হয়?"),
+    ("flies", "Does it fly?", "এটি কি উড়ে?"),
+    ("water", "Does it travel on or under water?", "এটি কি পানির ওপরে বা নিচে চলে?"),
+]
+CURATED_EXISTING = {"drink": "xo_drink", "weapon": "xo_weapon", "toy": "xo_toy", "book": "xo_book",
+                    "aircraft": "xo_aircraft", "ship": "xo_ship", "car": "xo_car", "machine": "xo_machine"}
+# Existing packed questions the curated file may fill when they are still Unknown.
+CURATED_PACKED = ["food", "handheld", "pocket", "metal", "container", "cooking", "soft", "kitchen", "electronic",
+                  "daily_use", "sport_item", "music_item", "clothing", "furniture", "tool", "vehicle"]
+CURATED_ALIASES = {"instrument": "music_item", "electric": "elec", "lying": "sit"}
+
+
+def curated_codes():
+    codes = {c: "xo_c_" + c for c, _, _ in CURATED_NEW}
+    codes.update(CURATED_EXISTING)
+    codes.update({c: c for c in CURATED_PACKED})
+    for alias, target in CURATED_ALIASES.items():
+        codes[alias] = codes[target]
+    return codes
+
+
+OBJECT_QUESTIONS += [Q("xo_c_" + c, en, bn, group="object", curated=True) for c, en, bn in CURATED_NEW]
+OBJECT_OVERRIDES = [{"id": c, "yes": [], "curated": True} for c in CURATED_PACKED]
+
 # ------------------------------------------------------------ person scope
 #
 # Real people (packed "real" = Yes). Evidence comes from Wikidata "facets":
@@ -451,7 +522,7 @@ PERSON_OVERRIDES = [
 
 SCOPES = {
     "animal": {"questions": ANIMAL_QUESTIONS, "overrides": ANIMAL_OVERRIDES, "shard": "animals-x.bin", "prefix": "xa_"},
-    "object": {"questions": OBJECT_QUESTIONS, "overrides": [], "shard": "objects-x.bin", "prefix": "xo_"},
+    "object": {"questions": OBJECT_QUESTIONS, "overrides": OBJECT_OVERRIDES, "shard": "objects-x.bin", "prefix": "xo_"},
     "person": {"questions": PERSON_QUESTIONS, "overrides": PERSON_OVERRIDES, "shard": "people-x.bin", "prefix": "xc_"},
 }
 
@@ -483,7 +554,7 @@ def validate():
             seen.add(q["id"])
             assert q["en"].strip() and q["bn"].strip(), f"{q['id']}: missing en/bn text"
             assert any(ord(c) > 0x980 and ord(c) < 0x9ff for c in q["bn"]), f"{q['id']}: bn must be Bangla script"
-            assert "prop" in q or q.get("yes"), f"{q['id']}: no yes evidence defined"
+            assert "prop" in q or q.get("yes") or q.get("curated"), f"{q['id']}: no yes evidence defined"
             overlap = set(q.get("yes", ())) & set(q.get("no", ()))
             assert not overlap, f"{q['id']}: same token in yes and no: {overlap}"
             parent = q.get("parent")

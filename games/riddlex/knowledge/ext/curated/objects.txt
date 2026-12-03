@@ -1,0 +1,68 @@
+# Hand-written everyday-object facts for Riddlex (reviewed by humans, edit freely).
+#
+# Format
+#   @name: +code -code ...          archetype = a reusable bundle of answers
+#   archetype [archetype ...] | item, item{+code -code}, item | +code -code
+#       - every item gets the archetypes' answers, then the line's extra answers, then its own {} answers
+#       - later answers win over earlier ones
+#   +code = Yes, -code = No. A code that is not written stays UNKNOWN (never No).
+# Item names match the English name in the game (case-insensitive); all ids with that name get the answers.
+#
+# Codes: see CURATED_CODES in rules_def.py
+
+@food: +food -elec -wear -sit -legs -wheels -screen -light -sound -weapon -machine -toy -book -vehicle -furniture -clothing -tool -music_item -wood -glass -plastic -fabric -metal -sharp -office
+@fruit: @food +fruit +plant -veg -meat -dairy -grain -hot -liquid
+@veg: @food +veg +plant -fruit -meat -dairy -sweet -liquid
+@drink: @food +drink +liquid -fruit -veg -grain -meat
+@meat: @food +meat -plant -fruit -veg -grain -dairy -drink
+@dairy: @food +dairy -plant -fruit -veg -grain -meat
+@grain: @food +grain +plant -meat -dairy -fruit -veg
+@dish: @food +cooking -plant
+@sweetfood: @food +sweet -meat -veg
+@spice: @food +plant +spice -liquid -drink
+@seat: +furniture +home +sit +legs -elec -wear -food -weapon -vehicle -sharp -liquid -screen
+@table: +furniture +home +legs -sit -elec -wear -food -weapon -vehicle -screen
+@homeappliance: +electronic +elec +home +machine -wear -food -sit -weapon -sharp -handheld
+@gadget: +electronic +elec +handheld +pocket -wear -food -sit -furniture -heavy
+@cloth: +clothing +wear +fabric +soft -elec -food -weapon -screen -sound -furniture -vehicle
+@handtool: +tool +handheld -elec -wear -food -screen -sit -vehicle
+@blade: +sharp +handheld +danger -elec -wear -food -sit -screen
+@instrument: +music_item +sound +handheld -elec -wear -food -sit -weapon -vehicle -screen
+@roadvehicle: +vehicle +wheels +outdoor +machine +heavy -food -wear -handheld -pocket -furniture -clothing -instrument
+@weapon: +weapon +danger -food -wear -furniture -toy -book -clothing -instrument -sit
+@stationery: +office +handheld -elec -wear -food -sit -vehicle -furniture
+@kitchenware: +kitchen +home +cooking -elec -wear -food -vehicle -clothing -weapon -screen
+@plantfood: @food +plant
+
+# ---- food and drink -------------------------------------------------------------------
+drink | tea{+hot +drink}, coffee{+hot}, milk{+dairy -plant}, beer{+alcohol}, wine{+alcohol +sweet}, juice{+sweet}, lemonade{+sweet}, drinking water{-sweet -hot}, vodka{+alcohol}, whisky{+alcohol}, whiskey{+alcohol}, champagne{+alcohol}, cola{+sweet}, coca-cola{+sweet}, pepsi{+sweet}, green tea{+hot}, cider{+alcohol}, sake{+alcohol}, tequila{+alcohol}, brandy{+alcohol}, cognac{+alcohol}, liqueur{+alcohol +sweet}, cocktail{+alcohol}, kvass, buttermilk{+dairy}, alcoholic beverage{+alcohol}, nectar{+sweet} |
+drink | beer, wine, vodka, whisky, whiskey, champagne, cider, sake, tequila, brandy, cognac, liqueur, cocktail, alcoholic beverage | +alcohol
+fruit | apple{+sweet}, banana{+sweet}, grape{+sweet}, orange{+sweet}, mango{+sweet}, watermelon{+sweet}, pomegranate, strawberry{+sweet}, quince, plum, apricot{+sweet}, raspberry, cranberry, kiwifruit, pitahaya, citron, pomelo, raisin{+sweet -liquid}, breadfruit, pumpkin{-fruit +veg}, date palm |
+veg | tomato{+fruit}, potato, onion, carrot, cucumber, garlic, ginger{+spice}, cassava, broccoli, turnip, leek, globe artichoke, beetroot, cabbage, cauliflower, spinach, lettuce, radish, eggplant, bean, broad bean, soybean, peanut, cashew, moringa, parsley{+spice}, basil{+spice}, marjoram{+spice}, borage |
+grain | rice, wheat, maize, cereal, millet, flour{}, bread{+cooking -plant}, pasta, spaghetti, noodle, ramen, couscous, porridge{+hot}, popcorn, dough, starch, cake{+sweet}, doughnut{+sweet}, baklava{+sweet}, tiramisu{+sweet} |
+meat | meat, beef, pork, ham, bacon, sausage, kebab{+hot}, shawarma{+hot}, hamburger{+hot}, hot dog{+hot}, egg as food, omelette{+hot} |
+dairy | butter, cheese, yogurt, cream, ice cream{+sweet +cold}, milk |
+dish | soup{+hot +liquid}, sushi, sandwich, salad, pilaf{+hot}, biryani{+hot}, curry{+hot}, borscht{+hot}, lasagna{+hot}, fries{+hot}, pizza{+hot}, fast food, sauce{+liquid}, ketchup{+liquid}, mustard, mayonnaise, vinegar{+liquid}, olive oil{+liquid}, kimchi, tofu, halva{+sweet}, candy{+sweet}, chocolate{+sweet}, chewing gum{+sweet}, honey{+sweet +liquid}, dessert{+sweet}, kebab, yeast |
+spice | table salt{-sweet}, black pepper, clove, cinnamon, saffron, liquorice{+sweet}, chili pepper, cacao |
+# ---- furniture and household ----------------------------------------------------------
+seat | chair{+wood}, bed{+lying}, mattress{+soft -legs}, sofa{+soft}, stool, bench |
+table | table{+wood}, desk{+office}, shelf, wardrobe, cupboard, coffin{-home +heavy} |
+homeappliance | refrigerator{+kitchen +cold +heavy}, washing machine{+heavy}, television{+screen +light +sound}, vacuum cleaner{+handheld}, microwave oven{+kitchen +hot}, mechanical fan{+handheld -heavy}, clothes iron{+handheld +hot +metal}, oven{+kitchen +hot +heavy}, kettle{+kitchen +hot +handheld}, computer monitor{+screen +light}, printer{+office +paper}, router, loudspeaker{+sound}, sewing machine{+fabric} |
+kitchenware | spoon{+metal +handheld}, fork{+metal +handheld +sharp}, plate{+round +container}, bowl{+round +container}, cup{+container +handheld}, frying pan{+metal +hot +handheld}, bucket{+container +handheld +outdoor}, sieve{+handheld}, mortar and pestle{+heavy}, chopsticks{+wood +long +handheld}, kettle{+hot +container} |
+# ---- clothing and wearables ------------------------------------------------------------
+cloth | shirt, t-shirt, trousers, jeans, skirt, sari{+long}, kimono, hijab, burqa, turban, sock, glove, bra, bikini, necktie{+long}, belt{+long}, towel{-wear +home}, handkerchief{-wear +pocket}, pea coat, hat{+head}, helmet{+head -soft -fabric}, mask{+head}, shoe{+foot -fabric}, boot{+foot -fabric}, sandal{+foot}, slipper{+foot +home}, glasses{+head -fabric +glass}, earring{+metal -fabric -soft}, ring{+metal -fabric -soft +round}, crown{+metal -fabric -soft +head}, medal{+metal -fabric -soft +round}, button{+round -soft}, zipper{+metal -soft} |
+# ---- tools, blades, hand items ---------------------------------------------------------
+blade | knife{+metal +kitchen}, sword{+metal +long +weapon}, axe{+metal +wood +heavy}, scissors{+metal}, saw{+metal}, dagger{+metal +weapon}, scythe{+metal +long}, chisel{+metal}, sewing needle{+metal +pocket +long}, arrow{+long +weapon}, spear{+long +wood +weapon} |
+handtool | hammer{+metal +heavy}, screwdriver{+metal}, nail{+metal +pocket +sharp}, screw{+metal +pocket}, shovel{+metal +long}, ladder{+long +heavy +wood +outdoor}, broom{+long +home}, comb{+pocket +plastic}, toothbrush{+home +pocket +plastic}, wheelbarrow{+wheels -handheld +outdoor}, anvil{+metal +heavy -handheld}, plough{+outdoor +heavy -handheld}, key{+metal +pocket}, kite{+outdoor +light -tool}, umbrella{+outdoor +fabric}, top{+toy} |
+stationery | pen{+pocket +plastic}, pencil{+pocket +wood +long}, ballpoint pen{+pocket +plastic}, ruler{+long +plastic}, compass{+metal}, calculator{+electronic +elec +screen +pocket}, abacus{+wood}, paper{+paper}, book{+paper +book +home -elec}, match{+pocket +wood +long +danger +light} |
+# ---- gadgets and electronics -----------------------------------------------------------
+gadget | telephone{+home +sound}, mobile phone{+screen +light +sound +daily_use}, smartphone{+screen +light +sound +daily_use}, iphone{+screen +daily_use}, tablet computer{+screen +light -pocket}, computer mouse{+office +home +pocket -screen}, computer keyboard{+office +home -pocket -handheld}, hard disk{+pocket}, usb flash drive{+pocket}, usb{+pocket}, ipod{+sound +pocket}, microphone{+sound}, thermometer{+pocket +medical -screen}, calculator{+screen +office}, compact disc{+round +pocket -elec}, dvd{+round +pocket -elec}, floppy disk{+pocket -elec}, light-emitting diode{+light +pocket}, laser{+light +danger}, camera{+pocket +screen}, radio{+sound +home} |
+# ---- instruments -----------------------------------------------------------------------
+instrument | guitar{+wood +string +home -elec}, piano{+wood +heavy +home -handheld -pocket}, violin{+wood +string}, drum{+round}, flute{+long +wind}, trumpet{+metal +wind}, harmonica{+pocket +wind +metal}, accordion, saxophone{+metal +wind}, clarinet{+wind}, oboe{+wind}, cello{+wood +string +heavy -handheld}, viola{+wood +string}, harp{+string +heavy -handheld}, double bass{+string +heavy -handheld}, trombone{+metal +wind}, tuba{+metal +wind +heavy}, xylophone{+wood}, mandolin{+string +wood}, bagpipe{+wind}, bell{+metal +round}, harpsichord{+heavy +home -handheld}, pipe organ{+heavy -handheld -pocket +wind}, electric guitar{+elec +electronic +string}, bass guitar{+string}, drum kit{+heavy -handheld} |
+# ---- vehicles and big machines ---------------------------------------------------------
+roadvehicle | car{+car}, bus{+car -handheld}, truck, taxi{+car}, motorcycle{-heavy +two_wheels}, bicycle{-heavy +two_wheels -elec +handheld}, tractor{}, rickshaw{+two_wheels -heavy}, ambulance{+medical +car}, electric car{+elec +car}, tank{+weapon +heavy}, train{+rail}, tram{+rail}, trolleybus{+elec}, locomotive{+rail}, steam locomotive{+rail}, sled{-wheels -elec} |
+roadvehicle | train, tram, locomotive, steam locomotive | -car
+roadvehicle | airplane{+aircraft +flies -wheels}, helicopter{+aircraft +flies}, aircraft{+aircraft +flies}, airship{+aircraft +flies}, rocket{+flies +danger}, spacecraft{+flies}, space shuttle{+flies}, unmanned aerial vehicle{+aircraft +flies +elec}, fighter aircraft{+aircraft +flies +weapon}, artificial satellite{ +elec}, space station{}, boeing 737{+aircraft}, boeing 747{+aircraft}, boeing 777{+aircraft}, airbus a380{+aircraft}, concorde{+aircraft} | -wheels -outdoor
+roadvehicle | ship{+ship +water}, boat{+ship +water}, submarine{+ship +water}, ferry{+ship +water}, yacht{+ship +water}, canoe{+ship +water -heavy}, aircraft carrier{+ship +water +weapon}, warship{+ship +water +weapon} | -wheels
+# ---- weapons ----------------------------------------------------------------------------
+weapon | machine gun{+firearm}, firearm{+firearm}, rifle{+firearm}, pistol{+firearm +handheld}, shotgun{+firearm}, cannon{+heavy}, artillery{+heavy}, bomb{+explosive}, dynamite{+explosive}, hand grenade{+explosive +pocket +handheld}, missile{+explosive +flies}, torpedo{+explosive}, nuclear weapon{+explosive +heavy}, bow{+long +wood +handheld}, shield{+handheld}, bullet{+pocket +metal +firearm}, ammunition{+metal}, chemical weapon{+explosive -handheld}, boomerang{+wood +outdoor +handheld}, mortar{+heavy} |

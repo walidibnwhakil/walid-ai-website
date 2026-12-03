@@ -19,11 +19,13 @@ import sys
 from datetime import date
 from pathlib import Path
 
+import curated as C
 import ext_lib as L
 import rules_def as R
 import wd_fetch as W
 
 KIND_QIDS = ("real", "fictional", "animal", "object")
+POP = {}   # entity id -> popularity (filled by scope_entities; used to pick one entity per curated name)
 
 
 def scope_entities(kb_dir, person_limit=0):
@@ -52,6 +54,7 @@ def scope_entities(kb_dir, person_limit=0):
                 out["animal"][rec["id"]] = (rec["attrs"], rec["en"])
             elif bit("object") == L.YES:
                 out["object"][rec["id"]] = (rec["attrs"], rec["en"])
+                POP[rec["id"]] = rec["pop"]
     if person_limit:
         top = sorted(people.items(), key=lambda kv: -kv[1][0])[:person_limit]
         out["person"] = {i: (attrs, name) for i, (_, attrs, name) in top}
@@ -65,11 +68,43 @@ def build_scope(scope, entities, qindex, records, resolved, out_dir, report_dir,
     depth = resolved["depth"]
     qids = [q["id"] for q in questions] + [o["id"] for o in overrides]
     rows, conflicts, filled, empty = [], [], 0, 0
+    curated_items, curated_warn, curated_hit, curated_conflicts = {}, [], 0, []
+    if scope == "object":
+        path = Path(__file__).resolve().parent / "curated" / "objects.txt"
+        if path.exists():
+            curated_items, curated_warn = C.parse(path, R.curated_codes())
+    ext_ids = {q["id"] for q in questions}
+    # One name can belong to several entities (a tool and a cocktail are both "screwdriver"):
+    # curated answers go only to the most popular entity of that name.
+    best = {}
+    for eid, (_, name) in entities.items():
+        k = name.strip().lower()
+        if k in curated_items and (k not in best or POP.get(eid, 0) > POP.get(best[k], 0)):
+            best[k] = eid
+    EMPTY = {"tokens": set(), "props": {}}
     for eid, (attrs, name) in entities.items():
         rec = records.get(eid)
-        if rec is None:
+        key = name.strip().lower()
+        mine = curated_items.get(key) if best.get(key) == eid else None
+        if rec is None and not mine:
             continue
-        row = L.derive_row(questions, rec, depth)
+        row = L.derive_row(questions, rec, depth) if rec is not None else {}
+        rec = rec or EMPTY
+        if mine:
+            curated_hit += 1
+            for q, value in mine.items():
+                if q in ext_ids:
+                    if q in row and row[q] != value:
+                        curated_conflicts.append((eid, name, q, "yes" if row[q] == 2 else "no", "yes" if value == 2 else "no", "curated vs wikidata: kept wikidata"))
+                    else:
+                        row[q] = value
+                elif q in qindex:
+                    packed = L.get_bit(attrs, qindex[q])
+                    if packed == 0:
+                        row[q] = value
+                        filled += 1
+                    elif packed != value:
+                        curated_conflicts.append((eid, name, q, "yes" if packed == 2 else "no", "yes" if value == 2 else "no", "curated vs packed: kept packed"))
         for o in overrides:
             value = L.decide(o, rec, depth)
             if not value:
@@ -93,7 +128,14 @@ def build_scope(scope, entities, qindex, records, resolved, out_dir, report_dir,
         w = csv.writer(fh)
         w.writerow(["id", "name", "question", "packed", "taxonomy", "clades"])
         w.writerows(conflicts)
-    return {"questions": qids, "records": count, "entities": len(entities), "filled_unknown": filled,
+    if curated_items:
+        with (report_dir / "object-curated-conflicts.csv").open("w", newline="", encoding="utf-8") as fh:
+            w = csv.writer(fh)
+            w.writerow(["id", "name", "question", "existing", "curated", "decision"])
+            w.writerows(curated_conflicts)
+        (report_dir / "object-curated-warnings.txt").write_text("\n".join(curated_warn), encoding="utf-8")
+        print(f"curated: {len(curated_items)} items, {curated_hit} entities matched, {len(curated_conflicts)} disagreements", file=sys.stderr)
+    return {"curated_entities": curated_hit, "questions": qids, "records": count, "entities": len(entities), "filled_unknown": filled,
             "conflicts": len(conflicts), "conflicts_applied": bool(fix_conflicts), "no_evidence": empty,
             "shard": spec["shard"], "bytes": (out_dir / spec["shard"]).stat().st_size,
             "crc": L.schema_crc(qids)}

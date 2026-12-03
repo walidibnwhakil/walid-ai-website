@@ -169,6 +169,9 @@ class FakeQLever:
         b = lambda **kw: {k: {"value": v if k in ("n", "l", "name") else "http://www.wikidata.org/entity/" + v} for k, v in kw.items()}
         if "riddlex:names" in query:
             return [{"name": {"value": n}, "c": {"value": "http://www.wikidata.org/entity/" + q}} for n, q in self.TAXA.items() if f'"{n}"' in query]
+        if "riddlex:amb" in query:
+            return [{"c": {"value": "http://www.wikidata.org/entity/Q25522"}, "n": {"value": "9000"}},
+                    {"c": {"value": "http://www.wikidata.org/entity/Q119788827"}, "n": {"value": "2"}}]
         if "riddlex:realm" in query:
             return [b(c=q) for q in self.TAXA.values()]
         if "riddlex:labels" in query:
@@ -222,6 +225,30 @@ class Pipeline(unittest.TestCase):
             info2 = B.build_scope("animal", ents["animal"], qindex, recs, resolved, kb / "ext", d / "rep", fix_conflicts=True)
             _, _, data2 = L.read_ext(kb / "ext" / "animals-x.bin")
             self.assertEqual(L.get_bit(data2["Q100"], order.index("bird")), 1)  # --fix-conflicts corrects it
+
+    def test_duplicate_clade_items_resolved_by_descendants(self):
+        class Dup(FakeQLever):
+            def __call__(self, query):
+                if "riddlex:names" in query and '"Mammalia"' in query:
+                    return [{"name": {"value": "Mammalia"}, "c": {"value": "http://www.wikidata.org/entity/Q25522"}},
+                            {"name": {"value": "Mammalia"}, "c": {"value": "http://www.wikidata.org/entity/Q119788827"}}]
+                if "riddlex:realm" in query:
+                    return [{"c": {"value": "http://www.wikidata.org/entity/" + q}} for q in ("Q25522", "Q119788827", "Q25306", "Q5113", "Q20738")]
+                return super().__call__(query)
+        res = W.resolve(W.Sparql(run=Dup(), pause=0), scopes=("animal",))
+        self.assertEqual(res["taxa"]["Mammalia"], "Q25522")
+        self.assertFalse([e for e in res["errors"] if "Mammalia" in e])
+
+    def test_crocodylia_alias_is_looked_up(self):
+        class Alias(FakeQLever):
+            def __call__(self, query):
+                if "riddlex:names" in query and '"Crocodilia"' in query:
+                    return [{"name": {"value": "Crocodilia"}, "c": {"value": "http://www.wikidata.org/entity/Q25363"}}]
+                if "riddlex:realm" in query:
+                    return [{"c": {"value": "http://www.wikidata.org/entity/Q25363"}}]
+                return super().__call__(query)
+        res = W.resolve(W.Sparql(run=Alias(), pause=0), scopes=("animal",))
+        self.assertEqual(res["taxa"].get("Crocodylia"), "Q25363")
 
     def test_wrong_hardcoded_id_fails_loudly(self):
         class Bad(FakeQLever):

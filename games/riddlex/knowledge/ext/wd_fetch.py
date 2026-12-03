@@ -17,14 +17,13 @@ import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
 import rules_def as R
 
-# The old qlever.cs.uni-freiburg.de address now answers POST with a 308 that
-# urllib does not follow, so point at the current host directly.
 ENDPOINT = os.environ.get("QLEVER_ENDPOINT", "https://qlever.dev/api/wikidata")
 UA = "RiddlexKB/1.0 (https://walid-ai.com/games/riddlex/; free open-data build)"
 PFX = ("PREFIX wd: <http://www.wikidata.org/entity/>\nPREFIX wdt: <http://www.wikidata.org/prop/direct/>\n"
@@ -45,7 +44,12 @@ class Sparql:
             try:
                 with urllib.request.urlopen(req, timeout=180) as resp:
                     return json.load(resp)["results"]["bindings"]
-            except Exception as exc:  # network/HTTP errors: back off and retry
+            except urllib.error.HTTPError as exc:
+                last = exc
+                if exc.code != 429 and exc.code < 500:   # redirects / bad query / forbidden never fix themselves
+                    raise RuntimeError(f"QLever refused the request: HTTP {exc.code} {exc.reason} at {ENDPOINT}") from exc
+                time.sleep(min(60, 2 ** attempt * 3))
+            except Exception as exc:  # network errors: back off and retry
                 last = exc
                 time.sleep(min(60, 2 ** attempt * 3))
         raise RuntimeError(f"QLever request failed after retries: {last}")
@@ -69,6 +73,19 @@ def q_str(s):
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
+def pick_by_descendants(sp, candidates):
+    """Wikidata sometimes holds a duplicate item for one clade. The real clade has by far the most
+    sub-taxa pointing at it through P171. Returns a qid only when one candidate has >= 3x the next."""
+    counts = {c: 0 for c in candidates}
+    for row in sp.run("# riddlex:amb\nSELECT ?c (COUNT(?d) AS ?n) WHERE { VALUES ?c { %s } ?d wdt:P171+ ?c . } GROUP BY ?c"
+                      % values("wd:", candidates)):
+        counts[qid(row["c"])] = int(float(row["n"]["value"]))
+    ranked = sorted(counts.items(), key=lambda kv: -kv[1])
+    if ranked[0][1] > 0 and ranked[0][1] >= 3 * max(1, ranked[1][1]):
+        return ranked[0][0]
+    return None
+
+
 # ------------------------------------------------------------------ resolve
 
 def resolve(sp, scopes=("animal", "object", "person"), pins=None):
@@ -82,12 +99,18 @@ def resolve(sp, scopes=("animal", "object", "person"), pins=None):
 
     # 1. scientific names -> qids, restricted to Animalia/Plantae/Fungi
     cands = {}
+    alias_of = {}                       # alternative spelling -> the token name used in rules
+    for token, alts in R.TAXON_ALIASES.items():
+        for alt in alts:
+            alias_of[alt] = token
     names = sorted(taxa)
-    for i in range(0, len(names), 80):
-        chunk = names[i:i + 80]
+    lookup = sorted(set(names) | {a for t, alts in R.TAXON_ALIASES.items() if t in taxa for a in alts})
+    for i in range(0, len(lookup), 80):
+        chunk = lookup[i:i + 80]
         for row in sp.run("# riddlex:names\nSELECT ?name ?c WHERE { VALUES ?name { %s } ?c wdt:P225 ?name . }"
                           % " ".join(q_str(n) for n in chunk)):
-            cands.setdefault(row["name"]["value"], set()).add(qid(row["c"]))
+            token = alias_of.get(row["name"]["value"], row["name"]["value"])
+            cands.setdefault(token, set()).add(qid(row["c"]))
     all_c = sorted({c for s in cands.values() for c in s})
     in_realm = set()
     for i in range(0, len(all_c), 200):
@@ -105,7 +128,12 @@ def resolve(sp, scopes=("animal", "object", "person"), pins=None):
         elif not ok:
             out["warnings"].append(f"taxon '{name}' not found (its questions get fewer answers)")
         else:
-            out["errors"].append(f"taxon '{name}' is ambiguous {ok}; add it to pins.json")
+            best = pick_by_descendants(sp, ok)
+            if best:
+                out["taxa"][name] = best
+                out["warnings"].append(f"taxon '{name}' had duplicates {ok}; chose {best} (far more sub-taxa)")
+            else:
+                out["errors"].append(f"taxon '{name}' is ambiguous {ok}; add it to pins.json")
 
     # 2. verify hard-coded ids by English label
     expect = {v[0]: v[1] for k, v in R.CLASS_TOKENS.items() if k in classes}
@@ -152,7 +180,7 @@ def resolve(sp, scopes=("animal", "object", "person"), pins=None):
             chunk = qs[i:i + 60]
             for row in sp.run("# riddlex:depth\nSELECT DISTINCT ?a ?b WHERE { VALUES ?a { %s } VALUES ?b { %s } ?a %s ?b . FILTER(?a != ?b) }"
                               % (values("wd:", chunk), values("wd:", qs), path)):
-                for n in inv[qid(row["a"])]:
+                for n in inv.get(qid(row["a"]), []):
                     count[n] += 1
         return count
     out["depth"].update(depth(out["taxa"], "wdt:P171+"))

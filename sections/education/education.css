@@ -184,6 +184,8 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 /* Academic lesson readability and mathematics typography */
 .mode-card:focus-visible{outline-offset:4px}
 .note-article .note-steps{margin:3px 0 0;padding-left:1.75rem;line-height:1.85;color:#243b30}
+.note-article .note-steps.note-steps-bn{list-style:none;padding-left:0}
+
 .note-article .note-steps li{padding-inline-start:.2rem;margin:5px 0}
 .note-article .note-example,.note-article .note-exercise{white-space:pre-line;line-height:1.85}
 .note-article .note-answer{white-space:pre-line;color:var(--deep)!important;line-height:1.85}

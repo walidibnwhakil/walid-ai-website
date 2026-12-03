@@ -23,13 +23,16 @@ IUCN_QIDS = {
 }
 REALM_QIDS = {"Q729": ("animalia", "animal"), "Q756": ("plantae", "plant"), "Q764": ("fungi", "fungus")}
 
+# Alternative scientific spellings Wikidata may use for a token used in the rules.
+TAXON_ALIASES = {"Crocodylia": ["Crocodilia"]}
+
 # class tokens: key -> (qid, acceptable English labels). Labels are verified by
 # `wd_fetch.py resolve`; a mismatch fails the run instead of polluting data.
 CLASS_TOKENS = {
     "weapon": ("Q728", ("weapon",)),
     "machine": ("Q11019", ("machine",)),
     "building": ("Q41176", ("building",)),
-    "structure": ("Q811979", ("architectural structure", "structure")),
+    "structure": ("Q811979", ("architectural structure", "structure", "built structure")),
     "church": ("Q16970", ("church building", "church")),
     "mosque": ("Q32815", ("mosque",)),
     "temple": ("Q44539", ("temple",)),

@@ -76,7 +76,7 @@ O = lambda *a, **k: Q(*a, group="object", **k)  # noqa: E731
 
 ANIMAL_QUESTIONS = [
     A("xa_vertebrate", "Does it have a backbone?", "এর কি মেরুদণ্ড আছে?",
-      ["Vertebrata", "Craniata"], ["Arthropoda", "Mollusca", "Cnidaria", "Echinodermata", "Annelida", "Nematoda", "Platyhelminthes", "Porifera"]),
+      ["Vertebrata"], ["Arthropoda", "Mollusca", "Cnidaria", "Echinodermata", "Annelida", "Nematoda", "Platyhelminthes", "Porifera"]),
     A("xa_arthropod", "Is it an arthropod (jointed legs, hard outer shell)?", "এটি কি সন্ধিপদী প্রাণী (জোড়াযুক্ত পা ও শক্ত বহিরাবরণ)?",
       ["Arthropoda"], ["Chordata", "Mollusca", "Cnidaria", "Echinodermata", "Annelida", "Nematoda", "Platyhelminthes", "Porifera"]),
     A("xa_bony_fish", "Is it a bony fish (carp, salmon, tuna)?", "এটি কি অস্থিযুক্ত মাছ (রুই, স্যামন, টুনা)?",

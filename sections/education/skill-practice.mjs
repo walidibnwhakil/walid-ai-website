@@ -34,6 +34,8 @@ export function skillKinds(level,stream) {
   return familiesByScope[String(level)+":"+(stream||"common")]?.slice()||[];
 }
 const p=(q,answer,why)=>({q,answer,why});
+/* Keep speeds realistic for the operand range: about 0.7–3.5 km/h, 14–29 km/h, 29–44 km/h. */
+const mover=a=>a<231?"একটি খেলনা রোবট":a<481?"একজন সাইকেলচালক":"একটি মোটরসাইকেল";
 const formulas={
   operation:({a,b,c})=>p("("+a+" + "+b+") × "+c+" = কত?",(a+b)*c,
     "আগে বন্ধনীর যোগ "+(a+b)+"; এরপর "+c+" দিয়ে গুণ করলে "+((a+b)*c)+"।"),
@@ -51,8 +53,8 @@ const formulas={
     "ক্ষেত্রফল = দৈর্ঘ্য × প্রস্থ = "+(a*b)+" বর্গমিটার।"),
   triangle:({a,b})=>p("ত্রিভুজের ভূমি "+(2*a)+" মিটার এবং লম্ব উচ্চতা "+b+" মিটার। ক্ষেত্রফল কত বর্গমিটার?",a*b,
     "ত্রিভুজের ক্ষেত্রফল = ১/২ × "+(2*a)+" × "+b+" = "+(a*b)+" বর্গমিটার।"),
-  travel:({a,b})=>p("একটি গাড়ির গড় দ্রুতি ঘণ্টায় "+a+" কিমি। "+b+" ঘণ্টায় একই দ্রুতিতে কত কিমি যাবে?",a*b,
-    "দূরত্ব = দ্রুতি × সময় = "+a+"×"+b+" = "+(a*b)+" কিমি।"),
+  travel:({a,b})=>p(mover(a)+" প্রতি মিনিটে "+a+" মিটার পথ যায়। একই দ্রুতিতে "+b+" মিনিটে কত মিটার যাবে?",a*b,
+    "দূরত্ব = দ্রুতি × সময় = "+a+"×"+b+" = "+(a*b)+" মিটার।"),
   centimetres:({a,b})=>p(a+" মিটার ও "+b+" সেন্টিমিটার মিলে মোট কত সেন্টিমিটার?",a*100+b,
     "১ মিটার = ১০০ সেন্টিমিটার; তাই "+a+"×১০০+"+b+"="+(a*100+b)+" সেন্টিমিটার।"),
   gcd:({a,b})=>p("সংখ্যা "+(a*b)+" ও "+((a+1)*b)+"-এর গসাগু কত?",b,
@@ -65,8 +67,8 @@ const formulas={
     "নিউটনের দ্বিতীয় সূত্র F=ma = "+a+"×"+b+" = "+(a*b)+" N।"),
   electricalPower:({a,b})=>p("বিভব পার্থক্য "+a+" V এবং তড়িৎপ্রবাহ "+b+" A হলে বৈদ্যুতিক ক্ষমতা কত ওয়াট?",a*b,
     "P=VI = "+a+"×"+b+" = "+(a*b)+" ওয়াট।"),
-  density:({a,b})=>p("একটি বস্তুর ভর "+(a*b)+" গ্রাম ও আয়তন "+a+" ঘনসেমি। ঘনত্ব কত g/cm³?",b,
-    "ঘনত্ব = ভর/আয়তন = "+(a*b)+"/"+a+" = "+b+" g/cm³।"),
+  density:({a,b})=>p("একটি হালকা ফোমের ব্লকের ভর "+(a*b)+" kg ও আয়তন "+a+" m³। ঘনত্ব কত kg/m³?",b,
+    "ঘনত্ব = ভর/আয়তন = "+(a*b)+"/"+a+" = "+b+" kg/m³।"),
   oxygenCount:({a,b})=>p(a+"টি H₂O অণু এবং "+b+"টি CO₂ অণুতে মোট অক্সিজেন পরমাণু কয়টি?",a+2*b,
     "প্রতিটি H₂O-তে একটি ও প্রতিটি CO₂-তে দুটি অক্সিজেন; মোট "+a+"+২×"+b+"="+(a+2*b)+"।"),
   kineticEnergy:({a,b})=>p("ভর "+(2*a)+" kg ও দ্রুতি "+b+" m/s হলে গতিশক্তি কত জুল?",a*b*b,
@@ -97,8 +99,8 @@ const formulas={
     "বাস্তব দূরত্ব = মানচিত্র দূরত্ব × স্কেল = "+(a/10)+"×"+(b*10)+" = "+(a*b)+" কিমি।"),
   votes:({a,b})=>p("এক নির্বাচনে মোট "+(a*100)+"টি ভোটের "+b+"% এক প্রার্থী পেলে তিনি কতটি ভোট পান?",a*b,
     "ভোটসংখ্যা = মোট ভোট×শতকরা হার/১০০ = "+(a*b)+"।"),
-  speed:({a,b})=>p("একটি যান "+(a*b)+" কিমি পথ "+b+" ঘণ্টায় অতিক্রম করল। গড় দ্রুতি কত কিমি/ঘণ্টা?",a,
-    "গড় দ্রুতি = দূরত্ব/সময় = "+(a*b)+"/"+b+" = "+a+" কিমি/ঘণ্টা।"),
+  speed:({a,b})=>p(mover(a)+" "+(a*b)+" মিটার পথ "+b+" মিনিটে অতিক্রম করল। গড় দ্রুতি কত মিটার/মিনিট?",a,
+    "গড় দ্রুতি = দূরত্ব/সময় = "+(a*b)+"/"+b+" = "+a+" মিটার/মিনিট।"),
   calendar:({a,b})=>p(a+" সপ্তাহের পর আরও "+b+" দিন অতিবাহিত হলে মোট কত দিন?",a*7+b,
     "এক সপ্তাহে ৭ দিন; মোট "+a+"×৭+"+b+"="+(a*7+b)+" দিন।"),
   survey:({a,b})=>p("এক জরিপে "+(a*100)+" জনের "+b+"% সমর্থন জানিয়েছেন। সমর্থনকারীর সংখ্যা কত?",a*b,
@@ -178,9 +180,30 @@ function subjectFor(level,stream,kind){
   }
   return SUBJECT[kind];
 }
+/* Class-appropriate operand ranges. Each tier uses its own non-overlapping
+   range for a, so stems stay distinct across all scopes, and numbers grow
+   with the class: class 6 works with two-digit values, class 11–12, admission
+   and BCS with three-digit values and larger multipliers. Within a tier,
+   b also encodes the scope so two groups never receive the same stem. */
+const TIERS={
+  "6":{a0:11,span:50,b0:3,group:["6:common"]},
+  "7":{a0:61,span:70,b0:4,group:["7:common"]},
+  "8":{a0:131,span:100,b0:5,group:["8:common"]},
+  "9":{a0:231,span:250,b0:6,group:["9:science","9:commerce","9:arts","10:science","10:commerce","10:arts"]},
+  "11":{a0:481,span:250,b0:7,group:["11:science","11:commerce","11:arts","12:science","12:commerce","12:arts",
+    "admission:science","admission:commerce","admission:arts","bcs:common"]}
+};
+const TIER_OF={"6":"6","7":"7","8":"8","9":"9","10":"9","11":"11","12":"11","admission":"11","bcs":"11"};
 export function numericInputs(scopeIndex,index){
-  return {a:50+index,b:3+scopeIndex,c:2+(index%7)};
+  const scope=SKILL_SCOPES[scopeIndex];
+  const tier=TIERS[TIER_OF[scope.split(":")[0]]];
+  const g=tier.group.indexOf(scope),G=tier.group.length;
+  const i1=index%tier.span,i2=Math.floor(index/tier.span);
+  return {a:tier.a0+i1,b:tier.b0+i2*G+g,c:2+(index%7)};
 }
+const BN_DIGITS="০১২৩৪৫৬৭৮৯";
+/* Bengali-medium stems show Bengali numerals; unit symbols (kg, m/s², H₂O) stay as written. */
+export const toBengaliDigits=text=>String(text).replace(/[0-9]/g,d=>BN_DIGITS[d]);
 export function createSkillItem(level,stream,kind,index){
   const scope=String(level)+":"+(stream||"common");
   const scopeIndex=SKILL_SCOPES.indexOf(scope);
@@ -190,15 +213,15 @@ export function createSkillItem(level,stream,kind,index){
   const {q,answer,why}=formulas[kind](vars);
   if(!Number.isSafeInteger(answer)||answer<=0)throw Error("Invalid numeric solution for "+kind);
   const {a,b}=vars;
-  const wrong=[answer+b,answer+2*b+1,answer>b+3?answer-b-3:answer+3*b+5].map(String);
-  const correct=String(answer);
+  const wrong=[answer+b,answer+2*b+1,answer>b+3?answer-b-3:answer+3*b+5].map(toBengaliDigits);
+  const correct=toBengaliDigits(answer);
   if(new Set([correct,...wrong]).size!==4)throw Error("Duplicate choices "+kind+"/"+index);
   const slot=(scopeIndex+index+kind.length)%4;
   const options=wrong.slice();options.splice(slot,0,correct);
   return {id:"skill-"+scope+"-"+kind+"-"+index,grade:Number(level)||null,
     scope,subject:subjectFor(String(level),stream,kind),
     chapter:"দক্ষতাভিত্তিক অনুশীলন: "+SKILL_LESSON_METADATA[kind][0],kind:"worked-skill",family:kind,
-    variables:vars,q,options,answer:slot,why,generated:true};
+    variables:vars,q:toBengaliDigits(q),options,answer:slot,why:toBengaliDigits(why),generated:true};
 }
 export function createSkillPractice(level,stream,perFamily=DEFAULT_VARIANTS_PER_FAMILY){
   const families=skillKinds(level,stream);

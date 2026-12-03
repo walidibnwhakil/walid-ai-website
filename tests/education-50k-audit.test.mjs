@@ -10,6 +10,7 @@ const source=await readFile(new URL("../sections/education/education-app.mjs",im
 
 /* Independent arithmetic oracle: formulas are calculated without reading
    the answer slot or calling the generator's formula functions. */
+const fromBengaliDigits=v=>String(v).replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d));
 function independentExpected(family,{a,b,c}) {
   switch(family){
     case "operation":return c*a+c*b;
@@ -77,7 +78,8 @@ test("exactly 103,000 accessible numerical practice MCQs across every school/exa
       assert.equal(q.scope,scope);
       assert(q.chapter.startsWith("দক্ষতাভিত্তিক অনুশীলন: "),q.id+" chapter label");
       assert(!q.chapter.includes("operation")&&!q.chapter.includes("unknown"),q.id+" exposed developer labels");
-      assert.equal(Number(q.options[q.answer]),independentExpected(q.family,q.variables),
+      assert(!/[0-9]/.test(q.q+q.options.join("")+q.why.replace(/[A-Za-z][0-9]|[0-9][A-Za-z]/g,"")),q.id+" stem must use Bengali digits");
+      assert.equal(Number(fromBengaliDigits(q.options[q.answer])),independentExpected(q.family,q.variables),
         q.id+" independent calculation mismatch");
       assert(!q.options.some(x=>String(x).includes("NaN")),q.id);
       if(["9","10","11","12"].includes(level))

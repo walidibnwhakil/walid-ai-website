@@ -189,8 +189,11 @@ export function conceptNotes(stream,level){
 /* Deterministic, mathematically checkable practice variations: every stem
    uses an encoded operand, so a level can rotate thousands of validated tasks.
    They are explicitly worked-practice variants, not thousands of textbook chapters. */
+const toBengaliDigits=text=>String(text).replace(/[0-9]/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
 function arithmetic(subject,level,kind,index){
-  const base=18+index*2+Number(level==="admission"?12:level==="bcs"?10:level)*4;
+  /* Starting values rise with the class (class 6 starts near 10, class 12 and admission near 70–80). */
+  const start={"6":10,"7":20,"8":30,"9":40,"10":50,"11":60,"12":70,admission:80,bcs:70}[level]??40;
+  const base=start+index*2;
   const b=3+(index%17),c=2+(index%9);
   let q,correct,why;
   switch(kind){
@@ -269,6 +272,26 @@ function arithmetic(subject,level,kind,index){
       correct=base*b;
       why="মোট বিক্রয় = সংখ্যা × একক মূল্য = "+correct+"।";
       break;
+    case "quadSum":
+      q="x² − "+(base+b)+"x + "+(base*b)+" = ০ সমীকরণের মূলদ্বয়ের যোগফল কত?";
+      correct=base+b;
+      why="ax² + bx + c = ০ সমীকরণে মূলদ্বয়ের যোগফল = −b/a = "+(base+b)+"। যাচাই: মূল দুটি "+base+" ও "+b+"; গুণফল "+(base*b)+"।";
+      break;
+    case "derivative":
+      q="f(x) = "+c+"x³ + "+base+"x হলে f′("+b+") = কত?";
+      correct=3*c*b*b+base;
+      why="f′(x) = "+(3*c)+"x² + "+base+"; x = "+b+" বসালে "+(3*c)+"×"+(b*b)+" + "+base+" = "+correct+"।";
+      break;
+    case "compound":
+      q=base*100+" টাকা বার্ষিক ১০% চক্রবৃদ্ধি হারে ২ বছর রাখলে চক্রবৃদ্ধি সুদ কত টাকা?";
+      correct=base*21;
+      why="সবৃদ্ধিমূল = P(১ + r/১০০)ⁿ = "+(base*100)+" × ১.১ × ১.১ = "+(base*121)+"; সুদ = "+(base*121)+" − "+(base*100)+" = "+correct+" টাকা।";
+      break;
+    case "growth":
+      q="একটি এলাকার জনসংখ্যা "+base*100+"; এক বছরে "+c+"% বাড়লে নতুন জনসংখ্যা কত?";
+      correct=base*(100+c);
+      why="বৃদ্ধি = "+(base*100)+" × "+c+"/১০০ = "+(base*c)+"; নতুন জনসংখ্যা = "+(base*100)+" + "+(base*c)+" = "+correct+"।";
+      break;
     case "population":
       q="এক অঞ্চলের আয়তন "+b+" বর্গকিমি ও জনসংখ্যা "+(base*b)+" হলে প্রতি বর্গকিমিতে জনঘনত্ব কত?";
       correct=base;
@@ -277,12 +300,13 @@ function arithmetic(subject,level,kind,index){
     default:throw Error("Unknown template "+kind);
   }
   const offsets=[b+3,b+c+9,b+2*c+17];
-  const options=[correct,correct+offsets[0],correct+offsets[1],correct-offsets[2]].map(String);
+  const low=correct-offsets[2]>0?correct-offsets[2]:correct+offsets[1]+offsets[2];
+  const options=[correct,correct+offsets[0],correct+offsets[1],low].map(toBengaliDigits);
   if(new Set(options).size!==4)throw Error("Duplicate math choice "+kind);
   const answer=(index+kind.length)%4,remaining=options.slice(1);
   remaining.splice(answer,0,options[0]);
-  return {id:"worked-"+level+"-"+subject+"-"+kind+"-"+index,grade:Number(level)||null,subject,q,
-    options:remaining,answer,why,generated:true,topic:kind};
+  return {id:"worked-"+level+"-"+subject+"-"+kind+"-"+index,grade:Number(level)||null,subject,q:toBengaliDigits(q),
+    options:remaining,answer,why:toBengaliDigits(why),generated:true,topic:kind};
 }
 export function createWorkedPractice(level,stream,perTemplate=130){
   const numeric=String(level);
@@ -295,13 +319,13 @@ export function createWorkedPractice(level,stream,perTemplate=130){
   const advanced=[["গাণিতিক যুক্তি","percent"],["গাণিতিক যুক্তি","ratio"],["মানসিক দক্ষতা","sequence"]];
   const types=bcs?advanced:
     stream==="commerce"?(high||admission?
-      [["হিসাববিজ্ঞান","accounting"],["হিসাববিজ্ঞান","profit"],["ফিন্যান্স ও ব্যাংকিং","interest"],["ব্যবসায় সংগঠন","cost"],["অর্থনীতি","percent"],["অর্থনীতি","average"]]:
+      [["হিসাববিজ্ঞান","accounting"],["হিসাববিজ্ঞান","profit"],["ফিন্যান্স ও ব্যাংকিং","interest"],["ফিন্যান্স ও ব্যাংকিং","compound"],["ব্যবসায় সংগঠন","cost"],["অর্থনীতি","percent"],["অর্থনীতি","average"]]:
       common.concat([["হিসাববিজ্ঞান","accounting"],["হিসাববিজ্ঞান","profit"],["ফিন্যান্স ও ব্যাংকিং","interest"],["ব্যবসায় সংগঠন","cost"]])):
     stream==="arts"?(high||admission?
-      [["যুক্তিবিদ্যা","sequence"],["অর্থনীতি","percent"],["ভূগোল","population"],["অর্থনীতি","average"],["যুক্তিবিদ্যা","ratio"]]:
+      [["যুক্তিবিদ্যা","sequence"],["অর্থনীতি","percent"],["ভূগোল","population"],["ভূগোল","growth"],["অর্থনীতি","average"],["যুক্তিবিদ্যা","ratio"]]:
       common.concat([["ভূগোল","population"]])):
     science?(high||admission?
-      [["উচ্চতর গণিত","algebra"],["উচ্চতর গণিত","equation"],["উচ্চতর গণিত","sequence"],["পদার্থবিজ্ঞান","force"],["পদার্থবিজ্ঞান","power"],["উচ্চতর গণিত","square"],["উচ্চতর গণিত","average"]]:
+      [["উচ্চতর গণিত","algebra"],["উচ্চতর গণিত","quadSum"],["উচ্চতর গণিত","derivative"],["উচ্চতর গণিত","sequence"],["পদার্থবিজ্ঞান","force"],["পদার্থবিজ্ঞান","power"],["উচ্চতর গণিত","square"]]:
       common.concat([["পদার্থবিজ্ঞান","force"],["পদার্থবিজ্ঞান","power"]])):
     common;
   return types.flatMap(([subject,kind])=>Array.from({length:perTemplate},(_,i)=>arithmetic(subject,numeric,kind,i)));
@@ -327,7 +351,8 @@ export function createWorkedLessons(level,stream){
       geometry:"আয়তক্ষেত্রের পরিসীমা",equation:"সমীকরণে ভগ্নাংশ",square:"বর্গক্ষেত্রের ক্ষেত্রফল",
       sequence:"সংখ্যাধারার সূত্র",force:"নিউটনের দ্বিতীয় সূত্র",power:"বৈদ্যুতিক ক্ষমতা",
       interest:"সরল সুদের হিসাব",accounting:"হিসাব সমীকরণ",
-      profit:"বিক্রয়লাভ নির্ণয়",cost:"মোট বিক্রয় নির্ণয়",population:"জনঘনত্ব নির্ণয়"
+      profit:"বিক্রয়লাভ নির্ণয়",cost:"মোট বিক্রয় নির্ণয়",population:"জনঘনত্ব নির্ণয়",
+      quadSum:"দ্বিঘাত সমীকরণের মূল",derivative:"অন্তরজ নির্ণয়",compound:"চক্রবৃদ্ধি সুদ",growth:"জনসংখ্যা বৃদ্ধির হার"
     })[q.topic]+" — উদাহরণসহ",
     concept:q.why,
     explanation:"প্রশ্নের প্রদত্ত রাশি, একক ও সূত্র আগে আলাদা করুন। তারপর গাণিতিক ক্রম মেনে হিসাব করুন এবং বিপরীত পদ্ধতিতে ফল যাচাই করুন।",

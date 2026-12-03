@@ -4,7 +4,7 @@ import {makeQuestion,makeLesson,makeChapterOverviews,registerChapterLessons} fro
 import {SCHOOL_ROWS} from "./grade-chapters.mjs";
 import {BCS_ROWS} from "./bcs-chapters.mjs";
 import {ADMISSION_ROWS} from "./admission-chapters.mjs";
-import {selectQuestions,selectBcsQuestions,updatedHistory} from "./quiz-selection.mjs?v=20261203-edu-mcq";
+import {selectQuestions,selectBcsQuestions,updatedHistory} from "./quiz-selection.mjs?v=20261203-edu-mcq2";
 import {questionPool,chapterRowsFor} from "./question-pool.mjs?v=20261203-edu-mcq";
 import {createSkillPractice,createSkillNotes} from "./skill-practice.mjs";
 import {createFactQuestions,createFactNotes,FACT_CHECKED_ON} from "./factual-bank.mjs";

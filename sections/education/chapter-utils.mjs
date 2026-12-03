@@ -39,7 +39,7 @@ export function makeLesson(row,index){
     concept:statement(row),
     explanation:a&&a.x?a.x:row.why,
     example:"প্রশ্ন: "+row.q+"\nবিকল্প: "+optionLine(row)+"\nসমাধান: "+row.why+" তাই সঠিক উত্তর ‘"+row.correct+"’।",
-    steps:a&&Array.isArray(a.s)&&a.s.length?numbered(a.s):numbered(["প্রশ্নে কী জানতে চাওয়া হয়েছে তা চিহ্নিত করুন: "+row.q,"মূল তথ্যটি মনে করুন: "+row.why,"বিকল্পগুলোর মধ্যে ‘"+row.correct+"’ এই তথ্যের সঙ্গে মেলে; ‘"+row.wrong[0]+"’ মেলে না।"]),
+    steps:a&&Array.isArray(a.s)&&a.s.length?numbered(a.s):numbered(["প্রশ্নে কী জানতে চাওয়া হয়েছে তা চিহ্নিত করুন: "+row.q,"মূল তথ্যটি মনে করুন: "+row.why,"বিকল্পগুলোর মধ্যে ‘"+row.correct+"’ এই তথ্যের সঙ্গে মেলে; ‘"+row.wrong[0]+"’ মেলে না।"]),
     practice:a&&a.p?a.p:row.q,
     solution:a&&a.a?a.a:row.correct+"। "+row.why,
     authored:Boolean(a&&a.x&&a.s&&a.p&&a.a)};

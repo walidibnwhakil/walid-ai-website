@@ -95,7 +95,9 @@ function questionPool(level,stream,questions){
   if(level==="admission"){
     const common=new Set(["বাংলা","ইংরেজি","বাংলাদেশ ও বিশ্বপরিচয়","তথ্য ও যোগাযোগ প্রযুক্তি"]);
     const base=questions.filter(q=>(q.grade===11||q.grade===12)&&
-      (common.has(q.subject)||(stream==="science"&&["গণিত","পদার্থবিজ্ঞান","রসায়ন","জীববিজ্ঞান","বিজ্ঞান"].includes(q.subject))))
+      (common.has(q.subject)||(stream==="science"&&["গণিত","পদার্থবিজ্ঞান","রসায়ন","জীববিজ্ঞান","বিজ্ঞান"].includes(q.subject))||
+      (stream==="commerce"&&["হিসাববিজ্ঞান","ফিন্যান্স ও ব্যাংকিং","ব্যবসায় সংগঠন","অর্থনীতি"].includes(q.subject))||
+      (stream==="arts"&&["ইতিহাস","পৌরনীতি ও সুশাসন","ভূগোল","যুক্তিবিদ্যা","অর্থনীতি"].includes(q.subject))))
       .map(q=>normalized(q,"admission-"+q.id,({
         গণিত:"গণিত ও যুক্তি",পদার্থবিজ্ঞান:"পদার্থবিজ্ঞান",রসায়ন:"রসায়ন",জীববিজ্ঞান:"জীববিজ্ঞান",বিজ্ঞান:"সাধারণ বিজ্ঞান",
         "বাংলাদেশ ও বিশ্বপরিচয়":"সাধারণ জ্ঞান"
@@ -106,7 +108,8 @@ function questionPool(level,stream,questions){
     const general={বাংলা:"বাংলা ভাষা ও সাহিত্য",ইংরেজি:"ইংরেজি ভাষা ও সাহিত্য",
       গণিত:"গাণিতিক যুক্তি",বিজ্ঞান:"সাধারণ বিজ্ঞান",পদার্থবিজ্ঞান:"সাধারণ বিজ্ঞান",রসায়ন:"সাধারণ বিজ্ঞান",জীববিজ্ঞান:"সাধারণ বিজ্ঞান",
       "বাংলাদেশ ও বিশ্বপরিচয়":"বাংলাদেশ বিষয়াবলি",
-      "তথ্য ও যোগাযোগ প্রযুক্তি":"কম্পিউটার ও তথ্যপ্রযুক্তি"};
+      "তথ্য ও যোগাযোগ প্রযুক্তি":"কম্পিউটার ও তথ্যপ্রযুক্তি",
+      ভূগোল:"ভূগোল ও পরিবেশ","পৌরনীতি ও সুশাসন":"বাংলাদেশ বিষয়াবলি",অর্থনীতি:"বাংলাদেশ বিষয়াবলি"};
     return questions.filter(q=>q.grade>=9&&q.grade<=12&&general[q.subject])
       .map(q=>normalized(q,"bcs-"+q.id,general[q.subject]))
       .concat(chapterQuestions(level,stream),createExamExtras(),createFactQuestions(level),createWorkedPractice(level,null,180),createSkillPractice(level,stream));

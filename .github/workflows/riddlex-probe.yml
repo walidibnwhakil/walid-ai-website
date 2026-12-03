@@ -1,0 +1,21 @@
+name: Riddlex Wikidata property probe
+on:
+  workflow_dispatch:
+    inputs:
+      scope: { description: "object or animal", type: string, default: "object" }
+      sample: { description: "entities to sample", type: string, default: "3000" }
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults: { run: { working-directory: games/riddlex } }
+    env: { PYTHONPATH: knowledge/ext }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python knowledge/ext/probe_object_props.py --kb kb --scope "${{ inputs.scope }}" --sample "${{ inputs.sample }}" --out probe.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: riddlex-probe, path: games/riddlex/probe.json }

@@ -1,6 +1,6 @@
 import {createExamExtras,auditQuestion} from "./question-content.mjs";
 import {STREAMS,needsStream,isAllowedSubject,createWorkedPractice,createWorkedLessons} from "./extended-practice.mjs";
-import {makeQuestion,makeLesson,makeChapterOverviews,registerChapterLessons} from "./chapter-utils.mjs";
+import {makeQuestion,makeLesson,makeChapterOverviews,registerChapterLessons} from "./chapter-utils.mjs?v=20261203-edu-steps";
 import {SCHOOL_ROWS} from "./grade-chapters.mjs";
 import {BCS_ROWS} from "./bcs-chapters.mjs";
 import {ADMISSION_ROWS} from "./admission-chapters.mjs";

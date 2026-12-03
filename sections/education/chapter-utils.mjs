@@ -49,6 +49,12 @@ export function makeLesson(row,index){
 
 /* One review lesson per chapter and subject: key points, an introduction,
    a worked example, self-check prompts and a short test of the chapter. */
+function overviewTitle(chapter,subject){
+  const ch=String(chapter||"").trim(), sub=String(subject||"").trim();
+  const tail=": অধ্যায় পুনরালোচনা";
+  if(!sub || ch===sub || ch.startsWith(sub+" — ")) return ch+tail;
+  return ch+" — "+sub+tail;
+}
 export function makeChapterOverviews(rows){
   const grouped=new Map();
   for(const row of rows){
@@ -61,7 +67,7 @@ export function makeChapterOverviews(rows){
     const intro=AUTHORED.groups[groupKey(first)];
     return {
       id:"overview-"+index+"-"+key,scope:first.level,stream:first.stream,subject:first.subject,
-      chapter:first.chapter,title:first.chapter+" — "+first.subject+": অধ্যায় পুনরালোচনা",
+      chapter:first.chapter,title:overviewTitle(first.chapter,first.subject),
       concept:numbered(items.map(item=>statement(item))),
       explanation:intro||items.map(item=>item.why).join(" "),
       example:"প্রশ্ন: "+first.q+"\nবিকল্প: "+optionLine(first)+"\nসমাধান: "+first.why+" তাই সঠিক উত্তর ‘"+first.correct+"’।",

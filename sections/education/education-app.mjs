@@ -383,8 +383,12 @@ function addPart(node,title,text,className){
   if(title==="শেখার ধাপ"){
     const lines=String(text).split(/\n|(?=\s*[১-৯1-9][)\.][ \t])/).map(s=>s.replace(/^\s*[১-৯1-9][)\.][ \t]*/,"").trim()).filter(Boolean);
     if(lines.length>1){
-      const list=el("ol",undefined,"note-steps");
-      for(const line of lines)list.append(el("li",line));
+      const bengali=/[\u0980-\u09FF]/.test(lines.join(""));
+      const list=el("ol",undefined,bengali?"note-steps note-steps-bn":"note-steps");
+      lines.forEach((line,i)=>{
+        const item=el("li",bengali?bn(i+1)+") "+line:line);
+        list.append(item);
+      });
       node.append(list);
       return;
     }

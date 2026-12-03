@@ -83,7 +83,12 @@ export function selectQuestions(pool,count,history=[],rand=Math.random,options={
   const enoughConcepts=freshConcepts.length>=count-Math.round(count*share);
   const starter=Math.min(Math.round(count*share),enoughConcepts?count:Math.round(count*cap));
   const chosen=spreadFamilies(freshVariants,starter,rand,1);
-  chosen.push(...balanced(freshConcepts,count-chosen.length,rand));
+  // About 40% come from unseen chapter-linked concepts, which open a matching
+  // lesson; the rest from all unseen concepts, balanced by subject.
+  const linked=freshConcepts.filter(q=>q.chapter);
+  chosen.push(...balanced(linked,Math.min(linked.length,Math.ceil(count*0.4),count-chosen.length),rand));
+  const picked=new Set(chosen.map(q=>q.id));
+  chosen.push(...balanced(freshConcepts.filter(q=>!picked.has(q.id)),count-chosen.length,rand));
   const taken=new Set(chosen.map(q=>q.id));
   const add=items=>{for(const q of items){if(chosen.length>=count)break;if(!taken.has(q.id)){taken.add(q.id);chosen.push(q)}}};
   // Unseen concepts exhausted: allow number problems up to the cap, spread

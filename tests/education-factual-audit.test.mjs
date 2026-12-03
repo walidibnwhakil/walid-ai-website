@@ -88,7 +88,8 @@ test("six-digit numerical count is explicitly separated from independently curat
   assert(FACT_COUNT<EXPECTED_SKILL_COUNT);
   const src=await readFile(new URL("../sections/education/skill-practice.mjs",import.meta.url),"utf8");
   assert.match(src,/not 103,000 independently authored/);
-  const app=await readFile(new URL("../sections/education/education-app.mjs",import.meta.url),"utf8");
+  const app=await readFile(new URL("../sections/education/education-app.mjs",import.meta.url),"utf8")+
+    await readFile(new URL("../sections/education/question-pool.mjs",import.meta.url),"utf8");
   assert.match(app,/createFactQuestions\(level\)/);
   assert.match(app,/createFactNotes\(level\)/);
   assert.match(app,/selectBcsQuestions\(pool,count,prev\)/);

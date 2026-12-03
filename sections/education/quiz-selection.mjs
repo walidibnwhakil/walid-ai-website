@@ -34,37 +34,73 @@ function balanced(items,count,rand){
   }
   return output;
 }
-export function selectQuestions(pool,count,history=[],rand=Math.random){
+/* Repeat-attempt policy (all local to this browser):
+   1. unseen authored concept questions come first;
+   2. calculated number problems are a small share of the paper, at most one
+      per template family while unseen concepts remain, so one formula with new
+      numbers never fills the paper;
+   3. once unseen concepts run out, the oldest-seen concepts return first,
+      and number problems are still capped instead of filling the paper. */
+export const isVariant=q=>Boolean(q.generated);
+const familyOf=q=>q.family||q.topic||q.subject;
+function spreadFamilies(items,count,rand,perFamily=Infinity){
+  const families=new Map();
+  for(const q of shuffle(items,rand)){
+    const key=familyOf(q);
+    if(!families.has(key))families.set(key,[]);
+    families.get(key).push(q);
+  }
+  const keys=shuffle([...families.keys()],rand);
+  const output=[];
+  for(let round=0;round<perFamily&&output.length<count;round++){
+    let progressed=false;
+    for(const key of keys){
+      const next=families.get(key)[round];
+      if(!next)continue;
+      output.push(next);progressed=true;
+      if(output.length===count)break;
+    }
+    if(!progressed)break;
+  }
+  return output;
+}
+function oldestFirst(items,order,count,rand){
+  // Items never shown sort first; otherwise the least recently shown first.
+  return shuffle(items,rand).sort((a,b)=>(order.get(a.id)??-1)-(order.get(b.id)??-1)).slice(0,count);
+}
+export function selectQuestions(pool,count,history=[],rand=Math.random,options={}){
   const unique=distinct(pool);
   if(unique.length<count)throw Error("Insufficient questions for selected level");
-  const recentlyUsed=new Set(history);
-  const fresh=unique.filter(q=>!recentlyUsed.has(q.id));
-  // If the available pool has enough previously-unseen questions, use only
-  // those. Reuse older questions only when the unique pool is exhausted.
-  // Prefer authored chapter-tagged concepts over mass-produced arithmetic
-  // variants while still rotating unseen questions and balancing subjects.
-  // Original authored chapter questions take precedence over numeric variants.
-  const priority=fresh.filter(q=>Boolean(q.chapter)&&!q.generated);
-  const chapterCount=Math.min(priority.length,Math.ceil(count*.4));
-  const core=balanced(priority,chapterCount,rand);
-  const coreIds=new Set(core.map(q=>q.id));
-  const chosen=core.concat(balanced(fresh.filter(q=>!coreIds.has(q.id)),count-core.length,rand));
-  if(chosen.length<count){
-    const selectedIds=new Set(chosen.map(q=>q.id));
-    const recycled=balanced(unique.filter(q=>!selectedIds.has(q.id)),count-chosen.length,rand);
-    chosen.push(...recycled);
-  }
+  const order=new Map(history.map((id,i)=>[id,i]));
+  const seen=q=>order.has(q.id);
+  const concepts=unique.filter(q=>!isVariant(q));
+  const variants=unique.filter(isVariant);
+  const freshConcepts=concepts.filter(q=>!seen(q));
+  const freshVariants=variants.filter(q=>!seen(q));
+  const share=options.variantShare??0.1;
+  const cap=options.variantCap??0.3;
+  // A few number problems for calculation practice, one per family.
+  const enoughConcepts=freshConcepts.length>=count-Math.round(count*share);
+  const starter=Math.min(Math.round(count*share),enoughConcepts?count:Math.round(count*cap));
+  const chosen=spreadFamilies(freshVariants,starter,rand,1);
+  chosen.push(...balanced(freshConcepts,count-chosen.length,rand));
+  const taken=new Set(chosen.map(q=>q.id));
+  const add=items=>{for(const q of items){if(chosen.length>=count)break;if(!taken.has(q.id)){taken.add(q.id);chosen.push(q)}}};
+  // Unseen concepts exhausted: allow number problems up to the cap, spread
+  // across families, then bring back the concepts seen longest ago.
+  const variantRoom=()=>Math.max(0,Math.round(count*cap)-chosen.filter(isVariant).length);
+  if(chosen.length<count)add(spreadFamilies(freshVariants.filter(q=>!taken.has(q.id)),Math.min(variantRoom(),count-chosen.length),rand));
+  if(chosen.length<count)add(oldestFirst(concepts.filter(q=>!taken.has(q.id)),order,count-chosen.length,rand));
+  // Pools made mostly of number problems (or tiny concept pools) still fill.
+  if(chosen.length<count)add(spreadFamilies(freshVariants.filter(q=>!taken.has(q.id)),count-chosen.length,rand));
+  if(chosen.length<count)add(oldestFirst(unique.filter(q=>!taken.has(q.id)),order,count-chosen.length,rand));
   return shuffle(chosen,rand);
 }
+export const HISTORY_LIMIT=4000;
 export function updatedHistory(pool,count,history,selected){
-  const max=Math.min(1200,Math.max(0,distinct(pool).length-count));
-  const used=new Set();
-  const merged=[];
-  for(const id of [...history,...selected.map(q=>q.id)]){
-    if(used.has(id)){const at=merged.indexOf(id);if(at>=0)merged.splice(at,1)}
-    used.add(id);merged.push(id);
-  }
-  return merged.slice(-max);
+  const merged=history.filter(id=>!selected.some(q=>q.id===id));
+  merged.push(...selected.map(q=>q.id));
+  return merged.slice(-HISTORY_LIMIT);
 }
 
 /* The 50th BCS preliminary syllabus allocation, 200 marks; different BCS
@@ -98,26 +134,19 @@ export function bcsQuotas(count){
 export function selectBcsQuestions(pool,count,history=[],rand=Math.random){
   const quotas=bcsQuotas(count);
   const all=distinct(pool);
+  const recent=new Set(history);
   const output=[];
   for(const {subject,quantity} of quotas){
     const bySubject=all.filter(q=>q.subject===subject);
     if(bySubject.length<quantity)throw Error("Insufficient BCS "+subject+" questions");
-    // Include one independently generated mathematical skill exercise, rather
-    // than letting authored-first sampling eliminate every worked variant.
-    // Keep the syllabus quota for this subject unchanged.
-    const variants=subject==="গাণিতিক যুক্তি"&&quantity>0?
-      bySubject.filter(q=>q.generated&&q.topic):[];
-    const fresh=variants.filter(q=>!history.includes(q.id));
+    // One calculated exercise in mathematical reasoning keeps worked practice
+    // in every paper; the rest of each syllabus quota prefers unseen concepts.
+    const variants=subject==="গাণিতিক যুক্তি"&&quantity>0?bySubject.filter(q=>q.generated&&q.topic):[];
+    const fresh=variants.filter(q=>!recent.has(q.id));
     const worked=(fresh.length?shuffle(fresh,rand):shuffle(variants,rand))[0];
-    const remainingPool=worked?bySubject.filter(q=>q.id!==worked.id):bySubject;
+    const rest=worked?bySubject.filter(q=>q.id!==worked.id):bySubject;
     const required=quantity-(worked?1:0);
-    const authored=remainingPool.filter(q=>!q.generated);
-    const priorityCount=Math.min(authored.length,required,Math.ceil(required*.75));
-    const authoredSelected=priorityCount?selectQuestions(authored,priorityCount,history,rand):[];
-    const selectedIds=new Set(authoredSelected.map(q=>q.id));
-    const remainder=required-authoredSelected.length;
-    const other=remainder?selectQuestions(remainingPool.filter(q=>!selectedIds.has(q.id)),remainder,history,rand):[];
-    output.push(...authoredSelected,...other);
+    if(required>0)output.push(...selectQuestions(rest,required,history,rand,{variantShare:0,variantCap:0.25}));
     if(worked)output.push(worked);
   }
   if(output.length!==count)throw Error("BCS weight allocation mismatch");

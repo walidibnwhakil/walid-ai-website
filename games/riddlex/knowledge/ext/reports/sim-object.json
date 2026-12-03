@@ -1,0 +1,172 @@
+{
+ "packed_only": {
+  "entities": 33643,
+  "questions": 22,
+  "games": 300,
+  "solved_pct": 0.0,
+  "avg_questions": 12.5,
+  "entities_with_identical_answers_to_another": 29103,
+  "sample_failures": [
+   {
+    "id": "Q148742",
+    "name": "Alt key",
+    "asked": 15
+   },
+   {
+    "id": "Q2741056",
+    "name": "cabinetry",
+    "asked": 13
+   },
+   {
+    "id": "Q4064670",
+    "name": "An-178",
+    "asked": 9
+   },
+   {
+    "id": "Q2889371",
+    "name": "horchata",
+    "asked": 10
+   },
+   {
+    "id": "Q2001694",
+    "name": "Toyota Probox",
+    "asked": 9
+   },
+   {
+    "id": "Q2097276",
+    "name": "smalahove",
+    "asked": 10
+   },
+   {
+    "id": "Q172399",
+    "name": "Brawn BGP 001",
+    "asked": 9
+   },
+   {
+    "id": "Q1138468",
+    "name": "grapefruit juice",
+    "asked": 10
+   },
+   {
+    "id": "Q2081398",
+    "name": "Peugeot 2008",
+    "asked": 9
+   },
+   {
+    "id": "Q504847",
+    "name": "santur",
+    "asked": 12
+   },
+   {
+    "id": "Q851797",
+    "name": "Elephant clock",
+    "asked": 15
+   },
+   {
+    "id": "Q172610",
+    "name": "Bugatti Veyron",
+    "asked": 9
+   },
+   {
+    "id": "Q600794",
+    "name": "inkstone",
+    "asked": 15
+   },
+   {
+    "id": "Q1420902",
+    "name": "Fisker Karma",
+    "asked": 9
+   },
+   {
+    "id": "Q12876",
+    "name": "tank",
+    "asked": 9
+   }
+  ]
+ },
+ "with_ext": {
+  "entities": 33643,
+  "questions": 55,
+  "games": 300,
+  "solved_pct": 0.3,
+  "avg_questions": 20.9,
+  "entities_with_identical_answers_to_another": 33584,
+  "sample_failures": [
+   {
+    "id": "Q148742",
+    "name": "Alt key",
+    "asked": 25
+   },
+   {
+    "id": "Q2741056",
+    "name": "cabinetry",
+    "asked": 21
+   },
+   {
+    "id": "Q4064670",
+    "name": "An-178",
+    "asked": 15
+   },
+   {
+    "id": "Q2889371",
+    "name": "horchata",
+    "asked": 15
+   },
+   {
+    "id": "Q2001694",
+    "name": "Toyota Probox",
+    "asked": 18
+   },
+   {
+    "id": "Q2097276",
+    "name": "smalahove",
+    "asked": 19
+   },
+   {
+    "id": "Q172399",
+    "name": "Brawn BGP 001",
+    "asked": 21
+   },
+   {
+    "id": "Q1138468",
+    "name": "grapefruit juice",
+    "asked": 15
+   },
+   {
+    "id": "Q2081398",
+    "name": "Peugeot 2008",
+    "asked": 18
+   },
+   {
+    "id": "Q504847",
+    "name": "santur",
+    "asked": 21
+   },
+   {
+    "id": "Q851797",
+    "name": "Elephant clock",
+    "asked": 25
+   },
+   {
+    "id": "Q172610",
+    "name": "Bugatti Veyron",
+    "asked": 18
+   },
+   {
+    "id": "Q600794",
+    "name": "inkstone",
+    "asked": 25
+   },
+   {
+    "id": "Q1420902",
+    "name": "Fisker Karma",
+    "asked": 18
+   },
+   {
+    "id": "Q12876",
+    "name": "tank",
+    "asked": 21
+   }
+  ]
+ }
+}

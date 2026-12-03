@@ -1,0 +1,180 @@
+{
+ "scopes": {
+  "object": {
+   "entities": 33636,
+   "with_new_facts": 18935,
+   "with_new_facts_pct": 56.294,
+   "filled_unknown": 0,
+   "class_conflicts": 0,
+   "questions": {
+    "xo_organism": {
+     "yes": 4627,
+     "no": 12035,
+     "known_pct_of_scope": 49.536
+    },
+    "xo_mushroom": {
+     "yes": 374,
+     "no": 0,
+     "known_pct_of_scope": 1.112
+    },
+    "xo_flowering": {
+     "yes": 75,
+     "no": 407,
+     "known_pct_of_scope": 1.433
+    },
+    "xo_conifer": {
+     "yes": 312,
+     "no": 157,
+     "known_pct_of_scope": 1.394
+    },
+    "xo_fern": {
+     "yes": 81,
+     "no": 387,
+     "known_pct_of_scope": 1.391
+    },
+    "xo_moss": {
+     "yes": 11,
+     "no": 447,
+     "known_pct_of_scope": 1.362
+    },
+    "xo_grass": {
+     "yes": 185,
+     "no": 4452,
+     "known_pct_of_scope": 13.786
+    },
+    "xo_palm": {
+     "yes": 50,
+     "no": 4587,
+     "known_pct_of_scope": 13.786
+    },
+    "xo_orchid": {
+     "yes": 90,
+     "no": 4547,
+     "known_pct_of_scope": 13.786
+    },
+    "xo_cactus": {
+     "yes": 28,
+     "no": 4609,
+     "known_pct_of_scope": 13.786
+    },
+    "xo_rose_family": {
+     "yes": 176,
+     "no": 4461,
+     "known_pct_of_scope": 13.786
+    },
+    "xo_legume": {
+     "yes": 261,
+     "no": 4376,
+     "known_pct_of_scope": 13.786
+    },
+    "xo_nightshade": {
+     "yes": 75,
+     "no": 4562,
+     "known_pct_of_scope": 13.786
+    },
+    "xo_daisy": {
+     "yes": 207,
+     "no": 4430,
+     "known_pct_of_scope": 13.786
+    },
+    "xo_citrus": {
+     "yes": 38,
+     "no": 4599,
+     "known_pct_of_scope": 13.786
+    },
+    "xo_gourd": {
+     "yes": 34,
+     "no": 4603,
+     "known_pct_of_scope": 13.786
+    },
+    "xo_mint": {
+     "yes": 122,
+     "no": 4515,
+     "known_pct_of_scope": 13.786
+    },
+    "xo_weapon": {
+     "yes": 3370,
+     "no": 8661,
+     "known_pct_of_scope": 35.768
+    },
+    "xo_machine": {
+     "yes": 8273,
+     "no": 1281,
+     "known_pct_of_scope": 28.404
+    },
+    "xo_building": {
+     "yes": 183,
+     "no": 11990,
+     "known_pct_of_scope": 36.19
+    },
+    "xo_place_of_worship": {
+     "yes": 0,
+     "no": 11892,
+     "known_pct_of_scope": 35.355
+    },
+    "xo_castle": {
+     "yes": 0,
+     "no": 1,
+     "known_pct_of_scope": 0.003
+    },
+    "xo_bridge": {
+     "yes": 1,
+     "no": 12014,
+     "known_pct_of_scope": 35.721
+    },
+    "xo_toy": {
+     "yes": 221,
+     "no": 11814,
+     "known_pct_of_scope": 35.78
+    },
+    "xo_drink": {
+     "yes": 1085,
+     "no": 10951,
+     "known_pct_of_scope": 35.783
+    },
+    "xo_art": {
+     "yes": 23,
+     "no": 12012,
+     "known_pct_of_scope": 35.78
+    },
+    "xo_book": {
+     "yes": 1,
+     "no": 12037,
+     "known_pct_of_scope": 35.789
+    },
+    "xo_ship": {
+     "yes": 1335,
+     "no": 9239,
+     "known_pct_of_scope": 31.437
+    },
+    "xo_aircraft": {
+     "yes": 3587,
+     "no": 3622,
+     "known_pct_of_scope": 21.432
+    },
+    "xo_car": {
+     "yes": 2239,
+     "no": 4970,
+     "known_pct_of_scope": 21.432
+    },
+    "xo_mineral": {
+     "yes": 3,
+     "no": 12035,
+     "known_pct_of_scope": 35.789
+    },
+    "xo_element": {
+     "yes": 0,
+     "no": 12038,
+     "known_pct_of_scope": 35.789
+    },
+    "xo_compound": {
+     "yes": 120,
+     "no": 11915,
+     "known_pct_of_scope": 35.78
+    }
+   },
+   "dead_questions": []
+  }
+ },
+ "errors": []
+}

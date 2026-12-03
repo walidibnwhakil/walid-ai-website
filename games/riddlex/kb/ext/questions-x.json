@@ -1,0 +1,224 @@
+{
+ "version": 1,
+ "questions": [
+  {
+   "id": "xo_organism",
+   "group": "object",
+   "en": "Is it a living thing from nature (a plant or fungus), not made by people?",
+   "bn": "এটি কি প্রকৃতির কোনো জীব (উদ্ভিদ বা ছত্রাক), মানুষের তৈরি নয়?"
+  },
+  {
+   "id": "xo_mushroom",
+   "group": "object",
+   "en": "Is it a mushroom?",
+   "bn": "এটি কি মাশরুম বা ব্যাঙের ছাতা?",
+   "parent": "obj_fungus"
+  },
+  {
+   "id": "xo_flowering",
+   "group": "object",
+   "en": "Is it a flowering plant?",
+   "bn": "এটি কি ফুলগাছ (সপুষ্পক উদ্ভিদ)?",
+   "parent": "obj_plant"
+  },
+  {
+   "id": "xo_conifer",
+   "group": "object",
+   "en": "Is it a conifer (pine, fir, cedar)?",
+   "bn": "এটি কি শঙ্কুধারী গাছ (পাইন, ফার, সিডার)?",
+   "parent": "obj_plant"
+  },
+  {
+   "id": "xo_fern",
+   "group": "object",
+   "en": "Is it a fern?",
+   "bn": "এটি কি ফার্ন?",
+   "parent": "obj_plant"
+  },
+  {
+   "id": "xo_moss",
+   "group": "object",
+   "en": "Is it a moss?",
+   "bn": "এটি কি শ্যাওলা-জাতীয় মস?",
+   "parent": "obj_plant"
+  },
+  {
+   "id": "xo_grass",
+   "group": "object",
+   "en": "Is it a grass (rice, wheat, bamboo, sugarcane)?",
+   "bn": "এটি কি ঘাস-জাতীয় উদ্ভিদ (ধান, গম, বাঁশ, আখ)?",
+   "parent": "xo_flowering"
+  },
+  {
+   "id": "xo_palm",
+   "group": "object",
+   "en": "Is it a palm (coconut, date, betel nut)?",
+   "bn": "এটি কি পাম-জাতীয় গাছ (নারকেল, খেজুর, সুপারি)?",
+   "parent": "xo_flowering"
+  },
+  {
+   "id": "xo_orchid",
+   "group": "object",
+   "en": "Is it an orchid?",
+   "bn": "এটি কি অর্কিড?",
+   "parent": "xo_flowering"
+  },
+  {
+   "id": "xo_cactus",
+   "group": "object",
+   "en": "Is it a cactus?",
+   "bn": "এটি কি ক্যাকটাস?",
+   "parent": "xo_flowering"
+  },
+  {
+   "id": "xo_rose_family",
+   "group": "object",
+   "en": "Is it in the rose family (rose, apple, strawberry, plum)?",
+   "bn": "এটি কি গোলাপ-গোত্রের উদ্ভিদ (গোলাপ, আপেল, স্ট্রবেরি, বরই)?",
+   "parent": "xo_flowering"
+  },
+  {
+   "id": "xo_legume",
+   "group": "object",
+   "en": "Is it a legume (bean, pea, lentil, tamarind)?",
+   "bn": "এটি কি শিম-গোত্রের উদ্ভিদ (শিম, মটর, ডাল, তেঁতুল)?",
+   "parent": "xo_flowering"
+  },
+  {
+   "id": "xo_nightshade",
+   "group": "object",
+   "en": "Is it a nightshade (potato, tomato, eggplant, chilli)?",
+   "bn": "এটি কি নাইটশেড-গোত্রের উদ্ভিদ (আলু, টমেটো, বেগুন, মরিচ)?",
+   "parent": "xo_flowering"
+  },
+  {
+   "id": "xo_daisy",
+   "group": "object",
+   "en": "Is it in the daisy family (sunflower, marigold, lettuce)?",
+   "bn": "এটি কি সূর্যমুখী-গোত্রের উদ্ভিদ (সূর্যমুখী, গাঁদা, লেটুস)?",
+   "parent": "xo_flowering"
+  },
+  {
+   "id": "xo_citrus",
+   "group": "object",
+   "en": "Is it a citrus plant (orange, lemon, lime)?",
+   "bn": "এটি কি লেবু-জাতীয় গাছ (কমলা, লেবু)?",
+   "parent": "xo_flowering"
+  },
+  {
+   "id": "xo_gourd",
+   "group": "object",
+   "en": "Is it in the gourd family (pumpkin, cucumber, melon)?",
+   "bn": "এটি কি কুমড়া-গোত্রের উদ্ভিদ (কুমড়া, শসা, তরমুজ)?",
+   "parent": "xo_flowering"
+  },
+  {
+   "id": "xo_mint",
+   "group": "object",
+   "en": "Is it in the mint family (basil, mint, lavender)?",
+   "bn": "এটি কি পুদিনা-গোত্রের উদ্ভিদ (তুলসী, পুদিনা, ল্যাভেন্ডার)?",
+   "parent": "xo_flowering"
+  },
+  {
+   "id": "xo_weapon",
+   "group": "object",
+   "en": "Is it a weapon?",
+   "bn": "এটি কি কোনো অস্ত্র?"
+  },
+  {
+   "id": "xo_machine",
+   "group": "object",
+   "en": "Is it a machine?",
+   "bn": "এটি কি কোনো যন্ত্র?"
+  },
+  {
+   "id": "xo_building",
+   "group": "object",
+   "en": "Is it a building or a large structure?",
+   "bn": "এটি কি দালান বা বড় কোনো স্থাপনা?"
+  },
+  {
+   "id": "xo_place_of_worship",
+   "group": "object",
+   "en": "Is it a place of worship (mosque, church, temple)?",
+   "bn": "এটি কি উপাসনালয় (মসজিদ, গির্জা, মন্দির)?",
+   "parent": "xo_building"
+  },
+  {
+   "id": "xo_castle",
+   "group": "object",
+   "en": "Is it a castle?",
+   "bn": "এটি কি দুর্গ?",
+   "parent": "xo_building"
+  },
+  {
+   "id": "xo_bridge",
+   "group": "object",
+   "en": "Is it a bridge?",
+   "bn": "এটি কি সেতু?"
+  },
+  {
+   "id": "xo_toy",
+   "group": "object",
+   "en": "Is it a toy?",
+   "bn": "এটি কি খেলনা?"
+  },
+  {
+   "id": "xo_drink",
+   "group": "object",
+   "en": "Is it a drink?",
+   "bn": "এটি কি পানীয়?"
+  },
+  {
+   "id": "xo_art",
+   "group": "object",
+   "en": "Is it an artwork (a painting or sculpture)?",
+   "bn": "এটি কি শিল্পকর্ম (চিত্র বা ভাস্কর্য)?"
+  },
+  {
+   "id": "xo_book",
+   "group": "object",
+   "en": "Is it a book?",
+   "bn": "এটি কি বই?"
+  },
+  {
+   "id": "xo_ship",
+   "group": "object",
+   "en": "Is it a ship or boat?",
+   "bn": "এটি কি জাহাজ বা নৌকা?",
+   "parent": "vehicle"
+  },
+  {
+   "id": "xo_aircraft",
+   "group": "object",
+   "en": "Is it an aircraft (plane, helicopter)?",
+   "bn": "এটি কি আকাশযান (বিমান, হেলিকপ্টার)?",
+   "parent": "vehicle"
+  },
+  {
+   "id": "xo_car",
+   "group": "object",
+   "en": "Is it a car?",
+   "bn": "এটি কি গাড়ি?",
+   "parent": "vehicle"
+  },
+  {
+   "id": "xo_mineral",
+   "group": "object",
+   "en": "Is it a mineral or rock?",
+   "bn": "এটি কি খনিজ বা পাথর?"
+  },
+  {
+   "id": "xo_element",
+   "group": "object",
+   "en": "Is it a chemical element?",
+   "bn": "এটি কি কোনো মৌলিক পদার্থ (রাসায়নিক মৌল)?"
+  },
+  {
+   "id": "xo_compound",
+   "group": "object",
+   "en": "Is it a chemical compound?",
+   "bn": "এটি কি কোনো রাসায়নিক যৌগ?"
+  }
+ ]
+}

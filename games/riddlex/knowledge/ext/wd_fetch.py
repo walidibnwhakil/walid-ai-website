@@ -17,13 +17,14 @@ import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
 import rules_def as R
 
-ENDPOINT = os.environ.get("QLEVER_ENDPOINT", "https://qlever.cs.uni-freiburg.de/api/wikidata")
+ENDPOINT = os.environ.get("QLEVER_ENDPOINT", "https://qlever.dev/api/wikidata")
 UA = "RiddlexKB/1.0 (https://walid-ai.com/games/riddlex/; free open-data build)"
 PFX = ("PREFIX wd: <http://www.wikidata.org/entity/>\nPREFIX wdt: <http://www.wikidata.org/prop/direct/>\n"
        "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n")
@@ -43,7 +44,12 @@ class Sparql:
             try:
                 with urllib.request.urlopen(req, timeout=180) as resp:
                     return json.load(resp)["results"]["bindings"]
-            except Exception as exc:  # network/HTTP errors: back off and retry
+            except urllib.error.HTTPError as exc:
+                last = exc
+                if exc.code != 429 and exc.code < 500:   # redirects / bad query / forbidden never fix themselves
+                    raise RuntimeError(f"QLever refused the request: HTTP {exc.code} {exc.reason} at {ENDPOINT}") from exc
+                time.sleep(min(60, 2 ** attempt * 3))
+            except Exception as exc:  # network errors: back off and retry
                 last = exc
                 time.sleep(min(60, 2 ** attempt * 3))
         raise RuntimeError(f"QLever request failed after retries: {last}")

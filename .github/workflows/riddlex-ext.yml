@@ -3,6 +3,10 @@ name: Riddlex extension KB
 on:
   workflow_dispatch:
     inputs:
+      person_limit:
+        description: "Most popular real people to cover in the person scope"
+        type: string
+        default: "60000"
       fix_conflicts:
         description: "Also overwrite packed class flags that taxonomy contradicts"
         type: boolean
@@ -53,9 +57,9 @@ jobs:
       - name: Resolve and verify Wikidata ids (stops on any wrong id)
         run: python knowledge/ext/wd_fetch.py resolve --out knowledge/ext/cache/resolved.json --pins knowledge/ext/pins.json
       - name: Build extension shards
-        run: python knowledge/ext/build_ext.py --kb kb ${{ inputs.fix_conflicts && '--fix-conflicts' || '' }}
+        run: python knowledge/ext/build_ext.py --kb kb --person-limit "${{ inputs.person_limit }}" ${{ inputs.fix_conflicts && '--fix-conflicts' || '' }}
       - name: Audit (hard invariants)
-        run: python knowledge/ext/audit_ext.py --kb kb --min-animal-known 50 --min-object-known 10 --out knowledge/ext/reports/audit-ext.json
+        run: python knowledge/ext/audit_ext.py --kb kb --min-animal-known 50 --min-object-known 10 --min-person-known 30 --out knowledge/ext/reports/audit-ext.json
       - name: Data-level gameplay simulation
         run: |
           python knowledge/ext/sim_ext.py --kb kb --scope animal --games 300 --compare-packed-only --out knowledge/ext/reports/sim-animal.json

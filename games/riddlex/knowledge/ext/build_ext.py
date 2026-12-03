@@ -5,7 +5,7 @@
       --resolved knowledge/ext/cache/resolved.json [--fix-conflicts] [--offline]
 
 Writes:
-  kb/ext/animals-x.bin, kb/ext/objects-x.bin   RXEX answers (Yes/No only; absent = Unknown)
+  kb/ext/animals-x.bin, objects-x.bin, people-x.bin   RXEX answers (Yes/No only; absent = Unknown)
   kb/ext/questions-x.json                      question list the shards are keyed to
   kb/ext/index.json                            scopes, counts, crc, sizes
   knowledge/ext/reports/*.csv                  classification conflicts, empty entities
@@ -26,11 +26,15 @@ import wd_fetch as W
 KIND_QIDS = ("real", "fictional", "animal", "object")
 
 
-def scope_entities(kb_dir):
-    """{scope: {id: packed attrs}} using the legacy shards (read only)."""
+def scope_entities(kb_dir, person_limit=0):
+    """{scope: {id: packed attrs}} using the legacy shards (read only).
+
+    People: only the `person_limit` most popular real people (0 = none), since
+    the packed data holds millions and each one costs Wikidata queries."""
     manifest = json.loads((kb_dir / "manifest.json").read_text(encoding="utf-8"))
     qindex = {q["id"]: i for i, q in enumerate(manifest["questions"])}
     out = {"animal": {}, "object": {}}
+    people = {}
     for path in sorted(kb_dir.rglob("*.bin")):
         if "ext" in path.parts:
             continue
@@ -38,12 +42,19 @@ def scope_entities(kb_dir):
             def bit(name):
                 qi = qindex.get(name)
                 return L.get_bit(rec["attrs"], qi) if qi is not None else 0
-            if bit("real") == L.YES or bit("fictional") == L.YES:
+            if bit("real") == L.YES:
+                if person_limit and bit("fictional") != L.YES and rec["id"] not in people:
+                    people[rec["id"]] = (rec["pop"], rec["attrs"], rec["en"])
+                continue
+            if bit("fictional") == L.YES:
                 continue
             if bit("animal") == L.YES:
                 out["animal"][rec["id"]] = (rec["attrs"], rec["en"])
             elif bit("object") == L.YES:
                 out["object"][rec["id"]] = (rec["attrs"], rec["en"])
+    if person_limit:
+        top = sorted(people.items(), key=lambda kv: -kv[1][0])[:person_limit]
+        out["person"] = {i: (attrs, name) for i, (_, attrs, name) in top}
     return out, qindex
 
 
@@ -94,6 +105,11 @@ def finalize(out_dir, infos):
     only touches kb/ext when that key exists, so an un-built or removed
     extension costs zero extra requests. NOTE: pack.py rewrites the manifest;
     re-run build_ext.py (or add the key to pack.py) after any repack."""
+    # Scopes not rebuilt in this run (e.g. --scopes person) keep their entry.
+    previous = {}
+    if (out_dir / "index.json").exists():
+        previous = json.loads((out_dir / "index.json").read_text(encoding="utf-8")).get("scopes", {})
+    infos = {**{k: v for k, v in previous.items() if k in R.SCOPES and (out_dir / v["shard"]).exists()}, **infos}
     index = {"version": 1, "built": date.today().isoformat(), "scopes": infos,
              "questions": {s: i["questions"] for s, i in infos.items()}}
     all_questions = []
@@ -119,6 +135,9 @@ def main(argv=None):
     ap.add_argument("--cache", default="knowledge/ext/cache")
     ap.add_argument("--resolved", default="knowledge/ext/cache/resolved.json")
     ap.add_argument("--reports", default="knowledge/ext/reports")
+    ap.add_argument("--scopes", default="animal,object,person", help="comma separated scopes to build")
+    ap.add_argument("--person-limit", type=int, default=60000,
+                    help="most popular real people to cover (each costs Wikidata queries)")
     ap.add_argument("--fix-conflicts", action="store_true",
                     help="also overwrite packed class flags that taxonomy contradicts (default: only fill Unknown)")
     args = ap.parse_args(argv)
@@ -126,7 +145,9 @@ def main(argv=None):
     R.validate()
     kb = Path(args.kb)
     resolved = json.loads(Path(args.resolved).read_text(encoding="utf-8"))
-    entities, qindex = scope_entities(kb)
+    wanted = [x for x in args.scopes.split(",") if x]
+    entities, qindex = scope_entities(kb, args.person_limit if "person" in wanted else 0)
+    entities = {k: v for k, v in entities.items() if k in wanted}
     sp = W.Sparql()
     out_dir = kb / "ext"
     infos = {}

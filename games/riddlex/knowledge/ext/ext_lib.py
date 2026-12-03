@@ -149,6 +149,14 @@ def decide(q, rec, depth):
             return YES
         if have & set(q.get("no_values", ())):
             return NO
+        closed = q.get("closed")
+        if closed:
+            # Closed world: the facet named by `closed` (True = this facet) has
+            # recognised evidence, none of it is a Yes, and no predecessor
+            # value asks to keep the answer Unknown.
+            context = have if closed is True else rec.get("props", {}).get(closed, set())
+            if context and not (have & set(q.get("unknown_values", ()))):
+                return NO
         return UNKNOWN
     tokens = rec.get("tokens", set())
     yes_d = max((depth.get(t, 0) for t in q.get("yes", ()) if t in tokens), default=None)

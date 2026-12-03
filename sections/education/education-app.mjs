@@ -55,7 +55,7 @@ function status(id,text,error=false){
 }
 async function fetchBank(){
   if(questionBank)return questionBank;
-  if(!bankPromise)bankPromise=fetch("/sections/education/questions.json?v=20261203r5")
+  if(!bankPromise)bankPromise=fetch("/sections/education/questions.json?v=20261203r6")
     .then(r=>{if(!r.ok)throw Error("Question bank unavailable");return r.json()})
     .then(data=>{
       if(!Array.isArray(data.questions)||data.questions.length<2000||data.questions.some(q=>!auditQuestion(q)))throw Error("Invalid question bank");

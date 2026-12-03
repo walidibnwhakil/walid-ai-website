@@ -3,6 +3,10 @@ name: Riddlex extension KB
 on:
   workflow_dispatch:
     inputs:
+      scopes:
+        description: "Sections to build, comma separated: object, animal, person (finish one before the next)"
+        type: string
+        default: "object"
       person_limit:
         description: "Most popular real people to cover in the person scope"
         type: string
@@ -58,7 +62,7 @@ jobs:
       - name: Resolve and verify Wikidata ids (stops on any wrong id)
         run: python knowledge/ext/wd_fetch.py resolve --out knowledge/ext/cache/resolved.json --pins knowledge/ext/pins.json
       - name: Build extension shards
-        run: python knowledge/ext/build_ext.py --kb kb --person-limit "${{ inputs.person_limit }}" ${{ inputs.fix_conflicts && '--fix-conflicts' || '' }}
+        run: python knowledge/ext/build_ext.py --kb kb --scopes "${{ inputs.scopes }}" --person-limit "${{ inputs.person_limit }}" ${{ inputs.fix_conflicts && '--fix-conflicts' || '' }}
       - name: Save fetched Wikidata cache (also after a failure or cancel)
         if: always()
         uses: actions/cache/save@v4
@@ -69,8 +73,8 @@ jobs:
         run: python knowledge/ext/audit_ext.py --kb kb --min-animal-known 50 --min-object-known 10 --min-person-known 30 --out knowledge/ext/reports/audit-ext.json
       - name: Data-level gameplay simulation
         run: |
-          python knowledge/ext/sim_ext.py --kb kb --scope animal --games 300 --compare-packed-only --out knowledge/ext/reports/sim-animal.json
-          python knowledge/ext/sim_ext.py --kb kb --scope object --games 300 --compare-packed-only --out knowledge/ext/reports/sim-object.json
+          case ",${{ inputs.scopes }}," in *,animal,*) python knowledge/ext/sim_ext.py --kb kb --scope animal --games 300 --compare-packed-only --out knowledge/ext/reports/sim-animal.json;; esac
+          case ",${{ inputs.scopes }}," in *,object,*) python knowledge/ext/sim_ext.py --kb kb --scope object --games 300 --compare-packed-only --out knowledge/ext/reports/sim-object.json;; esac
       - name: Duplicate / dual-kind report
         run: python knowledge/ext/dup_conflicts.py --kb kb --out knowledge/ext/reports/duplicates.json
       # Gate = no crashes, no repeated questions, no early guess. Solve-rate floors are 0 on purpose: the

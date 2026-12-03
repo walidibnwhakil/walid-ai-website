@@ -18,7 +18,8 @@ assert len(ids) == len(set(ids)), "duplicate question IDs"
 assert all(q.get("en") and q.get("bn") and q.get("group") for q in questions), "missing bilingual question metadata"
 positions = {q: i for i, q in enumerate(ids)}
 names = sorted(set(manifest["shards"]) | {r["file"] for r in index["buckets"]} | {index["top"], index["fiction"]})
-disk = {str(p.relative_to(root)) for p in root.rglob("*.bin")}
+# kb/ext holds RXEX sidecar shards (a different format, never RXKB), checked by tests/ext.test.mjs
+disk = {str(p.relative_to(root)) for p in root.rglob("*.bin") if "ext" not in p.relative_to(root).parts}
 assert set(names) == disk, f"unindexed/missing shards: {sorted(set(names) ^ disk)[:20]}"
 report = collections.defaultdict(collections.Counter)
 coverage = collections.defaultdict(collections.Counter)

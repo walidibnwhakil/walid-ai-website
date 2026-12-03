@@ -37,13 +37,14 @@ export function makeLesson(row,index){
     scope:String(row.level),stream:row.stream||null,subject:row.subject,chapter:row.chapter,
     title:row.chapter+" — "+lessonTitle(row),
     concept:statement(row),
-    explanation:a?a.x:row.why,
+    explanation:a&&a.x?a.x:row.why,
     example:"প্রশ্ন: "+row.q+"\nবিকল্প: "+optionLine(row)+"\nসমাধান: "+row.why+" তাই সঠিক উত্তর ‘"+row.correct+"’।",
-    steps:a?numbered(a.s):numbered(["প্রশ্নে কী জানতে চাওয়া হয়েছে তা চিহ্নিত করুন: "+row.q,"মূল তথ্যটি মনে করুন: "+row.why,"বিকল্পগুলোর মধ্যে ‘"+row.correct+"’ এই তথ্যের সঙ্গে মেলে; ‘"+row.wrong[0]+"’ মেলে না।"]),
-    practice:a?a.p:row.q,
-    solution:a?a.a:row.correct+"। "+row.why,
-    authored:Boolean(a)};
-  return {...lesson,...(GUIDED_WORKED_EXAMPLES[row.q]||{})};
+    steps:a&&Array.isArray(a.s)&&a.s.length?numbered(a.s):numbered(["প্রশ্নে কী জানতে চাওয়া হয়েছে তা চিহ্নিত করুন: "+row.q,"মূল তথ্যটি মনে করুন: "+row.why,"বিকল্পগুলোর মধ্যে ‘"+row.correct+"’ এই তথ্যের সঙ্গে মেলে; ‘"+row.wrong[0]+"’ মেলে না।"]),
+    practice:a&&a.p?a.p:row.q,
+    solution:a&&a.a?a.a:row.correct+"। "+row.why,
+    authored:Boolean(a&&a.x&&a.s&&a.p&&a.a)};
+  const guided=GUIDED_WORKED_EXAMPLES[row.q];
+  return guided?{...lesson,...guided,authored:true}:lesson;
 }
 
 /* One review lesson per chapter and subject: key points, an introduction,

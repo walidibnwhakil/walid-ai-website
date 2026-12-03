@@ -182,12 +182,92 @@ OBJECT_QUESTIONS = [
 ]
 
 
+
+# ---- animals (plain-language questions; answers hand-written in curated/animals.txt)
+CURATED_NEW_ANIMAL = [
+    ("legs4", "Does it walk on four legs?", "এটি কি চার পায়ে হাঁটে?"),
+    ("legs2", "Does it have two legs?", "এর কি দুটি পা?"),
+    ("legs0", "Does it have no legs at all?", "এর কি কোনো পা-ই নেই?"),
+    ("legs6", "Does it have six legs?", "এর কি ছয়টি পা?"),
+    ("legs8", "Does it have eight legs?", "এর কি আটটি পা?"),
+    ("tail", "Does it have a tail?", "এর কি লেজ আছে?"),
+    ("wings", "Does it have wings?", "এর কি ডানা আছে?"),
+    ("fur", "Is its body covered in fur or hair?", "এর শরীর কি লোম বা পশমে ঢাকা?"),
+    ("feathers", "Is it covered in feathers?", "এর শরীর কি পালকে ঢাকা?"),
+    ("scales", "Is it covered in scales?", "এর শরীর কি আঁশ বা শল্কে ঢাকা?"),
+    ("shell", "Does it have a hard shell?", "এর কি শক্ত খোলস আছে?"),
+    ("horns", "Does it have horns, antlers or tusks?", "এর কি শিং, হরিণের শিং বা দাঁত-দাঁড়া আছে?"),
+    ("long_body", "Is its body long and thin, like a rope?", "এর শরীর কি দড়ির মতো লম্বা ও সরু?"),
+    ("whiskers", "Does it have whiskers?", "এর কি গোঁফের মতো লম্বা শুঁড়/দাড়ি (হুইস্কার) আছে?"),
+    ("silver", "Is it silvery in colour?", "এটি কি রুপালি রঙের?"),
+    ("sings", "Is it known for singing or a loud call?", "এটি কি গান বা জোরালো ডাকের জন্য পরিচিত?"),
+    ("long_legs", "Does it have long legs?", "এর কি লম্বা পা?"),
+    ("talks", "Can it copy human speech?", "এটি কি মানুষের কথা নকল করতে পারে?"),
+    ("stripes", "Does it have stripes?", "এর গায়ে কি ডোরা আছে?"),
+    ("spots", "Does it have spots?", "এর গায়ে কি ফোঁটা বা দাগ আছে?"),
+    ("fins", "Does it have fins?", "এর কি পাখনা আছে?"),
+    ("beak", "Does it have a beak?", "এর কি ঠোঁট (ঠোঁটের মতো চঞ্চু) আছে?"),
+    ("long_neck", "Does it have a long neck?", "এর কি লম্বা গলা আছে?"),
+    ("eats_meat", "Does it eat meat?", "এটি কি মাংস খায়?"),
+    ("eats_plants", "Does it eat plants (grass, leaves, fruit, seeds)?", "এটি কি উদ্ভিদ (ঘাস, পাতা, ফল, বীজ) খায়?"),
+    ("venomous", "Is it venomous or poisonous?", "এটি কি বিষাক্ত?"),
+    ("dangerous", "Can it be dangerous to people?", "এটি কি মানুষের জন্য বিপজ্জনক হতে পারে?"),
+    ("nocturnal", "Is it mostly active at night?", "এটি কি বেশিরভাগ রাতে সক্রিয় থাকে?"),
+    ("herd", "Does it live in groups or herds?", "এটি কি দল বা পালে বাস করে?"),
+    ("eggs", "Does it lay eggs?", "এটি কি ডিম পাড়ে?"),
+    ("swims", "Can it swim well?", "এটি কি ভালো সাঁতার কাটতে পারে?"),
+    ("zoo", "Would you often see it in a zoo?", "চিড়িয়াখানায় কি একে প্রায়ই দেখা যায়?"),
+    ("bd", "Is it found in Bangladesh?", "এটি কি বাংলাদেশে পাওয়া যায়?"),
+    ("asia", "Is it found in Asia?", "এটি কি এশিয়ায় পাওয়া যায়?"),
+    ("africa", "Is it found in Africa?", "এটি কি আফ্রিকায় পাওয়া যায়?"),
+    ("australia", "Is it found in Australia?", "এটি কি অস্ট্রেলিয়ায় পাওয়া যায়?"),
+    ("america", "Is it found in North or South America?", "এটি কি উত্তর বা দক্ষিণ আমেরিকায় পাওয়া যায়?"),
+    ("polar", "Does it live in very cold places (snow and ice)?", "এটি কি খুব ঠান্ডা অঞ্চলে (বরফ ও তুষারে) থাকে?"),
+    ("forest", "Does it live in forests?", "এটি কি বনে থাকে?"),
+    ("desert", "Does it live in deserts?", "এটি কি মরুভূমিতে থাকে?"),
+    ("river", "Does it live in rivers, ponds or lakes?", "এটি কি নদী, পুকুর বা হ্রদে থাকে?"),
+    ("sea", "Does it live in the sea?", "এটি কি সমুদ্রে থাকে?"),
+    ("milk", "Do people get milk from it?", "এর থেকে কি মানুষ দুধ পায়?"),
+    ("food", "Do people commonly eat it?", "মানুষ কি একে সাধারণত খায়?"),
+    ("work", "Is it used for riding or carrying loads?", "একে কি চড়া বা বোঝা বহনের কাজে ব্যবহার করা হয়?"),
+    ("brown", "Is it mostly brown?", "এটি কি মূলত বাদামী রঙের?"),
+    ("green", "Is it mostly green?", "এটি কি মূলত সবুজ রঙের?"),
+    ("yellow", "Is it mostly yellow?", "এটি কি মূলত হলুদ রঙের?"),
+    ("colourful", "Is it very colourful (many bright colours)?", "এটি কি খুব রঙিন (অনেক উজ্জ্বল রঙ)?"),
+    ("small", "Could it sit in the palm of your hand?", "এটি কি হাতের তালুতে বসতে পারে?"),
+    ("huge", "Is it as big as a car or bigger?", "এটি কি গাড়ির সমান বা তার চেয়ে বড়?"),
+    ("amphibian", "Does it live both in water and on land (like a frog)?", "এটি কি জলে ও স্থলে দুই জায়গাতেই থাকে (ব্যাঙের মতো)?"),
+]
+CURATED_EXISTING_ANIMAL = {a: "xa_" + a for a in (
+    "vertebrate", "arthropod", "snake", "lizard", "turtle", "crocodilian", "butterfly_moth", "beetle", "bee_wasp_ant",
+    "fly_mosquito", "spider", "primate", "rodent", "carnivoran", "hoofed", "bat", "whale_dolphin", "marsupial",
+    "rabbit_hare", "songbird", "raptor", "waterfowl", "parrot", "extinct")}
+CURATED_ANIMAL_PACKED = ["mammal", "bird", "fish", "reptile", "insect", "pet", "farm", "can_fly", "water_life", "wild",
+                         "is_cat", "is_dog", "is_mouse", "bigger_than_person", "orange", "grey", "white_color", "black_color"]
+
+
+def curated_animal_codes():
+    codes = {c: "xa_c_" + c for c, _, _ in CURATED_NEW_ANIMAL}
+    codes.update(CURATED_EXISTING_ANIMAL)
+    codes.update({c: c for c in CURATED_ANIMAL_PACKED})
+    codes.update({"black": "black_color", "white": "white_color", "water": "water_life", "fly": "can_fly",
+                  "cat": "is_cat", "dog": "is_dog", "bigger": "bigger_than_person"})
+    return codes
+
+
+ANIMAL_QUESTIONS += [Q("xa_c_" + c, en, bn, group="animal", curated=True) for c, en, bn in CURATED_NEW_ANIMAL]
+ANIMAL_OVERRIDES += [{"id": c, "yes": [], "curated": True} for c in CURATED_ANIMAL_PACKED if c not in {o["id"] for o in ANIMAL_OVERRIDES}]
+
 # ------------------------------------------------------- hand-written everyday facts
 # Wikidata has almost no material/size/use data for everyday objects (probe: ~11% material,
 # ~10% size, 12% use, 0.5% colour), so these answers are written by hand in
 # curated/objects.txt and merged by build_ext.py. Unknown stays Unknown.
 CURATED_NEW = [  # code, English, Bangla
     ("home", "Is it usually kept or used inside a home?", "এটি কি সাধারণত বাড়ির ভেতরে রাখা বা ব্যবহার করা হয়?"),
+    ("back", "Does it have a back to lean against?", "এর কি হেলান দেওয়ার পিঠ আছে?"),
+    ("sleep", "Is it used for sleeping or resting on?", "এটি কি ঘুমানো বা শোয়ার জন্য ব্যবহার হয়?"),
+    ("storage", "Does it have drawers, shelves or a space to keep things in?", "এতে কি জিনিস রাখার ড্রয়ার, তাক বা জায়গা আছে?"),
+    ("flat_top", "Does it have a flat top to put things on?", "এর কি জিনিস রাখার সমতল উপরিভাগ আছে?"),
     ("elec", "Does it need electricity or a battery to work?", "এটি কি চলতে বিদ্যুৎ বা ব্যাটারি লাগে?"),
     ("sit", "Do people sit or lie on it?", "এতে কি মানুষ বসে বা শোয়?"),
     ("wear", "Do people wear it on their body?", "এটি কি মানুষ শরীরে পরে?"),
@@ -210,6 +290,7 @@ CURATED_NEW = [  # code, English, Bangla
     ("cold", "Is it usually cold or chilled?", "এটি কি সাধারণত ঠান্ডা অবস্থায় থাকে?"),
     ("liquid", "Is it a liquid?", "এটি কি তরল?"),
     ("alcohol", "Does it contain alcohol?", "এতে কি অ্যালকোহল আছে?"),
+    ("opens", "Does it open and close (like a door, lid or drawer)?", "এটি কি খোলা ও বন্ধ করা যায় (দরজা, ঢাকনা বা ড্রয়ারের মতো)?"),
     ("sharp", "Does it have a sharp edge or point?", "এর কি ধারালো প্রান্ত বা তীক্ষ্ণ ডগা আছে?"),
     ("heavy", "Is it too heavy for one person to carry easily?", "এটি কি এত ভারী যে একজনের বহন করা কঠিন?"),
     ("long", "Is it long and thin?", "এটি কি লম্বা ও সরু?"),

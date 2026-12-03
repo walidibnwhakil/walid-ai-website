@@ -19,7 +19,7 @@ import { BROAD_QUESTIONS, BROAD_FACTS, BROAD_PROFILE_FACTS } from "./broad-facts
 
 import { PUBLIC_MARRIAGE_IDS, publicMarriageBit } from "./public-marriage-facts.js";
 import { sourceTaxonomyBit } from "./taxonomy-questions.js?v=conservation-20261202";
-import { extBit } from "./kb-ext.js?v=ext-1";
+import { extBit, extPop } from "./kb-ext.js?v=ext-2";
 
 export const ANSWERS = ["yes", "probably", "probably_not", "no", "unknown"];
 
@@ -31,6 +31,17 @@ const MATCH = {
   unknown: { 2: 0.8, 1: 0.8, 0: 1 },
 };
 
+// Animals and objects: a record with no answer for a plain question is much less
+// likely to be what an ordinary player has in mind than one that matches it.
+const MATCH_SPARSE = {
+  yes: { ...MATCH.yes, 0: 0.34 },
+  no: { ...MATCH.no, 0: 0.34 },
+  probably: { ...MATCH.probably, 0: 0.5 },
+  probably_not: { ...MATCH.probably_not, 0: 0.5 },
+};
+const LOG_MATCH_SPARSE = {};
+for (const [answer, table] of Object.entries(MATCH_SPARSE))
+  LOG_MATCH_SPARSE[answer] = { 0: Math.log(table[0]), 1: Math.log(table[1]), 2: Math.log(table[2]) };
 const LOG_MATCH = {};
 for (const [answer, table] of Object.entries(MATCH)) {
   LOG_MATCH[answer] = {
@@ -373,6 +384,7 @@ export function recompute(state) {
   const ownerConfirmations=answers.filter(row=>pool.questions[row.qi]?.ownerQuestion&&["yes","no"].includes(row.value));
   const confirmedRelationships = answers.filter((row) =>
     row.qid.startsWith("your_") && (row.value === "yes" || row.value === "probably"));
+  const sparseCategory = state.category === "animal" || state.category === "object";
   let max = -Infinity;
   for (let i = 0; i < n; i++) {
     if (rejectedIds.has(pool.ids[i]) ||
@@ -401,6 +413,7 @@ export function recompute(state) {
     let prior = localActor && REGIONAL_FAME.has(pool.ids[i])
       ? Math.max(pool.pop[i] || 1, REGIONAL_FAME.get(pool.ids[i]))
       : (pool.pop[i] || 1);
+    if (state.category === "animal" || state.category === "object") prior = Math.max(prior, extPop(pool.ids[i]));
     // Positive personal acquaintance admits generic private roles. Their
     // relationship-specific yes/no traits remain independently decisive.
     if (relation) prior *= 3;
@@ -423,7 +436,8 @@ export function recompute(state) {
       const unknownRoleCountry = relation && playerPersonal &&
         COUNTRIES.includes(answer.qid) && bit === 0;
       const firm = unknownRoleCountry ? null : hardLog(answer, bit, conflicted);
-      score += firm == null ? LOG_MATCH[answer.value][bit] : firm;
+      const table = sparseCategory && LOG_MATCH_SPARSE[answer.value] ? LOG_MATCH_SPARSE : LOG_MATCH;
+      score += firm == null ? table[answer.value][bit] : firm;
     }
     logW[i] = score;
     if (score > max) max = score;
@@ -775,8 +789,10 @@ export function shouldGuess(state) {
   // do not guess a likely fan, fridge, air conditioner or butterfly solely
   // from category popularity or several generic negative responses.
   if (["object","animal"].includes(state.category) && state.pool.count >= 40) {
-    if (asked < 5 || !hasCandidateEvidence(state, best) ||
-        !hasFunctionEvidence(state, best)) return false;
+    if (asked < 5 || !hasCandidateEvidence(state, best)) return false;
+    // A "signature" question (does it make phone calls?) is not required to name an
+    // everyday thing once the plain facts all agree - see the later clauses.
+    const functionEvidence = hasFunctionEvidence(state, best);
     // Popularity is not certainty. In a large sparse casebook, a perfectly
     // verified fridge/butterfly can have a tiny absolute posterior because
     // thousands of unrelated objects have UNKNOWN for this new question.
@@ -797,9 +813,22 @@ export function shouldGuess(state) {
       "bigger_than_person",
     ]);
     const specificTrait = confirmedTraits.some(row => !generic.has(row.qid));
-    return (confirmedFunction && ratio >= 8) ||
-      (confirmedTraits.length >= 3 && specificTrait &&
-       bestP >= 0.88 && ratio >= 12);
+    // Ordinary players answer ~15-25 questions, not 50. A wrong guess only
+    // costs one retry, so a clear leader backed by several matching plain
+    // facts may be named earlier; the strict rule above still applies sooner.
+    const plainTraits = confirmedTraits.length;
+    // The player keeps saying "don't know": more questions will not help, so name
+    // the clear leader instead of reading out a list of questions they cannot answer.
+    let trailingUnknown = 0;
+    for (let a = state.answers.length - 1; a >= 0 && state.answers[a].value === "unknown"; a--) trailingUnknown++;
+    if (trailingUnknown >= 3 && asked >= 8 && plainTraits >= 2 && bestP >= 0.5 && ratio >= 4) return true;
+    if (asked >= 12 && plainTraits >= 4 && bestP >= 0.7 && ratio >= 6) return true;
+    return (functionEvidence && confirmedFunction && ratio >= 8) ||
+      (functionEvidence && plainTraits >= 3 && specificTrait && bestP >= 0.88 && ratio >= 12) ||
+      (asked >= 10 && plainTraits >= 4 && specificTrait && bestP >= 0.5 && ratio >= 5) ||
+      (asked >= 12 && plainTraits >= 4 && specificTrait && bestP >= 0.25 && (ratio >= 2 || asked >= 14)) ||
+      (asked >= 16 && plainTraits >= 4 && bestP >= 0.15) ||
+      (asked >= 18 && plainTraits >= 3 && bestP >= 0.08);
   }
   // After a miss, one name far ahead of everyone else can be said at once.
   if (state.guesses > 0 && bestP >= 0.8 && ratio >= 8) return true;
@@ -840,7 +869,13 @@ function gainOn(state, qi, rows) {
   }
   const known = yes + no;
   if (known <= 0 || total <= 0 || known < total * 0.07) return 0;
-  return binaryEntropy(yes / known) * (known / total);
+  // Everyday animals/objects: prefer plain questions most candidates have an answer for,
+  // over rare, specific ones ("does it process data with an operating system?") that
+  // only a few records can answer and a player would have to wade through.
+  const coverage = known / total;
+  if (state.category === "animal" || state.category === "object")
+    return coverage < 0.2 ? 0 : binaryEntropy(yes / known) * coverage * coverage;
+  return binaryEntropy(yes / known) * coverage;
 }
 
 function yesMass(state, id, rows) {
@@ -1212,6 +1247,13 @@ const EQUIVALENT_QUESTION_GROUPS = [
   ["screen_telugu_cinema","career_telugu_films"],
   ["film_aashram","profile_film_aashram"],
   ["screen_known_multiple_marriages","public_multiple_marriages"],
+  // Everyday objects: the same proposition exists in several overlays.
+  ["electronic","obj_family_electric","obj_uses_electricity","xo_c_elec"],
+  ["kitchen","obj_family_kitchen"],
+  ["container","obj_family_container"],
+  ["clothing","obj_family_worn","xo_c_wear"],
+  ["obj_plant","xo_c_plant"],
+  ["music_item","xo_c_sound"],
 ];
 const EQUIVALENT_QUESTION_INDEX=new Map(EQUIVALENT_QUESTION_GROUPS.flatMap(group=>group.map(id=>[id,group])));
 function skippedAsDuplicate(state, id) {
@@ -1221,8 +1263,10 @@ function skippedAsDuplicate(state, id) {
   if(id==="public_multiple_marriages" && said(state,"public_ever_married",["no","probably_not"]))return true;
   if(id==="public_ever_married" && said(state,"public_multiple_marriages",["yes","probably"]))return true;
   const equivalents = EQUIVALENT_QUESTION_INDEX.get(id);
+  // Any answer counts, including "don't know": a player who cannot say whether
+  // it uses electricity cannot say whether it "runs on electricity" either.
   if (equivalents && state.answers.some(row=>row.qid!==id &&
-      equivalents.includes(row.qid) && row.value!=="unknown")) return true;
+      equivalents.includes(row.qid))) return true;
   const yes = (qid) => said(state, qid, ["yes", "probably"]);
   const answered = (qid) => state.answers.some((answer) => answer.qid === qid && answer.value !== "unknown");
   // Alive and dead are the same binary fact. An "unknown" answer should
@@ -2802,6 +2846,19 @@ function confirmedPersonalRole(state) {
 
 
 
+function handWrittenMass(state) {
+  let mass = 0;
+  const { pool, weights } = state;
+  for (const i of state.alive) if (extPop(pool.ids[i]) > 0) mass += weights[i];
+  return mass;
+}
+
+// A follow-up such as "does it blend liquids in a jar?" is only worth a player's time while
+// some still-likely candidate would answer yes; otherwise the ordinary questions go first.
+function worthAskingChild(state, id) {
+  return yesMass(state, id) >= 0.04;
+}
+
 const EVERYDAY_GENERIC = new Set([
  ...EVERYDAY_FAMILY_IDS,"obj_skin_moisturizer"
 ]);
@@ -2810,6 +2867,9 @@ const EVERYDAY_GENERIC = new Set([
 // similar objects by their different observable functions and physical form.
 function everydayDiscoveryQuestion(state) {
   if (state.category !== "object" || state.answers.length < 2) return null;
+  // When the hand-written everyday objects hold most of the probability, the ordinary
+  // best-question search (which knows their plain answers) beats the fixed family interview.
+  if (handWrittenMass(state) >= 0.5) return null;
   const asked = new Set(state.answers.map(row => row.qid));
   const yes = id => said(state,id,["yes","probably"]);
   const unknownFamilies = state.answers.filter(row =>
@@ -2844,7 +2904,7 @@ function everydayDiscoveryQuestion(state) {
   for (const family of EVERYDAY_FAMILY_IDS) {
     if (!yes(family)) continue;
     for (const q of EVERYDAY_QUESTIONS)
-      if (q.parent === family && available(q.id)) return q.id;
+      if (q.parent === family && available(q.id) && worthAskingChild(state, q.id)) return q.id;
   }
   if (yes("obj_skin_moisturizer"))
     for (const id of ["obj_skin_cream","obj_skin_lotion","obj_skin_jelly"])
@@ -3484,7 +3544,7 @@ function decideBase(state) {
         .find(id=>state.pool.qIndex.has(id) &&
           !state.answers.some(row=>row.qid===id) &&
           !questionContradicts(state,id)) : null);
-    return qid ? { type: "ask", qid } : { type: "defeat" };
+    return qid ? { type: "ask", qid } : lastResortGuess(state, best);
   }
   if (shouldGuess(state)) {
     // A famous person can dominate the prior long before we have enough
@@ -3519,7 +3579,18 @@ function decideBase(state) {
   if (lateVerifiedFictionGuess(state,best,bestP,secondP) ||
       lateSupportedPublicGuess(state,best,bestP,secondP))
     return { type:"guess", index:best };
-  return { type:"defeat" };
+  return lastResortGuess(state, best);
+}
+
+// Animals and objects: when no useful question is left, name the most likely
+// remaining candidate instead of silently giving up. A wrong guess removes it
+// and the round continues; only after several misses does the game concede.
+// People keep the stricter rule above (never guess an unverified name).
+function lastResortGuess(state, best) {
+  if ((state.category === "animal" || state.category === "object") &&
+      best >= 0 && state.alive.includes(best) && state.guesses < 8)
+    return { type: "guess", index: best };
+  return { type: "defeat" };
 }
 
 export function canPrint(pool, index) {

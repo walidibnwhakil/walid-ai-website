@@ -260,6 +260,40 @@ class Pipeline(unittest.TestCase):
         self.assertTrue(any("Q728" in e for e in res["errors"]))
 
 
+
+class HandWrittenDataTests(unittest.TestCase):
+    """The real hand-written files must always parse cleanly and never contradict themselves."""
+
+    def test_animals_file_has_no_warnings_and_no_double_class(self):
+        import curated, rules_def as R
+        from pathlib import Path
+        base = Path(__file__).resolve().parents[1] / "curated"
+        items, bn, warn = curated.parse_full(base / "animals.txt", R.curated_animal_codes())
+        self.assertEqual(warn, [])
+        self.assertGreater(len(items), 150)
+        classes = ("mammal", "bird", "fish", "reptile", "insect")
+        for name, a in items.items():
+            yes = [c for c in classes if a.get(c) == 2]
+            self.assertLessEqual(len(yes), 1, f"{name} is in several classes: {yes}")
+            self.assertTrue(bn.get(name), f"{name} has no Bangla name")
+
+    def test_objects_file_has_no_warnings(self):
+        import curated, rules_def as R
+        from pathlib import Path
+        base = Path(__file__).resolve().parents[1] / "curated"
+        items, bn, warn = curated.parse_full(base / "objects.txt", R.curated_codes())
+        self.assertEqual(warn, [])
+        self.assertGreater(len(items), 600)
+
+    def test_object_defaults_never_override_hand_written(self):
+        import curated
+        items = {"spoon": {"food": 2}, "chair": {}}
+        defaulted = curated.with_object_defaults(items)
+        self.assertEqual(items["spoon"]["food"], 2)
+        self.assertNotIn("food", defaulted["spoon"])
+        self.assertEqual(items["chair"]["vehicle"], 1)
+        self.assertIn("vehicle", defaulted["chair"])
+
 if __name__ == "__main__":
     unittest.main()
 

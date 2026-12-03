@@ -55,6 +55,7 @@ export function decodeExt(buffer, questionIds) {
 
 const state = {
   slots: new Map(),      // question id -> { scope, slot, override }
+  popular: new Map(),    // entity id -> popularity of hand-written entities
   shards: new Map(),     // scope -> Map(entity id -> Uint8Array)
   index: null,
   questions: [],
@@ -81,6 +82,8 @@ export function loadExtManifest(base = "./kb") {
       const [index, list] = await Promise.all([
         getJson(`${base}/ext/index.json`), getJson(`${base}/ext/questions-x.json`)]);
       state.index = index;
+      for (const info of Object.values(index.scopes || {}))
+        for (const [id, pop] of Object.entries(info.popular || {})) state.popular.set(id, pop);
       const meta = new Map(list.questions.map((q) => [q.id, q]));
       for (const [scope, qids] of Object.entries(index.questions || {})) {
         qids.forEach((id, slot) => state.slots.set(id, { scope, slot, override: !!meta.get(id)?.override }));
@@ -130,6 +133,11 @@ export function extBit(entityId, qid) {
   const value = attrs ? (attrs[slot.slot >> 2] >> ((slot.slot & 3) << 1)) & 3 : 0;
   if (slot.override) return value === 1 || value === 2 ? value : undefined;
   return value === 3 ? 0 : value;
+}
+
+// Popularity of hand-written everyday animals/objects (0 = no opinion).
+export function extPop(entityId) {
+  return state.popular.get(entityId) || 0;
 }
 
 export function extQuestionList() {

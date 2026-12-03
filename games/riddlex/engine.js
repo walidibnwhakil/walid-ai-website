@@ -1212,6 +1212,13 @@ const EQUIVALENT_QUESTION_GROUPS = [
   ["screen_telugu_cinema","career_telugu_films"],
   ["film_aashram","profile_film_aashram"],
   ["screen_known_multiple_marriages","public_multiple_marriages"],
+  // Everyday objects: the same proposition exists in several overlays.
+  ["electronic","obj_family_electric","obj_uses_electricity","xo_c_elec"],
+  ["kitchen","obj_family_kitchen"],
+  ["container","obj_family_container"],
+  ["clothing","obj_family_worn","xo_c_wear"],
+  ["obj_plant","xo_c_plant"],
+  ["music_item","xo_c_sound"],
 ];
 const EQUIVALENT_QUESTION_INDEX=new Map(EQUIVALENT_QUESTION_GROUPS.flatMap(group=>group.map(id=>[id,group])));
 function skippedAsDuplicate(state, id) {
@@ -1221,8 +1228,10 @@ function skippedAsDuplicate(state, id) {
   if(id==="public_multiple_marriages" && said(state,"public_ever_married",["no","probably_not"]))return true;
   if(id==="public_ever_married" && said(state,"public_multiple_marriages",["yes","probably"]))return true;
   const equivalents = EQUIVALENT_QUESTION_INDEX.get(id);
+  // Any answer counts, including "don't know": a player who cannot say whether
+  // it uses electricity cannot say whether it "runs on electricity" either.
   if (equivalents && state.answers.some(row=>row.qid!==id &&
-      equivalents.includes(row.qid) && row.value!=="unknown")) return true;
+      equivalents.includes(row.qid))) return true;
   const yes = (qid) => said(state, qid, ["yes", "probably"]);
   const answered = (qid) => state.answers.some((answer) => answer.qid === qid && answer.value !== "unknown");
   // Alive and dead are the same binary fact. An "unknown" answer should
@@ -3484,7 +3493,7 @@ function decideBase(state) {
         .find(id=>state.pool.qIndex.has(id) &&
           !state.answers.some(row=>row.qid===id) &&
           !questionContradicts(state,id)) : null);
-    return qid ? { type: "ask", qid } : { type: "defeat" };
+    return qid ? { type: "ask", qid } : lastResortGuess(state, best);
   }
   if (shouldGuess(state)) {
     // A famous person can dominate the prior long before we have enough
@@ -3519,7 +3528,18 @@ function decideBase(state) {
   if (lateVerifiedFictionGuess(state,best,bestP,secondP) ||
       lateSupportedPublicGuess(state,best,bestP,secondP))
     return { type:"guess", index:best };
-  return { type:"defeat" };
+  return lastResortGuess(state, best);
+}
+
+// Animals and objects: when no useful question is left, name the most likely
+// remaining candidate instead of silently giving up. A wrong guess removes it
+// and the round continues; only after several misses does the game concede.
+// People keep the stricter rule above (never guess an unverified name).
+function lastResortGuess(state, best) {
+  if ((state.category === "animal" || state.category === "object") &&
+      best >= 0 && state.alive.includes(best) && state.guesses < 8)
+    return { type: "guess", index: best };
+  return { type: "defeat" };
 }
 
 export function canPrint(pool, index) {

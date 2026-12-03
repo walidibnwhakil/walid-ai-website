@@ -49,7 +49,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - run: pip install numpy
-      - uses: actions/cache@v4
+      - id: restore
+        uses: actions/cache/restore@v4
         with:
           path: games/riddlex/knowledge/ext/cache
           key: riddlex-ext-cache-${{ github.run_id }}
@@ -58,6 +59,12 @@ jobs:
         run: python knowledge/ext/wd_fetch.py resolve --out knowledge/ext/cache/resolved.json --pins knowledge/ext/pins.json
       - name: Build extension shards
         run: python knowledge/ext/build_ext.py --kb kb --person-limit "${{ inputs.person_limit }}" ${{ inputs.fix_conflicts && '--fix-conflicts' || '' }}
+      - name: Save fetched Wikidata cache (also after a failure or cancel)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: games/riddlex/knowledge/ext/cache
+          key: riddlex-ext-cache-${{ github.run_id }}
       - name: Audit (hard invariants)
         run: python knowledge/ext/audit_ext.py --kb kb --min-animal-known 50 --min-object-known 10 --min-person-known 30 --out knowledge/ext/reports/audit-ext.json
       - name: Data-level gameplay simulation

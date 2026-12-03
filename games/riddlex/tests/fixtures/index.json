@@ -1,0 +1,1 @@
+{"version": 1, "scopes": {"animal": {"shard": "animals-x.bin", "questions": ["xa_primate", "xa_bat", "xa_rodent", "xa_aquatic", "xa_snake", "mammal"]}}, "questions": {"animal": ["xa_primate", "xa_bat", "xa_rodent", "xa_aquatic", "xa_snake", "mammal"]}}

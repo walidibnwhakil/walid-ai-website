@@ -14,6 +14,7 @@ import { RECOGNITION_QUESTIONS } from "./recognition-facts.js?v=riddlex-71";
 import { TAXONOMY_QUESTIONS } from "./taxonomy-questions.js?v=conservation-20261202";
 import { PUBLIC_MARRIAGE_QUESTIONS } from "./public-marriage-facts.js";
 import { ownerBengaliFallback } from "./owner-bengali-labels.js";
+import { loadExtManifest, loadExtScope } from "./kb-ext.js?v=ext-1";
 
 // The legacy binary shards store 28 attribute bytes while newer supported
 // questions are represented as sparse, fact-checked runtime overlays.
@@ -364,6 +365,12 @@ export async function loadManifest(base = "./kb") {
       manifest.questions.push({ ...question });
     }
   }
+  // Optional extension layer (kb/ext). Never allowed to break the game.
+  if (manifest.ext) try {
+    for (const question of await loadExtManifest(base)) {
+      if (!manifest.questions.some((row) => row.id === question.id)) manifest.questions.push({ ...question });
+    }
+  } catch (_) { /* extension layer is optional */ }
   const reptile=manifest.questions.find(question=>question.id==="reptile");
   if(reptile){
     reptile.en="Is it a reptile (not a bird)?";
@@ -565,6 +572,14 @@ async function fetchShard(base, name, questions) {
 
 export async function loadShards(base, manifest, names, onPool, existing = null) {
   let pool = existing;
+  if (manifest.ext) try {
+    const scopes = new Set();
+    for (const name of names) {
+      if (/^animal/.test(name)) scopes.add("animal");
+      if (/^object/.test(name)) scopes.add("object");
+    }
+    await Promise.all([...scopes].map((scope) => loadExtScope(base, scope)));
+  } catch (_) { /* extension layer is optional */ }
   const questions = manifest.questions;
   const decoded = new Array(names.length);
   let cursor = 0;

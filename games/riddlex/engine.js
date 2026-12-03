@@ -19,6 +19,7 @@ import { BROAD_QUESTIONS, BROAD_FACTS, BROAD_PROFILE_FACTS } from "./broad-facts
 
 import { PUBLIC_MARRIAGE_IDS, publicMarriageBit } from "./public-marriage-facts.js";
 import { sourceTaxonomyBit } from "./taxonomy-questions.js?v=conservation-20261202";
+import { extBit } from "./kb-ext.js?v=ext-1";
 
 export const ANSWERS = ["yes", "probably", "probably_not", "no", "unknown"];
 
@@ -164,6 +165,8 @@ export function factBit(pool, index, qi) {
   if(PUBLIC_MARRIAGE_IDS.has(id))return publicMarriageBit(pool.ids[index],id);
   const taxonomyBit=sourceTaxonomyBit(pool.ids[index],id);
   if(taxonomyBit!==undefined)return taxonomyBit;
+  const extValue=extBit(pool.ids[index],id);
+  if(extValue!==undefined)return extValue;
   if(pool.questions[qi]?.ownerQuestion)return 0; // no fact recorded means unknown
   if (PERSONAL_QUESTION_IDS.has(id)) return PERSONAL_FACTS[pool.ids[index]]?.[id] || 0;
   if (NARRATIVE_FACTS[id]) return NARRATIVE_FACTS[id][pool.ids[index]] || 0;
@@ -1414,6 +1417,7 @@ export function prerequisitesFor(question) {
   if (strictParent && question.id !== strictParent) {
     list.push({ id: strictParent, value: "yes", strict: true });
   }
+  if (question.extParent) list.push({ id: question.extParent, value: "yes", strict: true });
   for (const req of QUESTION_REQUIRES[question.id] || []) list.push(req);
   return list;
 }

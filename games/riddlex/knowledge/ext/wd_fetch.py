@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+"""Fetch taxonomy / class evidence from the public QLever Wikidata mirror.
+
+Free, stdlib only, resumable (every batch is cached on disk).
+
+  python wd_fetch.py resolve --out cache/resolved.json
+  python wd_fetch.py fetch --scope animal --ids ids-animal.txt --resolved cache/resolved.json --cache cache
+
+`resolve` verifies every hard-coded Wikidata id against its English label, so a
+wrong id stops the run instead of silently producing wrong answers.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import sys
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+import rules_def as R
+
+ENDPOINT = os.environ.get("QLEVER_ENDPOINT", "https://qlever.cs.uni-freiburg.de/api/wikidata")
+UA = "RiddlexKB/1.0 (https://walid-ai.com/games/riddlex/; free open-data build)"
+PFX = ("PREFIX wd: <http://www.wikidata.org/entity/>\nPREFIX wdt: <http://www.wikidata.org/prop/direct/>\n"
+       "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n")
+
+
+class Sparql:
+    def __init__(self, run=None, pause=0.3):
+        self._run = run or self._http
+        self.pause = pause
+
+    def _http(self, query):
+        data = urllib.parse.urlencode({"query": query}).encode()
+        req = urllib.request.Request(ENDPOINT, data=data, headers={
+            "Accept": "application/sparql-results+json", "User-Agent": UA})
+        last = None
+        for attempt in range(6):
+            try:
+                with urllib.request.urlopen(req, timeout=180) as resp:
+                    return json.load(resp)["results"]["bindings"]
+            except Exception as exc:  # network/HTTP errors: back off and retry
+                last = exc
+                time.sleep(min(60, 2 ** attempt * 3))
+        raise RuntimeError(f"QLever request failed after retries: {last}")
+
+    def run(self, query):
+        rows = self._run(PFX + query)
+        if self.pause:
+            time.sleep(self.pause)
+        return rows
+
+
+def qid(binding):
+    return binding["value"].rsplit("/", 1)[-1]
+
+
+def values(prefix, items):
+    return " ".join(f"{prefix}{i}" for i in items)
+
+
+def q_str(s):
+    return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+# ------------------------------------------------------------------ resolve
+
+def resolve(sp, scopes=("animal", "object"), pins=None):
+    pins = pins or {}
+    taxa, classes = set(), set()
+    for scope in scopes:
+        t, c = R.split_tokens(R.all_tokens(scope))
+        taxa |= set(t)
+        classes |= set(c)
+    out = {"taxa": {}, "classes": {}, "ranks": {}, "iucn": {}, "depth": {}, "warnings": [], "errors": []}
+
+    # 1. scientific names -> qids, restricted to Animalia/Plantae/Fungi
+    cands = {}
+    names = sorted(taxa)
+    for i in range(0, len(names), 80):
+        chunk = names[i:i + 80]
+        for row in sp.run("# riddlex:names\nSELECT ?name ?c WHERE { VALUES ?name { %s } ?c wdt:P225 ?name . }"
+                          % " ".join(q_str(n) for n in chunk)):
+            cands.setdefault(row["name"]["value"], set()).add(qid(row["c"]))
+    all_c = sorted({c for s in cands.values() for c in s})
+    in_realm = set()
+    for i in range(0, len(all_c), 200):
+        chunk = all_c[i:i + 200]
+        for row in sp.run("# riddlex:realm\nSELECT DISTINCT ?c WHERE { VALUES ?c { %s } VALUES ?k { %s } ?c wdt:P171* ?k . }"
+                          % (values("wd:", chunk), values("wd:", R.REALM_QIDS))):
+            in_realm.add(qid(row["c"]))
+    for name in names:
+        if name in pins:
+            out["taxa"][name] = pins[name]
+            continue
+        ok = sorted(c for c in cands.get(name, ()) if c in in_realm)
+        if len(ok) == 1:
+            out["taxa"][name] = ok[0]
+        elif not ok:
+            out["warnings"].append(f"taxon '{name}' not found (its questions get fewer answers)")
+        else:
+            out["errors"].append(f"taxon '{name}' is ambiguous {ok}; add it to pins.json")
+
+    # 2. verify hard-coded ids by English label
+    expect = {v[0]: v[1] for k, v in R.CLASS_TOKENS.items() if k in classes}
+    expect.update({q: (R.RANK_LABELS[k]) for k, q in R.RANK_QIDS.items()})
+    expect.update({q: v[1] for q, v in R.IUCN_QIDS.items()})
+    expect.update({q: v for q, v in R.REALM_QIDS.items()})
+    labels = {}
+    ids = sorted(expect)
+    for i in range(0, len(ids), 100):
+        for row in sp.run("# riddlex:labels\nSELECT ?c ?l WHERE { VALUES ?c { %s } ?c rdfs:label ?l . FILTER(LANG(?l) = \"en\") }"
+                          % values("wd:", ids[i:i + 100])):
+            labels.setdefault(qid(row["c"]), set()).add(row["l"]["value"].lower())
+    for q, accepted in expect.items():
+        if not (labels.get(q, set()) & {a.lower() for a in accepted}):
+            out["errors"].append(f"{q}: expected label {accepted} but Wikidata says {sorted(labels.get(q, []))}")
+    for k, (q, _) in R.CLASS_TOKENS.items():
+        if k in classes:
+            out["classes"][k] = q
+    out["ranks"] = dict(R.RANK_QIDS)
+    out["iucn"] = {q: v[0] for q, v in R.IUCN_QIDS.items()}
+
+    # 3. specificity: how many other known tokens are ancestors of each token
+    def depth(token_map, path):
+        inv = {}
+        for name, q in token_map.items():
+            inv.setdefault(q, []).append(name)
+        qs = sorted(inv)
+        count = {n: 0 for n in token_map}
+        for i in range(0, len(qs), 60):
+            chunk = qs[i:i + 60]
+            for row in sp.run("# riddlex:depth\nSELECT DISTINCT ?a ?b WHERE { VALUES ?a { %s } VALUES ?b { %s } ?a %s ?b . FILTER(?a != ?b) }"
+                              % (values("wd:", chunk), values("wd:", qs), path)):
+                for n in inv[qid(row["a"])]:
+                    count[n] += 1
+        return count
+    out["depth"].update(depth(out["taxa"], "wdt:P171+"))
+    out["depth"].update(depth(out["classes"], "wdt:P279+"))
+    return out
+
+
+# -------------------------------------------------------------------- fetch
+
+def batch_queries(scope, ids, resolved):
+    ids = list(ids)
+    v = values("wd:", ids)
+    qs = {}
+    if resolved["taxa"]:
+        qs["taxa"] = ("# riddlex:taxa\nSELECT ?e ?c WHERE { VALUES ?e { %s } ?e wdt:P171* ?c . VALUES ?c { %s } }"
+                      % (v, values("wd:", sorted(set(resolved["taxa"].values())))))
+        qs["ranks"] = ("# riddlex:ranks\nSELECT ?e ?r ?n WHERE { VALUES ?e { %s } VALUES ?r { %s } "
+                       "?e wdt:P171* ?a . ?a wdt:P105 ?r . ?a wdt:P225 ?n . }" % (v, values("wd:", resolved["ranks"].values())))
+    if resolved["classes"]:
+        qs["classes"] = ("# riddlex:classes\nSELECT DISTINCT ?e ?c WHERE { VALUES ?e { %s } ?e wdt:P31?/wdt:P279* ?c . VALUES ?c { %s } }"
+                         % (v, values("wd:", sorted(set(resolved["classes"].values())))))
+    if scope == "animal":
+        qs["iucn"] = ("# riddlex:iucn\nSELECT ?e ?s WHERE { VALUES ?e { %s } ?e wdt:P141 ?s . VALUES ?s { %s } }"
+                      % (v, values("wd:", resolved["iucn"])))
+    return qs
+
+
+def assemble(scope, ids, resolved, rows_by_kind):
+    inv = {}
+    for name, q in resolved["taxa"].items():
+        inv.setdefault(q, []).append(name)
+    cls = {}
+    for name, q in resolved["classes"].items():
+        cls.setdefault(q, []).append(name)
+    rank_name = {q: k for k, q in resolved["ranks"].items()}
+    recs = {i: {"tokens": set(), "ranks": {}, "props": {}} for i in ids}
+    for row in rows_by_kind.get("taxa", []):
+        for n in inv.get(qid(row["c"]), []):
+            recs[qid(row["e"])]["tokens"].add(n)
+    for row in rows_by_kind.get("classes", []):
+        for n in cls.get(qid(row["c"]), []):
+            recs[qid(row["e"])]["tokens"].add(n)
+    for row in rows_by_kind.get("ranks", []):
+        rk = rank_name.get(qid(row["r"]))
+        if rk:
+            recs[qid(row["e"])]["ranks"].setdefault(rk, set()).add(row["n"]["value"])
+    for row in rows_by_kind.get("iucn", []):
+        code = resolved["iucn"].get(qid(row["s"]))
+        if code:
+            recs[qid(row["e"])]["props"].setdefault("iucn", set()).add(code)
+    return recs
+
+
+def _jsonable(rec):
+    return {"tokens": sorted(rec["tokens"]), "ranks": {k: sorted(v) for k, v in rec["ranks"].items()},
+            "props": {k: sorted(v) for k, v in rec["props"].items()}}
+
+
+def _from_json(d):
+    return {"tokens": set(d["tokens"]), "ranks": {k: set(v) for k, v in d["ranks"].items()},
+            "props": {k: set(v) for k, v in d["props"].items()}}
+
+
+def fetch_records(sp, scope, ids, resolved, cache_dir, batch=250, log=print):
+    """Returns {entity_id: record}. Each batch is cached; re-runs skip finished work."""
+    cache = Path(cache_dir) / scope
+    cache.mkdir(parents=True, exist_ok=True)
+    stamp = hashlib.sha1(json.dumps([resolved["taxa"], resolved["classes"]], sort_keys=True).encode()).hexdigest()[:8]
+    ids = [i for i in ids if i.startswith("Q") and i[1:].isdigit()]
+    result = {}
+    for n, start in enumerate(range(0, len(ids), batch)):
+        chunk = ids[start:start + batch]
+        key = hashlib.sha1((stamp + ",".join(chunk)).encode()).hexdigest()[:16]
+        file = cache / f"{key}.json"
+        if file.exists():
+            data = json.loads(file.read_text(encoding="utf-8"))
+            result.update({k: _from_json(v) for k, v in data.items()})
+            continue
+        rows = {kind: sp.run(query) for kind, query in batch_queries(scope, chunk, resolved).items()}
+        recs = assemble(scope, chunk, resolved, rows)
+        file.write_text(json.dumps({k: _jsonable(v) for k, v in recs.items()}, ensure_ascii=False), encoding="utf-8")
+        result.update(recs)
+        log(f"[{scope}] batch {n + 1}/{(len(ids) + batch - 1) // batch} done")
+    return result
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("resolve")
+    r.add_argument("--out", required=True)
+    r.add_argument("--pins")
+    f = sub.add_parser("fetch")
+    f.add_argument("--scope", required=True, choices=list(R.SCOPES))
+    f.add_argument("--ids", required=True)
+    f.add_argument("--resolved", required=True)
+    f.add_argument("--cache", default="cache")
+    args = ap.parse_args(argv)
+    sp = Sparql()
+    if args.cmd == "resolve":
+        pins = json.loads(Path(args.pins).read_text()) if args.pins and Path(args.pins).exists() else {}
+        res = resolve(sp, pins=pins)
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+        for w in res["warnings"]:
+            print("warning:", w, file=sys.stderr)
+        for e in res["errors"]:
+            print("ERROR:", e, file=sys.stderr)
+        return 1 if res["errors"] else 0
+    resolved = json.loads(Path(args.resolved).read_text(encoding="utf-8"))
+    ids = [x.strip() for x in Path(args.ids).read_text().splitlines() if x.strip()]
+    fetch_records(sp, args.scope, ids, resolved, args.cache)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

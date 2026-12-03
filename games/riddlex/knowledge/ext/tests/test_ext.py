@@ -79,6 +79,52 @@ class Rules(unittest.TestCase):
         self.assertEqual(out, {})  # child Yes under parent No: both stay Unknown
 
 
+class Person(unittest.TestCase):
+    def p(self, **props):
+        return rec(props={k: set(v) for k, v in props.items()})
+
+    def test_unknown_person_is_never_no(self):
+        for x in R.PERSON_QUESTIONS + R.PERSON_OVERRIDES:
+            self.assertEqual(L.decide(x, self.p(), {}), 0, x["id"])
+
+    def test_occupation_yes_only_except_sports(self):
+        messi = self.p(occ=["footballer", "athlete", "sportsperson"], cit=["ar", "es"])
+        self.assertEqual(L.decide(q("xc_lawyer"), messi, {}), 0)          # no lawyer evidence: Unknown, not No
+        self.assertEqual(L.decide(q("xc_tennis"), messi, {}), 1)          # a different sports career: No
+        self.assertEqual(L.decide(q("xc_tennis"), self.p(occ=["tennis"]), {}), 2)
+        self.assertEqual(L.decide(q("xc_boxer"), self.p(occ=["mma"]), {}), 0)  # combat sports overlap
+
+    def test_citizenship_closed_world(self):
+        messi = self.p(cit=["ar", "es"])
+        self.assertEqual(L.decide(q("xc_from_pt"), messi, {}), 1)
+        self.assertEqual(L.decide(q("xc_from_cl"), self.p(cit=["cl"]), {}), 2)
+        self.assertEqual(L.decide(q("xc_from_pt"), self.p(occ=["footballer"]), {}), 0)  # citizenship unknown
+
+    def test_predecessor_state_keeps_successor_unknown(self):
+        tagore = self.p(cit=["h_raj"])
+        from_in = [x for x in R.PERSON_OVERRIDES if x["id"] == "from_in"][0]
+        self.assertEqual(L.decide(from_in, tagore, {}), 0)               # British Raj is not "No" for India
+        self.assertEqual(L.decide(q("xc_from_np"), tagore, {}), 1)        # but is evidence against Nepal
+        soviet = self.p(cit=["h_soviet"])
+        self.assertEqual(L.decide(q("xc_from_ua"), soviet, {}), 0)
+
+    def test_awards_closed_over_known_occupation(self):
+        self.assertEqual(L.decide(q("xc_nobel"), self.p(award=["nobel"]), {}), 2)
+        self.assertEqual(L.decide(q("xc_nobel"), self.p(occ=["actor"]), {}), 1)
+        self.assertEqual(L.decide(q("xc_nobel"), self.p(), {}), 0)
+        self.assertEqual(L.decide(q("xc_founder"), self.p(occ=["actor"]), {}), 0)   # Yes-only
+
+    def test_person_facets_reach_records(self):
+        resolved = {"taxa": {}, "classes": {}, "ranks": {}, "iucn": {},
+                    "facets": {"occ": {"lawyer": "Q40348", "politician": "Q82955"}, "cit": {"bd": "Q902"}}}
+        qs = W.batch_queries("person", ["Q1"], resolved)
+        self.assertIn("f:occ", qs); self.assertIn("wdt:P106", qs["f:occ"])
+        e = lambda v: {"value": "http://www.wikidata.org/entity/" + v}
+        recs = W.assemble("person", ["Q1"], resolved, {"f:occ": [{"e": e("Q1"), "c": e("Q40348")}],
+                                                       "f:cit": [{"e": e("Q1"), "c": e("Q902")}]})
+        self.assertEqual(recs["Q1"]["props"], {"occ": {"lawyer"}, "cit": {"bd"}})
+
+
 class Format(unittest.TestCase):
     def test_roundtrip_and_unknown_default(self):
         with tempfile.TemporaryDirectory() as d:

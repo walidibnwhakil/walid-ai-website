@@ -88,14 +88,14 @@ def pick_by_descendants(sp, candidates):
 
 # ------------------------------------------------------------------ resolve
 
-def resolve(sp, scopes=("animal", "object"), pins=None):
+def resolve(sp, scopes=("animal", "object", "person"), pins=None):
     pins = pins or {}
     taxa, classes = set(), set()
     for scope in scopes:
         t, c = R.split_tokens(R.all_tokens(scope))
         taxa |= set(t)
         classes |= set(c)
-    out = {"taxa": {}, "classes": {}, "ranks": {}, "iucn": {}, "depth": {}, "warnings": [], "errors": []}
+    out = {"taxa": {}, "classes": {}, "ranks": {}, "iucn": {}, "depth": {}, "facets": {}, "warnings": [], "errors": []}
 
     # 1. scientific names -> qids, restricted to Animalia/Plantae/Fungi
     cands = {}
@@ -140,6 +140,20 @@ def resolve(sp, scopes=("animal", "object"), pins=None):
     expect.update({q: (R.RANK_LABELS[k]) for k, q in R.RANK_QIDS.items()})
     expect.update({q: v[1] for q, v in R.IUCN_QIDS.items()})
     expect.update({q: v for q, v in R.REALM_QIDS.items()})
+    if "person" in scopes:
+        for facet, (vals, _) in R.PERSON_FACETS.items():
+            out["facets"][facet] = {k: v[0] for k, v in vals.items()}
+            for k, (q, labs) in vals.items():
+                if q in expect and set(expect[q]) != set(labs):
+                    out["errors"].append(f"{q}: used with two different label sets")
+                expect[q] = labs
+        for facet, by_key in R.FACET_EXCLUDE.items():
+            pairs = []
+            for key, items in by_key.items():
+                for q, labs in items:
+                    expect.setdefault(q, labs)
+                    pairs.append([out["facets"][facet][key], q])
+            out.setdefault("facet_exclude", {})[facet] = pairs
     labels = {}
     ids = sorted(expect)
     for i in range(0, len(ids), 100):
@@ -188,6 +202,19 @@ def batch_queries(scope, ids, resolved):
     if resolved["classes"]:
         qs["classes"] = ("# riddlex:classes\nSELECT DISTINCT ?e ?c WHERE { VALUES ?e { %s } ?e wdt:P31?/wdt:P279* ?c . VALUES ?c { %s } }"
                          % (v, values("wd:", sorted(set(resolved["classes"].values())))))
+    if scope == "person":
+        for facet, (_, pattern) in R.PERSON_FACETS.items():
+            targets = sorted(set(resolved.get("facets", {}).get(facet, {}).values()))
+            if targets:
+                minus = ""
+                pairs = resolved.get("facet_exclude", {}).get(facet, [])
+                if pairs:
+                    # Drop a match whose occupation ?o reaches the key only through an
+                    # excluded subclass (e.g. "memoirist" -> "scientist"). Needs ?o in the pattern.
+                    minus = (" MINUS { %s VALUES (?c ?x) { %s } ?o wdt:P279* ?x . }"
+                             % (pattern, " ".join("(wd:%s wd:%s)" % (c, x) for c, x in pairs)))
+                qs["f:" + facet] = ("# riddlex:facet:%s\nSELECT DISTINCT ?e ?c WHERE { VALUES ?e { %s } VALUES ?c { %s } %s%s }"
+                                    % (facet, v, values("wd:", targets), pattern, minus))
     if scope == "animal":
         qs["iucn"] = ("# riddlex:iucn\nSELECT ?e ?s WHERE { VALUES ?e { %s } ?e wdt:P141 ?s . VALUES ?s { %s } }"
                       % (v, values("wd:", resolved["iucn"])))
@@ -213,6 +240,17 @@ def assemble(scope, ids, resolved, rows_by_kind):
         rk = rank_name.get(qid(row["r"]))
         if rk:
             recs[qid(row["e"])]["ranks"].setdefault(rk, set()).add(row["n"]["value"])
+    for kind, rows in rows_by_kind.items():
+        if not kind.startswith("f:"):
+            continue
+        source = kind[2:]
+        facet = R.FACET_INTO.get(source, source)
+        keys = {}
+        for k, q in resolved.get("facets", {}).get(source, {}).items():
+            keys.setdefault(q, []).append(k)
+        for row in rows:
+            for k in keys.get(qid(row["c"]), []):
+                recs[qid(row["e"])]["props"].setdefault(facet, set()).add(k)
     for row in rows_by_kind.get("iucn", []):
         code = resolved["iucn"].get(qid(row["s"]))
         if code:
@@ -234,7 +272,9 @@ def fetch_records(sp, scope, ids, resolved, cache_dir, batch=250, log=print):
     """Returns {entity_id: record}. Each batch is cached; re-runs skip finished work."""
     cache = Path(cache_dir) / scope
     cache.mkdir(parents=True, exist_ok=True)
-    stamp = hashlib.sha1(json.dumps([resolved["taxa"], resolved["classes"]], sort_keys=True).encode()).hexdigest()[:8]
+    stamp = hashlib.sha1(json.dumps([resolved["taxa"], resolved["classes"], resolved.get("facets", {}),
+                                     resolved.get("facet_exclude", {})],
+                                    sort_keys=True).encode()).hexdigest()[:8]
     ids = [i for i in ids if i.startswith("Q") and i[1:].isdigit()]
     result = {}
     for n, start in enumerate(range(0, len(ids), batch)):

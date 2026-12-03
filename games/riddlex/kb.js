@@ -577,6 +577,8 @@ export async function loadShards(base, manifest, names, onPool, existing = null)
     for (const name of names) {
       if (/^animal/.test(name)) scopes.add("animal");
       if (/^object/.test(name)) scopes.add("object");
+      // Real people live in ix/r-*.bin, ix/top.bin and curated-extra.bin.
+      if (/^(ix\/(r-|top)|curated-extra)/.test(name)) scopes.add("person");
     }
     await Promise.all([...scopes].map((scope) => loadExtScope(base, scope)));
   } catch (_) { /* extension layer is optional */ }

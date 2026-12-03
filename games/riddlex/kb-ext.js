@@ -99,7 +99,7 @@ export function loadExtManifest(base = "./kb") {
   return state.manifestPromise;
 }
 
-// Loads one scope's shard ("animal" | "object"). Failure leaves the scope unloaded.
+// Loads one scope's shard ("animal" | "object" | "person"). Failure leaves the scope unloaded.
 export function loadExtScope(base = "./kb", scope) {
   if (!state.scopePromises.has(scope)) {
     state.scopePromises.set(scope, (async () => {

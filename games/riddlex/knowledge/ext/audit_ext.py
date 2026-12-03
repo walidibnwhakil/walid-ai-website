@@ -26,6 +26,7 @@ def main(argv=None):
     ap.add_argument("--kb", default="kb")
     ap.add_argument("--min-animal-known", type=float, default=0.0, help="min %% of animals with >=1 new fact")
     ap.add_argument("--min-object-known", type=float, default=0.0)
+    ap.add_argument("--min-person-known", type=float, default=0.0)
     ap.add_argument("--out")
     args = ap.parse_args(argv)
     kb = Path(args.kb)
@@ -78,7 +79,7 @@ def main(argv=None):
                                    "filled_unknown": info["filled_unknown"], "class_conflicts": info["conflicts"],
                                    "questions": cov,
                                    "dead_questions": [q for q, c in cov.items() if c["yes"] + c["no"] == 0]}
-        floor = {"animal": args.min_animal_known, "object": args.min_object_known}.get(scope, 0)
+        floor = {"animal": args.min_animal_known, "object": args.min_object_known, "person": args.min_person_known}.get(scope, 0)
         if known_pct < floor:
             errors.append(f"{scope}: only {known_pct}% of entities gained a fact (floor {floor}%)")
         print(f"{scope}: {len(data)}/{n_ent} entities gained facts ({known_pct}%); "

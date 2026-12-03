@@ -181,9 +181,278 @@ OBJECT_QUESTIONS = [
     O("xo_compound", "Is it a chemical compound?", "এটি কি কোনো রাসায়নিক যৌগ?", ["compound"], [k for k in OBJECT_DISJOINT if k != "compound"]),
 ]
 
+# ------------------------------------------------------------ person scope
+#
+# Real people (packed "real" = Yes). Evidence comes from Wikidata "facets":
+#   occ    occupation (P106) through subclass-of closure
+#   cit    country of citizenship (P27), direct values only
+#   award  award received (P166) through instance-of/subclass-of closure
+#   founded / work   organisations they founded (P112) / notable works (P800)
+# Facet values are verified by English label in `wd_fetch.py resolve`.
+#
+# No rules, by facet:
+#   * occupation: Yes-only, except sports careers, which exclude each other
+#     (a tennis player with no football evidence is not answered No unless they
+#     have a *different* sports occupation).
+#   * citizenship is closed-world: a person with at least one recognised
+#     citizenship that is not X is No for X. A predecessor state (British Raj,
+#     Soviet Union, ...) listed in `unknown_values` keeps X Unknown instead.
+#   * Nobel / Oscar / Grammy / Olympic medal winners are near-complete in
+#     Wikidata, so these are No for people with a recognised occupation and no
+#     such award. Founded-a-company and wrote-a-book stay Yes-only.
+
+OCC = {
+    "actor": ("Q33999", ("actor",)), "singer": ("Q177220", ("singer",)), "politician": ("Q82955", ("politician",)),
+    "writer": ("Q36180", ("writer",)), "cricketer": ("Q12299841", ("cricketer",)),
+    "footballer": ("Q937857", ("association football player",)), "athlete": ("Q2066131", ("athlete",)),
+    "sportsperson": ("Q50995749", ("sportsperson",)), "scientist": ("Q901", ("scientist",)),
+    "musician": ("Q639669", ("musician",)), "film_director": ("Q2526255", ("film director",)),
+    "businessperson": ("Q43845", ("businessperson",)), "entrepreneur": ("Q131524", ("entrepreneur",)),
+    "youtuber": ("Q17125263", ("youtuber",)), "lawyer": ("Q40348", ("lawyer",)), "judge": ("Q16533", ("judge",)),
+    "physician": ("Q39631", ("physician",)), "engineer": ("Q81096", ("engineer",)),
+    "journalist": ("Q1930187", ("journalist",)), "poet": ("Q49757", ("poet",)), "novelist": ("Q6625963", ("novelist",)),
+    "painter": ("Q1028181", ("painter",)), "architect": ("Q42973", ("architect",)),
+    "military_officer": ("Q189290", ("military officer",)), "cleric": ("Q2259532", ("cleric",)),
+    "religious_leader": ("Q15995642", ("religious leader",)), "model": ("Q4610556", ("model",)),
+    "comedian": ("Q245068", ("comedian",)), "tv_presenter": ("Q947873", ("television presenter",)),
+    "rapper": ("Q2252262", ("rapper",)), "composer": ("Q36834", ("composer",)), "dancer": ("Q5716684", ("dancer",)),
+    "film_producer": ("Q3282637", ("film producer",)), "tennis": ("Q10833314", ("tennis player",)),
+    "basketball": ("Q3665646", ("basketball player",)), "boxer": ("Q11338576", ("boxer",)),
+    "chess": ("Q10873124", ("chess player",)), "racing_driver": ("Q378622", ("racing driver",)),
+    "swimmer": ("Q10843402", ("swimmer",)), "track": ("Q11513337", ("athletics competitor",)),
+    "wrestler": ("Q13474373", ("professional wrestler",)), "mma": ("Q11607585", ("mixed martial arts fighter",)),
+    "physicist": ("Q169470", ("physicist",)), "chemist": ("Q593644", ("chemist",)),
+    "mathematician": ("Q170790", ("mathematician",)), "economist": ("Q188094", ("economist",)),
+    "philosopher": ("Q4964182", ("philosopher",)), "historian": ("Q201788", ("historian",)),
+    "inventor": ("Q205375", ("inventor",)), "astronaut": ("Q11631", ("astronaut",)), "chef": ("Q3499072", ("chef",)),
+    "diplomat": ("Q193391", ("diplomat",)), "activist": ("Q15253558", ("activist",)), "monarch": ("Q116", ("monarch",)),
+}
+
+COUNTRY = {  # code -> (qid, labels)
+    "bd": ("Q902", ("bangladesh",)), "in": ("Q668", ("india",)), "pk": ("Q843", ("pakistan",)),
+    "us": ("Q30", ("united states", "united states of america")), "gb": ("Q145", ("united kingdom",)),
+    "jp": ("Q17", ("japan",)), "kr": ("Q884", ("south korea",)), "cn": ("Q148", ("people's republic of china", "china")),
+    "fr": ("Q142", ("france",)), "de": ("Q183", ("germany",)), "ru": ("Q159", ("russia",)), "br": ("Q155", ("brazil",)),
+    "ca": ("Q16", ("canada",)), "au": ("Q408", ("australia",)), "es": ("Q29", ("spain",)), "it": ("Q38", ("italy",)),
+    "mx": ("Q96", ("mexico",)), "ng": ("Q1033", ("nigeria",)), "eg": ("Q79", ("egypt",)), "tr": ("Q43", ("turkey", "türkiye")),
+    "id": ("Q252", ("indonesia",)), "sa": ("Q851", ("saudi arabia",)), "ar": ("Q414", ("argentina",)),
+    "za": ("Q258", ("south africa",)),
+    "np": ("Q837", ("nepal",)), "lk": ("Q854", ("sri lanka",)), "af": ("Q889", ("afghanistan",)), "ir": ("Q794", ("iran",)),
+    "iq": ("Q796", ("iraq",)), "il": ("Q801", ("israel",)), "ae": ("Q878", ("united arab emirates",)), "qa": ("Q846", ("qatar",)),
+    "my": ("Q833", ("malaysia",)), "th": ("Q869", ("thailand",)), "ph": ("Q928", ("philippines",)), "vn": ("Q881", ("vietnam",)),
+    "sg": ("Q334", ("singapore",)), "mm": ("Q836", ("myanmar",)),
+    "nl": ("Q55", ("netherlands",)), "pt": ("Q45", ("portugal",)), "se": ("Q34", ("sweden",)), "no": ("Q20", ("norway",)),
+    "pl": ("Q36", ("poland",)), "ua": ("Q212", ("ukraine",)), "be": ("Q31", ("belgium",)), "ch": ("Q39", ("switzerland",)),
+    "gr": ("Q41", ("greece",)), "ie": ("Q27", ("ireland",)), "at": ("Q40", ("austria",)), "dk": ("Q35", ("denmark",)),
+    "hr": ("Q224", ("croatia",)),
+    "ke": ("Q114", ("kenya",)), "gh": ("Q117", ("ghana",)), "et": ("Q115", ("ethiopia",)), "ma": ("Q1028", ("morocco",)),
+    "sn": ("Q1041", ("senegal",)), "cm": ("Q1009", ("cameroon",)), "dz": ("Q262", ("algeria",)),
+    "co": ("Q739", ("colombia",)), "cl": ("Q298", ("chile",)), "uy": ("Q77", ("uruguay",)), "pe": ("Q419", ("peru",)),
+    "jm": ("Q766", ("jamaica",)), "cu": ("Q241", ("cuba",)), "nz": ("Q664", ("new zealand",)),
+}
+# Predecessor states: recognised (so they count as "citizenship known"), never
+# a Yes, and they keep their successors Unknown instead of No.
+HISTORIC = {
+    "h_soviet": ("Q15180", ("soviet union",)), "h_russian_empire": ("Q34266", ("russian empire",)),
+    "h_raj": ("Q129286", ("british raj",)), "h_dominion_india": ("Q1775277", ("dominion of india",)),
+    "h_dominion_pakistan": ("Q2006542", ("dominion of pakistan",)), "h_ottoman": ("Q12560", ("ottoman empire",)),
+    "h_german_empire": ("Q43287", ("german empire",)), "h_weimar": ("Q41304", ("weimar republic",)),
+    "h_nazi_germany": ("Q7318", ("nazi germany",)), "h_west_germany": ("Q713750", ("west germany",)),
+    "h_east_germany": ("Q16957", ("east germany",)), "h_prussia": ("Q27306", ("kingdom of prussia",)),
+    "h_qing": ("Q8733", ("qing dynasty",)), "h_roc": ("Q13426199", ("republic of china",)),
+    "h_austria_hungary": ("Q28513", ("austria–hungary", "austria-hungary")),
+    "h_great_britain": ("Q161885", ("kingdom of great britain",)),
+    "h_ukgbi": ("Q174193", ("united kingdom of great britain and ireland",)),
+    "h_sfr_yugoslavia": ("Q83286", ("socialist federal republic of yugoslavia",)),
+    "h_kingdom_yugoslavia": ("Q191077", ("kingdom of yugoslavia",)), "h_czechoslovakia": ("Q33946", ("czechoslovakia",)),
+    "h_empire_japan": ("Q188712", ("empire of japan",)),
+}
+PREDECESSORS = {
+    "in": ["h_raj", "h_dominion_india"], "pk": ["h_raj", "h_dominion_india", "h_dominion_pakistan"],
+    "bd": ["h_raj", "h_dominion_pakistan"], "lk": ["h_raj"], "mm": ["h_raj"], "np": [],
+    "ru": ["h_soviet", "h_russian_empire"], "ua": ["h_soviet", "h_russian_empire", "h_austria_hungary"],
+    "pl": ["h_russian_empire", "h_german_empire", "h_prussia", "h_austria_hungary"],
+    "de": ["h_german_empire", "h_weimar", "h_nazi_germany", "h_west_germany", "h_east_germany", "h_prussia"],
+    "at": ["h_austria_hungary", "h_nazi_germany"], "hr": ["h_sfr_yugoslavia", "h_kingdom_yugoslavia", "h_austria_hungary"],
+    "cn": ["h_qing", "h_roc"], "tr": ["h_ottoman"], "eg": ["h_ottoman"], "iq": ["h_ottoman"], "il": ["h_ottoman"],
+    "sa": ["h_ottoman"], "gr": ["h_ottoman"], "gb": ["h_great_britain", "h_ukgbi"], "ie": ["h_ukgbi"],
+    "jp": ["h_empire_japan"], "kr": ["h_empire_japan"],
+}
+AWARD = {
+    "nobel": ("Q7191", ("nobel prize",)), "oscar": ("Q19020", ("academy awards", "academy award")),
+    "grammy": ("Q41254", ("grammy awards", "grammy award")), "olympic_medal": ("Q636830", ("olympic medal",)),
+}
+ORG = {"business": ("Q4830453", ("business",))}
+WORK = {"literary_work": ("Q7725634", ("literary work",))}
+
+# Keys whose Wikidata subclass tree is too loose for a full closure (pacifist,
+# autobiographer, ... all end up under "scientist" or "historian"): only the
+# class itself or a direct subclass counts.
+OCC_SHALLOW = ("scientist", "historian")
+
+# facet -> (values, SPARQL pattern linking ?e to ?c). Patterns are fixed text.
+# FACET_INTO merges a helper facet's results into another facet.
+FACET_INTO = {"occ_shallow": "occ"}
+PERSON_FACETS = {
+    "occ": ({k: v for k, v in OCC.items() if k not in OCC_SHALLOW}, "?e wdt:P106 ?o . ?o wdt:P279* ?c ."),
+    "occ_shallow": ({k: OCC[k] for k in OCC_SHALLOW}, "?e wdt:P106 ?o . ?o wdt:P279? ?c ."),
+    "cit": ({**COUNTRY, **HISTORIC}, "?e wdt:P27 ?c ."),
+    "award": (AWARD, "?e wdt:P166 ?a . ?a (wdt:P31|wdt:P279)* ?c ."),
+    "founded": (ORG, "?o wdt:P112 ?e . ?o wdt:P31/wdt:P279* ?c ."),
+    "work": (WORK, "?e wdt:P800 ?w . ?w wdt:P31/wdt:P279* ?c ."),
+}
+
+# Wikidata's subclass graph is broad: "academic", "philosopher" and
+# "memoirist" all sit under "scientist", and "memoirist" under "historian".
+# An occupation reached only through one of these does not count for that key.
+# facet -> key -> [(qid, labels)]; ids are label-checked by `resolve`.
+FACET_EXCLUDE = {
+    "occ_shallow": {
+        "scientist": [("Q3400985", ("academic",)), ("Q4964182", ("philosopher",)), ("Q11774156", ("memoirist",))],
+        "historian": [("Q11774156", ("memoirist",))],
+    },
+}
+
+SPORTS = ["cricketer", "footballer", "tennis", "basketball", "boxer", "racing_driver", "swimmer", "track", "wrestler", "mma"]
+COMBAT = {"boxer", "wrestler", "mma"}
+
+
+def _sport_no(key):
+    keep = COMBAT if key in COMBAT else {key}
+    return [s for s in SPORTS if s not in keep]
+
+
+def J(id, en, bn, yes, no=(), parent=None, group="job"):
+    """Occupation question (facet occ)."""
+    return Q(id, en, bn, group=group, parent=parent, prop="occ", yes_values=list(yes), no_values=list(no))
+
+
+def S(code, en, bn, parent=None):
+    return Q("xc_from_" + code, en, bn, group="country", parent=parent, prop="cit", yes_values=[code],
+             closed=True, unknown_values=PREDECESSORS.get(code, []))
+
+
+def W_(id, en, bn, facet, yes, parent=None, closed=None):
+    extra = {"closed": closed} if closed else {}
+    return Q(id, en, bn, group="person", parent=parent, prop=facet, yes_values=list(yes), **extra)
+
+
+PERSON_QUESTIONS = [
+    # what they do
+    J("xc_lawyer", "Are they a lawyer?", "তিনি কি আইনজীবী?", ["lawyer"]),
+    J("xc_judge", "Have they served as a judge?", "তিনি কি বিচারক হিসেবে কাজ করেছেন?", ["judge"]),
+    J("xc_physician", "Are they a medical doctor?", "তিনি কি চিকিৎসক (ডাক্তার)?", ["physician"]),
+    J("xc_engineer", "Are they an engineer?", "তিনি কি প্রকৌশলী?", ["engineer"]),
+    J("xc_journalist", "Are they a journalist?", "তিনি কি সাংবাদিক?", ["journalist"]),
+    J("xc_poet", "Are they a poet?", "তিনি কি কবি?", ["poet"], parent="writer"),
+    J("xc_novelist", "Do they write novels?", "তিনি কি উপন্যাস লেখেন?", ["novelist"], parent="writer"),
+    J("xc_painter", "Are they a painter?", "তিনি কি চিত্রশিল্পী?", ["painter"]),
+    J("xc_architect", "Are they an architect?", "তিনি কি স্থপতি?", ["architect"]),
+    J("xc_military", "Have they been a military officer?", "তিনি কি সামরিক কর্মকর্তা ছিলেন?", ["military_officer"]),
+    J("xc_religious", "Are they a religious leader or cleric?", "তিনি কি ধর্মীয় নেতা বা ধর্মগুরু?", ["cleric", "religious_leader"]),
+    J("xc_model", "Have they worked as a model?", "তিনি কি মডেল হিসেবে কাজ করেছেন?", ["model"]),
+    J("xc_comedian", "Are they a comedian?", "তিনি কি কৌতুকশিল্পী?", ["comedian"]),
+    J("xc_presenter", "Are they a TV presenter or host?", "তিনি কি টিভি উপস্থাপক?", ["tv_presenter"]),
+    J("xc_rapper", "Are they a rapper?", "তিনি কি র‍্যাপার?", ["rapper"]),
+    J("xc_composer", "Do they compose music?", "তিনি কি সুরকার?", ["composer"]),
+    J("xc_dancer", "Are they a dancer?", "তিনি কি নৃত্যশিল্পী?", ["dancer"]),
+    J("xc_producer", "Do they produce films?", "তিনি কি চলচ্চিত্র প্রযোজক?", ["film_producer"]),
+    J("xc_tennis", "Do they play tennis professionally?", "তিনি কি পেশাদার টেনিস খেলোয়াড়?", ["tennis"], _sport_no("tennis"), parent="athlete"),
+    J("xc_basketball", "Do they play basketball professionally?", "তিনি কি পেশাদার বাস্কেটবল খেলোয়াড়?", ["basketball"], _sport_no("basketball"), parent="athlete"),
+    J("xc_boxer", "Are they a boxer?", "তিনি কি মুষ্টিযোদ্ধা (বক্সার)?", ["boxer"], _sport_no("boxer"), parent="athlete"),
+    J("xc_wrestler", "Are they a professional wrestler?", "তিনি কি পেশাদার কুস্তিগির?", ["wrestler"], _sport_no("wrestler"), parent="athlete"),
+    J("xc_mma", "Do they fight in mixed martial arts (MMA)?", "তিনি কি মিক্সড মার্শাল আর্টস (MMA) যোদ্ধা?", ["mma"], _sport_no("mma"), parent="athlete"),
+    J("xc_racing", "Are they a racing driver?", "তিনি কি রেসিং গাড়িচালক?", ["racing_driver"], _sport_no("racing_driver"), parent="athlete"),
+    J("xc_swimmer", "Are they a competitive swimmer?", "তিনি কি প্রতিযোগী সাঁতারু?", ["swimmer"], _sport_no("swimmer"), parent="athlete"),
+    J("xc_track", "Do they compete in track and field (running, jumping, throwing)?", "তিনি কি দৌড়, লাফ বা নিক্ষেপের মতো অ্যাথলেটিক্সে প্রতিযোগিতা করেন?",
+      ["track"], _sport_no("track"), parent="athlete"),
+    J("xc_chess", "Are they a chess player?", "তিনি কি দাবাড়ু?", ["chess"]),
+    J("xc_physicist", "Are they a physicist?", "তিনি কি পদার্থবিজ্ঞানী?", ["physicist"], parent="scientist"),
+    J("xc_chemist", "Are they a chemist?", "তিনি কি রসায়নবিদ?", ["chemist"], parent="scientist"),
+    J("xc_mathematician", "Are they a mathematician?", "তিনি কি গণিতবিদ?", ["mathematician"]),
+    J("xc_economist", "Are they an economist?", "তিনি কি অর্থনীতিবিদ?", ["economist"]),
+    J("xc_philosopher", "Are they a philosopher?", "তিনি কি দার্শনিক?", ["philosopher"]),
+    J("xc_historian", "Are they a historian?", "তিনি কি ইতিহাসবিদ?", ["historian"]),
+    J("xc_inventor", "Are they known as an inventor?", "তিনি কি উদ্ভাবক হিসেবে পরিচিত?", ["inventor"]),
+    J("xc_astronaut", "Have they been an astronaut?", "তিনি কি নভোচারী ছিলেন?", ["astronaut"]),
+    J("xc_chef", "Are they a chef?", "তিনি কি রাঁধুনি (শেফ)?", ["chef"]),
+    J("xc_diplomat", "Have they been a diplomat?", "তিনি কি কূটনীতিক ছিলেন?", ["diplomat"]),
+    J("xc_activist", "Are they known as an activist?", "তিনি কি অ্যাক্টিভিস্ট বা আন্দোলনকর্মী হিসেবে পরিচিত?", ["activist"]),
+    J("xc_monarch", "Are they a king, queen or other monarch?", "তিনি কি রাজা, রানি বা অন্য কোনো রাজশাসক?", ["monarch"]),
+    # what they achieved / made
+    W_("xc_nobel", "Have they won a Nobel Prize?", "তিনি কি নোবেল পুরস্কার পেয়েছেন?", "award", ["nobel"], closed="occ"),
+    W_("xc_oscar", "Have they won an Oscar (Academy Award)?", "তিনি কি অস্কার (একাডেমি অ্যাওয়ার্ড) পেয়েছেন?", "award", ["oscar"], closed="occ"),
+    W_("xc_grammy", "Have they won a Grammy?", "তিনি কি গ্র্যামি পুরস্কার পেয়েছেন?", "award", ["grammy"], closed="occ"),
+    W_("xc_olympic_medal", "Have they won an Olympic medal?", "তিনি কি অলিম্পিক পদক জিতেছেন?", "award", ["olympic_medal"], parent="athlete", closed="occ"),
+    W_("xc_founder", "Did they found a company?", "তিনি কি কোনো কোম্পানি প্রতিষ্ঠা করেছেন?", "founded", ["business"]),
+    W_("xc_book", "Is a book among their best-known works?", "তাঁর সবচেয়ে পরিচিত কাজগুলোর মধ্যে কি কোনো বই আছে?", "work", ["literary_work"]),
+    # where they are from (citizenship); parent = the packed region question
+    S("np", "Are they from Nepal?", "তিনি কি নেপালের?", "from_asia"),
+    S("lk", "Are they from Sri Lanka?", "তিনি কি শ্রীলঙ্কার?", "from_asia"),
+    S("af", "Are they from Afghanistan?", "তিনি কি আফগানিস্তানের?", "from_asia"),
+    S("ir", "Are they from Iran?", "তিনি কি ইরানের?", "from_asia"),
+    S("iq", "Are they from Iraq?", "তিনি কি ইরাকের?", "from_asia"),
+    S("il", "Are they from Israel?", "তিনি কি ইসরায়েলের?", "from_asia"),
+    S("ae", "Are they from the United Arab Emirates?", "তিনি কি সংযুক্ত আরব আমিরাতের?", "from_asia"),
+    S("qa", "Are they from Qatar?", "তিনি কি কাতারের?", "from_asia"),
+    S("my", "Are they from Malaysia?", "তিনি কি মালয়েশিয়ার?", "from_asia"),
+    S("th", "Are they from Thailand?", "তিনি কি থাইল্যান্ডের?", "from_asia"),
+    S("ph", "Are they from the Philippines?", "তিনি কি ফিলিপাইনের?", "from_asia"),
+    S("vn", "Are they from Vietnam?", "তিনি কি ভিয়েতনামের?", "from_asia"),
+    S("sg", "Are they from Singapore?", "তিনি কি সিঙ্গাপুরের?", "from_asia"),
+    S("mm", "Are they from Myanmar?", "তিনি কি মিয়ানমারের?", "from_asia"),
+    S("nl", "Are they from the Netherlands?", "তিনি কি নেদারল্যান্ডসের?", "from_europe"),
+    S("pt", "Are they from Portugal?", "তিনি কি পর্তুগালের?", "from_europe"),
+    S("se", "Are they from Sweden?", "তিনি কি সুইডেনের?", "from_europe"),
+    S("no", "Are they from Norway?", "তিনি কি নরওয়ের?", "from_europe"),
+    S("pl", "Are they from Poland?", "তিনি কি পোল্যান্ডের?", "from_europe"),
+    S("ua", "Are they from Ukraine?", "তিনি কি ইউক্রেনের?", "from_europe"),
+    S("be", "Are they from Belgium?", "তিনি কি বেলজিয়ামের?", "from_europe"),
+    S("ch", "Are they from Switzerland?", "তিনি কি সুইজারল্যান্ডের?", "from_europe"),
+    S("gr", "Are they from Greece?", "তিনি কি গ্রিসের?", "from_europe"),
+    S("ie", "Are they from Ireland?", "তিনি কি আয়ারল্যান্ডের?", "from_europe"),
+    S("at", "Are they from Austria?", "তিনি কি অস্ট্রিয়ার?", "from_europe"),
+    S("dk", "Are they from Denmark?", "তিনি কি ডেনমার্কের?", "from_europe"),
+    S("hr", "Are they from Croatia?", "তিনি কি ক্রোয়েশিয়ার?", "from_europe"),
+    S("ke", "Are they from Kenya?", "তিনি কি কেনিয়ার?", "from_africa"),
+    S("gh", "Are they from Ghana?", "তিনি কি ঘানার?", "from_africa"),
+    S("et", "Are they from Ethiopia?", "তিনি কি ইথিওপিয়ার?", "from_africa"),
+    S("ma", "Are they from Morocco?", "তিনি কি মরক্কোর?", "from_africa"),
+    S("sn", "Are they from Senegal?", "তিনি কি সেনেগালের?", "from_africa"),
+    S("cm", "Are they from Cameroon?", "তিনি কি ক্যামেরুনের?", "from_africa"),
+    S("dz", "Are they from Algeria?", "তিনি কি আলজেরিয়ার?", "from_africa"),
+    S("co", "Are they from Colombia?", "তিনি কি কলম্বিয়ার?", "from_south_america"),
+    S("cl", "Are they from Chile?", "তিনি কি চিলির?", "from_south_america"),
+    S("uy", "Are they from Uruguay?", "তিনি কি উরুগুয়ের?", "from_south_america"),
+    S("pe", "Are they from Peru?", "তিনি কি পেরুর?", "from_south_america"),
+    S("jm", "Are they from Jamaica?", "তিনি কি জ্যামাইকার?", "from_north_america"),
+    S("cu", "Are they from Cuba?", "তিনি কি কিউবার?", "from_north_america"),
+    S("nz", "Are they from New Zealand?", "তিনি কি নিউজিল্যান্ডের?"),
+]
+
+_PACKED_COUNTRIES = ["bd", "in", "pk", "us", "gb", "jp", "kr", "cn", "fr", "de", "ru", "br", "ca", "au", "es", "it",
+                     "mx", "ng", "eg", "tr", "id", "sa", "ar", "za"]
+# Packed questions this layer may fill when they are Unknown (conflicts are reported).
+PERSON_OVERRIDES = [
+    {"id": "actor", "prop": "occ", "yes_values": ["actor"]},
+    {"id": "singer", "prop": "occ", "yes_values": ["singer"]},
+    {"id": "politician", "prop": "occ", "yes_values": ["politician"]},
+    {"id": "writer", "prop": "occ", "yes_values": ["writer"]},
+    {"id": "cricketer", "prop": "occ", "yes_values": ["cricketer"], "no_values": _sport_no("cricketer")},
+    {"id": "footballer", "prop": "occ", "yes_values": ["footballer"], "no_values": _sport_no("footballer")},
+    {"id": "athlete", "prop": "occ", "yes_values": ["athlete", "sportsperson"] + SPORTS},
+    {"id": "scientist", "prop": "occ", "yes_values": ["scientist", "physicist", "chemist"]},
+    {"id": "musician", "prop": "occ", "yes_values": ["musician"]},
+    {"id": "director", "prop": "occ", "yes_values": ["film_director"]},
+    {"id": "business", "prop": "occ", "yes_values": ["businessperson", "entrepreneur"]},
+    {"id": "youtube", "prop": "occ", "yes_values": ["youtuber"]},
+] + [{"id": "from_" + c, "prop": "cit", "yes_values": [c], "closed": True, "unknown_values": PREDECESSORS.get(c, [])}
+     for c in _PACKED_COUNTRIES]
+
 SCOPES = {
     "animal": {"questions": ANIMAL_QUESTIONS, "overrides": ANIMAL_OVERRIDES, "shard": "animals-x.bin", "prefix": "xa_"},
     "object": {"questions": OBJECT_QUESTIONS, "overrides": [], "shard": "objects-x.bin", "prefix": "xo_"},
+    "person": {"questions": PERSON_QUESTIONS, "overrides": PERSON_OVERRIDES, "shard": "people-x.bin", "prefix": "xc_"},
 }
 
 
@@ -219,6 +488,17 @@ def validate():
             assert not overlap, f"{q['id']}: same token in yes and no: {overlap}"
             parent = q.get("parent")
             assert parent is None or parent in ids or "_" not in parent or not parent.startswith("x"), f"{q['id']}: unknown parent {parent}"
+        for q in spec["questions"] + spec["overrides"]:
+            if scope == "person":
+                facet = PERSON_FACETS.get(q.get("prop"))
+                assert facet and q["prop"] not in FACET_INTO, f"{q['id']}: unknown person facet {q.get('prop')}"
+                vocab = dict(facet[0])
+                for helper, target in FACET_INTO.items():
+                    if target == q["prop"]:
+                        vocab.update(PERSON_FACETS[helper][0])
+                for v in list(q.get("yes_values", ())) + list(q.get("no_values", ())) + list(q.get("unknown_values", ())):
+                    assert v in vocab, f"{q['id']}: unknown {q['prop']} value {v}"
+                assert q.get("closed") in (None, True) or q["closed"] in PERSON_FACETS, f"{q['id']}: bad closed facet"
         for q in spec["questions"]:
             p = q.get("parent")
             if p and p.startswith(spec["prefix"]):

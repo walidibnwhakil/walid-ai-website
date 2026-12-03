@@ -40,7 +40,7 @@ class Sparql:
         req = urllib.request.Request(ENDPOINT, data=data, headers={
             "Accept": "application/sparql-results+json", "User-Agent": UA})
         last = None
-        for attempt in range(6):
+        for attempt in range(12):
             try:
                 with urllib.request.urlopen(req, timeout=180) as resp:
                     return json.load(resp)["results"]["bindings"]
@@ -48,10 +48,10 @@ class Sparql:
                 last = exc
                 if exc.code != 429 and exc.code < 500:   # redirects / bad query / forbidden never fix themselves
                     raise RuntimeError(f"QLever refused the request: HTTP {exc.code} {exc.reason} at {ENDPOINT}") from exc
-                time.sleep(min(60, 2 ** attempt * 3))
+                time.sleep(min(120, 2 ** attempt * 3))
             except Exception as exc:  # network errors: back off and retry
                 last = exc
-                time.sleep(min(60, 2 ** attempt * 3))
+                time.sleep(min(120, 2 ** attempt * 3))
         raise RuntimeError(f"QLever request failed after retries: {last}")
 
     def run(self, query):

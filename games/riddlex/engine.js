@@ -858,10 +858,22 @@ function gainOn(state, qi, rows) {
   let yes = 0;
   let no = 0;
   let total = 0;
+  // Everyday animals/objects: people think of the hand-written everyday things first, so a question
+  // is judged mostly by how well it splits those; the long Wikidata tail counts, but far less.
+  const everyday = state.category === "animal" || state.category === "object";
+  let hand = null;
+  if (everyday) {
+    hand = state._handFlag;
+    if (!hand) {
+      hand = state._handFlag = new Uint8Array(pool.count);
+      for (let i = 0; i < pool.count; i++) if (extPop(pool.ids[i]) > 0) hand[i] = 1;
+    }
+  }
   for (let k = 0; k < rows.length; k++) {
     const i = rows[k];
-    const w = weights[i];
+    let w = weights[i];
     if (w <= 0) continue;
+    if (hand && !hand[i]) w *= 0.1;
     total += w;
     const bit = factBit(pool, i, qi);
     if (bit === 2) yes += w;

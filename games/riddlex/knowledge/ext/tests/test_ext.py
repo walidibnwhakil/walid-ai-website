@@ -260,5 +260,77 @@ class Pipeline(unittest.TestCase):
         self.assertTrue(any("Q728" in e for e in res["errors"]))
 
 
+
+class HandWrittenDataTests(unittest.TestCase):
+    """The real hand-written files must always parse cleanly and never contradict themselves."""
+
+    def test_animals_file_has_no_warnings_and_no_double_class(self):
+        import curated, rules_def as R
+        from pathlib import Path
+        base = Path(__file__).resolve().parents[1] / "curated"
+        items, bn, warn = curated.parse_full(base / "animals.txt", R.curated_animal_codes())
+        self.assertEqual(warn, [])
+        self.assertGreater(len(items), 150)
+        classes = ("mammal", "bird", "fish", "reptile", "insect")
+        for name, a in items.items():
+            yes = [c for c in classes if a.get(c) == 2]
+            self.assertLessEqual(len(yes), 1, f"{name} is in several classes: {yes}")
+            self.assertTrue(bn.get(name), f"{name} has no Bangla name")
+
+    def test_objects_file_has_no_warnings(self):
+        import curated, rules_def as R
+        from pathlib import Path
+        base = Path(__file__).resolve().parents[1] / "curated"
+        items, bn, warn = curated.parse_full(base / "objects.txt", R.curated_codes())
+        self.assertEqual(warn, [])
+        self.assertGreaterEqual(len(items), 0)
+
+    def test_object_defaults_never_override_hand_written(self):
+        import curated
+        items = {"spoon": {"food": 2}, "chair": {}}
+        defaulted = curated.with_object_defaults(items)
+        self.assertEqual(items["spoon"]["food"], 2)
+        self.assertNotIn("food", defaulted["spoon"])
+        self.assertEqual(items["chair"]["vehicle"], 1)
+        self.assertIn("vehicle", defaulted["chair"])
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class CuratedTests(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        import curated
+        import rules_def
+        self.curated, self.R = curated, rules_def
+        self.dir = tempfile.mkdtemp()
+
+    def parse(self, text):
+        from pathlib import Path
+        p = Path(self.dir) / "o.txt"
+        p.write_text(text, encoding="utf-8")
+        return self.curated.parse(p, self.R.curated_codes())
+
+    def test_archetype_line_extra_and_item_override(self):
+        items, warn = self.parse("@cloth: +wear -elec\ncloth | shirt, hat{+head -wear} | +sit\n")
+        self.assertEqual(warn, [])
+        self.assertEqual(items["shirt"]["xo_c_wear"], 2)
+        self.assertEqual(items["shirt"]["xo_c_sit"], 2)
+        self.assertEqual(items["hat"]["xo_c_wear"], 1)       # item answer wins
+        self.assertEqual(items["hat"]["xo_c_head"], 2)
+
+    def test_unknown_code_warns_and_is_ignored(self):
+        items, warn = self.parse("@a: +elec\na | thing | +nonsense\n")
+        self.assertTrue(any("nonsense" in w for w in warn))
+        self.assertNotIn("nonsense", str(items))
+
+    def test_unwritten_code_stays_absent(self):
+        items, _ = self.parse("@a: +elec\na | thing\n")
+        self.assertNotIn("xo_c_wear", items["thing"])         # Unknown, never No
+
+    def test_repository_file_parses_without_warnings(self):
+        from pathlib import Path
+        items, warn = self.curated.parse(Path(__file__).resolve().parents[1] / "curated" / "objects.txt", self.R.curated_codes())
+        self.assertEqual(warn, [])
+        self.assertGreaterEqual(len(items), 0)   # objects ship after the animal section

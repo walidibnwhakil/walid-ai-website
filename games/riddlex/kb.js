@@ -14,7 +14,7 @@ import { RECOGNITION_QUESTIONS } from "./recognition-facts.js?v=riddlex-71";
 import { TAXONOMY_QUESTIONS } from "./taxonomy-questions.js?v=conservation-20261202";
 import { PUBLIC_MARRIAGE_QUESTIONS } from "./public-marriage-facts.js";
 import { ownerBengaliFallback } from "./owner-bengali-labels.js";
-import { loadExtManifest, loadExtScope } from "./kb-ext.js?v=ext-1";
+import { loadExtManifest, loadExtScope } from "./kb-ext.js?v=ext-2";
 
 // The legacy binary shards store 28 attribute bytes while newer supported
 // questions are represented as sparse, fact-checked runtime overlays.

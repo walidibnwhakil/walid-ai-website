@@ -19,11 +19,15 @@ import sys
 from datetime import date
 from pathlib import Path
 
+import curated as C
 import ext_lib as L
 import rules_def as R
 import wd_fetch as W
 
 KIND_QIDS = ("real", "fictional", "animal", "object")
+CURATED_POP = 1500
+ALT_POP = 100
+POP = {}   # entity id -> popularity (filled by scope_entities; used to pick one entity per curated name)
 
 
 def scope_entities(kb_dir, person_limit=0):
@@ -50,8 +54,10 @@ def scope_entities(kb_dir, person_limit=0):
                 continue
             if bit("animal") == L.YES:
                 out["animal"][rec["id"]] = (rec["attrs"], rec["en"])
+                POP[rec["id"]] = rec["pop"]
             elif bit("object") == L.YES:
                 out["object"][rec["id"]] = (rec["attrs"], rec["en"])
+                POP[rec["id"]] = rec["pop"]
     if person_limit:
         top = sorted(people.items(), key=lambda kv: -kv[1][0])[:person_limit]
         out["person"] = {i: (attrs, name) for i, (_, attrs, name) in top}
@@ -65,11 +71,59 @@ def build_scope(scope, entities, qindex, records, resolved, out_dir, report_dir,
     depth = resolved["depth"]
     qids = [q["id"] for q in questions] + [o["id"] for o in overrides]
     rows, conflicts, filled, empty = [], [], 0, 0
+    curated_items, curated_warn, curated_hit, curated_conflicts = {}, [], 0, []
+    defaulted = {}
+    alt_names = set()   # other names of a hand-written thing: usable, but not what people think of first
+    popular = {}   # hand-written entities are the ones players actually think of: weight them like it
+    if scope in ("object", "animal"):
+        path = Path(__file__).resolve().parent / "curated" / ("objects.txt" if scope == "object" else "animals.txt")
+        codes = R.curated_codes() if scope == "object" else R.curated_animal_codes()
+        if path.exists():
+            curated_items, curated_warn = C.parse(path, codes)
+            if scope == "object":
+                defaulted = C.with_object_defaults(curated_items)
+            else:
+                C.with_animal_defaults(curated_items)
+            alt_names = C.apply_synonyms(curated_items, C.load_synonyms(path.with_name(f"synonyms-{scope}.txt")), defaulted)
+    ext_ids = {q["id"] for q in questions}
+    override_ids = {o["id"] for o in overrides}
+    # One name can belong to several entities (a tool and a cocktail are both "screwdriver"):
+    # curated answers go only to the most popular entity of that name.
+    best = {}
+    for eid, (_, name) in entities.items():
+        k = name.strip().lower()
+        if k in curated_items and (k not in best or POP.get(eid, 0) > POP.get(best[k], 0)):
+            best[k] = eid
+    EMPTY = {"tokens": set(), "props": {}}
     for eid, (attrs, name) in entities.items():
         rec = records.get(eid)
-        if rec is None:
+        key = name.strip().lower()
+        mine = curated_items.get(key) if best.get(key) == eid else None
+        if rec is None and not mine:
             continue
-        row = L.derive_row(questions, rec, depth)
+        row = L.derive_row(questions, rec, depth) if rec is not None else {}
+        rec = rec or EMPTY
+        if mine:
+            curated_hit += 1
+            popular[eid] = ALT_POP if key in alt_names else CURATED_POP
+            for q, value in mine.items():
+                if q in ext_ids:
+                    if q in row and row[q] != value:
+                        curated_conflicts.append((eid, name, q, "yes" if row[q] == 2 else "no", "yes" if value == 2 else "no", "curated vs wikidata: kept wikidata"))
+                    else:
+                        row[q] = value
+                elif q in qindex:
+                    packed = L.get_bit(attrs, qindex[q])
+                    if packed == 0:
+                        row[q] = value
+                        filled += 1
+                    elif packed != value:
+                        # A default "No" never beats packed data; a line written by hand does.
+                        by_hand = q not in defaulted.get(key, ())
+                        if by_hand and q in override_ids:
+                            row[q] = value
+                        curated_conflicts.append((eid, name, q, "yes" if packed == 2 else "no", "yes" if value == 2 else "no",
+                                                  "curated (hand-written) wins" if by_hand and q in override_ids else "kept packed"))
         for o in overrides:
             value = L.decide(o, rec, depth)
             if not value:
@@ -93,9 +147,16 @@ def build_scope(scope, entities, qindex, records, resolved, out_dir, report_dir,
         w = csv.writer(fh)
         w.writerow(["id", "name", "question", "packed", "taxonomy", "clades"])
         w.writerows(conflicts)
-    return {"questions": qids, "records": count, "entities": len(entities), "filled_unknown": filled,
+    if curated_items:
+        with (report_dir / f"{scope}-curated-conflicts.csv").open("w", newline="", encoding="utf-8") as fh:
+            w = csv.writer(fh)
+            w.writerow(["id", "name", "question", "existing", "curated", "decision"])
+            w.writerows(curated_conflicts)
+        (report_dir / f"{scope}-curated-warnings.txt").write_text("\n".join(curated_warn), encoding="utf-8")
+        print(f"curated: {len(curated_items)} items, {curated_hit} entities matched, {len(curated_conflicts)} disagreements", file=sys.stderr)
+    return {"curated_entities": curated_hit, "questions": qids, "records": count, "entities": len(entities), "filled_unknown": filled,
             "conflicts": len(conflicts), "conflicts_applied": bool(fix_conflicts), "no_evidence": empty,
-            "shard": spec["shard"], "bytes": (out_dir / spec["shard"]).stat().st_size,
+            "popular": popular, "shard": spec["shard"], "bytes": (out_dir / spec["shard"]).stat().st_size,
             "crc": L.schema_crc(qids)}
 
 
@@ -140,11 +201,13 @@ def main(argv=None):
                     help="most popular real people to cover (each costs Wikidata queries)")
     ap.add_argument("--fix-conflicts", action="store_true",
                     help="also overwrite packed class flags that taxonomy contradicts (default: only fill Unknown)")
+    ap.add_argument("--offline", action="store_true",
+                    help="no Wikidata: build only from the hand-written curated files")
     args = ap.parse_args(argv)
 
     R.validate()
     kb = Path(args.kb)
-    resolved = json.loads(Path(args.resolved).read_text(encoding="utf-8"))
+    resolved = {"depth": {}} if args.offline else json.loads(Path(args.resolved).read_text(encoding="utf-8"))
     wanted = [x for x in args.scopes.split(",") if x]
     entities, qindex = scope_entities(kb, args.person_limit if "person" in wanted else 0)
     entities = {k: v for k, v in entities.items() if k in wanted}
@@ -153,7 +216,7 @@ def main(argv=None):
     infos = {}
     for scope, ents in entities.items():
         ids = [i for i in ents if i.startswith("Q")]
-        records = W.fetch_records(sp, scope, ids, resolved, args.cache)
+        records = {} if args.offline else W.fetch_records(sp, scope, ids, resolved, args.cache)
         infos[scope] = build_scope(scope, ents, qindex, records, resolved, out_dir, Path(args.reports), args.fix_conflicts)
         i = infos[scope]
         print(f"{scope}: {i['records']}/{i['entities']} entities with new facts; "

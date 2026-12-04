@@ -1,0 +1,1212 @@
+{
+ "version": 1,
+ "questions": [
+  {
+   "id": "xo_organism",
+   "group": "object",
+   "en": "Is it a living thing from nature (a plant or fungus), not made by people?",
+   "bn": "এটি কি প্রকৃতির কোনো জীব (উদ্ভিদ বা ছত্রাক), মানুষের তৈরি নয়?"
+  },
+  {
+   "id": "xo_mushroom",
+   "group": "object",
+   "en": "Is it a mushroom?",
+   "bn": "এটি কি মাশরুম বা ব্যাঙের ছাতা?",
+   "parent": "obj_fungus"
+  },
+  {
+   "id": "xo_flowering",
+   "group": "object",
+   "en": "Is it a flowering plant?",
+   "bn": "এটি কি ফুলগাছ (সপুষ্পক উদ্ভিদ)?",
+   "parent": "obj_plant"
+  },
+  {
+   "id": "xo_conifer",
+   "group": "object",
+   "en": "Is it a conifer (pine, fir, cedar)?",
+   "bn": "এটি কি শঙ্কুধারী গাছ (পাইন, ফার, সিডার)?",
+   "parent": "obj_plant"
+  },
+  {
+   "id": "xo_fern",
+   "group": "object",
+   "en": "Is it a fern?",
+   "bn": "এটি কি ফার্ন?",
+   "parent": "obj_plant"
+  },
+  {
+   "id": "xo_moss",
+   "group": "object",
+   "en": "Is it a moss?",
+   "bn": "এটি কি শ্যাওলা-জাতীয় মস?",
+   "parent": "obj_plant"
+  },
+  {
+   "id": "xo_grass",
+   "group": "object",
+   "en": "Is it a grass (rice, wheat, bamboo, sugarcane)?",
+   "bn": "এটি কি ঘাস-জাতীয় উদ্ভিদ (ধান, গম, বাঁশ, আখ)?",
+   "parent": "xo_flowering"
+  },
+  {
+   "id": "xo_palm",
+   "group": "object",
+   "en": "Is it a palm (coconut, date, betel nut)?",
+   "bn": "এটি কি পাম-জাতীয় গাছ (নারকেল, খেজুর, সুপারি)?",
+   "parent": "xo_flowering"
+  },
+  {
+   "id": "xo_orchid",
+   "group": "object",
+   "en": "Is it an orchid?",
+   "bn": "এটি কি অর্কিড?",
+   "parent": "xo_flowering"
+  },
+  {
+   "id": "xo_cactus",
+   "group": "object",
+   "en": "Is it a cactus?",
+   "bn": "এটি কি ক্যাকটাস?",
+   "parent": "xo_flowering"
+  },
+  {
+   "id": "xo_rose_family",
+   "group": "object",
+   "en": "Is it in the rose family (rose, apple, strawberry, plum)?",
+   "bn": "এটি কি গোলাপ-গোত্রের উদ্ভিদ (গোলাপ, আপেল, স্ট্রবেরি, বরই)?",
+   "parent": "xo_flowering"
+  },
+  {
+   "id": "xo_legume",
+   "group": "object",
+   "en": "Is it a legume (bean, pea, lentil, tamarind)?",
+   "bn": "এটি কি শিম-গোত্রের উদ্ভিদ (শিম, মটর, ডাল, তেঁতুল)?",
+   "parent": "xo_flowering"
+  },
+  {
+   "id": "xo_nightshade",
+   "group": "object",
+   "en": "Is it a nightshade (potato, tomato, eggplant, chilli)?",
+   "bn": "এটি কি নাইটশেড-গোত্রের উদ্ভিদ (আলু, টমেটো, বেগুন, মরিচ)?",
+   "parent": "xo_flowering"
+  },
+  {
+   "id": "xo_daisy",
+   "group": "object",
+   "en": "Is it in the daisy family (sunflower, marigold, lettuce)?",
+   "bn": "এটি কি সূর্যমুখী-গোত্রের উদ্ভিদ (সূর্যমুখী, গাঁদা, লেটুস)?",
+   "parent": "xo_flowering"
+  },
+  {
+   "id": "xo_citrus",
+   "group": "object",
+   "en": "Is it a citrus plant (orange, lemon, lime)?",
+   "bn": "এটি কি লেবু-জাতীয় গাছ (কমলা, লেবু)?",
+   "parent": "xo_flowering"
+  },
+  {
+   "id": "xo_gourd",
+   "group": "object",
+   "en": "Is it in the gourd family (pumpkin, cucumber, melon)?",
+   "bn": "এটি কি কুমড়া-গোত্রের উদ্ভিদ (কুমড়া, শসা, তরমুজ)?",
+   "parent": "xo_flowering"
+  },
+  {
+   "id": "xo_mint",
+   "group": "object",
+   "en": "Is it in the mint family (basil, mint, lavender)?",
+   "bn": "এটি কি পুদিনা-গোত্রের উদ্ভিদ (তুলসী, পুদিনা, ল্যাভেন্ডার)?",
+   "parent": "xo_flowering"
+  },
+  {
+   "id": "xo_weapon",
+   "group": "object",
+   "en": "Is it a weapon?",
+   "bn": "এটি কি কোনো অস্ত্র?"
+  },
+  {
+   "id": "xo_machine",
+   "group": "object",
+   "en": "Is it a machine?",
+   "bn": "এটি কি কোনো যন্ত্র?"
+  },
+  {
+   "id": "xo_building",
+   "group": "object",
+   "en": "Is it a building or a large structure?",
+   "bn": "এটি কি দালান বা বড় কোনো স্থাপনা?"
+  },
+  {
+   "id": "xo_place_of_worship",
+   "group": "object",
+   "en": "Is it a place of worship (mosque, church, temple)?",
+   "bn": "এটি কি উপাসনালয় (মসজিদ, গির্জা, মন্দির)?",
+   "parent": "xo_building"
+  },
+  {
+   "id": "xo_castle",
+   "group": "object",
+   "en": "Is it a castle?",
+   "bn": "এটি কি দুর্গ?",
+   "parent": "xo_building"
+  },
+  {
+   "id": "xo_bridge",
+   "group": "object",
+   "en": "Is it a bridge?",
+   "bn": "এটি কি সেতু?"
+  },
+  {
+   "id": "xo_toy",
+   "group": "object",
+   "en": "Is it a toy?",
+   "bn": "এটি কি খেলনা?"
+  },
+  {
+   "id": "xo_drink",
+   "group": "object",
+   "en": "Is it a drink?",
+   "bn": "এটি কি পানীয়?"
+  },
+  {
+   "id": "xo_art",
+   "group": "object",
+   "en": "Is it an artwork (a painting or sculpture)?",
+   "bn": "এটি কি শিল্পকর্ম (চিত্র বা ভাস্কর্য)?"
+  },
+  {
+   "id": "xo_book",
+   "group": "object",
+   "en": "Is it a book?",
+   "bn": "এটি কি বই?"
+  },
+  {
+   "id": "xo_ship",
+   "group": "object",
+   "en": "Is it a ship or boat?",
+   "bn": "এটি কি জাহাজ বা নৌকা?",
+   "parent": "vehicle"
+  },
+  {
+   "id": "xo_aircraft",
+   "group": "object",
+   "en": "Is it an aircraft (plane, helicopter)?",
+   "bn": "এটি কি আকাশযান (বিমান, হেলিকপ্টার)?",
+   "parent": "vehicle"
+  },
+  {
+   "id": "xo_car",
+   "group": "object",
+   "en": "Is it a car?",
+   "bn": "এটি কি গাড়ি?",
+   "parent": "vehicle"
+  },
+  {
+   "id": "xo_mineral",
+   "group": "object",
+   "en": "Is it a mineral or rock?",
+   "bn": "এটি কি খনিজ বা পাথর?"
+  },
+  {
+   "id": "xo_element",
+   "group": "object",
+   "en": "Is it a chemical element?",
+   "bn": "এটি কি কোনো মৌলিক পদার্থ (রাসায়নিক মৌল)?"
+  },
+  {
+   "id": "xo_compound",
+   "group": "object",
+   "en": "Is it a chemical compound?",
+   "bn": "এটি কি কোনো রাসায়নিক যৌগ?"
+  },
+  {
+   "id": "xo_c_home",
+   "group": "object",
+   "en": "Is it usually kept or used inside a home?",
+   "bn": "এটি কি সাধারণত বাড়ির ভেতরে রাখা বা ব্যবহার করা হয়?"
+  },
+  {
+   "id": "xo_c_back",
+   "group": "object",
+   "en": "Does it have a back to lean against?",
+   "bn": "এর কি হেলান দেওয়ার পিঠ আছে?"
+  },
+  {
+   "id": "xo_c_sleep",
+   "group": "object",
+   "en": "Is it used for sleeping or resting on?",
+   "bn": "এটি কি ঘুমানো বা শোয়ার জন্য ব্যবহার হয়?"
+  },
+  {
+   "id": "xo_c_storage",
+   "group": "object",
+   "en": "Does it have drawers, shelves or a space to keep things in?",
+   "bn": "এতে কি জিনিস রাখার ড্রয়ার, তাক বা জায়গা আছে?"
+  },
+  {
+   "id": "xo_c_flat_top",
+   "group": "object",
+   "en": "Does it have a flat top to put things on?",
+   "bn": "এর কি জিনিস রাখার সমতল উপরিভাগ আছে?"
+  },
+  {
+   "id": "xo_c_elec",
+   "group": "object",
+   "en": "Does it need electricity or a battery to work?",
+   "bn": "এটি কি চলতে বিদ্যুৎ বা ব্যাটারি লাগে?"
+  },
+  {
+   "id": "xo_c_sit",
+   "group": "object",
+   "en": "Do people sit or lie on it?",
+   "bn": "এতে কি মানুষ বসে বা শোয়?"
+  },
+  {
+   "id": "xo_c_wear",
+   "group": "object",
+   "en": "Do people wear it on their body?",
+   "bn": "এটি কি মানুষ শরীরে পরে?"
+  },
+  {
+   "id": "xo_c_head",
+   "group": "object",
+   "en": "Is it worn on the head or face?",
+   "bn": "এটি কি মাথায় বা মুখে পরা হয়?"
+  },
+  {
+   "id": "xo_c_foot",
+   "group": "object",
+   "en": "Is it worn on the feet?",
+   "bn": "এটি কি পায়ে পরা হয়?"
+  },
+  {
+   "id": "xo_c_legs",
+   "group": "object",
+   "en": "Does it stand on legs?",
+   "bn": "এটি কি পায়ার ওপর দাঁড়িয়ে থাকে?"
+  },
+  {
+   "id": "xo_c_wheels",
+   "group": "object",
+   "en": "Does it have wheels?",
+   "bn": "এর কি চাকা আছে?"
+  },
+  {
+   "id": "xo_c_two_wheels",
+   "group": "object",
+   "en": "Does it have exactly two wheels?",
+   "bn": "এর কি ঠিক দুটো চাকা?"
+  },
+  {
+   "id": "xo_c_rail",
+   "group": "object",
+   "en": "Does it run on rails?",
+   "bn": "এটি কি রেললাইনে চলে?"
+  },
+  {
+   "id": "xo_c_screen",
+   "group": "object",
+   "en": "Does it have a screen?",
+   "bn": "এর কি পর্দা (স্ক্রিন) আছে?"
+  },
+  {
+   "id": "xo_c_fruit",
+   "group": "object",
+   "en": "Is it a fruit?",
+   "bn": "এটি কি ফল?"
+  },
+  {
+   "id": "xo_c_veg",
+   "group": "object",
+   "en": "Is it a vegetable?",
+   "bn": "এটি কি সবজি?"
+  },
+  {
+   "id": "xo_c_meat",
+   "group": "object",
+   "en": "Is it meat or made from an animal's body?",
+   "bn": "এটি কি মাংস বা প্রাণীর শরীর থেকে তৈরি?"
+  },
+  {
+   "id": "xo_c_dairy",
+   "group": "object",
+   "en": "Is it a dairy product (made from milk)?",
+   "bn": "এটি কি দুধজাত খাবার?"
+  },
+  {
+   "id": "xo_c_grain",
+   "group": "object",
+   "en": "Is it made from grain (rice, wheat, corn)?",
+   "bn": "এটি কি শস্য (চাল, গম, ভুট্টা) থেকে তৈরি?"
+  },
+  {
+   "id": "xo_c_spice",
+   "group": "object",
+   "en": "Is it a spice or seasoning?",
+   "bn": "এটি কি মসলা বা স্বাদ বাড়ানোর উপকরণ?"
+  },
+  {
+   "id": "xo_c_plant",
+   "group": "object",
+   "en": "Does it come from a plant?",
+   "bn": "এটি কি উদ্ভিদ থেকে পাওয়া?"
+  },
+  {
+   "id": "xo_c_sweet",
+   "group": "object",
+   "en": "Does it taste sweet?",
+   "bn": "এর স্বাদ কি মিষ্টি?"
+  },
+  {
+   "id": "xo_c_hot",
+   "group": "object",
+   "en": "Is it usually eaten, drunk or used hot?",
+   "bn": "এটি কি সাধারণত গরম অবস্থায় খাওয়া, পান বা ব্যবহার করা হয়?"
+  },
+  {
+   "id": "xo_c_cold",
+   "group": "object",
+   "en": "Is it usually cold or chilled?",
+   "bn": "এটি কি সাধারণত ঠান্ডা অবস্থায় থাকে?"
+  },
+  {
+   "id": "xo_c_liquid",
+   "group": "object",
+   "en": "Is it a liquid?",
+   "bn": "এটি কি তরল?"
+  },
+  {
+   "id": "xo_c_alcohol",
+   "group": "object",
+   "en": "Does it contain alcohol?",
+   "bn": "এতে কি অ্যালকোহল আছে?"
+  },
+  {
+   "id": "xo_c_opens",
+   "group": "object",
+   "en": "Does it open and close (like a door, lid or drawer)?",
+   "bn": "এটি কি খোলা ও বন্ধ করা যায় (দরজা, ঢাকনা বা ড্রয়ারের মতো)?"
+  },
+  {
+   "id": "xo_c_sharp",
+   "group": "object",
+   "en": "Does it have a sharp edge or point?",
+   "bn": "এর কি ধারালো প্রান্ত বা তীক্ষ্ণ ডগা আছে?"
+  },
+  {
+   "id": "xo_c_heavy",
+   "group": "object",
+   "en": "Is it too heavy for one person to carry easily?",
+   "bn": "এটি কি এত ভারী যে একজনের বহন করা কঠিন?"
+  },
+  {
+   "id": "xo_c_long",
+   "group": "object",
+   "en": "Is it long and thin?",
+   "bn": "এটি কি লম্বা ও সরু?"
+  },
+  {
+   "id": "xo_c_round",
+   "group": "object",
+   "en": "Is it round?",
+   "bn": "এটি কি গোলাকার?"
+  },
+  {
+   "id": "xo_c_wood",
+   "group": "object",
+   "en": "Is it made of wood?",
+   "bn": "এটি কি কাঠের তৈরি?"
+  },
+  {
+   "id": "xo_c_glass",
+   "group": "object",
+   "en": "Is it made of glass?",
+   "bn": "এটি কি কাচের তৈরি?"
+  },
+  {
+   "id": "xo_c_plastic",
+   "group": "object",
+   "en": "Is it made of plastic?",
+   "bn": "এটি কি প্লাস্টিকের তৈরি?"
+  },
+  {
+   "id": "xo_c_fabric",
+   "group": "object",
+   "en": "Is it made of cloth or fabric?",
+   "bn": "এটি কি কাপড়ের তৈরি?"
+  },
+  {
+   "id": "xo_c_paper",
+   "group": "object",
+   "en": "Is it made of paper?",
+   "bn": "এটি কি কাগজের তৈরি?"
+  },
+  {
+   "id": "xo_c_light",
+   "group": "object",
+   "en": "Does it give off light?",
+   "bn": "এটি কি আলো দেয়?"
+  },
+  {
+   "id": "xo_c_sound",
+   "group": "object",
+   "en": "Does it make sound or music?",
+   "bn": "এটি কি শব্দ বা সুর তৈরি করে?"
+  },
+  {
+   "id": "xo_c_string",
+   "group": "object",
+   "en": "Does it have strings?",
+   "bn": "এতে কি তার (স্ট্রিং) আছে?"
+  },
+  {
+   "id": "xo_c_wind",
+   "group": "object",
+   "en": "Do you blow air into it to play it?",
+   "bn": "এতে কি ফুঁ দিয়ে বাজাতে হয়?"
+  },
+  {
+   "id": "xo_c_office",
+   "group": "object",
+   "en": "Is it used for writing, study or office work?",
+   "bn": "এটি কি লেখা, পড়াশোনা বা অফিসের কাজে ব্যবহার হয়?"
+  },
+  {
+   "id": "xo_c_outdoor",
+   "group": "object",
+   "en": "Is it mainly used outdoors?",
+   "bn": "এটি কি মূলত বাইরে ব্যবহার করা হয়?"
+  },
+  {
+   "id": "xo_c_medical",
+   "group": "object",
+   "en": "Is it used in medicine or health care?",
+   "bn": "এটি কি চিকিৎসা বা স্বাস্থ্যসেবায় ব্যবহার হয়?"
+  },
+  {
+   "id": "xo_c_danger",
+   "group": "object",
+   "en": "Can it seriously hurt someone?",
+   "bn": "এটি কি কাউকে গুরুতর আঘাত করতে পারে?"
+  },
+  {
+   "id": "xo_c_firearm",
+   "group": "object",
+   "en": "Is it a gun?",
+   "bn": "এটি কি বন্দুক-জাতীয় আগ্নেয়াস্ত্র?"
+  },
+  {
+   "id": "xo_c_explosive",
+   "group": "object",
+   "en": "Does it explode?",
+   "bn": "এটি কি বিস্ফোরিত হয়?"
+  },
+  {
+   "id": "xo_c_flies",
+   "group": "object",
+   "en": "Does it fly?",
+   "bn": "এটি কি উড়ে?"
+  },
+  {
+   "id": "xo_c_water",
+   "group": "object",
+   "en": "Does it travel on or under water?",
+   "bn": "এটি কি পানির ওপরে বা নিচে চলে?"
+  },
+  {
+   "id": "food",
+   "group": "object",
+   "override": true,
+   "scope": "object"
+  },
+  {
+   "id": "handheld",
+   "group": "object",
+   "override": true,
+   "scope": "object"
+  },
+  {
+   "id": "pocket",
+   "group": "object",
+   "override": true,
+   "scope": "object"
+  },
+  {
+   "id": "metal",
+   "group": "object",
+   "override": true,
+   "scope": "object"
+  },
+  {
+   "id": "container",
+   "group": "object",
+   "override": true,
+   "scope": "object"
+  },
+  {
+   "id": "cooking",
+   "group": "object",
+   "override": true,
+   "scope": "object"
+  },
+  {
+   "id": "soft",
+   "group": "object",
+   "override": true,
+   "scope": "object"
+  },
+  {
+   "id": "kitchen",
+   "group": "object",
+   "override": true,
+   "scope": "object"
+  },
+  {
+   "id": "electronic",
+   "group": "object",
+   "override": true,
+   "scope": "object"
+  },
+  {
+   "id": "daily_use",
+   "group": "object",
+   "override": true,
+   "scope": "object"
+  },
+  {
+   "id": "sport_item",
+   "group": "object",
+   "override": true,
+   "scope": "object"
+  },
+  {
+   "id": "music_item",
+   "group": "object",
+   "override": true,
+   "scope": "object"
+  },
+  {
+   "id": "clothing",
+   "group": "object",
+   "override": true,
+   "scope": "object"
+  },
+  {
+   "id": "furniture",
+   "group": "object",
+   "override": true,
+   "scope": "object"
+  },
+  {
+   "id": "tool",
+   "group": "object",
+   "override": true,
+   "scope": "object"
+  },
+  {
+   "id": "vehicle",
+   "group": "object",
+   "override": true,
+   "scope": "object"
+  },
+  {
+   "id": "xa_vertebrate",
+   "group": "animal",
+   "en": "Does it have a backbone?",
+   "bn": "এর কি মেরুদণ্ড আছে?"
+  },
+  {
+   "id": "xa_arthropod",
+   "group": "animal",
+   "en": "Is it an arthropod (jointed legs, hard outer shell)?",
+   "bn": "এটি কি সন্ধিপদী প্রাণী (জোড়াযুক্ত পা ও শক্ত বহিরাবরণ)?"
+  },
+  {
+   "id": "xa_bony_fish",
+   "group": "animal",
+   "en": "Is it a bony fish (carp, salmon, tuna)?",
+   "bn": "এটি কি অস্থিযুক্ত মাছ (রুই, স্যামন, টুনা)?"
+  },
+  {
+   "id": "xa_shark_ray",
+   "group": "animal",
+   "en": "Is it a shark, ray or similar fish with a cartilage skeleton?",
+   "bn": "এটি কি হাঙর, রে বা এ-জাতীয় তরুণাস্থির কাঠামোর মাছ?",
+   "parent": "fish"
+  },
+  {
+   "id": "xa_snake",
+   "group": "animal",
+   "en": "Is it a snake?",
+   "bn": "এটি কি সাপ?",
+   "parent": "reptile"
+  },
+  {
+   "id": "xa_lizard",
+   "group": "animal",
+   "en": "Is it a lizard (not a snake)?",
+   "bn": "এটি কি টিকটিকি-জাতীয় সরীসৃপ (সাপ নয়)?",
+   "parent": "reptile"
+  },
+  {
+   "id": "xa_turtle",
+   "group": "animal",
+   "en": "Is it a turtle or tortoise?",
+   "bn": "এটি কি কচ্ছপ বা কাছিম?",
+   "parent": "reptile"
+  },
+  {
+   "id": "xa_crocodilian",
+   "group": "animal",
+   "en": "Is it a crocodile, alligator or gharial?",
+   "bn": "এটি কি কুমির, অ্যালিগেটর বা ঘড়িয়াল?",
+   "parent": "reptile"
+  },
+  {
+   "id": "xa_butterfly_moth",
+   "group": "animal",
+   "en": "Is it a butterfly or moth?",
+   "bn": "এটি কি প্রজাপতি বা মথ?",
+   "parent": "insect"
+  },
+  {
+   "id": "xa_beetle",
+   "group": "animal",
+   "en": "Is it a beetle?",
+   "bn": "এটি কি গুবরে পোকা বা বিটল?",
+   "parent": "insect"
+  },
+  {
+   "id": "xa_bee_wasp_ant",
+   "group": "animal",
+   "en": "Is it a bee, wasp or ant?",
+   "bn": "এটি কি মৌমাছি, ভিমরুল বা পিঁপড়া-জাতীয়?",
+   "parent": "insect"
+  },
+  {
+   "id": "xa_fly_mosquito",
+   "group": "animal",
+   "en": "Is it a fly or mosquito?",
+   "bn": "এটি কি মাছি বা মশা-জাতীয়?",
+   "parent": "insect"
+  },
+  {
+   "id": "xa_spider",
+   "group": "animal",
+   "en": "Is it a spider?",
+   "bn": "এটি কি মাকড়সা?",
+   "parent": "arachnid"
+  },
+  {
+   "id": "xa_primate",
+   "group": "animal",
+   "en": "Is it a primate (monkey, ape, lemur)?",
+   "bn": "এটি কি প্রাইমেট (বানর, বনমানুষ, লেমুর)?",
+   "parent": "mammal"
+  },
+  {
+   "id": "xa_rodent",
+   "group": "animal",
+   "en": "Is it a rodent (rat, squirrel, beaver)?",
+   "bn": "এটি কি ইঁদুর-জাতীয় প্রাণী (ইঁদুর, কাঠবিড়ালি, বিভার)?",
+   "parent": "mammal"
+  },
+  {
+   "id": "xa_carnivoran",
+   "group": "animal",
+   "en": "Is it a carnivoran (cat, dog, bear, seal, weasel)?",
+   "bn": "এটি কি মাংসাশী বর্গের প্রাণী (বিড়াল, কুকুর, ভালুক, সিল, নেউল)?",
+   "parent": "mammal"
+  },
+  {
+   "id": "xa_hoofed",
+   "group": "animal",
+   "en": "Is it a hoofed mammal (cow, horse, deer, pig)?",
+   "bn": "এটি কি খুরযুক্ত স্তন্যপায়ী (গরু, ঘোড়া, হরিণ, শূকর)?",
+   "parent": "mammal"
+  },
+  {
+   "id": "xa_bat",
+   "group": "animal",
+   "en": "Is it a bat?",
+   "bn": "এটি কি বাদুড়?",
+   "parent": "mammal"
+  },
+  {
+   "id": "xa_whale_dolphin",
+   "group": "animal",
+   "en": "Is it a whale, dolphin or porpoise?",
+   "bn": "এটি কি তিমি, ডলফিন বা পোর্পয়েজ?",
+   "parent": "mammal"
+  },
+  {
+   "id": "xa_marsupial",
+   "group": "animal",
+   "en": "Is it a marsupial (kangaroo, koala, opossum)?",
+   "bn": "এটি কি থলিধারী প্রাণী (ক্যাঙ্গারু, কোয়ালা, অপোসাম)?",
+   "parent": "mammal"
+  },
+  {
+   "id": "xa_rabbit_hare",
+   "group": "animal",
+   "en": "Is it a rabbit or hare?",
+   "bn": "এটি কি খরগোশ বা জংলি খরগোশ?",
+   "parent": "mammal"
+  },
+  {
+   "id": "xa_songbird",
+   "group": "animal",
+   "en": "Is it a perching bird or songbird (sparrow, crow, finch)?",
+   "bn": "এটি কি গানের পাখি বা বসার পাখি (চড়ুই, কাক, ফিঞ্চ)?",
+   "parent": "bird"
+  },
+  {
+   "id": "xa_raptor",
+   "group": "animal",
+   "en": "Is it a bird of prey (eagle, hawk, falcon, owl)?",
+   "bn": "এটি কি শিকারি পাখি (ঈগল, বাজ, ফ্যালকন, পেঁচা)?",
+   "parent": "bird"
+  },
+  {
+   "id": "xa_waterfowl",
+   "group": "animal",
+   "en": "Is it a duck, goose or swan?",
+   "bn": "এটি কি হাঁস, রাজহাঁস বা এ-জাতীয় পাখি?",
+   "parent": "bird"
+  },
+  {
+   "id": "xa_parrot",
+   "group": "animal",
+   "en": "Is it a parrot?",
+   "bn": "এটি কি তোতা বা টিয়া-জাতীয় পাখি?",
+   "parent": "bird"
+  },
+  {
+   "id": "xa_extinct",
+   "group": "animal",
+   "en": "Is it extinct?",
+   "bn": "এটি কি বিলুপ্ত প্রজাতি?"
+  },
+  {
+   "id": "xa_c_legs4",
+   "group": "animal",
+   "en": "Does it walk on four legs?",
+   "bn": "এটি কি চার পায়ে হাঁটে?"
+  },
+  {
+   "id": "xa_c_legs2",
+   "group": "animal",
+   "en": "Does it have two legs?",
+   "bn": "এর কি দুটি পা?"
+  },
+  {
+   "id": "xa_c_legs0",
+   "group": "animal",
+   "en": "Does it have no legs at all?",
+   "bn": "এর কি কোনো পা-ই নেই?"
+  },
+  {
+   "id": "xa_c_legs6",
+   "group": "animal",
+   "en": "Does it have six legs?",
+   "bn": "এর কি ছয়টি পা?"
+  },
+  {
+   "id": "xa_c_legs8",
+   "group": "animal",
+   "en": "Does it have eight legs?",
+   "bn": "এর কি আটটি পা?"
+  },
+  {
+   "id": "xa_c_tail",
+   "group": "animal",
+   "en": "Does it have a tail?",
+   "bn": "এর কি লেজ আছে?"
+  },
+  {
+   "id": "xa_c_wings",
+   "group": "animal",
+   "en": "Does it have wings?",
+   "bn": "এর কি ডানা আছে?"
+  },
+  {
+   "id": "xa_c_fur",
+   "group": "animal",
+   "en": "Is its body covered in fur or hair?",
+   "bn": "এর শরীর কি লোম বা পশমে ঢাকা?"
+  },
+  {
+   "id": "xa_c_feathers",
+   "group": "animal",
+   "en": "Is it covered in feathers?",
+   "bn": "এর শরীর কি পালকে ঢাকা?"
+  },
+  {
+   "id": "xa_c_scales",
+   "group": "animal",
+   "en": "Is it covered in scales?",
+   "bn": "এর শরীর কি আঁশ বা শল্কে ঢাকা?"
+  },
+  {
+   "id": "xa_c_shell",
+   "group": "animal",
+   "en": "Does it have a hard shell?",
+   "bn": "এর কি শক্ত খোলস আছে?"
+  },
+  {
+   "id": "xa_c_horns",
+   "group": "animal",
+   "en": "Does it have horns, antlers or tusks?",
+   "bn": "এর কি শিং, হরিণের শিং বা দাঁত-দাঁড়া আছে?"
+  },
+  {
+   "id": "xa_c_long_body",
+   "group": "animal",
+   "en": "Is its body long and thin, like a rope?",
+   "bn": "এর শরীর কি দড়ির মতো লম্বা ও সরু?"
+  },
+  {
+   "id": "xa_c_whiskers",
+   "group": "animal",
+   "en": "Does it have whiskers?",
+   "bn": "এর কি গোঁফের মতো লম্বা শুঁড়/দাড়ি (হুইস্কার) আছে?"
+  },
+  {
+   "id": "xa_c_silver",
+   "group": "animal",
+   "en": "Is it silvery in colour?",
+   "bn": "এটি কি রুপালি রঙের?"
+  },
+  {
+   "id": "xa_c_sings",
+   "group": "animal",
+   "en": "Is it known for singing or a loud call?",
+   "bn": "এটি কি গান বা জোরালো ডাকের জন্য পরিচিত?"
+  },
+  {
+   "id": "xa_c_long_legs",
+   "group": "animal",
+   "en": "Does it have long legs?",
+   "bn": "এর কি লম্বা পা?"
+  },
+  {
+   "id": "xa_c_talks",
+   "group": "animal",
+   "en": "Can it copy human speech?",
+   "bn": "এটি কি মানুষের কথা নকল করতে পারে?"
+  },
+  {
+   "id": "xa_c_stripes",
+   "group": "animal",
+   "en": "Does it have stripes?",
+   "bn": "এর গায়ে কি ডোরা আছে?"
+  },
+  {
+   "id": "xa_c_spots",
+   "group": "animal",
+   "en": "Does it have spots?",
+   "bn": "এর গায়ে কি ফোঁটা বা দাগ আছে?"
+  },
+  {
+   "id": "xa_c_fins",
+   "group": "animal",
+   "en": "Does it have fins?",
+   "bn": "এর কি পাখনা আছে?"
+  },
+  {
+   "id": "xa_c_beak",
+   "group": "animal",
+   "en": "Does it have a beak?",
+   "bn": "এর কি ঠোঁট (ঠোঁটের মতো চঞ্চু) আছে?"
+  },
+  {
+   "id": "xa_c_long_neck",
+   "group": "animal",
+   "en": "Does it have a long neck?",
+   "bn": "এর কি লম্বা গলা আছে?"
+  },
+  {
+   "id": "xa_c_eats_meat",
+   "group": "animal",
+   "en": "Does it eat meat?",
+   "bn": "এটি কি মাংস খায়?"
+  },
+  {
+   "id": "xa_c_eats_plants",
+   "group": "animal",
+   "en": "Does it eat plants (grass, leaves, fruit, seeds)?",
+   "bn": "এটি কি উদ্ভিদ (ঘাস, পাতা, ফল, বীজ) খায়?"
+  },
+  {
+   "id": "xa_c_venomous",
+   "group": "animal",
+   "en": "Is it venomous or poisonous?",
+   "bn": "এটি কি বিষাক্ত?"
+  },
+  {
+   "id": "xa_c_dangerous",
+   "group": "animal",
+   "en": "Can it be dangerous to people?",
+   "bn": "এটি কি মানুষের জন্য বিপজ্জনক হতে পারে?"
+  },
+  {
+   "id": "xa_c_nocturnal",
+   "group": "animal",
+   "en": "Is it mostly active at night?",
+   "bn": "এটি কি বেশিরভাগ রাতে সক্রিয় থাকে?"
+  },
+  {
+   "id": "xa_c_herd",
+   "group": "animal",
+   "en": "Does it live in groups or herds?",
+   "bn": "এটি কি দল বা পালে বাস করে?"
+  },
+  {
+   "id": "xa_c_eggs",
+   "group": "animal",
+   "en": "Does it lay eggs?",
+   "bn": "এটি কি ডিম পাড়ে?"
+  },
+  {
+   "id": "xa_c_swims",
+   "group": "animal",
+   "en": "Can it swim well?",
+   "bn": "এটি কি ভালো সাঁতার কাটতে পারে?"
+  },
+  {
+   "id": "xa_c_zoo",
+   "group": "animal",
+   "en": "Would you often see it in a zoo?",
+   "bn": "চিড়িয়াখানায় কি একে প্রায়ই দেখা যায়?"
+  },
+  {
+   "id": "xa_c_bd",
+   "group": "animal",
+   "en": "Is it found in Bangladesh?",
+   "bn": "এটি কি বাংলাদেশে পাওয়া যায়?"
+  },
+  {
+   "id": "xa_c_asia",
+   "group": "animal",
+   "en": "Is it found in Asia?",
+   "bn": "এটি কি এশিয়ায় পাওয়া যায়?"
+  },
+  {
+   "id": "xa_c_africa",
+   "group": "animal",
+   "en": "Is it found in Africa?",
+   "bn": "এটি কি আফ্রিকায় পাওয়া যায়?"
+  },
+  {
+   "id": "xa_c_australia",
+   "group": "animal",
+   "en": "Is it found in Australia?",
+   "bn": "এটি কি অস্ট্রেলিয়ায় পাওয়া যায়?"
+  },
+  {
+   "id": "xa_c_america",
+   "group": "animal",
+   "en": "Is it found in North or South America?",
+   "bn": "এটি কি উত্তর বা দক্ষিণ আমেরিকায় পাওয়া যায়?"
+  },
+  {
+   "id": "xa_c_polar",
+   "group": "animal",
+   "en": "Does it live in very cold places (snow and ice)?",
+   "bn": "এটি কি খুব ঠান্ডা অঞ্চলে (বরফ ও তুষারে) থাকে?"
+  },
+  {
+   "id": "xa_c_forest",
+   "group": "animal",
+   "en": "Does it live in forests?",
+   "bn": "এটি কি বনে থাকে?"
+  },
+  {
+   "id": "xa_c_desert",
+   "group": "animal",
+   "en": "Does it live in deserts?",
+   "bn": "এটি কি মরুভূমিতে থাকে?"
+  },
+  {
+   "id": "xa_c_river",
+   "group": "animal",
+   "en": "Does it live in rivers, ponds or lakes?",
+   "bn": "এটি কি নদী, পুকুর বা হ্রদে থাকে?"
+  },
+  {
+   "id": "xa_c_sea",
+   "group": "animal",
+   "en": "Does it live in the sea?",
+   "bn": "এটি কি সমুদ্রে থাকে?"
+  },
+  {
+   "id": "xa_c_milk",
+   "group": "animal",
+   "en": "Do people get milk from it?",
+   "bn": "এর থেকে কি মানুষ দুধ পায়?"
+  },
+  {
+   "id": "xa_c_food",
+   "group": "animal",
+   "en": "Do people commonly eat it?",
+   "bn": "মানুষ কি একে সাধারণত খায়?"
+  },
+  {
+   "id": "xa_c_work",
+   "group": "animal",
+   "en": "Is it used for riding or carrying loads?",
+   "bn": "একে কি চড়া বা বোঝা বহনের কাজে ব্যবহার করা হয়?"
+  },
+  {
+   "id": "xa_c_brown",
+   "group": "animal",
+   "en": "Is it mostly brown?",
+   "bn": "এটি কি মূলত বাদামী রঙের?"
+  },
+  {
+   "id": "xa_c_green",
+   "group": "animal",
+   "en": "Is it mostly green?",
+   "bn": "এটি কি মূলত সবুজ রঙের?"
+  },
+  {
+   "id": "xa_c_yellow",
+   "group": "animal",
+   "en": "Is it mostly yellow?",
+   "bn": "এটি কি মূলত হলুদ রঙের?"
+  },
+  {
+   "id": "xa_c_colourful",
+   "group": "animal",
+   "en": "Is it very colourful (many bright colours)?",
+   "bn": "এটি কি খুব রঙিন (অনেক উজ্জ্বল রঙ)?"
+  },
+  {
+   "id": "xa_c_small",
+   "group": "animal",
+   "en": "Could it sit in the palm of your hand?",
+   "bn": "এটি কি হাতের তালুতে বসতে পারে?"
+  },
+  {
+   "id": "xa_c_huge",
+   "group": "animal",
+   "en": "Is it as big as a car or bigger?",
+   "bn": "এটি কি গাড়ির সমান বা তার চেয়ে বড়?"
+  },
+  {
+   "id": "xa_c_amphibian",
+   "group": "animal",
+   "en": "Does it live both in water and on land (like a frog)?",
+   "bn": "এটি কি জলে ও স্থলে দুই জায়গাতেই থাকে (ব্যাঙের মতো)?"
+  },
+  {
+   "id": "mammal",
+   "group": "animal",
+   "override": true,
+   "scope": "animal"
+  },
+  {
+   "id": "bird",
+   "group": "animal",
+   "override": true,
+   "scope": "animal"
+  },
+  {
+   "id": "fish",
+   "group": "animal",
+   "override": true,
+   "scope": "animal"
+  },
+  {
+   "id": "insect",
+   "group": "animal",
+   "override": true,
+   "scope": "animal"
+  },
+  {
+   "id": "reptile",
+   "group": "animal",
+   "override": true,
+   "scope": "animal"
+  },
+  {
+   "id": "pet",
+   "group": "animal",
+   "override": true,
+   "scope": "animal"
+  },
+  {
+   "id": "farm",
+   "group": "animal",
+   "override": true,
+   "scope": "animal"
+  },
+  {
+   "id": "can_fly",
+   "group": "animal",
+   "override": true,
+   "scope": "animal"
+  },
+  {
+   "id": "water_life",
+   "group": "animal",
+   "override": true,
+   "scope": "animal"
+  },
+  {
+   "id": "wild",
+   "group": "animal",
+   "override": true,
+   "scope": "animal"
+  },
+  {
+   "id": "is_cat",
+   "group": "animal",
+   "override": true,
+   "scope": "animal"
+  },
+  {
+   "id": "is_dog",
+   "group": "animal",
+   "override": true,
+   "scope": "animal"
+  },
+  {
+   "id": "is_mouse",
+   "group": "animal",
+   "override": true,
+   "scope": "animal"
+  },
+  {
+   "id": "bigger_than_person",
+   "group": "animal",
+   "override": true,
+   "scope": "animal"
+  },
+  {
+   "id": "orange",
+   "group": "animal",
+   "override": true,
+   "scope": "animal"
+  },
+  {
+   "id": "grey",
+   "group": "animal",
+   "override": true,
+   "scope": "animal"
+  },
+  {
+   "id": "white_color",
+   "group": "animal",
+   "override": true,
+   "scope": "animal"
+  },
+  {
+   "id": "black_color",
+   "group": "animal",
+   "override": true,
+   "scope": "animal"
+  }
+ ]
+}

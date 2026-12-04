@@ -1,0 +1,1 @@
+# Hand-written everyday objects. Intentionally empty in this release: objects ship after the animal section is merged.

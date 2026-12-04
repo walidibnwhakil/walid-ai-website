@@ -1,28 +1,140 @@
 {
   "kind": "news",
-  "updatedAt": "2026-12-03T14:27:35.215750+00:00",
+  "updatedAt": "2026-12-04T08:51:44.885299+00:00",
   "status": "ok",
   "items": [
     {
-      "title": "UN special rapporteur concerned over violence and discrimination against teachers and students after 5 August",
-      "url": "https://en.prothomalo.com/bangladesh/ly8zm8et0n",
+      "title": "Three detained while trying to enter India with 2 Rohingya at Sylhet border",
+      "url": "https://en.prothomalo.com/bangladesh/local-news/fwo5m52y5v",
       "source": "Prothom Alo English",
-      "publishedAt": "2026-12-03T14:08:32+00:00",
+      "publishedAt": "2026-12-04T07:34:20+00:00",
+      "category": "Bangladesh"
+    },
+    {
+      "title": "Case against the two Meherpur madrasa teachers; woman accuses them of rape following promise of job",
+      "url": "https://en.prothomalo.com/bangladesh/996w35tsov",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-04T07:20:25+00:00",
       "category": "Technology"
     },
     {
-      "title": "Tech companies issue urgent call for advanced security over AI threat",
-      "url": "https://www.bbc.co.uk/news/articles/cm9w9xrkqk5no?at_medium=RSS&at_campaign=rss",
+      "title": "Jensen Huang says AI chips were smuggled into China in bruising Senate hearing",
+      "url": "https://www.bbc.co.uk/news/articles/cmrrgn7k29wdo?at_medium=RSS&at_campaign=rss",
       "source": "BBC World",
-      "publishedAt": "2026-12-03T13:58:02+00:00",
+      "publishedAt": "2026-12-04T07:16:32+00:00",
       "category": "Technology"
     },
     {
-      "title": "Botswana investigates deaths of over 40 elephants after water pump failure",
-      "url": "https://www.bbc.co.uk/news/articles/cmx2905gy18qo?at_medium=RSS&at_campaign=rss",
+      "title": "US 'concerned' by reported plans to extend BBC licence fee to streaming platforms",
+      "url": "https://www.bbc.co.uk/news/articles/cm5y1526nr29o?at_medium=RSS&at_campaign=rss",
       "source": "BBC World",
-      "publishedAt": "2026-12-03T13:56:25+00:00",
+      "publishedAt": "2026-12-04T07:12:22+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Golden Globe nominations set to preview Hollywood’s awards season",
+      "url": "https://en.prothomalo.com/entertainment/33912myr37",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-04T06:54:04+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Bodies of 3 BGB members missing after gunfight with KNF recovered",
+      "url": "https://en.prothomalo.com/bangladesh/qxman5lkb3",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-04T05:58:58+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Cooking gas prices rise 35pc in 3 months, putting consumers under pressure",
+      "url": "https://en.prothomalo.com/business/local/ga8wv2iowc",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-04T05:53:01+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Nvidia chief acknowledges chip smuggling in bruising Senate grilling",
+      "url": "https://en.prothomalo.com/international/americas/aqd7pbo7ez",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-04T05:22:02+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Australian grocery giant Woolworths misled customers with fake discounts, court rules",
+      "url": "https://www.bbc.co.uk/news/articles/ckgj3wdp62glo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-04T05:10:30+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Libya's eastern-based government bans entry of Bangladeshi nationals",
+      "url": "https://en.prothomalo.com/bangladesh/6i1l4pyd6o",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-04T05:00:42+00:00",
+      "category": "Bangladesh"
+    },
+    {
+      "title": "Hong Kong influencer Abby Choi's ex-husband and in-laws convicted of her murder",
+      "url": "https://www.bbc.co.uk/news/articles/ckm2my74gn6ro?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-04T04:38:48+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Exiled opposition leader Edmundo González returns to Venezuela",
+      "url": "https://www.bbc.co.uk/news/articles/c3702117kdj5o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-04T04:22:31+00:00",
+      "category": "World"
+    },
+    {
+      "title": "UN issues travel advisory for Bangladesh",
+      "url": "https://en.prothomalo.com/bangladesh/ygypd82znc",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-04T04:08:53+00:00",
+      "category": "Bangladesh"
+    },
+    {
+      "title": "Number of billionaires hits record high, banking giant says",
+      "url": "https://www.bbc.co.uk/news/articles/cm742wxl49p1o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-04T01:51:56+00:00",
       "category": "Technology"
+    },
+    {
+      "title": "Carney abandons 2030 climate target as his major projects bill advances",
+      "url": "https://www.bbc.co.uk/news/articles/cmdx1jkl51wlo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-04T01:41:18+00:00",
+      "category": "World"
+    },
+    {
+      "title": "New York City to ban fast e-bikes after fatal crashes",
+      "url": "https://www.bbc.co.uk/news/articles/c3rrgnj48p05o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-04T00:19:25+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Russia strikes shopping centre as wave of deadly attacks causes chaos in Kyiv",
+      "url": "https://www.bbc.co.uk/news/articles/ck879rx3ywxxo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-03T22:21:29+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Naval chief was killed during Saudi exercise, Syria says, as Houthis claim attack",
+      "url": "https://www.bbc.co.uk/news/articles/cmwy8161dg59o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-03T19:10:57+00:00",
+      "category": "Technology"
+    },
+    {
+      "title": "China seeks to regulate relationships between humans and robots",
+      "url": "https://www.bbc.co.uk/news/articles/ckpdwyxg0nn7o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-03T18:53:03+00:00",
+      "category": "World"
     },
     {
       "title": "Race to form new Israeli governing coalition hit by ultimatum",
@@ -30,146 +142,6 @@
       "source": "BBC World",
       "publishedAt": "2026-12-03T13:51:18+00:00",
       "category": "World"
-    },
-    {
-      "title": "Facebook page of activities-banned Awami League inaccessible in Bangladesh",
-      "url": "https://en.prothomalo.com/bangladesh/qe6mkj2a4v",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-03T13:13:04+00:00",
-      "category": "Bangladesh"
-    },
-    {
-      "title": "Government directs display of ‘Kalema Tayyeba’ in public offices and edu institutions",
-      "url": "https://en.prothomalo.com/bangladesh/government/sv363i7orf",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-03T12:53:06+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Homemade 'aircraft' gets caught in power lines during flight, young man narrowly escapes",
-      "url": "https://en.prothomalo.com/bangladesh/local-news/gi2l2d31m1",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-03T12:50:16+00:00",
-      "category": "Technology"
-    },
-    {
-      "title": "Shakti Foundation receives SAFA certificate of merit and ICAB silver award",
-      "url": "https://en.prothomalo.com/corporate/local/9q12f70p44",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-03T12:31:16+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Russia strikes shopping centre as wave of deadly attacks causes chaos in Kyiv",
-      "url": "https://www.bbc.co.uk/news/articles/ck879rx3ywxxo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-03T12:24:39+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Sufferings of Bangladesh in global politics of climate change",
-      "url": "https://en.prothomalo.com/opinion/op-ed/kadx1l8roc",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-03T12:22:13+00:00",
-      "category": "Bangladesh"
-    },
-    {
-      "title": "Recruitment notice for SI posts issued, applications open on 6 December",
-      "url": "https://en.prothomalo.com/youth/employment/rt0c8ixqfv",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-03T11:56:40+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Canada visa, work permit and PR: IRCC offers 12 tips for applicants",
-      "url": "https://en.prothomalo.com/bangladesh/criphrpkli",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-03T11:48:59+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Targeted support more practical than relocation for climate-vulnerable people",
-      "url": "https://en.prothomalo.com/corporate/x4kbvnzfj1",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-03T11:35:11+00:00",
-      "category": "World"
-    },
-    {
-      "title": "12kg LPG cylinder price rises again",
-      "url": "https://en.prothomalo.com/bangladesh/eb9xqsbo1i",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-03T11:01:37+00:00",
-      "category": "Technology"
-    },
-    {
-      "title": "Dhaka’s underworld: Turf war among top criminals leaves 12 dead",
-      "url": "https://en.prothomalo.com/bangladesh/crime-and-law/5ef0jcfx0e",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-03T10:49:33+00:00",
-      "category": "Bangladesh"
-    },
-    {
-      "title": "Modi's bills to dramatically expand parliament cleared by lawmakers",
-      "url": "https://www.bbc.co.uk/news/articles/c6d91e88kv40o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-03T10:41:17+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Norway ousts Nobel Peace Prize chair in rare move",
-      "url": "https://www.bbc.co.uk/news/articles/cw987n7qrqnyo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-03T10:37:57+00:00",
-      "category": "Technology"
-    },
-    {
-      "title": "Viral video involving woman: Two madrasa teachers detained in Meherpur",
-      "url": "https://en.prothomalo.com/bangladesh/crime-and-law/dbo0njbaak",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-03T10:35:16+00:00",
-      "category": "Technology"
-    },
-    {
-      "title": "Suspected China spy Alice Huang asked Jensen Huang for Nvidia job, says lawmaker",
-      "url": "https://www.bbc.co.uk/news/articles/ckqx5ywn9r5lo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-03T10:18:30+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Record-breaking El Niño pushes global temperatures to new heights",
-      "url": "https://www.bbc.co.uk/news/articles/cklyexwdev96o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-03T09:49:12+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Nepal confirms thousands more deaths from August floods",
-      "url": "https://www.bbc.co.uk/news/articles/crvg2xldnkk8o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-03T09:28:18+00:00",
-      "category": "Bangladesh"
-    },
-    {
-      "title": "'Seven of my relatives secretly left on a boat from Senegal for Europe, they all died'",
-      "url": "https://www.bbc.co.uk/news/articles/c63egdj4p3wqo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-03T07:16:28+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Trump condemns decision to strip John Wayne's name from California airport",
-      "url": "https://www.bbc.co.uk/news/articles/cqj3k8gj8xlgo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-03T03:46:06+00:00",
-      "category": "Technology"
-    },
-    {
-      "title": "Rubio warns Ukraine war risks spreading into other countries",
-      "url": "https://www.bbc.co.uk/news/articles/cqe85n2mmkg3o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-02T23:41:16+00:00",
-      "category": "Technology"
     }
   ],
   "sources": [

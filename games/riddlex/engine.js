@@ -2712,7 +2712,7 @@ function broadDiscoveryQuestion(state) {
   const no=id=>said(state,id,["no","probably_not"]);
   const asked=new Set(state.answers.map(row=>row.qid));
   const plan=[];
-  if (state.category==="object") {
+  if (state.category==="object" && handWrittenMass(state) < 0.5) {
     if (yes("daily_use") || yes("handheld") || yes("pocket") ||
         no("electronic")) {
       plan.push("obj_timekeeping");

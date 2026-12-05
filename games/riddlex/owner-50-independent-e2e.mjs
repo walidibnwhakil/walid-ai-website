@@ -406,7 +406,7 @@ const results=[];
 let browser;
 try {
  browser=await chromium.launch({headless:true});
- for(const person of people.filter((_,i)=>i%5===Number(process.env.RIDDLEX_SHARD||0))) {
+ for(const person of people.filter((p,i)=>process.env.RIDDLEX_ONLY?process.env.RIDDLEX_ONLY.split(",").includes(p.name):i%5===Number(process.env.RIDDLEX_SHARD||0))) {
   const page=await browser.newPage({viewport:{width:390,height:844}});
   const trace=[],wrong=[];
   let outcome="incomplete",error="",finalGuess="",tries=0;

@@ -1,0 +1,1680 @@
+{
+ "duplicate_conflicts": [
+  {
+   "id": "c-bat",
+   "name": "Bat",
+   "shards": [
+    "animals-common.bin",
+    "objects.bin"
+   ],
+   "flags": [
+    0,
+    0
+   ],
+   "differs_in_[first,second]_0unk_1no_2yes": {
+    "animal": [
+     2,
+     1
+    ],
+    "can_fly": [
+     2,
+     1
+    ],
+    "clothing": [
+     1,
+     0
+    ],
+    "container": [
+     1,
+     0
+    ],
+    "cooking": [
+     1,
+     0
+    ],
+    "daily_use": [
+     1,
+     0
+    ],
+    "food": [
+     1,
+     0
+    ],
+    "furniture": [
+     1,
+     0
+    ],
+    "handheld": [
+     1,
+     2
+    ],
+    "is_cat": [
+     0,
+     1
+    ],
+    "is_dog": [
+     0,
+     1
+    ],
+    "is_mouse": [
+     0,
+     1
+    ],
+    "mammal": [
+     2,
+     1
+    ],
+    "music_item": [
+     1,
+     0
+    ],
+    "object": [
+     1,
+     2
+    ],
+    "pocket": [
+     1,
+     0
+    ],
+    "soft": [
+     1,
+     0
+    ],
+    "sport_item": [
+     1,
+     2
+    ],
+    "tool": [
+     1,
+     0
+    ],
+    "water_life": [
+     0,
+     1
+    ],
+    "wild": [
+     2,
+     1
+    ]
+   }
+  },
+  {
+   "id": "c-poddoja",
+   "name": "Poddoja",
+   "shards": [
+    "curated-extra.bin",
+    "ix/top.bin"
+   ],
+   "flags": [
+    0,
+    0
+   ],
+   "differs_in_[first,second]_0unk_1no_2yes": {
+    "animal": [
+     1,
+     0
+    ],
+    "bigger_than_person": [
+     0,
+     1
+    ],
+    "bird": [
+     0,
+     1
+    ],
+    "by_humayun": [
+     0,
+     1
+    ],
+    "by_ray": [
+     0,
+     1
+    ],
+    "by_zafar": [
+     0,
+     1
+    ],
+    "can_fly": [
+     0,
+     1
+    ],
+    "chases_mouse": [
+     0,
+     1
+    ],
+    "clothing": [
+     0,
+     1
+    ],
+    "container": [
+     0,
+     1
+    ],
+    "cooking": [
+     0,
+     1
+    ],
+    "detective_role": [
+     0,
+     1
+    ],
+    "electronic": [
+     0,
+     1
+    ],
+    "farm": [
+     0,
+     1
+    ],
+    "fish": [
+     0,
+     1
+    ],
+    "food": [
+     0,
+     1
+    ],
+    "from_anime": [
+     0,
+     1
+    ],
+    "from_cartoon": [
+     0,
+     1
+    ],
+    "from_comics": [
+     0,
+     1
+    ],
+    "from_film": [
+     0,
+     1
+    ],
+    "from_game": [
+     0,
+     1
+    ],
+    "furniture": [
+     0,
+     1
+    ],
+    "handheld": [
+     0,
+     1
+    ],
+    "insect": [
+     0,
+     1
+    ],
+    "is_cat": [
+     0,
+     1
+    ],
+    "is_dog": [
+     0,
+     1
+    ],
+    "is_mouse": [
+     0,
+     1
+    ],
+    "kitchen": [
+     0,
+     1
+    ],
+    "mammal": [
+     0,
+     1
+    ],
+    "metal": [
+     0,
+     1
+    ],
+    "music_item": [
+     0,
+     1
+    ],
+    "party_bnp": [
+     0,
+     1
+    ],
+    "pet": [
+     0,
+     1
+    ],
+    "pocket": [
+     0,
+     1
+    ],
+    "reptile": [
+     0,
+     1
+    ],
+    "soft": [
+     0,
+     1
+    ],
+    "sport_item": [
+     0,
+     1
+    ],
+    "superhero": [
+     0,
+     1
+    ],
+    "talks": [
+     0,
+     2
+    ],
+    "tool": [
+     0,
+     1
+    ],
+    "uses_pressure": [
+     0,
+     1
+    ],
+    "vehicle": [
+     0,
+     1
+    ],
+    "water_life": [
+     0,
+     1
+    ],
+    "wears_yellow": [
+     0,
+     1
+    ],
+    "wild": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "Q160213",
+   "name": "Rama",
+   "shards": [
+    "curated-extra.bin",
+    "ix/top.bin"
+   ],
+   "flags": [
+    0,
+    2
+   ],
+   "differs_in_[first,second]_0unk_1no_2yes": {}
+  },
+  {
+   "id": "Q191114",
+   "name": "Sita",
+   "shards": [
+    "curated-extra.bin",
+    "ix/top.bin"
+   ],
+   "flags": [
+    0,
+    2
+   ],
+   "differs_in_[first,second]_0unk_1no_2yes": {}
+  },
+  {
+   "id": "Q42891",
+   "name": "Krishna",
+   "shards": [
+    "curated-extra.bin",
+    "ix/top.bin"
+   ],
+   "flags": [
+    0,
+    2
+   ],
+   "differs_in_[first,second]_0unk_1no_2yes": {}
+  },
+  {
+   "id": "Q185790",
+   "name": "Arjuna",
+   "shards": [
+    "curated-extra.bin",
+    "ix/top.bin"
+   ],
+   "flags": [
+    0,
+    0
+   ],
+   "differs_in_[first,second]_0unk_1no_2yes": {
+    "animal": [
+     1,
+     0
+    ],
+    "bigger_than_person": [
+     0,
+     1
+    ],
+    "bird": [
+     0,
+     1
+    ],
+    "by_humayun": [
+     0,
+     1
+    ],
+    "by_ray": [
+     0,
+     1
+    ],
+    "by_zafar": [
+     0,
+     1
+    ],
+    "can_fly": [
+     0,
+     1
+    ],
+    "chases_mouse": [
+     0,
+     1
+    ],
+    "clothing": [
+     0,
+     1
+    ],
+    "container": [
+     0,
+     1
+    ],
+    "cooking": [
+     0,
+     1
+    ],
+    "detective_role": [
+     0,
+     1
+    ],
+    "electronic": [
+     0,
+     1
+    ],
+    "farm": [
+     0,
+     1
+    ],
+    "fictional": [
+     0,
+     2
+    ],
+    "fish": [
+     0,
+     1
+    ],
+    "food": [
+     0,
+     1
+    ],
+    "from_anime": [
+     0,
+     1
+    ],
+    "from_bengali_lit": [
+     0,
+     1
+    ],
+    "from_cartoon": [
+     0,
+     1
+    ],
+    "from_comics": [
+     0,
+     1
+    ],
+    "from_film": [
+     0,
+     1
+    ],
+    "from_game": [
+     0,
+     1
+    ],
+    "from_in": [
+     2,
+     0
+    ],
+    "furniture": [
+     0,
+     1
+    ],
+    "handheld": [
+     0,
+     1
+    ],
+    "insect": [
+     0,
+     1
+    ],
+    "is_cat": [
+     0,
+     1
+    ],
+    "is_dog": [
+     0,
+     1
+    ],
+    "is_mouse": [
+     0,
+     1
+    ],
+    "kitchen": [
+     0,
+     1
+    ],
+    "mammal": [
+     0,
+     1
+    ],
+    "metal": [
+     0,
+     1
+    ],
+    "music_item": [
+     0,
+     1
+    ],
+    "party_bnp": [
+     0,
+     1
+    ],
+    "pet": [
+     0,
+     1
+    ],
+    "pocket": [
+     0,
+     1
+    ],
+    "real": [
+     2,
+     1
+    ],
+    "reptile": [
+     0,
+     1
+    ],
+    "soft": [
+     0,
+     1
+    ],
+    "sport_item": [
+     0,
+     1
+    ],
+    "superhero": [
+     0,
+     1
+    ],
+    "tool": [
+     0,
+     1
+    ],
+    "uses_pressure": [
+     0,
+     1
+    ],
+    "vehicle": [
+     0,
+     1
+    ],
+    "water_life": [
+     0,
+     1
+    ],
+    "wears_yellow": [
+     0,
+     1
+    ],
+    "wild": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "Q188618",
+   "name": "Hanuman",
+   "shards": [
+    "curated-extra.bin",
+    "ix/top.bin"
+   ],
+   "flags": [
+    0,
+    2
+   ],
+   "differs_in_[first,second]_0unk_1no_2yes": {}
+  },
+  {
+   "id": "Q1579",
+   "name": "Ganesha",
+   "shards": [
+    "curated-extra.bin",
+    "ix/top.bin"
+   ],
+   "flags": [
+    0,
+    2
+   ],
+   "differs_in_[first,second]_0unk_1no_2yes": {}
+  },
+  {
+   "id": "Q9458",
+   "name": "Muhammad",
+   "shards": [
+    "curated-extra.bin",
+    "ix/top.bin"
+   ],
+   "flags": [
+    0,
+    2
+   ],
+   "differs_in_[first,second]_0unk_1no_2yes": {
+    "actor": [
+     0,
+     1
+    ],
+    "athlete": [
+     0,
+     1
+    ],
+    "bigger_than_person": [
+     0,
+     1
+    ],
+    "bird": [
+     0,
+     1
+    ],
+    "born_1900_1949": [
+     0,
+     1
+    ],
+    "born_1950_1969": [
+     0,
+     1
+    ],
+    "born_1970_1979": [
+     0,
+     1
+    ],
+    "born_1980_1989": [
+     0,
+     1
+    ],
+    "born_1990_1999": [
+     0,
+     1
+    ],
+    "born_2000_plus": [
+     0,
+     1
+    ],
+    "born_pre1900": [
+     0,
+     2
+    ],
+    "business": [
+     0,
+     1
+    ],
+    "by_humayun": [
+     0,
+     1
+    ],
+    "by_ray": [
+     0,
+     1
+    ],
+    "by_zafar": [
+     0,
+     1
+    ],
+    "can_fly": [
+     0,
+     1
+    ],
+    "chases_mouse": [
+     0,
+     1
+    ],
+    "clothing": [
+     0,
+     1
+    ],
+    "container": [
+     0,
+     1
+    ],
+    "cooking": [
+     0,
+     1
+    ],
+    "cricketer": [
+     0,
+     1
+    ],
+    "detective_role": [
+     0,
+     1
+    ],
+    "director": [
+     0,
+     1
+    ],
+    "electronic": [
+     0,
+     1
+    ],
+    "farm": [
+     0,
+     1
+    ],
+    "fish": [
+     0,
+     1
+    ],
+    "food": [
+     0,
+     1
+    ],
+    "footballer": [
+     0,
+     1
+    ],
+    "from_anime": [
+     0,
+     1
+    ],
+    "from_bengali_lit": [
+     0,
+     1
+    ],
+    "from_cartoon": [
+     0,
+     1
+    ],
+    "from_comics": [
+     0,
+     1
+    ],
+    "from_film": [
+     0,
+     1
+    ],
+    "from_game": [
+     0,
+     1
+    ],
+    "from_novel": [
+     0,
+     1
+    ],
+    "from_sa": [
+     2,
+     0
+    ],
+    "furniture": [
+     0,
+     1
+    ],
+    "handheld": [
+     0,
+     1
+    ],
+    "insect": [
+     0,
+     1
+    ],
+    "is_cat": [
+     0,
+     1
+    ],
+    "is_dog": [
+     0,
+     1
+    ],
+    "is_mouse": [
+     0,
+     1
+    ],
+    "kitchen": [
+     0,
+     1
+    ],
+    "mammal": [
+     0,
+     1
+    ],
+    "metal": [
+     0,
+     1
+    ],
+    "music_item": [
+     0,
+     1
+    ],
+    "musician": [
+     0,
+     1
+    ],
+    "party_bnp": [
+     0,
+     1
+    ],
+    "pet": [
+     0,
+     1
+    ],
+    "pocket": [
+     0,
+     1
+    ],
+    "politician": [
+     0,
+     1
+    ],
+    "reptile": [
+     0,
+     1
+    ],
+    "scientist": [
+     0,
+     1
+    ],
+    "singer": [
+     0,
+     1
+    ],
+    "soft": [
+     0,
+     1
+    ],
+    "sport_item": [
+     0,
+     1
+    ],
+    "superhero": [
+     0,
+     1
+    ],
+    "tool": [
+     0,
+     1
+    ],
+    "uses_pressure": [
+     0,
+     1
+    ],
+    "vehicle": [
+     0,
+     1
+    ],
+    "water_life": [
+     0,
+     1
+    ],
+    "wears_yellow": [
+     0,
+     1
+    ],
+    "wild": [
+     0,
+     1
+    ],
+    "writer": [
+     0,
+     1
+    ],
+    "youtube": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "Q302",
+   "name": "Jesus",
+   "shards": [
+    "curated-extra.bin",
+    "ix/top.bin"
+   ],
+   "flags": [
+    0,
+    2
+   ],
+   "differs_in_[first,second]_0unk_1no_2yes": {
+    "actor": [
+     0,
+     1
+    ],
+    "athlete": [
+     0,
+     1
+    ],
+    "bigger_than_person": [
+     0,
+     1
+    ],
+    "bird": [
+     0,
+     1
+    ],
+    "born_1900_1949": [
+     0,
+     1
+    ],
+    "born_1950_1969": [
+     0,
+     1
+    ],
+    "born_1970_1979": [
+     0,
+     1
+    ],
+    "born_1980_1989": [
+     0,
+     1
+    ],
+    "born_1990_1999": [
+     0,
+     1
+    ],
+    "born_2000_plus": [
+     0,
+     1
+    ],
+    "born_pre1900": [
+     0,
+     2
+    ],
+    "business": [
+     0,
+     1
+    ],
+    "by_humayun": [
+     0,
+     1
+    ],
+    "by_ray": [
+     0,
+     1
+    ],
+    "by_zafar": [
+     0,
+     1
+    ],
+    "can_fly": [
+     0,
+     1
+    ],
+    "chases_mouse": [
+     0,
+     1
+    ],
+    "clothing": [
+     0,
+     1
+    ],
+    "container": [
+     0,
+     1
+    ],
+    "cooking": [
+     0,
+     1
+    ],
+    "cricketer": [
+     0,
+     1
+    ],
+    "detective_role": [
+     0,
+     1
+    ],
+    "director": [
+     0,
+     1
+    ],
+    "electronic": [
+     0,
+     1
+    ],
+    "farm": [
+     0,
+     1
+    ],
+    "fish": [
+     0,
+     1
+    ],
+    "food": [
+     0,
+     1
+    ],
+    "footballer": [
+     0,
+     1
+    ],
+    "from_anime": [
+     0,
+     1
+    ],
+    "from_ar": [
+     0,
+     1
+    ],
+    "from_au": [
+     0,
+     1
+    ],
+    "from_bd": [
+     0,
+     1
+    ],
+    "from_bengali_lit": [
+     0,
+     1
+    ],
+    "from_br": [
+     0,
+     1
+    ],
+    "from_ca": [
+     0,
+     1
+    ],
+    "from_cartoon": [
+     0,
+     1
+    ],
+    "from_cn": [
+     0,
+     1
+    ],
+    "from_comics": [
+     0,
+     1
+    ],
+    "from_de": [
+     0,
+     1
+    ],
+    "from_eg": [
+     0,
+     1
+    ],
+    "from_es": [
+     0,
+     1
+    ],
+    "from_film": [
+     0,
+     1
+    ],
+    "from_fr": [
+     0,
+     1
+    ],
+    "from_game": [
+     0,
+     1
+    ],
+    "from_gb": [
+     0,
+     1
+    ],
+    "from_id": [
+     0,
+     1
+    ],
+    "from_in": [
+     0,
+     1
+    ],
+    "from_it": [
+     0,
+     1
+    ],
+    "from_jp": [
+     0,
+     1
+    ],
+    "from_kr": [
+     0,
+     1
+    ],
+    "from_mx": [
+     0,
+     1
+    ],
+    "from_ng": [
+     0,
+     1
+    ],
+    "from_novel": [
+     0,
+     1
+    ],
+    "from_pk": [
+     0,
+     1
+    ],
+    "from_ru": [
+     0,
+     1
+    ],
+    "from_sa": [
+     0,
+     1
+    ],
+    "from_tr": [
+     0,
+     1
+    ],
+    "from_us": [
+     0,
+     1
+    ],
+    "from_za": [
+     0,
+     1
+    ],
+    "furniture": [
+     0,
+     1
+    ],
+    "handheld": [
+     0,
+     1
+    ],
+    "insect": [
+     0,
+     1
+    ],
+    "is_cat": [
+     0,
+     1
+    ],
+    "is_dog": [
+     0,
+     1
+    ],
+    "is_mouse": [
+     0,
+     1
+    ],
+    "kitchen": [
+     0,
+     1
+    ],
+    "mammal": [
+     0,
+     1
+    ],
+    "metal": [
+     0,
+     1
+    ],
+    "music_item": [
+     0,
+     1
+    ],
+    "musician": [
+     0,
+     1
+    ],
+    "party_bnp": [
+     0,
+     1
+    ],
+    "pet": [
+     0,
+     1
+    ],
+    "pocket": [
+     0,
+     1
+    ],
+    "politician": [
+     0,
+     1
+    ],
+    "reptile": [
+     0,
+     1
+    ],
+    "scientist": [
+     0,
+     1
+    ],
+    "singer": [
+     0,
+     1
+    ],
+    "soft": [
+     0,
+     1
+    ],
+    "sport_item": [
+     0,
+     1
+    ],
+    "superhero": [
+     0,
+     1
+    ],
+    "tool": [
+     0,
+     1
+    ],
+    "uses_pressure": [
+     0,
+     1
+    ],
+    "vehicle": [
+     0,
+     1
+    ],
+    "water_life": [
+     0,
+     1
+    ],
+    "wears_yellow": [
+     0,
+     1
+    ],
+    "wild": [
+     0,
+     1
+    ],
+    "writer": [
+     0,
+     1
+    ],
+    "youtube": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "Q345",
+   "name": "Mary",
+   "shards": [
+    "curated-extra.bin",
+    "ix/top.bin"
+   ],
+   "flags": [
+    0,
+    2
+   ],
+   "differs_in_[first,second]_0unk_1no_2yes": {}
+  },
+  {
+   "id": "Q9441",
+   "name": "The Buddha",
+   "shards": [
+    "curated-extra.bin",
+    "ix/top.bin"
+   ],
+   "flags": [
+    0,
+    2
+   ],
+   "differs_in_[first,second]_0unk_1no_2yes": {
+    "actor": [
+     0,
+     1
+    ],
+    "alive": [
+     0,
+     1
+    ],
+    "athlete": [
+     0,
+     1
+    ],
+    "bigger_than_person": [
+     0,
+     1
+    ],
+    "bird": [
+     0,
+     1
+    ],
+    "born_1900_1949": [
+     0,
+     1
+    ],
+    "born_1950_1969": [
+     0,
+     1
+    ],
+    "born_1970_1979": [
+     0,
+     1
+    ],
+    "born_1980_1989": [
+     0,
+     1
+    ],
+    "born_1990_1999": [
+     0,
+     1
+    ],
+    "born_2000_plus": [
+     0,
+     1
+    ],
+    "born_pre1900": [
+     0,
+     2
+    ],
+    "business": [
+     0,
+     1
+    ],
+    "by_humayun": [
+     0,
+     1
+    ],
+    "by_ray": [
+     0,
+     1
+    ],
+    "by_zafar": [
+     0,
+     1
+    ],
+    "can_fly": [
+     0,
+     1
+    ],
+    "chases_mouse": [
+     0,
+     1
+    ],
+    "clothing": [
+     0,
+     1
+    ],
+    "container": [
+     0,
+     1
+    ],
+    "cooking": [
+     0,
+     1
+    ],
+    "cricketer": [
+     0,
+     1
+    ],
+    "detective_role": [
+     0,
+     1
+    ],
+    "director": [
+     0,
+     1
+    ],
+    "electronic": [
+     0,
+     1
+    ],
+    "farm": [
+     0,
+     1
+    ],
+    "fish": [
+     0,
+     1
+    ],
+    "food": [
+     0,
+     1
+    ],
+    "footballer": [
+     0,
+     1
+    ],
+    "from_anime": [
+     0,
+     1
+    ],
+    "from_bengali_lit": [
+     0,
+     1
+    ],
+    "from_cartoon": [
+     0,
+     1
+    ],
+    "from_comics": [
+     0,
+     1
+    ],
+    "from_film": [
+     0,
+     1
+    ],
+    "from_game": [
+     0,
+     1
+    ],
+    "from_in": [
+     2,
+     0
+    ],
+    "from_novel": [
+     0,
+     1
+    ],
+    "furniture": [
+     0,
+     1
+    ],
+    "handheld": [
+     0,
+     1
+    ],
+    "insect": [
+     0,
+     1
+    ],
+    "is_cat": [
+     0,
+     1
+    ],
+    "is_dog": [
+     0,
+     1
+    ],
+    "is_mouse": [
+     0,
+     1
+    ],
+    "kitchen": [
+     0,
+     1
+    ],
+    "mammal": [
+     0,
+     1
+    ],
+    "metal": [
+     0,
+     1
+    ],
+    "music_item": [
+     0,
+     1
+    ],
+    "musician": [
+     0,
+     1
+    ],
+    "party_bnp": [
+     0,
+     1
+    ],
+    "pet": [
+     0,
+     1
+    ],
+    "pocket": [
+     0,
+     1
+    ],
+    "politician": [
+     0,
+     1
+    ],
+    "reptile": [
+     0,
+     1
+    ],
+    "scientist": [
+     0,
+     1
+    ],
+    "singer": [
+     0,
+     1
+    ],
+    "soft": [
+     0,
+     1
+    ],
+    "sport_item": [
+     0,
+     1
+    ],
+    "superhero": [
+     0,
+     1
+    ],
+    "tool": [
+     0,
+     1
+    ],
+    "uses_pressure": [
+     0,
+     1
+    ],
+    "vehicle": [
+     0,
+     1
+    ],
+    "water_life": [
+     0,
+     1
+    ],
+    "wears_yellow": [
+     0,
+     1
+    ],
+    "wild": [
+     0,
+     1
+    ],
+    "youtube": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "Q46802",
+   "name": "Bhagavad Gita",
+   "shards": [
+    "curated-extra.bin",
+    "ix/top.bin"
+   ],
+   "flags": [
+    0,
+    2
+   ],
+   "differs_in_[first,second]_0unk_1no_2yes": {}
+  },
+  {
+   "id": "Q37293",
+   "name": "Ramayana",
+   "shards": [
+    "curated-extra.bin",
+    "ix/top.bin"
+   ],
+   "flags": [
+    0,
+    2
+   ],
+   "differs_in_[first,second]_0unk_1no_2yes": {}
+  },
+  {
+   "id": "Q8276",
+   "name": "Mahabharata",
+   "shards": [
+    "curated-extra.bin",
+    "ix/top.bin"
+   ],
+   "flags": [
+    0,
+    2
+   ],
+   "differs_in_[first,second]_0unk_1no_2yes": {}
+  },
+  {
+   "id": "c-fan",
+   "name": "Fan",
+   "shards": [
+    "objects-common.bin",
+    "objects.bin"
+   ],
+   "flags": [
+    0,
+    0
+   ],
+   "differs_in_[first,second]_0unk_1no_2yes": {
+    "cooking": [
+     0,
+     1
+    ],
+    "food": [
+     1,
+     0
+    ],
+    "furniture": [
+     1,
+     0
+    ],
+    "handheld": [
+     1,
+     0
+    ],
+    "kitchen": [
+     1,
+     0
+    ],
+    "music_item": [
+     1,
+     0
+    ],
+    "party_bnp": [
+     0,
+     2
+    ],
+    "pocket": [
+     0,
+     1
+    ],
+    "uses_pressure": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "c-pot",
+   "name": "Pot",
+   "shards": [
+    "objects-common.bin",
+    "objects.bin"
+   ],
+   "flags": [
+    0,
+    0
+   ],
+   "differs_in_[first,second]_0unk_1no_2yes": {
+    "container": [
+     0,
+     2
+    ],
+    "electronic": [
+     0,
+     1
+    ],
+    "food": [
+     1,
+     0
+    ],
+    "furniture": [
+     1,
+     0
+    ],
+    "handheld": [
+     0,
+     2
+    ],
+    "music_item": [
+     1,
+     0
+    ],
+    "party_bnp": [
+     0,
+     2
+    ],
+    "pocket": [
+     0,
+     1
+    ],
+    "tool": [
+     0,
+     2
+    ],
+    "uses_pressure": [
+     0,
+     1
+    ]
+   }
+  }
+ ],
+ "dual_kind": [
+  {
+   "id": "Q11934",
+   "name": "Mickey Mouse"
+  },
+  {
+   "id": "c-pikachu",
+   "name": "Pikachu"
+  },
+  {
+   "id": "Q1839152",
+   "name": "Tom"
+  },
+  {
+   "id": "Q79785901",
+   "name": "Jerry"
+  },
+  {
+   "id": "Q6550",
+   "name": "Donald Duck"
+  },
+  {
+   "id": "Q191626",
+   "name": "Sonic the Hedgehog"
+  },
+  {
+   "id": "c-kitty",
+   "name": "Hello Kitty"
+  },
+  {
+   "id": "c-simba",
+   "name": "Simba"
+  },
+  {
+   "id": "Q767120",
+   "name": "Garfield"
+  },
+  {
+   "id": "Q901323",
+   "name": "Scooby-Doo"
+  }
+ ],
+ "note": "curated-extra.bin should win on conflicts; dual_kind (fictional animal) is intentional"
+}

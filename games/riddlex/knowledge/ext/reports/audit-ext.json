@@ -1,0 +1,1657 @@
+{
+ "scopes": {
+  "object": {
+   "entities": 33758,
+   "with_new_facts": 904,
+   "with_new_facts_pct": 2.678,
+   "filled_unknown": 1831,
+   "class_conflicts": 0,
+   "questions": {
+    "xo_organism": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_mushroom": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_flowering": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_conifer": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_fern": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_moss": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_grass": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_palm": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_orchid": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_cactus": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_rose_family": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_legume": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_nightshade": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_daisy": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_citrus": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_gourd": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_mint": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_weapon": {
+     "yes": 61,
+     "no": 843,
+     "known_pct_of_scope": 2.678
+    },
+    "xo_machine": {
+     "yes": 138,
+     "no": 360,
+     "known_pct_of_scope": 1.475
+    },
+    "xo_building": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_place_of_worship": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_castle": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_bridge": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_toy": {
+     "yes": 5,
+     "no": 459,
+     "known_pct_of_scope": 1.374
+    },
+    "xo_drink": {
+     "yes": 55,
+     "no": 47,
+     "known_pct_of_scope": 0.302
+    },
+    "xo_art": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_book": {
+     "yes": 3,
+     "no": 901,
+     "known_pct_of_scope": 2.678
+    },
+    "xo_ship": {
+     "yes": 21,
+     "no": 0,
+     "known_pct_of_scope": 0.062
+    },
+    "xo_aircraft": {
+     "yes": 18,
+     "no": 0,
+     "known_pct_of_scope": 0.053
+    },
+    "xo_car": {
+     "yes": 15,
+     "no": 4,
+     "known_pct_of_scope": 0.056
+    },
+    "xo_mineral": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_element": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_compound": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xo_c_home": {
+     "yes": 165,
+     "no": 3,
+     "known_pct_of_scope": 0.498
+    },
+    "xo_c_back": {
+     "yes": 6,
+     "no": 14,
+     "known_pct_of_scope": 0.059
+    },
+    "xo_c_sleep": {
+     "yes": 9,
+     "no": 17,
+     "known_pct_of_scope": 0.077
+    },
+    "xo_c_storage": {
+     "yes": 9,
+     "no": 12,
+     "known_pct_of_scope": 0.062
+    },
+    "xo_c_flat_top": {
+     "yes": 12,
+     "no": 16,
+     "known_pct_of_scope": 0.083
+    },
+    "xo_c_elec": {
+     "yes": 98,
+     "no": 680,
+     "known_pct_of_scope": 2.305
+    },
+    "xo_c_sit": {
+     "yes": 20,
+     "no": 884,
+     "known_pct_of_scope": 2.678
+    },
+    "xo_c_wear": {
+     "yes": 73,
+     "no": 819,
+     "known_pct_of_scope": 2.642
+    },
+    "xo_c_head": {
+     "yes": 20,
+     "no": 6,
+     "known_pct_of_scope": 0.077
+    },
+    "xo_c_foot": {
+     "yes": 5,
+     "no": 0,
+     "known_pct_of_scope": 0.015
+    },
+    "xo_c_legs": {
+     "yes": 21,
+     "no": 386,
+     "known_pct_of_scope": 1.206
+    },
+    "xo_c_wheels": {
+     "yes": 44,
+     "no": 860,
+     "known_pct_of_scope": 2.678
+    },
+    "xo_c_two_wheels": {
+     "yes": 5,
+     "no": 0,
+     "known_pct_of_scope": 0.015
+    },
+    "xo_c_rail": {
+     "yes": 8,
+     "no": 0,
+     "known_pct_of_scope": 0.024
+    },
+    "xo_c_screen": {
+     "yes": 18,
+     "no": 886,
+     "known_pct_of_scope": 2.678
+    },
+    "xo_c_fruit": {
+     "yes": 62,
+     "no": 204,
+     "known_pct_of_scope": 0.788
+    },
+    "xo_c_veg": {
+     "yes": 53,
+     "no": 213,
+     "known_pct_of_scope": 0.788
+    },
+    "xo_c_meat": {
+     "yes": 24,
+     "no": 242,
+     "known_pct_of_scope": 0.788
+    },
+    "xo_c_dairy": {
+     "yes": 25,
+     "no": 195,
+     "known_pct_of_scope": 0.652
+    },
+    "xo_c_grain": {
+     "yes": 48,
+     "no": 165,
+     "known_pct_of_scope": 0.631
+    },
+    "xo_c_spice": {
+     "yes": 27,
+     "no": 0,
+     "known_pct_of_scope": 0.08
+    },
+    "xo_c_plant": {
+     "yes": 192,
+     "no": 115,
+     "known_pct_of_scope": 0.909
+    },
+    "xo_c_sweet": {
+     "yes": 95,
+     "no": 65,
+     "known_pct_of_scope": 0.474
+    },
+    "xo_c_hot": {
+     "yes": 70,
+     "no": 70,
+     "known_pct_of_scope": 0.415
+    },
+    "xo_c_cold": {
+     "yes": 10,
+     "no": 0,
+     "known_pct_of_scope": 0.03
+    },
+    "xo_c_liquid": {
+     "yes": 84,
+     "no": 820,
+     "known_pct_of_scope": 2.678
+    },
+    "xo_c_alcohol": {
+     "yes": 23,
+     "no": 0,
+     "known_pct_of_scope": 0.068
+    },
+    "xo_c_opens": {
+     "yes": 25,
+     "no": 0,
+     "known_pct_of_scope": 0.074
+    },
+    "xo_c_sharp": {
+     "yes": 33,
+     "no": 871,
+     "known_pct_of_scope": 2.678
+    },
+    "xo_c_heavy": {
+     "yes": 148,
+     "no": 75,
+     "known_pct_of_scope": 0.661
+    },
+    "xo_c_long": {
+     "yes": 61,
+     "no": 1,
+     "known_pct_of_scope": 0.184
+    },
+    "xo_c_round": {
+     "yes": 63,
+     "no": 0,
+     "known_pct_of_scope": 0.187
+    },
+    "xo_c_wood": {
+     "yes": 39,
+     "no": 360,
+     "known_pct_of_scope": 1.182
+    },
+    "xo_c_glass": {
+     "yes": 13,
+     "no": 360,
+     "known_pct_of_scope": 1.105
+    },
+    "xo_c_plastic": {
+     "yes": 35,
+     "no": 360,
+     "known_pct_of_scope": 1.17
+    },
+    "xo_c_fabric": {
+     "yes": 66,
+     "no": 378,
+     "known_pct_of_scope": 1.315
+    },
+    "xo_c_paper": {
+     "yes": 14,
+     "no": 890,
+     "known_pct_of_scope": 2.678
+    },
+    "xo_c_light": {
+     "yes": 19,
+     "no": 885,
+     "known_pct_of_scope": 2.678
+    },
+    "xo_c_sound": {
+     "yes": 81,
+     "no": 427,
+     "known_pct_of_scope": 1.505
+    },
+    "xo_c_string": {
+     "yes": 17,
+     "no": 0,
+     "known_pct_of_scope": 0.05
+    },
+    "xo_c_wind": {
+     "yes": 18,
+     "no": 0,
+     "known_pct_of_scope": 0.053
+    },
+    "xo_c_office": {
+     "yes": 42,
+     "no": 361,
+     "known_pct_of_scope": 1.194
+    },
+    "xo_c_outdoor": {
+     "yes": 79,
+     "no": 27,
+     "known_pct_of_scope": 0.314
+    },
+    "xo_c_medical": {
+     "yes": 9,
+     "no": 0,
+     "known_pct_of_scope": 0.027
+    },
+    "xo_c_danger": {
+     "yes": 75,
+     "no": 0,
+     "known_pct_of_scope": 0.222
+    },
+    "xo_c_firearm": {
+     "yes": 14,
+     "no": 890,
+     "known_pct_of_scope": 2.678
+    },
+    "xo_c_explosive": {
+     "yes": 15,
+     "no": 889,
+     "known_pct_of_scope": 2.678
+    },
+    "xo_c_flies": {
+     "yes": 24,
+     "no": 0,
+     "known_pct_of_scope": 0.071
+    },
+    "xo_c_water": {
+     "yes": 22,
+     "no": 0,
+     "known_pct_of_scope": 0.065
+    },
+    "food": {
+     "yes": 60,
+     "no": 20,
+     "known_pct_of_scope": 0.237
+    },
+    "handheld": {
+     "yes": 187,
+     "no": 132,
+     "known_pct_of_scope": 0.945
+    },
+    "pocket": {
+     "yes": 70,
+     "no": 95,
+     "known_pct_of_scope": 0.489
+    },
+    "metal": {
+     "yes": 74,
+     "no": 395,
+     "known_pct_of_scope": 1.389
+    },
+    "container": {
+     "yes": 12,
+     "no": 40,
+     "known_pct_of_scope": 0.154
+    },
+    "cooking": {
+     "yes": 91,
+     "no": 61,
+     "known_pct_of_scope": 0.45
+    },
+    "soft": {
+     "yes": 5,
+     "no": 12,
+     "known_pct_of_scope": 0.05
+    },
+    "kitchen": {
+     "yes": 21,
+     "no": 61,
+     "known_pct_of_scope": 0.243
+    },
+    "electronic": {
+     "yes": 40,
+     "no": 0,
+     "known_pct_of_scope": 0.118
+    },
+    "daily_use": {
+     "yes": 61,
+     "no": 0,
+     "known_pct_of_scope": 0.181
+    },
+    "sport_item": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "music_item": {
+     "yes": 1,
+     "no": 106,
+     "known_pct_of_scope": 0.317
+    },
+    "clothing": {
+     "yes": 1,
+     "no": 87,
+     "known_pct_of_scope": 0.261
+    },
+    "furniture": {
+     "yes": 0,
+     "no": 90,
+     "known_pct_of_scope": 0.267
+    },
+    "tool": {
+     "yes": 5,
+     "no": 145,
+     "known_pct_of_scope": 0.444
+    },
+    "vehicle": {
+     "yes": 0,
+     "no": 81,
+     "known_pct_of_scope": 0.24
+    }
+   },
+   "dead_questions": [
+    "xo_organism",
+    "xo_mushroom",
+    "xo_flowering",
+    "xo_conifer",
+    "xo_fern",
+    "xo_moss",
+    "xo_grass",
+    "xo_palm",
+    "xo_orchid",
+    "xo_cactus",
+    "xo_rose_family",
+    "xo_legume",
+    "xo_nightshade",
+    "xo_daisy",
+    "xo_citrus",
+    "xo_gourd",
+    "xo_mint",
+    "xo_building",
+    "xo_place_of_worship",
+    "xo_castle",
+    "xo_bridge",
+    "xo_art",
+    "xo_mineral",
+    "xo_element",
+    "xo_compound",
+    "sport_item"
+   ]
+  },
+  "animal": {
+   "entities": 15991,
+   "with_new_facts": 280,
+   "with_new_facts_pct": 1.751,
+   "filled_unknown": 837,
+   "class_conflicts": 0,
+   "questions": {
+    "xa_vertebrate": {
+     "yes": 242,
+     "no": 38,
+     "known_pct_of_scope": 1.751
+    },
+    "xa_arthropod": {
+     "yes": 31,
+     "no": 249,
+     "known_pct_of_scope": 1.751
+    },
+    "xa_bony_fish": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xa_shark_ray": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "xa_snake": {
+     "yes": 7,
+     "no": 0,
+     "known_pct_of_scope": 0.044
+    },
+    "xa_lizard": {
+     "yes": 6,
+     "no": 0,
+     "known_pct_of_scope": 0.038
+    },
+    "xa_turtle": {
+     "yes": 3,
+     "no": 0,
+     "known_pct_of_scope": 0.019
+    },
+    "xa_crocodilian": {
+     "yes": 3,
+     "no": 0,
+     "known_pct_of_scope": 0.019
+    },
+    "xa_butterfly_moth": {
+     "yes": 5,
+     "no": 0,
+     "known_pct_of_scope": 0.031
+    },
+    "xa_beetle": {
+     "yes": 4,
+     "no": 0,
+     "known_pct_of_scope": 0.025
+    },
+    "xa_bee_wasp_ant": {
+     "yes": 5,
+     "no": 0,
+     "known_pct_of_scope": 0.031
+    },
+    "xa_fly_mosquito": {
+     "yes": 4,
+     "no": 0,
+     "known_pct_of_scope": 0.025
+    },
+    "xa_spider": {
+     "yes": 2,
+     "no": 268,
+     "known_pct_of_scope": 1.688
+    },
+    "xa_primate": {
+     "yes": 7,
+     "no": 0,
+     "known_pct_of_scope": 0.044
+    },
+    "xa_rodent": {
+     "yes": 8,
+     "no": 7,
+     "known_pct_of_scope": 0.094
+    },
+    "xa_carnivoran": {
+     "yes": 37,
+     "no": 62,
+     "known_pct_of_scope": 0.619
+    },
+    "xa_hoofed": {
+     "yes": 31,
+     "no": 13,
+     "known_pct_of_scope": 0.275
+    },
+    "xa_bat": {
+     "yes": 1,
+     "no": 7,
+     "known_pct_of_scope": 0.05
+    },
+    "xa_whale_dolphin": {
+     "yes": 7,
+     "no": 0,
+     "known_pct_of_scope": 0.044
+    },
+    "xa_marsupial": {
+     "yes": 2,
+     "no": 0,
+     "known_pct_of_scope": 0.013
+    },
+    "xa_rabbit_hare": {
+     "yes": 1,
+     "no": 0,
+     "known_pct_of_scope": 0.006
+    },
+    "xa_songbird": {
+     "yes": 18,
+     "no": 0,
+     "known_pct_of_scope": 0.113
+    },
+    "xa_raptor": {
+     "yes": 24,
+     "no": 0,
+     "known_pct_of_scope": 0.15
+    },
+    "xa_waterfowl": {
+     "yes": 8,
+     "no": 0,
+     "known_pct_of_scope": 0.05
+    },
+    "xa_parrot": {
+     "yes": 1,
+     "no": 0,
+     "known_pct_of_scope": 0.006
+    },
+    "xa_extinct": {
+     "yes": 2,
+     "no": 268,
+     "known_pct_of_scope": 1.688
+    },
+    "xa_c_legs4": {
+     "yes": 114,
+     "no": 149,
+     "known_pct_of_scope": 1.645
+    },
+    "xa_c_legs2": {
+     "yes": 90,
+     "no": 154,
+     "known_pct_of_scope": 1.526
+    },
+    "xa_c_legs0": {
+     "yes": 11,
+     "no": 221,
+     "known_pct_of_scope": 1.451
+    },
+    "xa_c_legs6": {
+     "yes": 0,
+     "no": 220,
+     "known_pct_of_scope": 1.376
+    },
+    "xa_c_legs8": {
+     "yes": 4,
+     "no": 242,
+     "known_pct_of_scope": 1.538
+    },
+    "xa_c_tail": {
+     "yes": 119,
+     "no": 18,
+     "known_pct_of_scope": 0.857
+    },
+    "xa_c_wings": {
+     "yes": 106,
+     "no": 158,
+     "known_pct_of_scope": 1.651
+    },
+    "xa_c_fur": {
+     "yes": 99,
+     "no": 181,
+     "known_pct_of_scope": 1.751
+    },
+    "xa_c_feathers": {
+     "yes": 88,
+     "no": 192,
+     "known_pct_of_scope": 1.751
+    },
+    "xa_c_scales": {
+     "yes": 20,
+     "no": 224,
+     "known_pct_of_scope": 1.526
+    },
+    "xa_c_shell": {
+     "yes": 8,
+     "no": 110,
+     "known_pct_of_scope": 0.738
+    },
+    "xa_c_horns": {
+     "yes": 26,
+     "no": 167,
+     "known_pct_of_scope": 1.207
+    },
+    "xa_c_long_body": {
+     "yes": 15,
+     "no": 265,
+     "known_pct_of_scope": 1.751
+    },
+    "xa_c_whiskers": {
+     "yes": 22,
+     "no": 258,
+     "known_pct_of_scope": 1.751
+    },
+    "xa_c_silver": {
+     "yes": 11,
+     "no": 269,
+     "known_pct_of_scope": 1.751
+    },
+    "xa_c_sings": {
+     "yes": 31,
+     "no": 249,
+     "known_pct_of_scope": 1.751
+    },
+    "xa_c_long_legs": {
+     "yes": 35,
+     "no": 245,
+     "known_pct_of_scope": 1.751
+    },
+    "xa_c_talks": {
+     "yes": 2,
+     "no": 278,
+     "known_pct_of_scope": 1.751
+    },
+    "xa_c_stripes": {
+     "yes": 8,
+     "no": 15,
+     "known_pct_of_scope": 0.144
+    },
+    "xa_c_spots": {
+     "yes": 12,
+     "no": 8,
+     "known_pct_of_scope": 0.125
+    },
+    "xa_c_fins": {
+     "yes": 29,
+     "no": 187,
+     "known_pct_of_scope": 1.351
+    },
+    "xa_c_beak": {
+     "yes": 89,
+     "no": 191,
+     "known_pct_of_scope": 1.751
+    },
+    "xa_c_long_neck": {
+     "yes": 20,
+     "no": 0,
+     "known_pct_of_scope": 0.125
+    },
+    "xa_c_eats_meat": {
+     "yes": 176,
+     "no": 72,
+     "known_pct_of_scope": 1.551
+    },
+    "xa_c_eats_plants": {
+     "yes": 137,
+     "no": 51,
+     "known_pct_of_scope": 1.176
+    },
+    "xa_c_venomous": {
+     "yes": 18,
+     "no": 262,
+     "known_pct_of_scope": 1.751
+    },
+    "xa_c_dangerous": {
+     "yes": 62,
+     "no": 139,
+     "known_pct_of_scope": 1.257
+    },
+    "xa_c_nocturnal": {
+     "yes": 43,
+     "no": 237,
+     "known_pct_of_scope": 1.751
+    },
+    "xa_c_herd": {
+     "yes": 106,
+     "no": 70,
+     "known_pct_of_scope": 1.101
+    },
+    "xa_c_eggs": {
+     "yes": 165,
+     "no": 105,
+     "known_pct_of_scope": 1.688
+    },
+    "xa_c_swims": {
+     "yes": 82,
+     "no": 81,
+     "known_pct_of_scope": 1.019
+    },
+    "xa_c_zoo": {
+     "yes": 65,
+     "no": 34,
+     "known_pct_of_scope": 0.619
+    },
+    "xa_c_bd": {
+     "yes": 159,
+     "no": 94,
+     "known_pct_of_scope": 1.582
+    },
+    "xa_c_asia": {
+     "yes": 204,
+     "no": 33,
+     "known_pct_of_scope": 1.482
+    },
+    "xa_c_africa": {
+     "yes": 167,
+     "no": 49,
+     "known_pct_of_scope": 1.351
+    },
+    "xa_c_australia": {
+     "yes": 104,
+     "no": 98,
+     "known_pct_of_scope": 1.263
+    },
+    "xa_c_america": {
+     "yes": 157,
+     "no": 57,
+     "known_pct_of_scope": 1.338
+    },
+    "xa_c_polar": {
+     "yes": 11,
+     "no": 0,
+     "known_pct_of_scope": 0.069
+    },
+    "xa_c_forest": {
+     "yes": 55,
+     "no": 5,
+     "known_pct_of_scope": 0.375
+    },
+    "xa_c_desert": {
+     "yes": 8,
+     "no": 0,
+     "known_pct_of_scope": 0.05
+    },
+    "xa_c_river": {
+     "yes": 51,
+     "no": 11,
+     "known_pct_of_scope": 0.388
+    },
+    "xa_c_sea": {
+     "yes": 36,
+     "no": 8,
+     "known_pct_of_scope": 0.275
+    },
+    "xa_c_milk": {
+     "yes": 9,
+     "no": 174,
+     "known_pct_of_scope": 1.144
+    },
+    "xa_c_food": {
+     "yes": 46,
+     "no": 47,
+     "known_pct_of_scope": 0.582
+    },
+    "xa_c_work": {
+     "yes": 16,
+     "no": 19,
+     "known_pct_of_scope": 0.219
+    },
+    "xa_c_brown": {
+     "yes": 100,
+     "no": 0,
+     "known_pct_of_scope": 0.625
+    },
+    "xa_c_green": {
+     "yes": 19,
+     "no": 0,
+     "known_pct_of_scope": 0.119
+    },
+    "xa_c_yellow": {
+     "yes": 12,
+     "no": 0,
+     "known_pct_of_scope": 0.075
+    },
+    "xa_c_colourful": {
+     "yes": 16,
+     "no": 7,
+     "known_pct_of_scope": 0.144
+    },
+    "xa_c_small": {
+     "yes": 69,
+     "no": 11,
+     "known_pct_of_scope": 0.5
+    },
+    "xa_c_huge": {
+     "yes": 33,
+     "no": 171,
+     "known_pct_of_scope": 1.276
+    },
+    "xa_c_amphibian": {
+     "yes": 6,
+     "no": 274,
+     "known_pct_of_scope": 1.751
+    },
+    "mammal": {
+     "yes": 0,
+     "no": 5,
+     "known_pct_of_scope": 0.031
+    },
+    "bird": {
+     "yes": 0,
+     "no": 10,
+     "known_pct_of_scope": 0.063
+    },
+    "fish": {
+     "yes": 5,
+     "no": 12,
+     "known_pct_of_scope": 0.106
+    },
+    "insect": {
+     "yes": 0,
+     "no": 19,
+     "known_pct_of_scope": 0.119
+    },
+    "reptile": {
+     "yes": 0,
+     "no": 18,
+     "known_pct_of_scope": 0.113
+    },
+    "pet": {
+     "yes": 7,
+     "no": 96,
+     "known_pct_of_scope": 0.644
+    },
+    "farm": {
+     "yes": 12,
+     "no": 108,
+     "known_pct_of_scope": 0.75
+    },
+    "can_fly": {
+     "yes": 47,
+     "no": 11,
+     "known_pct_of_scope": 0.363
+    },
+    "water_life": {
+     "yes": 8,
+     "no": 0,
+     "known_pct_of_scope": 0.05
+    },
+    "wild": {
+     "yes": 94,
+     "no": 9,
+     "known_pct_of_scope": 0.644
+    },
+    "is_cat": {
+     "yes": 0,
+     "no": 71,
+     "known_pct_of_scope": 0.444
+    },
+    "is_dog": {
+     "yes": 0,
+     "no": 82,
+     "known_pct_of_scope": 0.513
+    },
+    "is_mouse": {
+     "yes": 1,
+     "no": 71,
+     "known_pct_of_scope": 0.45
+    },
+    "bigger_than_person": {
+     "yes": 35,
+     "no": 58,
+     "known_pct_of_scope": 0.582
+    },
+    "orange": {
+     "yes": 4,
+     "no": 0,
+     "known_pct_of_scope": 0.025
+    },
+    "grey": {
+     "yes": 26,
+     "no": 0,
+     "known_pct_of_scope": 0.163
+    },
+    "white_color": {
+     "yes": 17,
+     "no": 0,
+     "known_pct_of_scope": 0.106
+    },
+    "black_color": {
+     "yes": 18,
+     "no": 0,
+     "known_pct_of_scope": 0.113
+    }
+   },
+   "dead_questions": [
+    "xa_bony_fish",
+    "xa_shark_ray"
+   ]
+  },
+  "person": {
+   "entities": 20000,
+   "with_new_facts": 19725,
+   "with_new_facts_pct": 98.625,
+   "filled_unknown": 74,
+   "class_conflicts": 4491,
+   "questions": {
+    "xc_lawyer": {
+     "yes": 694,
+     "no": 0,
+     "known_pct_of_scope": 3.47
+    },
+    "xc_judge": {
+     "yes": 131,
+     "no": 0,
+     "known_pct_of_scope": 0.655
+    },
+    "xc_physician": {
+     "yes": 566,
+     "no": 0,
+     "known_pct_of_scope": 2.83
+    },
+    "xc_engineer": {
+     "yes": 903,
+     "no": 0,
+     "known_pct_of_scope": 4.515
+    },
+    "xc_journalist": {
+     "yes": 1811,
+     "no": 0,
+     "known_pct_of_scope": 9.055
+    },
+    "xc_poet": {
+     "yes": 1530,
+     "no": 0,
+     "known_pct_of_scope": 7.65
+    },
+    "xc_novelist": {
+     "yes": 962,
+     "no": 0,
+     "known_pct_of_scope": 4.81
+    },
+    "xc_painter": {
+     "yes": 705,
+     "no": 0,
+     "known_pct_of_scope": 3.525
+    },
+    "xc_architect": {
+     "yes": 193,
+     "no": 0,
+     "known_pct_of_scope": 0.965
+    },
+    "xc_military": {
+     "yes": 858,
+     "no": 0,
+     "known_pct_of_scope": 4.29
+    },
+    "xc_religious": {
+     "yes": 820,
+     "no": 0,
+     "known_pct_of_scope": 4.1
+    },
+    "xc_model": {
+     "yes": 744,
+     "no": 0,
+     "known_pct_of_scope": 3.72
+    },
+    "xc_comedian": {
+     "yes": 457,
+     "no": 0,
+     "known_pct_of_scope": 2.285
+    },
+    "xc_presenter": {
+     "yes": 383,
+     "no": 0,
+     "known_pct_of_scope": 1.915
+    },
+    "xc_rapper": {
+     "yes": 127,
+     "no": 0,
+     "known_pct_of_scope": 0.635
+    },
+    "xc_composer": {
+     "yes": 1591,
+     "no": 0,
+     "known_pct_of_scope": 7.955
+    },
+    "xc_dancer": {
+     "yes": 316,
+     "no": 0,
+     "known_pct_of_scope": 1.58
+    },
+    "xc_producer": {
+     "yes": 1341,
+     "no": 0,
+     "known_pct_of_scope": 6.705
+    },
+    "xc_tennis": {
+     "yes": 198,
+     "no": 3749,
+     "known_pct_of_scope": 19.735
+    },
+    "xc_basketball": {
+     "yes": 128,
+     "no": 3819,
+     "known_pct_of_scope": 19.735
+    },
+    "xc_boxer": {
+     "yes": 57,
+     "no": 3839,
+     "known_pct_of_scope": 19.48
+    },
+    "xc_wrestler": {
+     "yes": 58,
+     "no": 3839,
+     "known_pct_of_scope": 19.485
+    },
+    "xc_mma": {
+     "yes": 11,
+     "no": 3843,
+     "known_pct_of_scope": 19.27
+    },
+    "xc_racing": {
+     "yes": 158,
+     "no": 3789,
+     "known_pct_of_scope": 19.735
+    },
+    "xc_swimmer": {
+     "yes": 33,
+     "no": 3914,
+     "known_pct_of_scope": 19.735
+    },
+    "xc_track": {
+     "yes": 167,
+     "no": 3780,
+     "known_pct_of_scope": 19.735
+    },
+    "xc_chess": {
+     "yes": 95,
+     "no": 0,
+     "known_pct_of_scope": 0.475
+    },
+    "xc_physicist": {
+     "yes": 729,
+     "no": 0,
+     "known_pct_of_scope": 3.645
+    },
+    "xc_chemist": {
+     "yes": 507,
+     "no": 0,
+     "known_pct_of_scope": 2.535
+    },
+    "xc_mathematician": {
+     "yes": 529,
+     "no": 0,
+     "known_pct_of_scope": 2.645
+    },
+    "xc_economist": {
+     "yes": 524,
+     "no": 0,
+     "known_pct_of_scope": 2.62
+    },
+    "xc_philosopher": {
+     "yes": 1154,
+     "no": 0,
+     "known_pct_of_scope": 5.77
+    },
+    "xc_historian": {
+     "yes": 690,
+     "no": 0,
+     "known_pct_of_scope": 3.45
+    },
+    "xc_inventor": {
+     "yes": 329,
+     "no": 0,
+     "known_pct_of_scope": 1.645
+    },
+    "xc_astronaut": {
+     "yes": 98,
+     "no": 0,
+     "known_pct_of_scope": 0.49
+    },
+    "xc_chef": {
+     "yes": 8,
+     "no": 0,
+     "known_pct_of_scope": 0.04
+    },
+    "xc_diplomat": {
+     "yes": 679,
+     "no": 0,
+     "known_pct_of_scope": 3.395
+    },
+    "xc_activist": {
+     "yes": 1869,
+     "no": 0,
+     "known_pct_of_scope": 9.345
+    },
+    "xc_monarch": {
+     "yes": 672,
+     "no": 0,
+     "known_pct_of_scope": 3.36
+    },
+    "xc_nobel": {
+     "yes": 887,
+     "no": 18533,
+     "known_pct_of_scope": 97.1
+    },
+    "xc_oscar": {
+     "yes": 539,
+     "no": 18876,
+     "known_pct_of_scope": 97.075
+    },
+    "xc_grammy": {
+     "yes": 303,
+     "no": 19110,
+     "known_pct_of_scope": 97.065
+    },
+    "xc_olympic_medal": {
+     "yes": 0,
+     "no": 19413,
+     "known_pct_of_scope": 97.065
+    },
+    "xc_founder": {
+     "yes": 1344,
+     "no": 0,
+     "known_pct_of_scope": 6.72
+    },
+    "xc_book": {
+     "yes": 2195,
+     "no": 0,
+     "known_pct_of_scope": 10.975
+    },
+    "xc_from_np": {
+     "yes": 17,
+     "no": 15533,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_lk": {
+     "yes": 11,
+     "no": 15405,
+     "known_pct_of_scope": 77.08
+    },
+    "xc_from_af": {
+     "yes": 21,
+     "no": 15529,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_ir": {
+     "yes": 63,
+     "no": 15487,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_iq": {
+     "yes": 18,
+     "no": 15420,
+     "known_pct_of_scope": 77.19
+    },
+    "xc_from_il": {
+     "yes": 86,
+     "no": 15352,
+     "known_pct_of_scope": 77.19
+    },
+    "xc_from_ae": {
+     "yes": 6,
+     "no": 15544,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_qa": {
+     "yes": 7,
+     "no": 15543,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_my": {
+     "yes": 16,
+     "no": 15534,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_th": {
+     "yes": 33,
+     "no": 15517,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_ph": {
+     "yes": 33,
+     "no": 15517,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_vn": {
+     "yes": 19,
+     "no": 15531,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_sg": {
+     "yes": 12,
+     "no": 15538,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_mm": {
+     "yes": 10,
+     "no": 15406,
+     "known_pct_of_scope": 77.08
+    },
+    "xc_from_nl": {
+     "yes": 0,
+     "no": 15550,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_pt": {
+     "yes": 119,
+     "no": 15431,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_se": {
+     "yes": 249,
+     "no": 15301,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_no": {
+     "yes": 116,
+     "no": 15434,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_pl": {
+     "yes": 174,
+     "no": 14647,
+     "known_pct_of_scope": 74.105
+    },
+    "xc_from_ua": {
+     "yes": 102,
+     "no": 14586,
+     "known_pct_of_scope": 73.44
+    },
+    "xc_from_be": {
+     "yes": 144,
+     "no": 15406,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_ch": {
+     "yes": 202,
+     "no": 15348,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_gr": {
+     "yes": 90,
+     "no": 15350,
+     "known_pct_of_scope": 77.2
+    },
+    "xc_from_ie": {
+     "yes": 140,
+     "no": 14992,
+     "known_pct_of_scope": 75.66
+    },
+    "xc_from_at": {
+     "yes": 204,
+     "no": 15249,
+     "known_pct_of_scope": 77.265
+    },
+    "xc_from_dk": {
+     "yes": 0,
+     "no": 15550,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_hr": {
+     "yes": 88,
+     "no": 15371,
+     "known_pct_of_scope": 77.295
+    },
+    "xc_from_ke": {
+     "yes": 21,
+     "no": 15529,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_gh": {
+     "yes": 36,
+     "no": 15514,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_et": {
+     "yes": 21,
+     "no": 15529,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_ma": {
+     "yes": 42,
+     "no": 15508,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_sn": {
+     "yes": 30,
+     "no": 15520,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_cm": {
+     "yes": 26,
+     "no": 15524,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_dz": {
+     "yes": 24,
+     "no": 15526,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_co": {
+     "yes": 55,
+     "no": 15495,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_cl": {
+     "yes": 47,
+     "no": 15503,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_uy": {
+     "yes": 56,
+     "no": 15494,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_pe": {
+     "yes": 31,
+     "no": 15519,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_jm": {
+     "yes": 17,
+     "no": 15533,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_cu": {
+     "yes": 26,
+     "no": 15524,
+     "known_pct_of_scope": 77.75
+    },
+    "xc_from_nz": {
+     "yes": 41,
+     "no": 15509,
+     "known_pct_of_scope": 77.75
+    },
+    "actor": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "singer": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "politician": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "writer": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "cricketer": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "footballer": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "athlete": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "scientist": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "musician": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "director": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "business": {
+     "yes": 2,
+     "no": 0,
+     "known_pct_of_scope": 0.01
+    },
+    "youtube": {
+     "yes": 0,
+     "no": 0,
+     "known_pct_of_scope": 0.0
+    },
+    "from_bd": {
+     "yes": 0,
+     "no": 3,
+     "known_pct_of_scope": 0.015
+    },
+    "from_in": {
+     "yes": 0,
+     "no": 3,
+     "known_pct_of_scope": 0.015
+    },
+    "from_pk": {
+     "yes": 0,
+     "no": 3,
+     "known_pct_of_scope": 0.015
+    },
+    "from_us": {
+     "yes": 0,
+     "no": 3,
+     "known_pct_of_scope": 0.015
+    },
+    "from_gb": {
+     "yes": 0,
+     "no": 3,
+     "known_pct_of_scope": 0.015
+    },
+    "from_jp": {
+     "yes": 0,
+     "no": 3,
+     "known_pct_of_scope": 0.015
+    },
+    "from_kr": {
+     "yes": 0,
+     "no": 3,
+     "known_pct_of_scope": 0.015
+    },
+    "from_cn": {
+     "yes": 0,
+     "no": 3,
+     "known_pct_of_scope": 0.015
+    },
+    "from_fr": {
+     "yes": 0,
+     "no": 3,
+     "known_pct_of_scope": 0.015
+    },
+    "from_de": {
+     "yes": 0,
+     "no": 3,
+     "known_pct_of_scope": 0.015
+    },
+    "from_ru": {
+     "yes": 0,
+     "no": 3,
+     "known_pct_of_scope": 0.015
+    },
+    "from_br": {
+     "yes": 0,
+     "no": 3,
+     "known_pct_of_scope": 0.015
+    },
+    "from_ca": {
+     "yes": 0,
+     "no": 3,
+     "known_pct_of_scope": 0.015
+    },
+    "from_au": {
+     "yes": 0,
+     "no": 3,
+     "known_pct_of_scope": 0.015
+    },
+    "from_es": {
+     "yes": 0,
+     "no": 3,
+     "known_pct_of_scope": 0.015
+    },
+    "from_it": {
+     "yes": 1,
+     "no": 2,
+     "known_pct_of_scope": 0.015
+    },
+    "from_mx": {
+     "yes": 0,
+     "no": 3,
+     "known_pct_of_scope": 0.015
+    },
+    "from_ng": {
+     "yes": 0,
+     "no": 3,
+     "known_pct_of_scope": 0.015
+    },
+    "from_eg": {
+     "yes": 0,
+     "no": 3,
+     "known_pct_of_scope": 0.015
+    },
+    "from_tr": {
+     "yes": 0,
+     "no": 3,
+     "known_pct_of_scope": 0.015
+    },
+    "from_id": {
+     "yes": 0,
+     "no": 3,
+     "known_pct_of_scope": 0.015
+    },
+    "from_sa": {
+     "yes": 0,
+     "no": 3,
+     "known_pct_of_scope": 0.015
+    },
+    "from_ar": {
+     "yes": 0,
+     "no": 3,
+     "known_pct_of_scope": 0.015
+    },
+    "from_za": {
+     "yes": 0,
+     "no": 3,
+     "known_pct_of_scope": 0.015
+    }
+   },
+   "dead_questions": [
+    "actor",
+    "singer",
+    "politician",
+    "writer",
+    "cricketer",
+    "footballer",
+    "athlete",
+    "scientist",
+    "musician",
+    "director",
+    "youtube"
+   ]
+  }
+ },
+ "errors": []
+}

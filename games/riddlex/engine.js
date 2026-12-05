@@ -821,14 +821,14 @@ export function shouldGuess(state) {
     // the clear leader instead of reading out a list of questions they cannot answer.
     let trailingUnknown = 0;
     for (let a = state.answers.length - 1; a >= 0 && state.answers[a].value === "unknown"; a--) trailingUnknown++;
-    if (trailingUnknown >= 3 && asked >= 8 && plainTraits >= 2 && bestP >= 0.5 && ratio >= 4) return true;
-    if (asked >= 12 && plainTraits >= 4 && bestP >= 0.7 && ratio >= 6) return true;
+    if (functionEvidence && trailingUnknown >= 3 && asked >= 8 && plainTraits >= 2 && bestP >= 0.5 && ratio >= 4) return true;
+    if (functionEvidence && asked >= 12 && plainTraits >= 4 && bestP >= 0.7 && ratio >= 6) return true;
     return (functionEvidence && confirmedFunction && ratio >= 8) ||
       (functionEvidence && plainTraits >= 3 && specificTrait && bestP >= 0.88 && ratio >= 12) ||
-      (asked >= 10 && plainTraits >= 4 && specificTrait && bestP >= 0.5 && ratio >= 5) ||
-      (asked >= 12 && plainTraits >= 4 && specificTrait && bestP >= 0.25 && (ratio >= 2 || asked >= 14)) ||
-      (asked >= 16 && plainTraits >= 4 && bestP >= 0.15) ||
-      (asked >= 18 && plainTraits >= 3 && bestP >= 0.08);
+      (functionEvidence && asked >= 10 && plainTraits >= 4 && specificTrait && bestP >= 0.5 && ratio >= 5) ||
+      (functionEvidence && asked >= 12 && plainTraits >= 4 && specificTrait && bestP >= 0.25 && (ratio >= 2 || asked >= 14)) ||
+      (functionEvidence && asked >= 16 && plainTraits >= 4 && bestP >= 0.15) ||
+      (functionEvidence && asked >= 18 && plainTraits >= 3 && bestP >= 0.08);
   }
   // After a miss, one name far ahead of everyone else can be said at once.
   if (state.guesses > 0 && bestP >= 0.8 && ratio >= 8) return true;
@@ -3630,8 +3630,28 @@ export function displayName(entity, lang) {
   return entity.en || entity.bn || "";
 }
 
+// A leading everyday thing with a signature function (a fridge keeps food cold) is confirmed by asking
+// that function, instead of waiting for it to come up among 800 other questions.
+function pendingSignatureQuestion(state) {
+  if (state.category !== "object" || state.answers.length < 8) return null;
+  const {best} = topTwo(state);
+  if (best == null || best < 0 || state.weights[best] < 0.12) return null;
+  if (hasFunctionEvidence(state, best)) return null;
+  const id = state.pool.ids[best];
+  for (const qid of NONPERSON_SIGNATURES) {
+    if (HYPOTHESIS_FACTS[qid]?.[id] !== 2 || !state.pool.qIndex.has(qid)) continue;
+    if (state.answers.some(row => row.qid === qid)) continue;
+    return qid;
+  }
+  return null;
+}
+
 export function decide(state) {
   let decision=decideBase(state);
+  if (decision.type === "ask") {
+    const signature = pendingSignatureQuestion(state);
+    if (signature) return {type: "ask", qid: signature};
+  }
   // Apply the live-round minimum at the final decision boundary, including
   // specialist shortcuts that bypass shouldGuess(). Never invent questions
   // or repeat already answered evidence to satisfy a numeric target.

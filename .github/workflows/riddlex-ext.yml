@@ -83,6 +83,7 @@ jobs:
       # class-level Wikidata facts cannot separate individual species (see reports/sim-*.json); raise once
       # discriminating attributes exist.
       - name: Real-engine gameplay regression
+        if: contains(inputs.scopes, 'animal') || contains(inputs.scopes, 'object')
         run: |
           node tests/play-sim.mjs --category animal --games 30 --min-solved 0
           node tests/play-sim.mjs --category object --games 30 --min-solved 0

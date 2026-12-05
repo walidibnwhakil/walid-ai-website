@@ -3634,14 +3634,20 @@ export function displayName(entity, lang) {
 // that function, instead of waiting for it to come up among 800 other questions.
 function pendingSignatureQuestion(state) {
   if (state.category !== "object" || state.answers.length < 8) return null;
-  const {best} = topTwo(state);
-  if (best == null || best < 0 || state.weights[best] < 0.12) return null;
-  if (hasFunctionEvidence(state, best)) return null;
-  const id = state.pool.ids[best];
-  for (const qid of NONPERSON_SIGNATURES) {
-    if (HYPOTHESIS_FACTS[qid]?.[id] !== 2 || !state.pool.qIndex.has(qid)) continue;
-    if (state.answers.some(row => row.qid === qid)) continue;
-    return qid;
+  const ranked = [...state.alive].filter(i => state.weights[i] > 0)
+    .sort((a, b) => state.weights[b] - state.weights[a]).slice(0, 6);
+  if (!ranked.length) return null;
+  const top = state.weights[ranked[0]];
+  if (top < 0.04) return null;
+  for (const index of ranked) {
+    if (state.weights[index] < top * 0.4) break;
+    if (hasFunctionEvidence(state, index)) continue;
+    const id = state.pool.ids[index];
+    for (const qid of NONPERSON_SIGNATURES) {
+      if (HYPOTHESIS_FACTS[qid]?.[id] !== 2 || !state.pool.qIndex.has(qid)) continue;
+      if (state.answers.some(row => row.qid === qid)) continue;
+      return qid;
+    }
   }
   return null;
 }

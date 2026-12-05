@@ -98,7 +98,7 @@ def build_scope(scope, entities, qindex, records, resolved, out_dir, report_dir,
     for eid, (attrs, name) in entities.items():
         rec = records.get(eid)
         key = name.strip().lower()
-        mine = curated_items.get(key) if best.get(key) == eid else None
+        mine = curated_items.get(key) if (best.get(key) == eid or eid.startswith("c-")) else None   # c-* = the game's own generic entities
         if rec is None and not mine:
             continue
         row = L.derive_row(questions, rec, depth) if rec is not None else {}

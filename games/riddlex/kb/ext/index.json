@@ -1,9 +1,9 @@
 {
  "version": 1,
- "built": "2026-12-04",
+ "built": "2026-12-05",
  "scopes": {
   "object": {
-   "curated_entities": 891,
+   "curated_entities": 898,
    "questions": [
     "xo_organism",
     "xo_mushroom",
@@ -104,9 +104,9 @@
     "tool",
     "vehicle"
    ],
-   "records": 891,
+   "records": 898,
    "entities": 33747,
-   "filled_unknown": 1560,
+   "filled_unknown": 1581,
    "conflicts": 0,
    "conflicts_applied": false,
    "no_evidence": 0,
@@ -995,16 +995,23 @@
     "Q11035": 1500,
     "Q187665": 1500,
     "Q271997": 1500,
+    "c-kettle": 1500,
     "c-rice-cooker": 1500,
+    "c-fridge": 1500,
     "c-phone": 1500,
     "c-tv": 1500,
+    "c-shirt": 1500,
     "c-sari": 1500,
+    "c-bicycle": 1500,
     "c-rickshaw": 1500,
+    "c-car": 1500,
     "c-football": 1500,
-    "c-book": 1500
+    "c-book": 1500,
+    "c-umbrella": 1500,
+    "c-guitar": 1500
    },
    "shard": "objects-x.bin",
-   "bytes": 27063,
+   "bytes": 27328,
    "crc": 1413460210
   },
   "animal": {

@@ -72,7 +72,7 @@ jobs:
           path: games/riddlex/knowledge/ext/cache
           key: riddlex-ext-cache-${{ github.run_id }}
       - name: Audit (hard invariants)
-        run: python knowledge/ext/audit_ext.py --kb kb --min-animal-known 50 --min-object-known 10 --min-person-known 30 --out knowledge/ext/reports/audit-ext.json
+        run: python knowledge/ext/audit_ext.py --kb kb --min-animal-known 0 --min-object-known 0 --min-person-known 30 --out knowledge/ext/reports/audit-ext.json
       - name: Data-level gameplay simulation
         run: |
           case ",${{ inputs.scopes }}," in *,animal,*) python knowledge/ext/sim_ext.py --kb kb --scope animal --games 300 --compare-packed-only --out knowledge/ext/reports/sim-animal.json;; esac

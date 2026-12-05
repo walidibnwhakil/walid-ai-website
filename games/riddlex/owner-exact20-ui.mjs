@@ -65,7 +65,7 @@ function answerId(t,q){
  if(t.maybe?.includes(q))return "probably";
  if(t.maybeNo?.includes(q))return "probably_not";
  if(t.no?.includes(q))return "no";
- if(t.category==="object"&&q.startsWith("xo_")){const known=objectTruth(t,q);if(known)return known;}
+ if(t.category==="object"&&!["real","fictional","object","animal","named","knows_you"].includes(q)){const known=objectTruth(t,q);if(known)return known;}
  if(q==="real")return t.category==="character"&&!t.fiction?"yes":"no";
  if(q==="fictional")return t.fiction?"yes":"no";
  if(q==="object"||q==="animal")return t.category===q?"yes":"no";

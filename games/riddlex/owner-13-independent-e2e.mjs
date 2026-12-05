@@ -417,7 +417,7 @@ function answerFor(person,q) {
  }
  if(yes.has(q))return give("yes","independent persona fact");
  if(no.has(q))return give("no","independent persona fact");
- if(person.object&&q.startsWith("xo_")){const known=objectTruth(person,q);if(known)return give(known,"ordinary player knows this everyday object");}
+ if(person.object&&!["real","fictional","object","animal","named","knows_you"].includes(q)){const known=objectTruth(person,q);if(known)return give(known,"ordinary player knows this everyday object");}
  if((person.maybe||[]).includes(q))return give("probably","ambiguous origin/career");
  if((person.maybeNo||[]).includes(q))return give("probably_not","usually not");
  if(q==="real")return give(person.fiction||person.object||person.animal?"no":"yes","real PERSON, not just a tangible item");

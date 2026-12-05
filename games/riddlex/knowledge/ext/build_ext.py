@@ -58,6 +58,16 @@ def scope_entities(kb_dir, person_limit=0):
             elif bit("object") == L.YES:
                 out["object"][rec["id"]] = (rec["attrs"], rec["en"])
                 POP[rec["id"]] = rec["pop"]
+    # The game's own generic things (c-fridge, c-ceiling-fan ...) live in hypothesis-facts.js, not in a shard:
+    # give them rows too, so the hand-written answers reach them.
+    import re
+    overlay = Path(__file__).resolve().parents[2] / "hypothesis-facts.js"
+    if overlay.exists():
+        blank = bytes((len(qindex) + 3) // 4)
+        for eid, name in re.findall(r'id:\s*"(c-[a-z0-9-]+)",\s*en:\s*"([^"]+)"', overlay.read_text(encoding="utf-8")):
+            if eid not in out["object"] and eid not in out["animal"]:
+                out["object"][eid] = (blank, name)
+                POP[eid] = 100
     if person_limit:
         top = sorted(people.items(), key=lambda kv: -kv[1][0])[:person_limit]
         out["person"] = {i: (attrs, name) for i, (_, attrs, name) in top}

@@ -60,7 +60,7 @@ const stats = { solved: 0, failed: [], repeated: 0, earlyGuess: 0, askedTotal: 0
 for (let g = 0; g < games; g++) {
   const target = top[Math.floor(rnd() * top.length)];
   try {
-    const state = eng.createState(pool, { category, minQuestionsBeforeGuess: minBeforeGuess });
+    const state = eng.createState(pool, { opening: "real", category, minQuestionsBeforeGuess: minBeforeGuess });
     const asked = new Set();
     let solved = false;
     for (let turn = 0; turn < maxTurns * 2; turn++) {

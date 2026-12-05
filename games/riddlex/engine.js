@@ -3610,6 +3610,13 @@ function lastResortGuess(state, best) {
   if ((state.category === "animal" || state.category === "object") &&
       best >= 0 && state.alive.includes(best) && state.guesses < 8)
     return { type: "guess", index: best };
+  // A person who answered every question and left only a few candidates deserves a best
+  // guess (a wrong guess is removed and the round goes on) rather than a silent defeat.
+  if (state.category === "character" && state.alive.length > 0 &&
+      state.alive.length <= 6 && state.guesses < 3 && state.answers.length >= 10) {
+    const pick = state.alive.includes(best) ? best : topTwo(state).best;
+    if (pick >= 0 && state.alive.includes(pick)) return { type: "guess", index: pick };
+  }
   return { type: "defeat" };
 }
 
@@ -3677,6 +3684,7 @@ export function decide(state) {
       const leader=decision.type==="guess"?decision.index:topTwo(state).best;
       const qid=chooseConfirmationQuestion(state,leader) || firstAllowedQuestion(state);
       if(qid)return {type:"ask",qid};
+      if(tooSoon && decision.type==="guess")return decision; // nothing left to ask: guess instead of giving up
       if(tooEarly || tooSoon)return {type:"defeat"};
     }
   }

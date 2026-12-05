@@ -2881,7 +2881,12 @@ function everydayDiscoveryQuestion(state) {
   if (state.category !== "object" || state.answers.length < 2) return null;
   // When the hand-written everyday objects hold most of the probability, the ordinary
   // best-question search (which knows their plain answers) beats the fixed family interview.
-  if (handWrittenMass(state) >= 0.5) return null;
+  // ...unless the player keeps saying "don't know": then the plain questions are not
+  // landing, and the broad family interview (money, medicine, lock, ...) finds the object.
+  const recent = state.answers.slice(-10);
+  const dontKnowStreak = state.answers.length >= 10 &&
+    recent.filter(row => row.value === "unknown").length >= 6;
+  if (handWrittenMass(state) >= 0.5 && !dontKnowStreak) return null;
   const asked = new Set(state.answers.map(row => row.qid));
   const yes = id => said(state,id,["yes","probably"]);
   const unknownFamilies = state.answers.filter(row =>
@@ -2916,7 +2921,7 @@ function everydayDiscoveryQuestion(state) {
   for (const family of EVERYDAY_FAMILY_IDS) {
     if (!yes(family)) continue;
     for (const q of EVERYDAY_QUESTIONS)
-      if (q.parent === family && available(q.id) && worthAskingChild(state, q.id)) return q.id;
+      if (q.parent === family && available(q.id) && (dontKnowStreak || worthAskingChild(state, q.id))) return q.id;
   }
   if (yes("obj_skin_moisturizer"))
     for (const id of ["obj_skin_cream","obj_skin_lotion","obj_skin_jelly"])
@@ -3473,6 +3478,9 @@ function decideBase(state) {
   // inference before extending the conversation to newer object families.
   // This avoids losing good legacy gameplay to unnecessary extra questions.
   if(state.category==="object") {
+    const lostPlayer=state.answers.length>=10 &&
+      state.answers.slice(-10).filter(row=>row.value==="unknown").length>=6;
+    if(lostPlayer){const fam=everydayDiscoveryQuestion(state);if(fam)return {type:"ask",qid:fam};}
     const legacyUseful=usefulObjectQuestion(state);
     if(legacyUseful)return {type:"ask",qid:legacyUseful};
     const legacyEvidence=evidenceBackedObjectCandidate(state);

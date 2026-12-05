@@ -52,7 +52,7 @@ for (let i = 0; i < pool.count; i++) {
   if (known >= 4) candidates.push(i);
 }
 candidates.sort((a, b) => pool.pop[b] - pool.pop[a]);
-const top = candidates.slice(0, Math.max(50, Math.floor(candidates.length / 2)));
+const top = candidates.slice(0, args.top ? Number(args.top) : Math.max(50, Math.floor(candidates.length / 2)));
 let seed = Number(args.seed || 1);
 const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
 
@@ -60,7 +60,7 @@ const stats = { solved: 0, failed: [], repeated: 0, earlyGuess: 0, askedTotal: 0
 for (let g = 0; g < games; g++) {
   const target = top[Math.floor(rnd() * top.length)];
   try {
-    const state = eng.createState(pool, { category, minQuestionsBeforeGuess: minBeforeGuess });
+    const state = eng.createState(pool, { opening: "real", category, minQuestionsBeforeGuess: minBeforeGuess });
     const asked = new Set();
     let solved = false;
     for (let turn = 0; turn < maxTurns * 2; turn++) {

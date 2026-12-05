@@ -52,7 +52,7 @@ for (let i = 0; i < pool.count; i++) {
   if (known >= 4) candidates.push(i);
 }
 candidates.sort((a, b) => pool.pop[b] - pool.pop[a]);
-const top = candidates.slice(0, Math.max(50, Math.floor(candidates.length / 2)));
+const top = candidates.slice(0, args.top ? Number(args.top) : Math.max(50, Math.floor(candidates.length / 2)));
 let seed = Number(args.seed || 1);
 const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
 

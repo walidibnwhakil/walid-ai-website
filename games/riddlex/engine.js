@@ -821,14 +821,14 @@ export function shouldGuess(state) {
     // the clear leader instead of reading out a list of questions they cannot answer.
     let trailingUnknown = 0;
     for (let a = state.answers.length - 1; a >= 0 && state.answers[a].value === "unknown"; a--) trailingUnknown++;
-    if (trailingUnknown >= 3 && asked >= 8 && plainTraits >= 2 && bestP >= 0.5 && ratio >= 4) return true;
-    if (asked >= 12 && plainTraits >= 4 && bestP >= 0.7 && ratio >= 6) return true;
+    if (functionEvidence && trailingUnknown >= 3 && asked >= 8 && plainTraits >= 2 && bestP >= 0.5 && ratio >= 4) return true;
+    if (functionEvidence && asked >= 12 && plainTraits >= 4 && bestP >= 0.7 && ratio >= 6) return true;
     return (functionEvidence && confirmedFunction && ratio >= 8) ||
       (functionEvidence && plainTraits >= 3 && specificTrait && bestP >= 0.88 && ratio >= 12) ||
-      (asked >= 10 && plainTraits >= 4 && specificTrait && bestP >= 0.5 && ratio >= 5) ||
-      (asked >= 12 && plainTraits >= 4 && specificTrait && bestP >= 0.25 && (ratio >= 2 || asked >= 14)) ||
-      (asked >= 16 && plainTraits >= 4 && bestP >= 0.15) ||
-      (asked >= 18 && plainTraits >= 3 && bestP >= 0.08);
+      (functionEvidence && asked >= 10 && plainTraits >= 4 && specificTrait && bestP >= 0.5 && ratio >= 5) ||
+      (functionEvidence && asked >= 12 && plainTraits >= 4 && specificTrait && bestP >= 0.25 && (ratio >= 2 || asked >= 14)) ||
+      (functionEvidence && asked >= 16 && plainTraits >= 4 && bestP >= 0.15) ||
+      (functionEvidence && asked >= 18 && plainTraits >= 3 && bestP >= 0.08);
   }
   // After a miss, one name far ahead of everyone else can be said at once.
   if (state.guesses > 0 && bestP >= 0.8 && ratio >= 8) return true;
@@ -2712,7 +2712,7 @@ function broadDiscoveryQuestion(state) {
   const no=id=>said(state,id,["no","probably_not"]);
   const asked=new Set(state.answers.map(row=>row.qid));
   const plan=[];
-  if (state.category==="object") {
+  if (state.category==="object" && handWrittenMass(state) < 0.5) {
     if (yes("daily_use") || yes("handheld") || yes("pocket") ||
         no("electronic")) {
       plan.push("obj_timekeeping");
@@ -2881,7 +2881,12 @@ function everydayDiscoveryQuestion(state) {
   if (state.category !== "object" || state.answers.length < 2) return null;
   // When the hand-written everyday objects hold most of the probability, the ordinary
   // best-question search (which knows their plain answers) beats the fixed family interview.
-  if (handWrittenMass(state) >= 0.5) return null;
+  // ...unless the player keeps saying "don't know": then the plain questions are not
+  // landing, and the broad family interview (money, medicine, lock, ...) finds the object.
+  const recent = state.answers.slice(-10);
+  const dontKnowStreak = state.answers.length >= 10 &&
+    recent.filter(row => row.value === "unknown").length >= 6;
+  if (handWrittenMass(state) >= 0.5 && !dontKnowStreak) return null;
   const asked = new Set(state.answers.map(row => row.qid));
   const yes = id => said(state,id,["yes","probably"]);
   const unknownFamilies = state.answers.filter(row =>
@@ -2916,7 +2921,7 @@ function everydayDiscoveryQuestion(state) {
   for (const family of EVERYDAY_FAMILY_IDS) {
     if (!yes(family)) continue;
     for (const q of EVERYDAY_QUESTIONS)
-      if (q.parent === family && available(q.id) && worthAskingChild(state, q.id)) return q.id;
+      if (q.parent === family && available(q.id) && (dontKnowStreak || worthAskingChild(state, q.id))) return q.id;
   }
   if (yes("obj_skin_moisturizer"))
     for (const id of ["obj_skin_cream","obj_skin_lotion","obj_skin_jelly"])
@@ -3473,6 +3478,9 @@ function decideBase(state) {
   // inference before extending the conversation to newer object families.
   // This avoids losing good legacy gameplay to unnecessary extra questions.
   if(state.category==="object") {
+    const lostPlayer=state.answers.length>=10 &&
+      state.answers.slice(-10).filter(row=>row.value==="unknown").length>=6;
+    if(lostPlayer){const fam=everydayDiscoveryQuestion(state);if(fam)return {type:"ask",qid:fam};}
     const legacyUseful=usefulObjectQuestion(state);
     if(legacyUseful)return {type:"ask",qid:legacyUseful};
     const legacyEvidence=evidenceBackedObjectCandidate(state);
@@ -3630,8 +3638,34 @@ export function displayName(entity, lang) {
   return entity.en || entity.bn || "";
 }
 
+// A leading everyday thing with a signature function (a fridge keeps food cold) is confirmed by asking
+// that function, instead of waiting for it to come up among 800 other questions.
+function pendingSignatureQuestion(state) {
+  if (state.category !== "object" || state.answers.length < 8) return null;
+  const ranked = [...state.alive].filter(i => state.weights[i] > 0)
+    .sort((a, b) => state.weights[b] - state.weights[a]).slice(0, 6);
+  if (!ranked.length) return null;
+  const top = state.weights[ranked[0]];
+  if (top < 0.04) return null;
+  for (const index of ranked) {
+    if (state.weights[index] < top * 0.4) break;
+    if (hasFunctionEvidence(state, index)) continue;
+    const id = state.pool.ids[index];
+    for (const qid of NONPERSON_SIGNATURES) {
+      if (HYPOTHESIS_FACTS[qid]?.[id] !== 2 || !state.pool.qIndex.has(qid)) continue;
+      if (state.answers.some(row => row.qid === qid)) continue;
+      return qid;
+    }
+  }
+  return null;
+}
+
 export function decide(state) {
   let decision=decideBase(state);
+  if (decision.type === "ask") {
+    const signature = pendingSignatureQuestion(state);
+    if (signature) return {type: "ask", qid: signature};
+  }
   // Apply the live-round minimum at the final decision boundary, including
   // specialist shortcuts that bypass shouldGuess(). Never invent questions
   // or repeat already answered evidence to satisfy a numeric target.

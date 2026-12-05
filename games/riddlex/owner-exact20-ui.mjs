@@ -1,5 +1,6 @@
 // Independent UI-only test of the owner's exact 20 targets in both languages.
 // No debug mode, database inspection, learning, or production writes.
+import { objectTruth } from "./owner-object-truth.mjs";
 import {createServer} from "node:http";
 import {readFile,writeFile} from "node:fs/promises";
 import {once} from "node:events";
@@ -18,7 +19,8 @@ import {RECOGNITION_QUESTIONS} from "./recognition-facts.js";
 
 const root=new URL("../../",import.meta.url);
 const manifest=JSON.parse(await readFile(new URL("./kb/manifest.json",import.meta.url),"utf8"));
-const defs=[...manifest.questions,...EXTRA_SCREEN_QUESTIONS,...EXTRA_HYPOTHESIS_QUESTIONS,
+const extQuestions=JSON.parse(await readFile(new URL("./kb/ext/questions-x.json",import.meta.url),"utf8")).questions.filter(q=>!q.override&&q.en&&q.bn);
+const defs=[...manifest.questions,...extQuestions,...EXTRA_SCREEN_QUESTIONS,...EXTRA_HYPOTHESIS_QUESTIONS,
  ...EXTRA_POLITICS_QUESTIONS,...PERSONAL_QUESTIONS,...EXTRA_IDENTITY_QUESTIONS,
  ...DOMAIN_QUESTIONS,...BROAD_QUESTIONS,...NARRATIVE_QUESTIONS,...EVERYDAY_QUESTIONS,...RECOGNITION_QUESTIONS];
 const normalize=s=>String(s||"").normalize("NFKC").trim().toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g," ");
@@ -63,6 +65,7 @@ function answerId(t,q){
  if(t.maybe?.includes(q))return "probably";
  if(t.maybeNo?.includes(q))return "probably_not";
  if(t.no?.includes(q))return "no";
+ if(t.category==="object"&&!["real","fictional","object","animal","named","knows_you"].includes(q)){const known=objectTruth(t,q);if(known)return known;}
  if(q==="real")return t.category==="character"&&!t.fiction?"yes":"no";
  if(q==="fictional")return t.fiction?"yes":"no";
  if(q==="object"||q==="animal")return t.category===q?"yes":"no";

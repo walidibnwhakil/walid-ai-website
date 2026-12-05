@@ -283,7 +283,7 @@ class HandWrittenDataTests(unittest.TestCase):
         base = Path(__file__).resolve().parents[1] / "curated"
         items, bn, warn = curated.parse_full(base / "objects.txt", R.curated_codes())
         self.assertEqual(warn, [])
-        self.assertGreaterEqual(len(items), 0)
+        self.assertGreater(len(items), 600)
 
     def test_object_defaults_never_override_hand_written(self):
         import curated
@@ -333,4 +333,4 @@ class CuratedTests(unittest.TestCase):
         from pathlib import Path
         items, warn = self.curated.parse(Path(__file__).resolve().parents[1] / "curated" / "objects.txt", self.R.curated_codes())
         self.assertEqual(warn, [])
-        self.assertGreaterEqual(len(items), 0)   # objects ship after the animal section
+        self.assertGreater(len(items), 300)

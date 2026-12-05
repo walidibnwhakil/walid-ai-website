@@ -2,6 +2,7 @@
 // Diagnostic only: never alter engine, casebook, menu, or game answers.
 // All claims to success come from playing the real PR-head game, not an oracle
 // that knows the hidden casebook's exact answer to every question.
+import { objectTruth } from "./owner-object-truth.mjs";
 import { createServer } from "node:http";
 import { readFile, writeFile } from "node:fs/promises";
 import { extname, join } from "node:path";
@@ -373,6 +374,7 @@ function answerFor(person,q) {
  }
  if(yes.has(q))return give("yes","independent persona fact");
  if(no.has(q))return give("no","independent persona fact");
+ if(person.object&&!["real","fictional","object","animal","named","knows_you"].includes(q)){const known=objectTruth(person,q);if(known)return give(known,"ordinary player knows this everyday object");}
  if((person.maybe||[]).includes(q))return give("probably","ambiguous origin/career");
  if((person.maybeNo||[]).includes(q))return give("probably_not","usually not");
  if(q==="real")return give(person.fiction||person.object?"no":"yes","real PERSON, not just a tangible item");
@@ -404,7 +406,7 @@ const results=[];
 let browser;
 try {
  browser=await chromium.launch({headless:true});
- for(const person of people.filter((_,i)=>i%5===Number(process.env.RIDDLEX_SHARD||0))) {
+ for(const person of people.filter((p,i)=>process.env.RIDDLEX_ONLY?process.env.RIDDLEX_ONLY.split(",").includes(p.name):i%5===Number(process.env.RIDDLEX_SHARD||0))) {
   const page=await browser.newPage({viewport:{width:390,height:844}});
   const trace=[],wrong=[];
   let outcome="incomplete",error="",finalGuess="",tries=0;

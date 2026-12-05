@@ -23,8 +23,8 @@
 @seat: +furniture +home +sit +legs -elec -wear -food -weapon -vehicle -sharp -liquid -screen
 @table: +furniture +home +legs -sit -elec -wear -food -weapon -vehicle -screen
 @homeappliance: +electronic +elec +home +machine -wear -food -sit -weapon -sharp -handheld
-@gadget: +electronic +elec +handheld +pocket -wear -food -sit -furniture -heavy
-@cloth: +clothing +wear +fabric +soft -elec -food -weapon -screen -sound -furniture -vehicle
+@gadget: +electronic +elec +handheld +pocket +daily_use -kitchen -cooking -container -wear -food -sit -furniture -heavy
+@cloth: +clothing +wear +fabric +soft -kitchen -cooking -metal -tool -elec -food -weapon -screen -sound -furniture -vehicle
 @handtool: +tool +handheld -elec -wear -food -screen -sit -vehicle
 @blade: +sharp +handheld +danger -elec -wear -food -sit -screen
 @instrument: +music_item +sound +handheld -elec -wear -food -sit -weapon -vehicle -screen

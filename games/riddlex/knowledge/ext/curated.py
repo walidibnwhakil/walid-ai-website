@@ -77,7 +77,7 @@ def parse_full(path, codes):
 # machine, cooking - are deliberately left out and stay Unknown.
 OBJECT_NOT_DEFAULTS = ("food", "vehicle", "clothing", "music_item", "xo_weapon", "xo_c_firearm",
                        "xo_c_explosive", "furniture", "xo_book", "xo_c_screen", "xo_c_light", "xo_c_wheels",
-                       "xo_c_sit", "xo_c_sharp", "xo_c_liquid", "xo_c_paper")
+                       "xo_c_sit", "xo_c_sharp", "xo_c_liquid", "xo_c_paper", "obj_flower_from_plant")
 
 
 def with_object_defaults(items):

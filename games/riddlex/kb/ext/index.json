@@ -3,7 +3,7 @@
  "built": "2026-12-05",
  "scopes": {
   "object": {
-   "curated_entities": 900,
+   "curated_entities": 904,
    "questions": [
     "xo_organism",
     "xo_mushroom",
@@ -104,9 +104,9 @@
     "tool",
     "vehicle"
    ],
-   "records": 900,
-   "entities": 33755,
-   "filled_unknown": 1607,
+   "records": 904,
+   "entities": 33758,
+   "filled_unknown": 1611,
    "conflicts": 0,
    "conflicts_applied": false,
    "no_evidence": 0,
@@ -224,6 +224,9 @@
     "c-glue": 1500,
     "c-tape": 1500,
     "c-chalk": 1500,
+    "c-tissue": 1500,
+    "c-dictionary": 1500,
+    "c-potty": 1500,
     "Q80531": 100,
     "Q23400": 100,
     "Q1493": 100,
@@ -750,6 +753,7 @@
     "Q168456": 1500,
     "Q78987": 1500,
     "Q1364042": 1500,
+    "Q4795516": 100,
     "Q188163": 1500,
     "Q189862": 1500,
     "Q193142": 1500,
@@ -1013,7 +1017,7 @@
     "c-air-conditioner": 1500
    },
    "shard": "objects-x.bin",
-   "bytes": 27433,
+   "bytes": 27579,
    "crc": 1413460210
   },
   "animal": {

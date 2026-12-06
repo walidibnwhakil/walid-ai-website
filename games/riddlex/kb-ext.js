@@ -112,10 +112,10 @@ export function loadExtScope(base = "./kb", scope) {
       try {
         const response = await fetch(`${base}/ext/${info.shard}`, { cache: "no-cache" });
         if (!response.ok) throw new Error("HTTP " + response.status);
-        state.shards.set(scope, decodeExt(await response.arrayBuffer(), info.questions)); extVer++;
+        state.shards.set(scope, decodeExt(await response.arrayBuffer(), info.questions));
         return true;
       } catch (error) {
-        state.shards.delete(scope); extVer++;
+        state.shards.delete(scope);
         return false;
       }
     })());
@@ -124,9 +124,6 @@ export function loadExtScope(base = "./kb", scope) {
 }
 
 // factBit() hook. undefined = "not managed here, fall through to the packed data".
-let extVer = 0;
-export function extVersion() { return extVer; }
-
 export function extBit(entityId, qid) {
   const slot = state.slots.get(qid);
   if (!slot) return undefined;
@@ -154,5 +151,5 @@ export function _installForTest(index, questionsFile, scope, rows) {
   for (const [s, qids] of Object.entries(index.questions)) {
     qids.forEach((id, slot) => state.slots.set(id, { scope: s, slot, override: !!meta.get(id)?.override }));
   }
-  state.shards.set(scope, rows); extVer++;
+  state.shards.set(scope, rows);
 }

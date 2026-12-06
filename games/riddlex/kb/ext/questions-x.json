@@ -1207,6 +1207,791 @@
    "group": "animal",
    "override": true,
    "scope": "animal"
+  },
+  {
+   "id": "xc_lawyer",
+   "group": "job",
+   "en": "Are they a lawyer?",
+   "bn": "তিনি কি আইনজীবী?"
+  },
+  {
+   "id": "xc_judge",
+   "group": "job",
+   "en": "Have they served as a judge?",
+   "bn": "তিনি কি বিচারক হিসেবে কাজ করেছেন?"
+  },
+  {
+   "id": "xc_physician",
+   "group": "job",
+   "en": "Are they a medical doctor?",
+   "bn": "তিনি কি চিকিৎসক (ডাক্তার)?"
+  },
+  {
+   "id": "xc_engineer",
+   "group": "job",
+   "en": "Are they an engineer?",
+   "bn": "তিনি কি প্রকৌশলী?"
+  },
+  {
+   "id": "xc_journalist",
+   "group": "job",
+   "en": "Are they a journalist?",
+   "bn": "তিনি কি সাংবাদিক?"
+  },
+  {
+   "id": "xc_poet",
+   "group": "job",
+   "en": "Are they a poet?",
+   "bn": "তিনি কি কবি?",
+   "parent": "writer"
+  },
+  {
+   "id": "xc_novelist",
+   "group": "job",
+   "en": "Do they write novels?",
+   "bn": "তিনি কি উপন্যাস লেখেন?",
+   "parent": "writer"
+  },
+  {
+   "id": "xc_painter",
+   "group": "job",
+   "en": "Are they a painter?",
+   "bn": "তিনি কি চিত্রশিল্পী?"
+  },
+  {
+   "id": "xc_architect",
+   "group": "job",
+   "en": "Are they an architect?",
+   "bn": "তিনি কি স্থপতি?"
+  },
+  {
+   "id": "xc_military",
+   "group": "job",
+   "en": "Have they been a military officer?",
+   "bn": "তিনি কি সামরিক কর্মকর্তা ছিলেন?"
+  },
+  {
+   "id": "xc_religious",
+   "group": "job",
+   "en": "Are they a religious leader or cleric?",
+   "bn": "তিনি কি ধর্মীয় নেতা বা ধর্মগুরু?"
+  },
+  {
+   "id": "xc_model",
+   "group": "job",
+   "en": "Have they worked as a model?",
+   "bn": "তিনি কি মডেল হিসেবে কাজ করেছেন?"
+  },
+  {
+   "id": "xc_comedian",
+   "group": "job",
+   "en": "Are they a comedian?",
+   "bn": "তিনি কি কৌতুকশিল্পী?"
+  },
+  {
+   "id": "xc_presenter",
+   "group": "job",
+   "en": "Are they a TV presenter or host?",
+   "bn": "তিনি কি টিভি উপস্থাপক?"
+  },
+  {
+   "id": "xc_rapper",
+   "group": "job",
+   "en": "Are they a rapper?",
+   "bn": "তিনি কি র‍্যাপার?"
+  },
+  {
+   "id": "xc_composer",
+   "group": "job",
+   "en": "Do they compose music?",
+   "bn": "তিনি কি সুরকার?"
+  },
+  {
+   "id": "xc_dancer",
+   "group": "job",
+   "en": "Are they a dancer?",
+   "bn": "তিনি কি নৃত্যশিল্পী?"
+  },
+  {
+   "id": "xc_producer",
+   "group": "job",
+   "en": "Do they produce films?",
+   "bn": "তিনি কি চলচ্চিত্র প্রযোজক?"
+  },
+  {
+   "id": "xc_tennis",
+   "group": "job",
+   "en": "Do they play tennis professionally?",
+   "bn": "তিনি কি পেশাদার টেনিস খেলোয়াড়?",
+   "parent": "athlete"
+  },
+  {
+   "id": "xc_basketball",
+   "group": "job",
+   "en": "Do they play basketball professionally?",
+   "bn": "তিনি কি পেশাদার বাস্কেটবল খেলোয়াড়?",
+   "parent": "athlete"
+  },
+  {
+   "id": "xc_boxer",
+   "group": "job",
+   "en": "Are they a boxer?",
+   "bn": "তিনি কি মুষ্টিযোদ্ধা (বক্সার)?",
+   "parent": "athlete"
+  },
+  {
+   "id": "xc_wrestler",
+   "group": "job",
+   "en": "Are they a professional wrestler?",
+   "bn": "তিনি কি পেশাদার কুস্তিগির?",
+   "parent": "athlete"
+  },
+  {
+   "id": "xc_mma",
+   "group": "job",
+   "en": "Do they fight in mixed martial arts (MMA)?",
+   "bn": "তিনি কি মিক্সড মার্শাল আর্টস (MMA) যোদ্ধা?",
+   "parent": "athlete"
+  },
+  {
+   "id": "xc_racing",
+   "group": "job",
+   "en": "Are they a racing driver?",
+   "bn": "তিনি কি রেসিং গাড়িচালক?",
+   "parent": "athlete"
+  },
+  {
+   "id": "xc_swimmer",
+   "group": "job",
+   "en": "Are they a competitive swimmer?",
+   "bn": "তিনি কি প্রতিযোগী সাঁতারু?",
+   "parent": "athlete"
+  },
+  {
+   "id": "xc_track",
+   "group": "job",
+   "en": "Do they compete in track and field (running, jumping, throwing)?",
+   "bn": "তিনি কি দৌড়, লাফ বা নিক্ষেপের মতো অ্যাথলেটিক্সে প্রতিযোগিতা করেন?",
+   "parent": "athlete"
+  },
+  {
+   "id": "xc_chess",
+   "group": "job",
+   "en": "Are they a chess player?",
+   "bn": "তিনি কি দাবাড়ু?"
+  },
+  {
+   "id": "xc_physicist",
+   "group": "job",
+   "en": "Are they a physicist?",
+   "bn": "তিনি কি পদার্থবিজ্ঞানী?",
+   "parent": "scientist"
+  },
+  {
+   "id": "xc_chemist",
+   "group": "job",
+   "en": "Are they a chemist?",
+   "bn": "তিনি কি রসায়নবিদ?",
+   "parent": "scientist"
+  },
+  {
+   "id": "xc_mathematician",
+   "group": "job",
+   "en": "Are they a mathematician?",
+   "bn": "তিনি কি গণিতবিদ?"
+  },
+  {
+   "id": "xc_economist",
+   "group": "job",
+   "en": "Are they an economist?",
+   "bn": "তিনি কি অর্থনীতিবিদ?"
+  },
+  {
+   "id": "xc_philosopher",
+   "group": "job",
+   "en": "Are they a philosopher?",
+   "bn": "তিনি কি দার্শনিক?"
+  },
+  {
+   "id": "xc_historian",
+   "group": "job",
+   "en": "Are they a historian?",
+   "bn": "তিনি কি ইতিহাসবিদ?"
+  },
+  {
+   "id": "xc_inventor",
+   "group": "job",
+   "en": "Are they known as an inventor?",
+   "bn": "তিনি কি উদ্ভাবক হিসেবে পরিচিত?"
+  },
+  {
+   "id": "xc_astronaut",
+   "group": "job",
+   "en": "Have they been an astronaut?",
+   "bn": "তিনি কি নভোচারী ছিলেন?"
+  },
+  {
+   "id": "xc_chef",
+   "group": "job",
+   "en": "Are they a chef?",
+   "bn": "তিনি কি রাঁধুনি (শেফ)?"
+  },
+  {
+   "id": "xc_diplomat",
+   "group": "job",
+   "en": "Have they been a diplomat?",
+   "bn": "তিনি কি কূটনীতিক ছিলেন?"
+  },
+  {
+   "id": "xc_activist",
+   "group": "job",
+   "en": "Are they known as an activist?",
+   "bn": "তিনি কি অ্যাক্টিভিস্ট বা আন্দোলনকর্মী হিসেবে পরিচিত?"
+  },
+  {
+   "id": "xc_monarch",
+   "group": "job",
+   "en": "Are they a king, queen or other monarch?",
+   "bn": "তিনি কি রাজা, রানি বা অন্য কোনো রাজশাসক?"
+  },
+  {
+   "id": "xc_nobel",
+   "group": "person",
+   "en": "Have they won a Nobel Prize?",
+   "bn": "তিনি কি নোবেল পুরস্কার পেয়েছেন?"
+  },
+  {
+   "id": "xc_oscar",
+   "group": "person",
+   "en": "Have they won an Oscar (Academy Award)?",
+   "bn": "তিনি কি অস্কার (একাডেমি অ্যাওয়ার্ড) পেয়েছেন?"
+  },
+  {
+   "id": "xc_grammy",
+   "group": "person",
+   "en": "Have they won a Grammy?",
+   "bn": "তিনি কি গ্র্যামি পুরস্কার পেয়েছেন?"
+  },
+  {
+   "id": "xc_olympic_medal",
+   "group": "person",
+   "en": "Have they won an Olympic medal?",
+   "bn": "তিনি কি অলিম্পিক পদক জিতেছেন?",
+   "parent": "athlete"
+  },
+  {
+   "id": "xc_founder",
+   "group": "person",
+   "en": "Did they found a company?",
+   "bn": "তিনি কি কোনো কোম্পানি প্রতিষ্ঠা করেছেন?"
+  },
+  {
+   "id": "xc_book",
+   "group": "person",
+   "en": "Is a book among their best-known works?",
+   "bn": "তাঁর সবচেয়ে পরিচিত কাজগুলোর মধ্যে কি কোনো বই আছে?"
+  },
+  {
+   "id": "xc_from_np",
+   "group": "country",
+   "en": "Are they from Nepal?",
+   "bn": "তিনি কি নেপালের?",
+   "parent": "from_asia"
+  },
+  {
+   "id": "xc_from_lk",
+   "group": "country",
+   "en": "Are they from Sri Lanka?",
+   "bn": "তিনি কি শ্রীলঙ্কার?",
+   "parent": "from_asia"
+  },
+  {
+   "id": "xc_from_af",
+   "group": "country",
+   "en": "Are they from Afghanistan?",
+   "bn": "তিনি কি আফগানিস্তানের?",
+   "parent": "from_asia"
+  },
+  {
+   "id": "xc_from_ir",
+   "group": "country",
+   "en": "Are they from Iran?",
+   "bn": "তিনি কি ইরানের?",
+   "parent": "from_asia"
+  },
+  {
+   "id": "xc_from_iq",
+   "group": "country",
+   "en": "Are they from Iraq?",
+   "bn": "তিনি কি ইরাকের?",
+   "parent": "from_asia"
+  },
+  {
+   "id": "xc_from_il",
+   "group": "country",
+   "en": "Are they from Israel?",
+   "bn": "তিনি কি ইসরায়েলের?",
+   "parent": "from_asia"
+  },
+  {
+   "id": "xc_from_ae",
+   "group": "country",
+   "en": "Are they from the United Arab Emirates?",
+   "bn": "তিনি কি সংযুক্ত আরব আমিরাতের?",
+   "parent": "from_asia"
+  },
+  {
+   "id": "xc_from_qa",
+   "group": "country",
+   "en": "Are they from Qatar?",
+   "bn": "তিনি কি কাতারের?",
+   "parent": "from_asia"
+  },
+  {
+   "id": "xc_from_my",
+   "group": "country",
+   "en": "Are they from Malaysia?",
+   "bn": "তিনি কি মালয়েশিয়ার?",
+   "parent": "from_asia"
+  },
+  {
+   "id": "xc_from_th",
+   "group": "country",
+   "en": "Are they from Thailand?",
+   "bn": "তিনি কি থাইল্যান্ডের?",
+   "parent": "from_asia"
+  },
+  {
+   "id": "xc_from_ph",
+   "group": "country",
+   "en": "Are they from the Philippines?",
+   "bn": "তিনি কি ফিলিপাইনের?",
+   "parent": "from_asia"
+  },
+  {
+   "id": "xc_from_vn",
+   "group": "country",
+   "en": "Are they from Vietnam?",
+   "bn": "তিনি কি ভিয়েতনামের?",
+   "parent": "from_asia"
+  },
+  {
+   "id": "xc_from_sg",
+   "group": "country",
+   "en": "Are they from Singapore?",
+   "bn": "তিনি কি সিঙ্গাপুরের?",
+   "parent": "from_asia"
+  },
+  {
+   "id": "xc_from_mm",
+   "group": "country",
+   "en": "Are they from Myanmar?",
+   "bn": "তিনি কি মিয়ানমারের?",
+   "parent": "from_asia"
+  },
+  {
+   "id": "xc_from_nl",
+   "group": "country",
+   "en": "Are they from the Netherlands?",
+   "bn": "তিনি কি নেদারল্যান্ডসের?",
+   "parent": "from_europe"
+  },
+  {
+   "id": "xc_from_pt",
+   "group": "country",
+   "en": "Are they from Portugal?",
+   "bn": "তিনি কি পর্তুগালের?",
+   "parent": "from_europe"
+  },
+  {
+   "id": "xc_from_se",
+   "group": "country",
+   "en": "Are they from Sweden?",
+   "bn": "তিনি কি সুইডেনের?",
+   "parent": "from_europe"
+  },
+  {
+   "id": "xc_from_no",
+   "group": "country",
+   "en": "Are they from Norway?",
+   "bn": "তিনি কি নরওয়ের?",
+   "parent": "from_europe"
+  },
+  {
+   "id": "xc_from_pl",
+   "group": "country",
+   "en": "Are they from Poland?",
+   "bn": "তিনি কি পোল্যান্ডের?",
+   "parent": "from_europe"
+  },
+  {
+   "id": "xc_from_ua",
+   "group": "country",
+   "en": "Are they from Ukraine?",
+   "bn": "তিনি কি ইউক্রেনের?",
+   "parent": "from_europe"
+  },
+  {
+   "id": "xc_from_be",
+   "group": "country",
+   "en": "Are they from Belgium?",
+   "bn": "তিনি কি বেলজিয়ামের?",
+   "parent": "from_europe"
+  },
+  {
+   "id": "xc_from_ch",
+   "group": "country",
+   "en": "Are they from Switzerland?",
+   "bn": "তিনি কি সুইজারল্যান্ডের?",
+   "parent": "from_europe"
+  },
+  {
+   "id": "xc_from_gr",
+   "group": "country",
+   "en": "Are they from Greece?",
+   "bn": "তিনি কি গ্রিসের?",
+   "parent": "from_europe"
+  },
+  {
+   "id": "xc_from_ie",
+   "group": "country",
+   "en": "Are they from Ireland?",
+   "bn": "তিনি কি আয়ারল্যান্ডের?",
+   "parent": "from_europe"
+  },
+  {
+   "id": "xc_from_at",
+   "group": "country",
+   "en": "Are they from Austria?",
+   "bn": "তিনি কি অস্ট্রিয়ার?",
+   "parent": "from_europe"
+  },
+  {
+   "id": "xc_from_dk",
+   "group": "country",
+   "en": "Are they from Denmark?",
+   "bn": "তিনি কি ডেনমার্কের?",
+   "parent": "from_europe"
+  },
+  {
+   "id": "xc_from_hr",
+   "group": "country",
+   "en": "Are they from Croatia?",
+   "bn": "তিনি কি ক্রোয়েশিয়ার?",
+   "parent": "from_europe"
+  },
+  {
+   "id": "xc_from_ke",
+   "group": "country",
+   "en": "Are they from Kenya?",
+   "bn": "তিনি কি কেনিয়ার?",
+   "parent": "from_africa"
+  },
+  {
+   "id": "xc_from_gh",
+   "group": "country",
+   "en": "Are they from Ghana?",
+   "bn": "তিনি কি ঘানার?",
+   "parent": "from_africa"
+  },
+  {
+   "id": "xc_from_et",
+   "group": "country",
+   "en": "Are they from Ethiopia?",
+   "bn": "তিনি কি ইথিওপিয়ার?",
+   "parent": "from_africa"
+  },
+  {
+   "id": "xc_from_ma",
+   "group": "country",
+   "en": "Are they from Morocco?",
+   "bn": "তিনি কি মরক্কোর?",
+   "parent": "from_africa"
+  },
+  {
+   "id": "xc_from_sn",
+   "group": "country",
+   "en": "Are they from Senegal?",
+   "bn": "তিনি কি সেনেগালের?",
+   "parent": "from_africa"
+  },
+  {
+   "id": "xc_from_cm",
+   "group": "country",
+   "en": "Are they from Cameroon?",
+   "bn": "তিনি কি ক্যামেরুনের?",
+   "parent": "from_africa"
+  },
+  {
+   "id": "xc_from_dz",
+   "group": "country",
+   "en": "Are they from Algeria?",
+   "bn": "তিনি কি আলজেরিয়ার?",
+   "parent": "from_africa"
+  },
+  {
+   "id": "xc_from_co",
+   "group": "country",
+   "en": "Are they from Colombia?",
+   "bn": "তিনি কি কলম্বিয়ার?",
+   "parent": "from_south_america"
+  },
+  {
+   "id": "xc_from_cl",
+   "group": "country",
+   "en": "Are they from Chile?",
+   "bn": "তিনি কি চিলির?",
+   "parent": "from_south_america"
+  },
+  {
+   "id": "xc_from_uy",
+   "group": "country",
+   "en": "Are they from Uruguay?",
+   "bn": "তিনি কি উরুগুয়ের?",
+   "parent": "from_south_america"
+  },
+  {
+   "id": "xc_from_pe",
+   "group": "country",
+   "en": "Are they from Peru?",
+   "bn": "তিনি কি পেরুর?",
+   "parent": "from_south_america"
+  },
+  {
+   "id": "xc_from_jm",
+   "group": "country",
+   "en": "Are they from Jamaica?",
+   "bn": "তিনি কি জ্যামাইকার?",
+   "parent": "from_north_america"
+  },
+  {
+   "id": "xc_from_cu",
+   "group": "country",
+   "en": "Are they from Cuba?",
+   "bn": "তিনি কি কিউবার?",
+   "parent": "from_north_america"
+  },
+  {
+   "id": "xc_from_nz",
+   "group": "country",
+   "en": "Are they from New Zealand?",
+   "bn": "তিনি কি নিউজিল্যান্ডের?"
+  },
+  {
+   "id": "actor",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "singer",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "politician",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "writer",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "cricketer",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "footballer",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "athlete",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "scientist",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "musician",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "director",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "business",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "youtube",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_bd",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_in",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_pk",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_us",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_gb",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_jp",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_kr",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_cn",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_fr",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_de",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_ru",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_br",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_ca",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_au",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_es",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_it",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_mx",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_ng",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_eg",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_tr",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_id",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_sa",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_ar",
+   "group": "person",
+   "override": true,
+   "scope": "person"
+  },
+  {
+   "id": "from_za",
+   "group": "person",
+   "override": true,
+   "scope": "person"
   }
  ]
 }

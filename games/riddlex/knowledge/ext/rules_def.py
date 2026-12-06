@@ -474,9 +474,21 @@ def _sport_no(key):
     return [s for s in SPORTS if s not in keep]
 
 
+# Occupations that Wikidata records reliably for well-known people. For these a person with at
+# least one recognised occupation and no match is a No (closed world), so one answer can
+# remove a thousand candidates; without it the answer is only ever Yes or Unknown.
+CLOSED_JOBS = {
+    "xc_lawyer", "xc_judge", "xc_physician", "xc_engineer", "xc_journalist", "xc_painter",
+    "xc_architect", "xc_military", "xc_religious", "xc_comedian", "xc_rapper", "xc_composer",
+    "xc_dancer", "xc_physicist", "xc_chemist", "xc_mathematician", "xc_economist",
+    "xc_philosopher", "xc_astronaut", "xc_chef", "xc_diplomat", "xc_monarch", "xc_chess",
+}
+
+
 def J(id, en, bn, yes, no=(), parent=None, group="job"):
     """Occupation question (facet occ)."""
-    return Q(id, en, bn, group=group, parent=parent, prop="occ", yes_values=list(yes), no_values=list(no))
+    extra = {"closed": True} if id in CLOSED_JOBS else {}
+    return Q(id, en, bn, group=group, parent=parent, prop="occ", yes_values=list(yes), no_values=list(no), **extra)
 
 
 def S(code, en, bn, parent=None):

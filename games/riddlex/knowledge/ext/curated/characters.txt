@@ -1,0 +1,72 @@
+# Hand-written facts about FICTIONAL characters (the real engine only knows ~10 plain questions about them).
+# Same format as objects.txt. +code = Yes, -code = No, unwritten = Unknown.
+# Codes: the fx_* questions in rules_def.py (FICTION_NEW) plus the packed questions male, from_cartoon, from_comics,
+# from_film, from_game, from_anime, from_novel, from_bengali_lit, superhero, talks, detective_role.
+
+@human: +human -beast -robot -creature
+@beast: +beast -human -robot -creature
+@robot: +robot -human -beast -creature
+@creature: +creature -human -robot
+@hero: +good -villain
+@bad: +villain -good
+@kid: +young +school
+@adult: -young -school
+@hp: +w_hp +magic +powers +human -w_sw -w_marvel -w_dc -w_disney -w_lotr -w_mario -myth -classic
+@sw: +w_sw -w_hp -w_marvel -w_dc -w_disney -w_lotr -w_mario -myth -classic +from_film
+@marvel: +w_marvel -w_hp -w_sw -w_dc -w_disney -w_lotr -w_mario -myth -classic +from_comics
+@dc: +w_dc -w_hp -w_sw -w_marvel -w_disney -w_lotr -w_mario -myth -classic +from_comics
+@disney: +w_disney -w_hp -w_sw -w_marvel -w_dc -w_lotr -w_mario -myth +from_cartoon
+@myth: +myth -w_hp -w_sw -w_marvel -w_dc -w_disney -w_lotr -w_mario -classic
+@lotr: +w_lotr -w_hp -w_sw -w_marvel -w_dc -w_disney -w_mario -myth +from_novel
+@mario: +w_mario -w_hp -w_sw -w_marvel -w_dc -w_disney -w_lotr -myth -classic +from_game
+@bd: +from_bengali_lit -w_hp -w_sw -w_marvel -w_dc -w_disney -w_lotr -w_mario +human
+
+# Harry Potter world
+hp hero kid | Harry Potter{+male +costume -weapon}, Ron Weasley{+male}, Draco Malfoy{+male -good +villain}, Neville Longbottom{+male}, Cedric Diggory{+male}
+hp hero kid | Hermione Granger{-male}, Ginny Weasley{-male}, Luna Lovegood{-male}
+hp hero adult | Albus Dumbledore{+male}, Sirius Black{+male}, Remus Lupin{+male}, Minerva McGonagall{-male}, Severus Snape{+male}
+hp bad adult | Lord Voldemort{+male}, Dolores Umbridge{-male}, Bellatrix Lestrange{-male}
+hp | Rubeus Hagrid{+male +good -young -human}
+
+# Star Wars
+sw human hero | Luke Skywalker{+male +young +powers +magic +weapon}, Han Solo{+male -powers -magic +weapon}, Princess Leia{-male -powers +weapon}, Obi-Wan Kenobi{+male +powers +magic +weapon -young}, Qui-Gon Jinn{+male +powers +magic +weapon -young}, Mace Windu{+male +powers +magic +weapon -young}, Padmé Amidala{-male -magic}
+sw human bad | Darth Vader{+male +powers +magic +weapon +costume -young}, Palpatine{+male +powers +magic -young}, Count Dooku{+male +powers +magic +weapon -young}, Kylo Ren{+male +powers +magic +weapon +costume}, Darth Maul{+male +powers +magic +weapon -young +creature -human}
+sw robot hero | C-3PO{+male -powers -magic -weapon}, R2-D2{+male -powers -magic -weapon}
+sw | Yoda{+male +good +creature -human -robot +powers +magic -young}, Chewbacca{+male +good +creature -human -robot -magic +weapon}
+
+# Marvel
+marvel human hero | Spider-Man{+male +costume +powers -magic +superhero +young -weapon}, Iron Man{+male +costume +powers -magic +superhero -young +weapon}, Hulk{+male +powers -magic +superhero -young +creature -human}, Thor{+male +powers +magic +weapon +superhero +creature -human -young}, Black Panther{+male +costume +powers -magic +superhero +weapon}, Doctor Strange{+male +costume +powers +magic +superhero -weapon}, Black Widow{-male +costume +powers -magic +superhero +weapon}, Hawkeye{+male +costume -powers -magic +superhero +weapon}, Wolverine{+male +costume +powers -magic +superhero +weapon}, Jean Grey{-male +powers -magic +superhero}, Deadpool{+male +costume +powers -magic +superhero +weapon}, Punisher{+male -powers -magic +weapon -superhero}
+marvel bad | Thanos{+male +powers -magic +creature -human -superhero}, Doctor Doom{+male +costume +powers +magic +human -superhero}, Venom{+male +powers -magic +creature -human -superhero}
+
+# DC
+dc human hero | Batman{+male +costume -powers -magic +superhero +weapon -young}, Superman{+male +costume +powers -magic +superhero -weapon}, Wonder Woman{-male +costume +powers +magic +superhero +weapon}, Aquaman{+male +costume +powers -magic +superhero +weapon}, Green Arrow{+male +costume -powers -magic +superhero +weapon}, Batgirl{-male +costume -powers -magic +superhero}, Robin{+male +costume -powers -magic +superhero +young}, Catwoman{-male +costume -powers -magic +superhero -weapon}
+dc bad | The Joker{+male +human -powers -magic -superhero +costume}, Lex Luthor{+male +human -powers -magic -superhero}, Harley Quinn{-male +human -powers -magic -superhero +costume}, Two-Face{+male +human -powers -magic -superhero}
+
+# Disney and cartoon animals
+disney beast hero | Mickey Mouse{+male +talks -powers -magic}, Minnie Mouse{-male +talks -powers -magic}, Donald Duck{+male +talks -powers -magic}, Daisy Duck{-male +talks -powers -magic}, Goofy{+male +talks -powers -magic}, Pluto{+male -talks -powers -magic}, Simba{+male +talks -powers -magic +young}, Scrooge McDuck{+male +talks -powers -magic -young}, Winnie the Pooh{+male +talks -powers -magic}
+disney human hero | Elsa{-male +powers +magic -weapon}, Woody{+male -powers -magic -human +creature +talks}
+beast hero | Tom{+male +from_cartoon}, Jerry{+male +from_cartoon}, Garfield{+male +talks +from_comics}, Snoopy{+male +talks +from_comics}, Scooby-Doo{+male +talks +from_cartoon}, Popeye{+male +human -beast +from_cartoon}, Felix the Cat{+male +talks +from_cartoon}, Betty Boop{-male +human -beast +from_cartoon}, Kermit the Frog{+male +talks}, Hello Kitty{-male +talks}, Pikachu{+powers -magic -talks +from_anime +from_game}, Sonic the Hedgehog{+male +powers +talks +from_game}
+beast | SpongeBob SquarePants{+male +good +talks +from_cartoon -powers -magic}
+
+# Anime
+human hero | Goku{+male +powers -magic +from_anime +weapon -young}, Naruto Uzumaki{+male +powers +magic +from_anime +young +costume}, Monkey D. Luffy{+male +powers -magic +from_anime +young +weapon}, Sasuke Uchiha{+male +powers +magic +from_anime +young +weapon}, Kakashi Hatake{+male +powers +magic +from_anime +costume -young}, Sakura Haruno{-male +powers +magic +from_anime +young}, Itachi Uchiha{+male +powers +magic +from_anime +weapon}, Ash Ketchum{+male -powers -magic +from_anime +young}
+kid hero | Nobita{+male -powers -magic +from_anime +from_cartoon +human}
+robot hero | Doraemon{+male +powers -magic +from_anime +talks}
+
+# Lord of the Rings / Hobbit
+lotr hero | Frodo Baggins{+male +human}, Samwise Gamgee{+male +human}, Bilbo Baggins{+male +human}, Aragorn{+male +human +weapon}, Boromir{+male +human +weapon}, Gimli{+male +creature -human +weapon}, Elrond{+male +creature -human +magic}, Arwen{-male +creature -human}, Gandalf{+male +human -young +magic +powers +weapon +costume}
+lotr bad | Saruman{+male +human +magic +powers -young}, Smaug{+male +creature -human +powers +beast}
+
+# Mario / games
+mario | Mario{+male +human +good +costume +talks}, Luigi{+male +human +good +costume +talks}, Princess Peach{-male +human +good}, Bowser{+male +creature +villain -human}, Wario{+male +human +villain}, Donkey Kong{+male +beast +from_game -human}, Kirby{+powers +from_game -human +beast}
+human | Link{+male +good +from_game +weapon +young}, Lara Croft{-male +good +from_game +weapon}, Gordon Freeman{+male +good +from_game +weapon}
+
+# Bengali literature and Bangladeshi/Indian stories
+bd hero | Feluda{+male +detective_role -young +weapon}, Byomkesh Bakshi{+male +detective_role -young}, Misir Ali{+male +detective_role -young}, Himu{+male -detective_role -young}, Professor Shonku{+male -detective_role -young}, Tenida{+male +young +school}, Topshe{+male +young +school}, Jatayu{+male -young}, Shuvro{+male}, Dipu{+male +young +school}, Poddoja{-male}, Apu{+male +young +school}, Devdas{+male}
+
+# Detectives / classic fiction
+human hero | Sherlock Holmes{+male +detective_role -young}, Dr Watson{+male -young}, Hercule Poirot{+male +detective_role -young}, Miss Marple{-male +detective_role -young}, Arsène Lupin{+male -detective_role}, Robert Langdon{+male}, James Bond{+male +weapon +costume -young}
+human bad | Professor Moriarty{+male -young}, Hannibal Lecter{+male +villain}, Count Dracula{+male +creature -human +powers +magic +villain}
+human | Hamlet{+male +classic +good -young -powers -magic}, Don Quixote{+male +classic -young -powers -magic}, Elizabeth Bennet{-male +classic -powers -magic}, Faust{+male +classic}, Don Juan{+male +classic}, Mephistopheles{+male +classic +creature -human +villain}, Alice{-male +young +from_novel -powers}, Peter Pan{+male +young +powers +magic +from_novel +from_film}, Pippi Longstocking{-male +young +powers -magic +from_novel}, Tintin{+male +young +from_comics -powers -magic -detective_role}, Pinocchio{+male +young +from_novel +powers +magic -human}, Tarzan{+male -powers -magic +from_novel +from_film}, Indiana Jones{+male -powers -magic +weapon +from_film}, Zorro{+male +costume -powers -magic +weapon}, Robin Hood{+male +weapon -powers -magic +myth}, Captain Jack Sparrow{+male +weapon +from_film -powers -magic}
+myth | Gilgamesh{+male +human}, Arjuna{+male +human +weapon}, Parvati{-male}, Aeneas{+male +human +weapon}, Hercules{+male}, Lancelot{+male +human +weapon}, Gawain{+male +human +weapon}, William Tell{+male +human +weapon}, Sun Wukong{+male +beast +powers +magic +weapon}, Sinbad the Sailor{+male +human}, Scheherazade{-male +human}, Pandora{-male}, Rostam{+male +human +weapon}, Momotarō{+male +young +human}, Guan Yin{-male}, Chang'e{-male}, Maitreya{+male}, Loch Ness Monster{+creature -human +beast}, Antichrist{+creature}
+human | Santa Claus{+male -young +myth +good -powers +magic}, Easter Bunny{+beast}, Ded Moroz{+male +myth +good +magic}, Snegurochka{-male +myth +young +good}, Uncle Sam{+male}, Ronald McDonald{+male +costume}

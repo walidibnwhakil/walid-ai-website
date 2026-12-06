@@ -39,6 +39,7 @@ def scope_entities(kb_dir, person_limit=0):
     qindex = {q["id"]: i for i, q in enumerate(manifest["questions"])}
     out = {"animal": {}, "object": {}}
     people = {}
+    fiction = {}
     for path in sorted(kb_dir.rglob("*.bin")):
         if "ext" in path.parts:
             continue
@@ -51,6 +52,9 @@ def scope_entities(kb_dir, person_limit=0):
                     people[rec["id"]] = (rec["pop"], rec["attrs"], rec["en"])
                 continue
             if bit("fictional") == L.YES:
+                if person_limit and rec["id"] not in fiction:
+                    fiction[rec["id"]] = (rec["attrs"], rec["en"])
+                    POP[rec["id"]] = rec["pop"]
                 continue
             if bit("animal") == L.YES:
                 out["animal"][rec["id"]] = (rec["attrs"], rec["en"])
@@ -71,6 +75,7 @@ def scope_entities(kb_dir, person_limit=0):
     if person_limit:
         top = sorted(people.items(), key=lambda kv: -kv[1][0])[:person_limit]
         out["person"] = {i: (attrs, name) for i, (_, attrs, name) in top}
+        out["person"].update(fiction)   # hand-written fiction answers need their rows
     return out, qindex
 
 
@@ -85,6 +90,10 @@ def build_scope(scope, entities, qindex, records, resolved, out_dir, report_dir,
     defaulted = {}
     alt_names = set()   # other names of a hand-written thing: usable, but not what people think of first
     popular = {}   # hand-written entities are the ones players actually think of: weight them like it
+    if scope == "person":
+        path = Path(__file__).resolve().parent / "curated" / "characters.txt"
+        if path.exists():
+            curated_items, curated_warn = C.parse(path, R.fiction_codes())
     if scope in ("object", "animal"):
         path = Path(__file__).resolve().parent / "curated" / ("objects.txt" if scope == "object" else "animals.txt")
         codes = R.curated_codes() if scope == "object" else R.curated_animal_codes()

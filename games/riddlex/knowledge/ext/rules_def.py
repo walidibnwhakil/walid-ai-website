@@ -597,6 +597,41 @@ PERSON_QUESTIONS = [
 _PACKED_COUNTRIES = ["bd", "in", "pk", "us", "gb", "jp", "kr", "cn", "fr", "de", "ru", "br", "ca", "au", "es", "it",
                      "mx", "ng", "eg", "tr", "id", "sa", "ar", "za"]
 # Packed questions this layer may fill when they are Unknown (conflicts are reported).
+# Hand-written questions about FICTIONAL characters (answers come from curated/characters.txt only).
+FICTION_NEW = [
+    ("human", "Is the character a human?", "চরিত্রটি কি মানুষ?"),
+    ("beast", "Is the character an animal (or animal-like)?", "চরিত্রটি কি প্রাণী (বা প্রাণীর মতো)?"),
+    ("robot", "Is the character a robot or machine?", "চরিত্রটি কি রোবট বা যন্ত্র?"),
+    ("creature", "Is the character a monster, god, alien or other supernatural being?", "চরিত্রটি কি দানব, দেবতা, এলিয়েন বা অতিপ্রাকৃত কিছু?"),
+    ("good", "Is the character a good guy, a hero?", "চরিত্রটি কি ভালো মানুষ, নায়ক?"),
+    ("villain", "Is the character a villain?", "চরিত্রটি কি খল চরিত্র, ভিলেন?"),
+    ("powers", "Does the character have special powers?", "চরিত্রটির কি বিশেষ ক্ষমতা আছে?"),
+    ("magic", "Does the character use magic?", "চরিত্রটি কি জাদু ব্যবহার করে?"),
+    ("costume", "Does the character wear a costume, mask or uniform that makes them famous?", "চরিত্রটি কি বিখ্যাত কোনো পোশাক বা মুখোশ পরে?"),
+    ("weapon", "Does the character carry a weapon?", "চরিত্রটির কাছে কি অস্ত্র থাকে?"),
+    ("young", "Is the character a child or teenager?", "চরিত্রটি কি শিশু বা কিশোর?"),
+    ("school", "Does the character go to school (is a student)?", "চরিত্রটি কি স্কুলে পড়ে?"),
+    ("w_hp", "Is the character from the Harry Potter stories?", "চরিত্রটি কি হ্যারি পটার গল্পের?"),
+    ("w_sw", "Is the character from Star Wars?", "চরিত্রটি কি স্টার ওয়ার্সের?"),
+    ("w_marvel", "Is the character from Marvel (Avengers, X-Men...)?", "চরিত্রটি কি মার্ভেলের (অ্যাভেঞ্জার্স, এক্স-মেন...)?"),
+    ("w_dc", "Is the character from DC (Batman, Superman...)?", "চরিত্রটি কি ডিসি কমিক্সের (ব্যাটম্যান, সুপারম্যান...)?"),
+    ("w_disney", "Is the character a Disney character?", "চরিত্রটি কি ডিজনির চরিত্র?"),
+    ("w_lotr", "Is the character from The Lord of the Rings or The Hobbit?", "চরিত্রটি কি লর্ড অব দ্য রিংস বা হবিটের?"),
+    ("w_mario", "Is the character from the Mario games?", "চরিত্রটি কি মারিও গেমসের?"),
+    ("myth", "Is the character from mythology, legend or folklore?", "চরিত্রটি কি পুরাণ, কিংবদন্তি বা লোককথার?"),
+    ("classic", "Is the character from a classic play or old famous book?", "চরিত্রটি কি কোনো ক্লাসিক নাটক বা পুরোনো বিখ্যাত বইয়ের?"),
+]
+PERSON_QUESTIONS += [Q("xc_f_" + c, en, bn, group="fiction", curated=True) for c, en, bn in FICTION_NEW]
+FICTION_PACKED = ["male", "from_cartoon", "from_comics", "from_film", "from_game", "from_anime", "from_novel",
+                  "from_bengali_lit", "superhero", "talks", "detective_role"]
+
+
+def fiction_codes():
+    codes = {c: "xc_f_" + c for c, _, _ in FICTION_NEW}
+    codes.update({c: c for c in FICTION_PACKED})
+    return codes
+
+
 PERSON_OVERRIDES = [
     {"id": "actor", "prop": "occ", "yes_values": ["actor"]},
     {"id": "singer", "prop": "occ", "yes_values": ["singer"]},
@@ -653,6 +688,8 @@ def validate():
             parent = q.get("parent")
             assert parent is None or parent in ids or "_" not in parent or not parent.startswith("x"), f"{q['id']}: unknown parent {parent}"
         for q in spec["questions"] + spec["overrides"]:
+            if scope == "person" and q.get("curated"):
+                continue   # hand-written fiction questions have no Wikidata facet
             if scope == "person":
                 facet = PERSON_FACETS.get(q.get("prop"))
                 assert facet and q["prop"] not in FACET_INTO, f"{q['id']}: unknown person facet {q.get('prop')}"

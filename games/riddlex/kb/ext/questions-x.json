@@ -1778,6 +1778,132 @@
    "bn": "তিনি কি নিউজিল্যান্ডের?"
   },
   {
+   "id": "xc_f_human",
+   "group": "fiction",
+   "en": "Is the character a human?",
+   "bn": "চরিত্রটি কি মানুষ?"
+  },
+  {
+   "id": "xc_f_beast",
+   "group": "fiction",
+   "en": "Is the character an animal (or animal-like)?",
+   "bn": "চরিত্রটি কি প্রাণী (বা প্রাণীর মতো)?"
+  },
+  {
+   "id": "xc_f_robot",
+   "group": "fiction",
+   "en": "Is the character a robot or machine?",
+   "bn": "চরিত্রটি কি রোবট বা যন্ত্র?"
+  },
+  {
+   "id": "xc_f_creature",
+   "group": "fiction",
+   "en": "Is the character a monster, god, alien or other supernatural being?",
+   "bn": "চরিত্রটি কি দানব, দেবতা, এলিয়েন বা অতিপ্রাকৃত কিছু?"
+  },
+  {
+   "id": "xc_f_good",
+   "group": "fiction",
+   "en": "Is the character a good guy, a hero?",
+   "bn": "চরিত্রটি কি ভালো মানুষ, নায়ক?"
+  },
+  {
+   "id": "xc_f_villain",
+   "group": "fiction",
+   "en": "Is the character a villain?",
+   "bn": "চরিত্রটি কি খল চরিত্র, ভিলেন?"
+  },
+  {
+   "id": "xc_f_powers",
+   "group": "fiction",
+   "en": "Does the character have special powers?",
+   "bn": "চরিত্রটির কি বিশেষ ক্ষমতা আছে?"
+  },
+  {
+   "id": "xc_f_magic",
+   "group": "fiction",
+   "en": "Does the character use magic?",
+   "bn": "চরিত্রটি কি জাদু ব্যবহার করে?"
+  },
+  {
+   "id": "xc_f_costume",
+   "group": "fiction",
+   "en": "Does the character wear a costume, mask or uniform that makes them famous?",
+   "bn": "চরিত্রটি কি বিখ্যাত কোনো পোশাক বা মুখোশ পরে?"
+  },
+  {
+   "id": "xc_f_weapon",
+   "group": "fiction",
+   "en": "Does the character carry a weapon?",
+   "bn": "চরিত্রটির কাছে কি অস্ত্র থাকে?"
+  },
+  {
+   "id": "xc_f_young",
+   "group": "fiction",
+   "en": "Is the character a child or teenager?",
+   "bn": "চরিত্রটি কি শিশু বা কিশোর?"
+  },
+  {
+   "id": "xc_f_school",
+   "group": "fiction",
+   "en": "Does the character go to school (is a student)?",
+   "bn": "চরিত্রটি কি স্কুলে পড়ে?"
+  },
+  {
+   "id": "xc_f_w_hp",
+   "group": "fiction",
+   "en": "Is the character from the Harry Potter stories?",
+   "bn": "চরিত্রটি কি হ্যারি পটার গল্পের?"
+  },
+  {
+   "id": "xc_f_w_sw",
+   "group": "fiction",
+   "en": "Is the character from Star Wars?",
+   "bn": "চরিত্রটি কি স্টার ওয়ার্সের?"
+  },
+  {
+   "id": "xc_f_w_marvel",
+   "group": "fiction",
+   "en": "Is the character from Marvel (Avengers, X-Men...)?",
+   "bn": "চরিত্রটি কি মার্ভেলের (অ্যাভেঞ্জার্স, এক্স-মেন...)?"
+  },
+  {
+   "id": "xc_f_w_dc",
+   "group": "fiction",
+   "en": "Is the character from DC (Batman, Superman...)?",
+   "bn": "চরিত্রটি কি ডিসি কমিক্সের (ব্যাটম্যান, সুপারম্যান...)?"
+  },
+  {
+   "id": "xc_f_w_disney",
+   "group": "fiction",
+   "en": "Is the character a Disney character?",
+   "bn": "চরিত্রটি কি ডিজনির চরিত্র?"
+  },
+  {
+   "id": "xc_f_w_lotr",
+   "group": "fiction",
+   "en": "Is the character from The Lord of the Rings or The Hobbit?",
+   "bn": "চরিত্রটি কি লর্ড অব দ্য রিংস বা হবিটের?"
+  },
+  {
+   "id": "xc_f_w_mario",
+   "group": "fiction",
+   "en": "Is the character from the Mario games?",
+   "bn": "চরিত্রটি কি মারিও গেমসের?"
+  },
+  {
+   "id": "xc_f_myth",
+   "group": "fiction",
+   "en": "Is the character from mythology, legend or folklore?",
+   "bn": "চরিত্রটি কি পুরাণ, কিংবদন্তি বা লোককথার?"
+  },
+  {
+   "id": "xc_f_classic",
+   "group": "fiction",
+   "en": "Is the character from a classic play or old famous book?",
+   "bn": "চরিত্রটি কি কোনো ক্লাসিক নাটক বা পুরোনো বিখ্যাত বইয়ের?"
+  },
+  {
    "id": "actor",
    "group": "person",
    "override": true,

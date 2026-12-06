@@ -19,7 +19,7 @@ import { BROAD_QUESTIONS, BROAD_FACTS, BROAD_PROFILE_FACTS } from "./broad-facts
 
 import { PUBLIC_MARRIAGE_IDS, publicMarriageBit } from "./public-marriage-facts.js";
 import { sourceTaxonomyBit } from "./taxonomy-questions.js?v=conservation-20261202";
-import { extBit, extPop } from "./kb-ext.js?v=ext-2";
+import { extBit, extPop, extVersion } from "./kb-ext.js?v=ext-2";
 
 export const ANSWERS = ["yes", "probably", "probably_not", "no", "unknown"];
 
@@ -168,7 +168,32 @@ function applyPolitics(pool) {
   pool._polById = byId;
 }
 
+// Answers never change while the loaded data is the same, so remember them: choosing the next
+// question looks at every candidate for every question, and this chain of lookups dominated.
+function factBitCached(pool, index, qi) {
+  const nq = pool.questions?.length || 0;
+  const cells = (pool.count || 0) * nq;
+  if (!nq || cells > 48e6) return factBitRaw(pool, index, qi);
+  const stamp = extVersion() + ":" + nq + ":" + (pool._ownerFacts?.size ?? -1) + ":" + (pool._polById?.size ?? -1);
+  let cache = pool._fbCache;
+  if (!cache || pool._fbStamp !== stamp) {
+    cache = pool._fbCache = new Uint8Array(cells).fill(255);
+    pool._fbStamp = stamp;
+  }
+  const at = index * nq + qi;
+  const hit = cache[at];
+  if (hit !== 255) return hit;
+  const value = factBitRaw(pool, index, qi);
+  if (value >= 0 && value < 255 && Number.isInteger(value)) cache[at] = value;
+  return value;
+}
+
 export function factBit(pool, index, qi) {
+  if (!pool || qi == null || index < 0) return 0;
+  return factBitCached(pool, index, qi);
+}
+
+function factBitRaw(pool, index, qi) {
   if (!pool || qi == null || index < 0) return 0;
   const id = pool.questions[qi]?.id;
   const override=pool._ownerFacts?.get(pool.ids[index]);

@@ -3698,8 +3698,18 @@ export function decide(state) {
     pool._fbCells.fill(255);
     fbMemo = { pool, nq, cells: pool._fbCells };
   }
-  try { return decideInner(state); }
-  finally { if (!outer) fbMemo = null; }
+  try {
+    const result = decideInner(state);
+    // After a wrong guess with only a couple of candidates left and three "don't know" answers in a
+    // row, more questions will not help: guess the next most likely one.
+    if (result?.type === "ask" && state.category === "character" && state.guesses >= 1 &&
+        state.guesses < 3 && state.alive.length > 0 && state.alive.length <= 3 && state.answers.length >= 10 &&
+        state.answers.slice(-3).every(row => row.value === "unknown")) {
+      const pick = topTwo(state).best;
+      if (pick >= 0 && state.alive.includes(pick)) return { type: "guess", index: pick };
+    }
+    return result;
+  } finally { if (!outer) fbMemo = null; }
 }
 
 function decideInner(state) {

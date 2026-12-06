@@ -1,16 +1,25 @@
 name: Keep Walid AI chat backend warm
 
-# GitHub schedules are best-effort; Render may still restart Free services.
-# Bangladesh 06:00-01:59 (UTC 00:00-19:59) protects most chat traffic while
-# conserving a margin of the 750 free instance-hours shared by a workspace.
-# Do not enable 24/7 pings without checking the workspace's other free services.
+# Why this is a loop and not a plain cron: GitHub delivers "*/10" schedules on a
+# best-effort basis and in practice ran this workflow only about three times a
+# day, so the free Render service (which sleeps after 15 idle minutes) was cold
+# for most first messages. A job that stays alive and pings every few minutes
+# is reliable; it hands over to a fresh run before the 6-hour job limit, using
+# workflow_dispatch (the one event a GITHUB_TOKEN may still trigger). The hourly
+# schedule only restarts the chain if a hand-over ever fails.
+#
+# Pings only happen 06:00-01:59 Bangladesh time. That is about 620 of the 750
+# free Render instance-hours in a month; do not widen it to 24/7 without
+# checking the other free services in the same Render workspace.
+# /health does not call any AI provider, so it uses no AI quota.
 on:
   schedule:
-    - cron: "7,17,27,37,47,57 0-19 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
   group: walid-chat-warmup
@@ -19,10 +28,25 @@ concurrency:
 jobs:
   warm:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 345
+    env:
+      HEALTH_URL: https://walid-ai-backend.onrender.com/health
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Warm the public health endpoint without consuming AI API quota
+      - name: Ping /health every 8 minutes for about 5 hours 30 minutes
         run: |
-          curl --fail --silent --show-error --location \
-            --max-time 100 --retry 1 --retry-delay 3 \
-            "https://walid-ai-backend.onrender.com/health" > /dev/null
+          end=$(( $(date +%s) + 330 * 60 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            hour=$(TZ=Asia/Dhaka date +%H)
+            # Active 06:00-23:59 and 00:00-01:59 Bangladesh time.
+            if [ "$hour" -ge 6 ] || [ "$hour" -lt 2 ]; then
+              curl --silent --show-error --location --output /dev/null \
+                --max-time 100 --retry 2 --retry-delay 3 \
+                --write-out "$(TZ=Asia/Dhaka date +%H:%M) BDT health=%{http_code} %{time_total}s\n" \
+                "$HEALTH_URL" || echo "ping failed"
+            fi
+            sleep 480
+          done
+      - name: Hand over to a fresh run
+        if: success()
+        run: gh workflow run chat-backend-warm.yml --repo "$GITHUB_REPOSITORY" --ref "${GITHUB_REF_NAME}"

@@ -16,6 +16,11 @@ on:
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
+    inputs:
+      minutes:
+        description: "How long this run keeps pinging before it hands over (default 330)"
+        required: false
+        default: "330"
 
 permissions:
   contents: read
@@ -32,10 +37,14 @@ jobs:
     env:
       HEALTH_URL: https://walid-ai-backend.onrender.com/health
       GH_TOKEN: ${{ github.token }}
+      MINUTES: ${{ github.event.inputs.minutes }}
     steps:
-      - name: Ping /health every 8 minutes for about 5 hours 30 minutes
+      - name: Ping /health every 8 minutes for up to 5 hours 30 minutes
         run: |
-          end=$(( $(date +%s) + 330 * 60 ))
+          minutes="${MINUTES:-330}"
+          case "$minutes" in ''|*[!0-9]*) minutes=330 ;; esac
+          [ "$minutes" -gt 330 ] && minutes=330
+          end=$(( $(date +%s) + minutes * 60 ))
           while [ "$(date +%s)" -lt "$end" ]; do
             hour=$(TZ=Asia/Dhaka date +%H)
             # Active 06:00-23:59 and 00:00-01:59 Bangladesh time.
@@ -45,7 +54,8 @@ jobs:
                 --write-out "$(TZ=Asia/Dhaka date +%H:%M) BDT health=%{http_code} %{time_total}s\n" \
                 "$HEALTH_URL" || echo "ping failed"
             fi
-            sleep 480
+            left=$(( end - $(date +%s) ))
+            [ "$left" -gt 0 ] && sleep $(( left < 480 ? left : 480 ))
           done
       - name: Hand over to a fresh run
         if: success()

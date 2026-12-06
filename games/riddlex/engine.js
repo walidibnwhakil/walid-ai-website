@@ -168,7 +168,28 @@ function applyPolitics(pool) {
   pool._polById = byId;
 }
 
+// While one question is being chosen the data cannot change, yet that choice looks at every
+// candidate for every question and the chain of lookups below dominated the time. So the
+// answers are remembered for the duration of one decide() call only (never across calls:
+// extension shards, taxonomy and owner facts may load in between).
+let fbMemo = null; // { pool, nq, cells: Uint8Array } while decide() runs
+function factBitCached(pool, index, qi) {
+  const m = fbMemo;
+  if (!m || m.pool !== pool) return factBitRaw(pool, index, qi);
+  const at = index * m.nq + qi;
+  const hit = m.cells[at];
+  if (hit !== 255) return hit;
+  const value = factBitRaw(pool, index, qi);
+  if (Number.isInteger(value) && value >= 0 && value < 255) m.cells[at] = value;
+  return value;
+}
+
 export function factBit(pool, index, qi) {
+  if (!pool || qi == null || index < 0) return 0;
+  return factBitCached(pool, index, qi);
+}
+
+function factBitRaw(pool, index, qi) {
   if (!pool || qi == null || index < 0) return 0;
   const id = pool.questions[qi]?.id;
   const override=pool._ownerFacts?.get(pool.ids[index]);
@@ -3668,6 +3689,20 @@ function pendingSignatureQuestion(state) {
 }
 
 export function decide(state) {
+  const pool = state?.pool;
+  const nq = pool?.questions?.length || 0;
+  const cells = (pool?.count || 0) * nq;
+  const outer = fbMemo;
+  if (!outer && nq && cells <= 48e6) {
+    if (!pool._fbCells || pool._fbCells.length !== cells) pool._fbCells = new Uint8Array(cells);
+    pool._fbCells.fill(255);
+    fbMemo = { pool, nq, cells: pool._fbCells };
+  }
+  try { return decideInner(state); }
+  finally { if (!outer) fbMemo = null; }
+}
+
+function decideInner(state) {
   let decision=decideBase(state);
   if (decision.type === "ask") {
     const signature = pendingSignatureQuestion(state);

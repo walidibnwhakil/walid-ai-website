@@ -89,7 +89,9 @@ class Person(unittest.TestCase):
 
     def test_occupation_yes_only_except_sports(self):
         messi = self.p(occ=["footballer", "athlete", "sportsperson"], cit=["ar", "es"])
-        self.assertEqual(L.decide(q("xc_lawyer"), messi, {}), 0)          # no lawyer evidence: Unknown, not No
+        self.assertEqual(L.decide(q("xc_lawyer"), messi, {}), 1)          # reliable job, recognised other jobs: No
+        self.assertEqual(L.decide(q("xc_lawyer"), self.p(), {}), 0)       # nothing recognised at all: Unknown
+        self.assertEqual(L.decide(q("xc_poet"), messi, {}), 0)            # loosely recorded job stays Unknown
         self.assertEqual(L.decide(q("xc_tennis"), messi, {}), 1)          # a different sports career: No
         self.assertEqual(L.decide(q("xc_tennis"), self.p(occ=["tennis"]), {}), 2)
         self.assertEqual(L.decide(q("xc_boxer"), self.p(occ=["mma"]), {}), 0)  # combat sports overlap

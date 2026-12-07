@@ -8,7 +8,7 @@ import {ADMISSION_ROWS} from "./admission-chapters.mjs";
 import {createSkillPractice} from "./skill-practice.mjs";
 import {createFactQuestions} from "./factual-bank.mjs";
 import {mapSubjects} from "./subject-map.mjs?v=20261207-edu";
-import {authoredSchoolQuestions} from "./school-bank.mjs?v=20261207-edu";
+import {authoredSchoolQuestions} from "./school-bank.mjs?v=20261207-arts";
 const normalized=(q,id,subject)=>({id:String(id),q:q.q,grade:q.grade,subject:subject||q.subject,
     options:q.options.map(String),answer:q.answer,why:q.why||"সংশ্লিষ্ট পাঠের ব্যাখ্যা পর্যালোচনা করুন।"});
 

@@ -1,13 +1,13 @@
 import {createExamExtras,auditQuestion} from "./question-content.mjs";
 import {mapSubjects} from "./subject-map.mjs?v=20261207-edu";
-import {authoredSchoolNotes,shuffleOptions} from "./school-bank.mjs?v=20261207-edu";
+import {authoredSchoolNotes,shuffleOptions} from "./school-bank.mjs?v=20261207-arts";
 import {STREAMS,needsStream,isAllowedSubject,createWorkedPractice,createWorkedLessons} from "./extended-practice.mjs";
 import {makeQuestion,makeLesson,makeChapterOverviews,registerChapterLessons} from "./chapter-utils.mjs?v=20261203-edu-steps";
 import {SCHOOL_ROWS} from "./grade-chapters.mjs";
 import {BCS_ROWS} from "./bcs-chapters.mjs";
 import {ADMISSION_ROWS} from "./admission-chapters.mjs";
 import {selectQuestions,selectBcsQuestions,updatedHistory} from "./quiz-selection.mjs?v=20261203-edu-mcq2";
-import {questionPool,chapterRowsFor} from "./question-pool.mjs?v=20261207-edu";
+import {questionPool,chapterRowsFor} from "./question-pool.mjs?v=20261207-arts";
 import {createSkillPractice,createSkillNotes} from "./skill-practice.mjs";
 import {createFactQuestions,createFactNotes,FACT_CHECKED_ON} from "./factual-bank.mjs";
 import {buildStudyVisual} from "./study-visuals.mjs";
@@ -57,7 +57,7 @@ function status(id,text,error=false){
 }
 async function fetchBank(){
   if(questionBank)return questionBank;
-  if(!bankPromise)bankPromise=fetch("/sections/education/questions.json?v=20261203r7")
+  if(!bankPromise)bankPromise=fetch("/sections/education/questions.json?v=20261207-arts")
     .then(r=>{if(!r.ok)throw Error("Question bank unavailable");return r.json()})
     .then(data=>{
       if(!Array.isArray(data.questions)||data.questions.length<2000||data.questions.some(q=>!auditQuestion(q)))throw Error("Invalid question bank");

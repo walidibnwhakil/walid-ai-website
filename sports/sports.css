@@ -216,3 +216,7 @@ body[data-sport-detail="cricket"] .scorecard-team .mini-mark .crest-img{width:46
   .team-mark.flag-only .flag-img{width:58px;height:39px}
   .mini-mark.flag-only .flag-img,body[data-sport-detail] .scorecard-team .mini-mark.flag-only img{width:42px;height:28px}
 }
+
+/* Cricket format/stage tag sits beside the competition instead of on a loose line. */
+.match-type{display:inline-flex;align-items:center;padding:2px 8px;border:1px solid #dbe5de;border-radius:999px;background:#f4f8f5;color:var(--green-deep);font-size:.68rem;font-weight:750;letter-spacing:.04em;max-width:100%;overflow-wrap:anywhere}
+.match-section[hidden]{display:none!important}

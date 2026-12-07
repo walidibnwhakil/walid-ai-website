@@ -303,6 +303,13 @@ class SportsBackendTests(unittest.TestCase):
             matches, _ = fetch.read_cricketdata()
         self.assertEqual((matches[0]["competition"], matches[0]["stage"]), ("Gelephu Mens T20I Series, 2026", "2nd Match"))
 
+    def test_cached_cricket_titles_are_repaired(self):
+        rows=[{"competition":"Bhutan vs Thailand, 6th Match, Gelephu Mens T20I Series, 2026"},
+              {"competition":"2026","stage":"1st T20I, Uzbekistan tour of Singapore"}]
+        fetch.tidy_cricket_titles(rows)
+        self.assertEqual((rows[0]["competition"],rows[0]["stage"]),("Gelephu Mens T20I Series, 2026","6th Match"))
+        self.assertEqual((rows[1]["competition"],rows[1]["stage"]),("Uzbekistan tour of Singapore, 2026","1st T20I"))
+
     def test_cricket_quota_is_protected_between_hourly_refreshes(self):
         recent = fetch.datetime.now(fetch.timezone.utc).isoformat()
         previous = {"sports": {"cricket": {"label": "Cricket", "coverage": "available", "fetchedAt": recent,

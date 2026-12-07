@@ -294,6 +294,15 @@ class SportsBackendTests(unittest.TestCase):
         self.assertEqual(m["homeLogo"], "https://g.cricapi.com/iapi/1.png?w=48")
         self.assertIsNone(m["awayLogo"], "generic placeholder images are not team logos")
 
+    def test_cricket_series_name_keeps_its_commas(self):
+        rows = [{"id": "s", "teams": ["Maldives", "Thailand"], "matchType": "t20",
+                 "name": "Maldives vs Thailand, 2nd Match, Gelephu Mens T20I Series, 2026",
+                 "dateTimeGMT": "2026-12-08T03:00:00Z", "matchStarted": False, "matchEnded": False}]
+        with patch.dict(os.environ, {"CRICKETDATA_API_KEY": "test-secret"}), \
+             patch.object(fetch, "urlopen", return_value=Response({"status": "success", "data": rows})):
+            matches, _ = fetch.read_cricketdata()
+        self.assertEqual((matches[0]["competition"], matches[0]["stage"]), ("Gelephu Mens T20I Series, 2026", "2nd Match"))
+
     def test_cricket_quota_is_protected_between_hourly_refreshes(self):
         recent = fetch.datetime.now(fetch.timezone.utc).isoformat()
         previous = {"sports": {"cricket": {"label": "Cricket", "coverage": "available", "fetchedAt": recent,

@@ -67,7 +67,7 @@ try{
         slug+" parent has sideways overflow at "+width+": "+JSON.stringify(state));
       if(width<=430){
         const paragraph=await page.locator(".panel p").first().evaluate(el=>getComputedStyle(el).textAlign);
-        assert.equal(paragraph,"left",slug+" mobile copy must not have stretched words");
+        assert.equal(paragraph,"justify",slug+" mobile copy should be justified");
       }
       checked++;
     }

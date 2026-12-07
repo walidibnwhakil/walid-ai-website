@@ -435,6 +435,9 @@ export function recompute(state) {
       ? Math.max(pool.pop[i] || 1, REGIONAL_FAME.get(pool.ids[i]))
       : (pool.pop[i] || 1);
     if (state.category === "animal" || state.category === "object") prior = Math.max(prior, extPop(pool.ids[i]));
+    // Hand-written famous people and characters are what players actually think of: lift them to the fame
+    // of the best known real people (extension popularity 1500 -> 150).
+    else if (state.category === "character") prior = Math.max(prior, extPop(pool.ids[i]) / 10);
     // Positive personal acquaintance admits generic private roles. Their
     // relationship-specific yes/no traits remain independently decisive.
     if (relation) prior *= 3;
@@ -883,7 +886,7 @@ function gainOn(state, qi, rows) {
   // is judged mostly by how well it splits those; the long Wikidata tail counts, but far less.
   const everyday = state.category === "animal" || state.category === "object";
   let hand = null;
-  if (everyday) {
+  if (everyday || state.category === "character") {
     hand = state._handFlag;
     if (!hand) {
       hand = state._handFlag = new Uint8Array(pool.count);
@@ -1267,7 +1270,7 @@ function unrelatedJob(state, id) {
   // Extension occupations (xc_lawyer, xc_chef ...) follow the same rule: once the player has
   // confirmed a career such as footballer, an unrelated job is only asked when some candidate
   // really has both, otherwise it is a wasted question.
-  const extJob = state.category === "character" && ["footballer", "cricketer"].includes(job) && id.startsWith("xc_") &&
+  const extJob = state.category === "character" && ["footballer", "cricketer"].includes(job) && id.startsWith("xc_") && !id.startsWith("xc_fb_") &&
     state.pool.questions[state.pool.qIndex.get(id)]?.group === "job";
   const primary = PRIMARY_JOBS.includes(id) || extJob;
   const politics = id === "politician" || state.pool.questions[state.pool.qIndex.get(id)]?.group === "politics";

@@ -622,6 +622,42 @@ FICTION_NEW = [
     ("classic", "Is the character from a classic play or old famous book?", "চরিত্রটি কি কোনো ক্লাসিক নাটক বা পুরোনো বিখ্যাত বইয়ের?"),
 ]
 PERSON_QUESTIONS += [Q("xc_f_" + c, en, bn, group="fiction", curated=True) for c, en, bn in FICTION_NEW]
+# Hand-written questions about famous FOOTBALLERS (answers come from curated/footballers.txt only).
+FOOTBALL_NEW = [
+    ("real_madrid", "Have they played for Real Madrid?", "তিনি কি রিয়াল মাদ্রিদে খেলেছেন?"),
+    ("man_utd", "Have they played for Manchester United?", "তিনি কি ম্যানচেস্টার ইউনাইটেডে খেলেছেন?"),
+    ("liverpool", "Have they played for Liverpool?", "তিনি কি লিভারপুলে খেলেছেন?"),
+    ("man_city", "Have they played for Manchester City?", "তিনি কি ম্যানচেস্টার সিটিতে খেলেছেন?"),
+    ("chelsea", "Have they played for Chelsea?", "তিনি কি চেলসিতে খেলেছেন?"),
+    ("arsenal", "Have they played for Arsenal?", "তিনি কি আর্সেনালে খেলেছেন?"),
+    ("psg", "Have they played for Paris Saint-Germain (PSG)?", "তিনি কি প্যারিস সেন্ট-জার্মেইনে (পিএসজি) খেলেছেন?"),
+    ("juventus", "Have they played for Juventus?", "তিনি কি জুভেন্টাসে খেলেছেন?"),
+    ("bayern", "Have they played for Bayern Munich?", "তিনি কি বায়ার্ন মিউনিখে খেলেছেন?"),
+    ("ac_milan", "Have they played for AC Milan?", "তিনি কি এসি মিলানে খেলেছেন?"),
+    ("inter", "Have they played for Inter Milan?", "তিনি কি ইন্টার মিলানে খেলেছেন?"),
+    ("premier_league", "Have they played in the English Premier League?", "তিনি কি ইংলিশ প্রিমিয়ার লিগে খেলেছেন?"),
+    ("la_liga", "Have they played in La Liga (Spain)?", "তিনি কি স্পেনের লা লিগায় খেলেছেন?"),
+    ("serie_a", "Have they played in Serie A (Italy)?", "তিনি কি ইতালির সিরি এ-তে খেলেছেন?"),
+    ("bundesliga", "Have they played in the Bundesliga (Germany)?", "তিনি কি জার্মানির বুন্দেসলিগায় খেলেছেন?"),
+    ("ligue1", "Have they played in Ligue 1 (France)?", "তিনি কি ফ্রান্সের লিগ ওয়ানে খেলেছেন?"),
+    ("mls", "Have they played in Major League Soccer (USA)?", "তিনি কি আমেরিকার মেজর লিগ সকারে খেলেছেন?"),
+    ("saudi", "Have they played in the Saudi Pro League?", "তিনি কি সৌদি প্রো লিগে খেলেছেন?"),
+    ("striker", "Are they a striker or forward?", "তিনি কি স্ট্রাইকার বা ফরোয়ার্ড?"),
+    ("midfielder", "Are they a midfielder?", "তিনি কি মিডফিল্ডার?"),
+    ("defender", "Are they a defender?", "তিনি কি ডিফেন্ডার?"),
+    ("goalkeeper", "Are they a goalkeeper?", "তিনি কি গোলকিপার?"),
+    ("wc_winner", "Have they won the FIFA World Cup?", "তিনি কি ফিফা বিশ্বকাপ জিতেছেন?"),
+    ("cl_winner", "Have they won the UEFA Champions League?", "তিনি কি উয়েফা চ্যাম্পিয়নস লিগ জিতেছেন?"),
+]
+PERSON_QUESTIONS += [Q("xc_fb_" + c, en, bn, group="job", parent="footballer", curated=True) for c, en, bn in FOOTBALL_NEW]
+
+
+def football_codes():
+    codes = {c: "xc_fb_" + c for c, _, _ in FOOTBALL_NEW}
+    codes.update({"ballon_dor": "ballon_dor", "male": "male", "played_barcelona": "played_barcelona"})
+    return codes
+
+
 FICTION_PACKED = ["male", "from_cartoon", "from_comics", "from_film", "from_game", "from_anime", "from_novel",
                   "from_bengali_lit", "superhero", "talks", "detective_role"]
 

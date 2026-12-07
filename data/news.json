@@ -1,14 +1,56 @@
 {
   "kind": "news",
-  "updatedAt": "2026-12-07T06:36:38.093065+00:00",
+  "updatedAt": "2026-12-07T08:24:11.313221+00:00",
   "status": "ok",
   "items": [
     {
-      "title": "'They hate you', Zelensky warns UK about Russia",
+      "title": "Will Pakistan finally apologise to Bangladesh over 1971?",
+      "url": "https://en.prothomalo.com/opinion/op-ed/syufifdjbo",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-07T07:43:35+00:00",
+      "category": "Bangladesh"
+    },
+    {
+      "title": "Zelensky warns UK that Russia 'hates you'",
       "url": "https://www.bbc.co.uk/news/articles/crwy4j7yvw4do?at_medium=RSS&at_campaign=rss",
       "source": "BBC World",
-      "publishedAt": "2026-12-07T05:49:18+00:00",
+      "publishedAt": "2026-12-07T07:41:57+00:00",
       "category": "World"
+    },
+    {
+      "title": "Search for missing MH370 plane resumes as families cling to hope for answers",
+      "url": "https://www.bbc.co.uk/news/articles/cmz9d05ypvzqo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-07T07:39:15+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Pakistan accuses India's spy agency of masterminding copper mine attack",
+      "url": "https://www.bbc.co.uk/news/articles/c60rkxvdvp54o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-07T07:27:16+00:00",
+      "category": "Bangladesh"
+    },
+    {
+      "title": "DNA test ‘positive’ in colleague’s rape attempt case against DNA lab employee",
+      "url": "https://en.prothomalo.com/bangladesh/zz7cabpwpd",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-07T07:18:01+00:00",
+      "category": "Technology"
+    },
+    {
+      "title": "Senegal protesters demand easier access to EU visas after migrant boat tragedy",
+      "url": "https://www.bbc.co.uk/news/articles/crly59jz31y0o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-07T07:11:13+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Sheikh Hasina said ‘let’s see what can be done’ when ex-DGFI chief sought Humam's release",
+      "url": "https://en.prothomalo.com/bangladesh/b5xrvd9paw",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-07T06:52:43+00:00",
+      "category": "Technology"
     },
     {
       "title": "Ramadan essentials: Prices falling on global markets, but concerns remain",
@@ -32,28 +74,7 @@
       "category": "World"
     },
     {
-      "title": "Israel's Eisenkot says ready for minority government to oust Netanyahu",
-      "url": "https://en.prothomalo.com/international/middle-east/ww7i4fh07u",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-07T04:02:55+00:00",
-      "category": "World"
-    },
-    {
-      "title": "217,000 acres of forest land under illegal occupation nationwide",
-      "url": "https://en.prothomalo.com/bangladesh/umpb4pyggl",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-07T03:21:36+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Search for missing MH370 plane resumes, families say, as they 'remain hopeful'",
-      "url": "https://www.bbc.co.uk/news/articles/cmz9d05ypvzqo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-07T01:35:32+00:00",
-      "category": "Technology"
-    },
-    {
-      "title": "Eisenkot says he is ready to form Israeli government",
+      "title": "Eisenkot says he has formed a government to replace Netanyahu as Israeli PM",
       "url": "https://www.bbc.co.uk/news/articles/c6z9d0gqe2pno?at_medium=RSS&at_campaign=rss",
       "source": "BBC World",
       "publishedAt": "2026-12-07T01:32:32+00:00",
@@ -88,13 +109,6 @@
       "category": "World"
     },
     {
-      "title": "Dozens killed in attacks in Nigerian plateau, local group says",
-      "url": "https://www.bbc.co.uk/news/articles/c6ewv711r4n0o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-06T17:18:08+00:00",
-      "category": "World"
-    },
-    {
       "title": "Iran says women can ride motorcycles - but only if they wear a hijab",
       "url": "https://www.bbc.co.uk/news/articles/cm9d74128nzpo?at_medium=RSS&at_campaign=rss",
       "source": "BBC World",
@@ -106,13 +120,6 @@
       "url": "https://www.bbc.co.uk/news/articles/cr782l5pwg94o?at_medium=RSS&at_campaign=rss",
       "source": "BBC World",
       "publishedAt": "2026-12-06T16:45:33+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Surfer dies in shark attack in eastern Australia",
-      "url": "https://www.bbc.co.uk/news/articles/cqg7le3xp31eo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-06T13:24:41+00:00",
       "category": "World"
     }
   ],

@@ -192,3 +192,28 @@ html[lang="bn"] body,html[lang="bn"] button,html[lang="bn"] .others-book-title,h
   .others-card-copy strong{font-size:1.05rem}
   .others-card-copy small{font-size:.87rem;line-height:1.57}
 }
+
+/* Plain, unboxed chapter navigation. */
+.others-chapter-navigation,.others-single-chapter-reader .others-chapter-navigation{
+  border-bottom:0;padding-bottom:0;margin-bottom:8px;row-gap:12px
+}
+.others-chapter-nav-link,.others-single-chapter-reader .others-chapter-nav-link{
+  border:0;border-radius:0;background:none;padding:6px 2px;min-height:0;color:#1c6546
+}
+.others-chapter-nav-link strong{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.others-chapter-navigation a:hover,.others-chapter-navigation button:hover{background:none;color:#124d33}
+.others-chapter-bookmark{border:0;background:none;padding:6px 4px;color:#785c27;font-weight:600}
+.others-chapter-bookmark.is-bookmarked{background:none;border:0}
+@media(max-width:620px){
+  .others-chapter-navigation .others-chapter-nav-link,.others-single-chapter-reader .others-chapter-nav-link{padding:6px 2px;min-height:0}
+  .others-chapter-navigation{margin-bottom:4px}
+}
+
+/* Reading text is for reading on the site: no selecting, copying or printing. */
+.others-reader .others-chapter,.others-reader .others-book-title,.others-reader .others-note{
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none
+}
+@media print{.others-reader .others-chapter,.others-reader .others-note{display:none!important}}
+
+/* Light diagonal site-name watermark over reading pages. */
+.others-reader::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27260%27%20height%3D%27200%27%3E%3Ctext%20x%3D%27130%27%20y%3D%27100%27%20transform%3D%27rotate%28-28%20130%20100%29%27%20text-anchor%3D%27middle%27%20font-family%3D%27sans-serif%27%20font-size%3D%2720%27%20font-weight%3D%27700%27%20fill%3D%27%231c6546%27%20fill-opacity%3D%270.18%27%3Ewalid-ai.com%3C/text%3E%3C/svg%3E") repeat}

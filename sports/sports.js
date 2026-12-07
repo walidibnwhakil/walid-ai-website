@@ -34,7 +34,7 @@
     const status=statusOf(match),start=validDate(match.startTime);
     if(status==="scheduled"&&start!==null&&start<Date.now()) return "unavailable";
     if(status!=="live") return status;
-    const updated=validDate(data?.sports?.[sport]?.fetchedAt)??validDate(data?.updatedAt);
+    const updated=validDate(match.liveCheckedAt)??validDate(data?.sports?.[sport]?.fetchedAt)??validDate(data?.updatedAt);
     const age=updated===null?Infinity:Date.now()-updated;
     const maxDuration=sport==="cricket"?5*86400000:6*3600000;
     if(data?.sports?.[sport]?.coverage!=="available"||age<0||age>LIVE_FRESH_MS||
@@ -105,7 +105,7 @@
     const grid=document.querySelector("#featuredMatches"); if(!grid) return;
     grid.innerHTML=featuredCard("football","Football","⚽",data)+featuredCard("cricket","Cricket","🏏",data);
     const updated=validDate(data?.updatedAt), node=document.querySelector("#feedUpdated");
-    if(node) node.textContent=data?.fetchFailed?"Refresh failed. Displaying the last verified snapshot where available.":updated?"Last feed check: "+timeLabel(data.updatedAt)+(Date.now()-updated>LIVE_FRESH_MS?" · Live updates may be delayed.":""):"Scores and fixtures are temporarily unavailable.";
+    if(node) node.textContent=data?.fetchFailed?"Showing the last saved match information. It will refresh automatically.":updated?"Updated "+timeLabel(data.updatedAt)+" · All times in Bangladesh time":"Scores and fixtures are temporarily unavailable.";
   }
   function inningsFor(match,side) {
     const team=String(match[side+"Team"]||"").trim().toLowerCase();
@@ -185,7 +185,8 @@
     const results=matches.filter(m=>verifiedStatus(m,data,sport)==="finished"&&(sport!=="football"||footballScoreValid(m))).sort((a,b)=>matchTime(b)-matchTime(a));
     const schedule=matches.filter(m=>verifiedStatus(m,data,sport)==="scheduled"&&(validDate(m.startTime)===null||validDate(m.startTime)>=Date.now())).sort((a,b)=>(validDate(a.startTime)||Number.MAX_SAFE_INTEGER)-(validDate(b.startTime)||Number.MAX_SAFE_INTEGER));
     const updated=validDate(current.fetchedAt)??validDate(data?.updatedAt), note=data?.fetchFailed?"Refresh failed; displaying the last verified snapshot where available.":current.note||(current.coverage==="available"?"Scores and fixtures are supplied by the verified match feed.":"Match feed is temporarily unavailable.");
-    document.querySelector("#feedStatus").textContent=note+(updated?" Last checked "+timeLabel(new Date(updated).toISOString())+(Date.now()-updated>LIVE_FRESH_MS?" Live status is paused until the feed refreshes.":"")+".":"");
+    void note;
+    document.querySelector("#feedStatus").textContent=data?.fetchFailed?"Showing the last saved match information. It will refresh automatically.":updated?"Updated "+timeLabel(new Date(updated).toISOString())+" · All times in Bangladesh time":(current.coverage==="available"?"All times in Bangladesh time":"Match information is temporarily unavailable.");
     const word=sport==="football"?"football":"cricket";
     // Sections appear only when they have matches; an empty "Live Now" box looks unfinished.
     const show=(id,on)=>{const node=document.querySelector(id);if(node)node.hidden=!on;};
@@ -205,6 +206,48 @@
     if(more) more.addEventListener("click",()=>{resultLimit+=8;renderDetail(data);});
   }
   function updateCountdowns(){document.querySelectorAll("[data-countdown]").forEach(node=>{node.textContent=countdown(node.dataset.countdown);});}
+  const ESPN_LEAGUES={"English Premier League":"eng.1","Spanish LALIGA":"esp.1","Italian Serie A":"ita.1","German Bundesliga":"ger.1","French Ligue 1":"fra.1",
+    "UEFA Champions League":"uefa.champions","UEFA Europa League":"uefa.europa","UEFA Conference League":"uefa.europa.conf","International Friendly":"fifa.friendly",
+    "AFC Champions League Elite":"afc.champions","AFC Champions League Two":"afc.cup","Indian Super League":"ind.1"};
+  const espnState=(status)=>{const t=status?.type||{},n=String(t.name||"").toUpperCase(),st=String(t.state||"");
+    if(/POSTPONED|DELAYED/.test(n))return "postponed";if(/CANCEL/.test(n))return "cancelled";if(/ABANDON|SUSPENDED/.test(n))return "abandoned";
+    if(st==="post"&&t.completed)return "finished";if(st==="in")return "live";if(st==="pre")return "scheduled";return "unavailable";};
+  const ymd=(ms)=>new Date(ms).toISOString().slice(0,10).replace(/-/g,"");
+  // Matches near kick-off or in play get live scores straight from the public ESPN scoreboard (CORS-enabled),
+  // because GitHub's scheduler only refreshes the published snapshot a few times a day.
+  async function overlayLiveFootball(data){
+    const football=data?.sports?.football; if(!football||!Array.isArray(football.matches)) return false;
+    const now=Date.now(), leagueOf=m=>m.league||ESPN_LEAGUES[m.competition]||"";
+    const due=football.matches.filter(m=>String(m.id||"").startsWith("espn-")&&leagueOf(m)&&validDate(m.startTime)!==null&&
+      now>=validDate(m.startTime)-10*60000&&now<=validDate(m.startTime)+3.5*3600000&&m.status!=="finished");
+    if(!due.length) return false;
+    const jobs=new Map(); due.forEach(m=>{const day=ymd(validDate(m.startTime));jobs.set(leagueOf(m)+"|"+day,[leagueOf(m),day]);});
+    const byId=new Map(football.matches.map(m=>[String(m.id),m])); let changed=false;
+    await Promise.all([...jobs.values()].map(async([league,day])=>{
+      try{
+        const r=await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/"+encodeURIComponent(league)+"/scoreboard?dates="+day,{cache:"no-store"});
+        if(!r.ok) return; const payload=await r.json();
+        for(const e of payload?.events||[]){
+          const m=byId.get("espn-"+e.id); if(!m) continue;
+          const comp=(e.competitions||[])[0]||{}, sides={}; (comp.competitors||[]).forEach(c=>{sides[c.homeAway]=c;});
+          const status=espnState(e.status||comp.status), goal=v=>{const n=Number(v);return v!==""&&v!=null&&Number.isInteger(n)&&n>=0?n:null;};
+          m.status=status;
+          if(status==="live"||status==="finished"){
+            const hs=goal(sides.home?.score),as=goal(sides.away?.score);
+            if(hs!==null&&as!==null){m.homeScore=hs;m.awayScore=as;}
+            m.clock=status==="live"?String(e.status?.type?.shortDetail||"").slice(0,16):null;
+            const ids={[String(sides.home?.team?.id)]:"home",[String(sides.away?.team?.id)]:"away"}, lists={home:[],away:[]};
+            (comp.details||[]).filter(d=>d.scoringPlay&&!d.shootout).forEach(d=>{const side=ids[String(d.team?.id)];const who=(d.athletesInvolved||[]).map(a=>a.displayName).filter(Boolean).join(", ");
+              if(side&&who) lists[side].push((who+" "+(d.clock?.displayValue||"")).trim()+(d.ownGoal?" (OG)":d.penaltyKick?" (pen)":""));});
+            m.homeScorers=lists.home.slice(0,8);m.awayScorers=lists.away.slice(0,8);
+            if(status==="finished"&&m.homeScore!=null) m.winner=m.homeScore>m.awayScore?m.homeTeam:m.awayScore>m.homeScore?m.awayTeam:"Draw";
+          }
+          m.liveCheckedAt=new Date().toISOString(); changed=true;
+        }
+      }catch(error){/* Keep the published snapshot. */}
+    }));
+    return changed;
+  }
   let inFlight=false,cachedData=null;
   async function refresh(){
     if(inFlight||document.hidden)return; inFlight=true;
@@ -213,6 +256,7 @@
       if(!response.ok)throw new Error("HTTP "+response.status);
       const data=await response.json(); if(!data||typeof data!=="object")throw new Error("Invalid sports data");
       cachedData=data;renderHome(data);renderDetail(data);
+      if(await overlayLiveFootball(data)&&cachedData===data){renderHome(data);renderDetail(data);}
     }catch(error){
       console.error("Sports data refresh failed",error);
       const updated=document.querySelector("#feedUpdated"),status=document.querySelector("#feedStatus");
@@ -228,7 +272,7 @@
     }finally{inFlight=false;}
   }
   refresh();updateCountdowns();window.setInterval(updateCountdowns,1000);window.setInterval(refresh,REFRESH_MS);
-  window.setInterval(()=>{if(cachedData&&!document.hidden){renderHome(cachedData);renderDetail(cachedData);}},60000);
+  window.setInterval(async()=>{if(cachedData&&!document.hidden){await overlayLiveFootball(cachedData);renderHome(cachedData);renderDetail(cachedData);}},60000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
 })();
 

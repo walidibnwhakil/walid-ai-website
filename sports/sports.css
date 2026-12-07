@@ -231,12 +231,18 @@ body[data-sport-detail="cricket"] .scorecard-team .mini-mark .crest-img{width:46
 .sport-word .ball-o:nth-of-type(1){animation:ball-roll 5s ease-in-out infinite}
 .sport-word .ball-o:nth-of-type(2){animation:ball-roll 5s ease-in-out .35s infinite}
 @keyframes ball-roll{0%,62%,100%{transform:translateY(0) rotate(0)}70%{transform:translateY(-.14em) rotate(160deg)}78%{transform:translateY(0) rotate(300deg)}84%{transform:translateY(-.05em) rotate(345deg)}90%{transform:translateY(0) rotate(360deg)}}
-/* Cricket: a ball comes in, the bat swings and sends it flying, then a pause. */
-.cricket-scene{position:relative;display:inline-block;width:1em;height:.78em;margin-left:.34em;vertical-align:baseline;overflow:visible}
-.cricket-scene .cs-bat{position:absolute;left:.08em;bottom:-.04em;width:.3em;height:.75em;transform-origin:50% 5%;transform:rotate(8deg);animation:bat-swing 3.6s ease-in-out infinite}
-.cricket-scene .cs-ball{position:absolute;left:.62em;bottom:.04em;width:.2em;height:.2em;animation:ball-hit 3.6s linear infinite}
-@keyframes bat-swing{0%,28%{transform:rotate(8deg)}38%{transform:rotate(40deg)}45%{transform:rotate(-20deg)}50%{transform:rotate(-55deg)}58%{transform:rotate(-60deg)}72%,100%{transform:rotate(8deg)}}
-@keyframes ball-hit{0%{transform:translate(1.1em,-.05em) rotate(0);opacity:0}8%{opacity:1}44%{transform:translate(-.22em,0) rotate(-260deg);opacity:1}47%{transform:translate(-.2em,-.02em)}70%{transform:translate(1.3em,-1.05em) rotate(200deg);opacity:1}76%,100%{transform:translate(1.5em,-1.2em);opacity:0}}
-@media(prefers-reduced-motion:reduce){.sport-word .ball-o,.cricket-scene .cs-bat,.cricket-scene .cs-ball{animation:none!important}.cricket-scene .cs-ball{transform:translate(-.1em,0)}}
+/* Cricket: the bat is the last "t". Every few seconds a ball comes in, the bat swings, then stands back up as the t. */
+.bat-t{position:relative;display:inline-block;width:.36em;height:.74em;margin-left:.05em;vertical-align:baseline;overflow:visible}
+.bat-t .cs-bat{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 4%;animation:bat-swing 4.6s cubic-bezier(.45,.05,.35,1) infinite;filter:drop-shadow(0 .02em .02em #0b2a2033)}
+.bat-t .cs-ball{position:absolute;left:.2em;bottom:.02em;width:.17em;height:.17em;opacity:0;animation:ball-hit 4.6s linear infinite}
+@keyframes bat-swing{0%,34%{transform:rotate(0)}44%{transform:rotate(24deg)}51%{transform:rotate(-30deg)}56%{transform:rotate(-42deg)}70%,100%{transform:rotate(0)}}
+@keyframes ball-hit{0%,24%{transform:translate(1.3em,-.12em) rotate(0);opacity:0}28%{opacity:1}49%{transform:translate(.02em,0) rotate(-300deg);opacity:1}64%{transform:translate(1.25em,-1.05em) rotate(-120deg);opacity:1}70%,100%{transform:translate(1.45em,-1.2em);opacity:0}}
+@media(prefers-reduced-motion:reduce){.sport-word .ball-o,.bat-t .cs-bat,.bat-t .cs-ball{animation:none!important}}
+/* Sports home cards: sport name and status centred above the match. */
+.featured-card .featured-top{flex-direction:column;justify-content:center;gap:9px;text-align:center}
+.featured-card .sport-tag{justify-content:center;font-size:.86rem;letter-spacing:.16em}
+.featured-card .featured-comp{justify-content:center;text-align:center;margin:10px 0 12px}
 .sport-title-hero .sport-discovery-intro{margin:16px auto 0;max-width:36rem}
 .sport-title-hero ~ .match-section .section-heading h2{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-weight:700;color:var(--green-deep);letter-spacing:-.01em}
+.sports-updated,.feed-note{text-align:center}
+.sport-title-hero ~ .feed-status{text-align:center;border-left:0;border-radius:12px;background:#f6f9f7}

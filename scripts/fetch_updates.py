@@ -320,7 +320,7 @@ def read_espn_day(league,day):
         clock=clean(str(((e.get("status") or {}).get("type") or {}).get("shortDetail") or "")) if status=="live" else None
         out.append({"id":"espn-"+str(e.get("id") or ""),"homeTeam":hn,"awayTeam":an,
             "homeScore":hs,"awayScore":as_,"winner":winner,"penalties":shootout,
-            "competition":league_name,"competitionLogo":league_logo,
+            "competition":league_name,"competitionLogo":league_logo,"league":league,
             "startTime":start,"finishedAt":None,"status":status,"clock":clock or None,
             "goalScorers":scorers[:12],"homeScorers":side_scorers["home"][:8],"awayScorers":side_scorers["away"][:8],"source":"ESPN",
             "homeLogo":https_logo((home.get("team") or {}).get("logo")),

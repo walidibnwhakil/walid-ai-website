@@ -271,7 +271,7 @@ class SportsBackendTests(unittest.TestCase):
         self.assertEqual(fetch.national_flag("Scotland U19"), "gb-sct")
         self.assertEqual(fetch.national_flag("Nepal A"), "np")
         self.assertEqual(fetch.national_flag("United Arab Emirates"), "ae")
-        self.assertIsNone(fetch.national_flag("West Indies"))
+        self.assertEqual(fetch.national_flag("West Indies Women"), "wic", "West Indies uses its own cricket flag")
         self.assertIsNone(fetch.national_flag("Mumbai Indians"))
 
     def test_limited_overs_chase_with_combined_label_is_attributed(self):

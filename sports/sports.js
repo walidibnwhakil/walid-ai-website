@@ -6,8 +6,10 @@
   const validDate = (value) => { const text=String(value||""); if(!/(?:Z|[+-]\d{2}:\d{2})$/i.test(text)) return null; const time=Date.parse(text); return Number.isFinite(time)?time:null; };
   const timeLabel = (value) => validDate(value)!==null ? new Date(value).toLocaleString("en-GB",{timeZone:"Asia/Dhaka",dateStyle:"medium",timeStyle:"short"})+" BDT" : "Time to be announced";
   // The feed marks national sides with their own flag code (gb-sct for Scotland, never the UK flag).
-  const flagCode=(match,side)=>{const code=String(match[side+"Flag"]||"").toLowerCase();return /^[a-z]{2}(?:-[a-z]{3})?$/.test(code)?code:"";};
-  function flag(code) { return /^[a-z]{2}(?:-[a-z]{3})?$/.test(String(code||""))?"https://flagcdn.com/"+code+".svg":""; }
+  // Teams without a country flag of their own use their board's flag (West Indies: public-domain WICB flag on Wikimedia Commons).
+  const SPECIAL_FLAGS={wic:"https://commons.wikimedia.org/wiki/Special:FilePath/WestIndiesCricketFlagPre1999.svg?width=160"};
+  const flagCode=(match,side)=>{const code=String(match[side+"Flag"]||"").toLowerCase();return (code in SPECIAL_FLAGS)||/^[a-z]{2}(?:-[a-z]{3})?$/.test(code)?code:"";};
+  function flag(code) { code=String(code||""); return SPECIAL_FLAGS[code]||(/^[a-z]{2}(?:-[a-z]{3})?$/.test(code)?"https://flagcdn.com/"+code+".svg":""); }
   const safeUrl=(value)=>{const text=String(value||"");return /^https:\/\/[^\s"'<>]+$/i.test(text)?text:"";};
   const initialsOf=(name)=>esc(String(name||"").split(/\s+/).filter(p=>/[\p{L}\p{N}]/u.test(p)).map(p=>[...p][0]).slice(0,2).join("").toUpperCase()||"?");
   function logo(match,side,compact=false) {

@@ -32,6 +32,8 @@ assert.equal(t.timeLabel("2026-11-21T14:30:00").includes("Time to be announced")
 assert.equal(t.flag("West Indies"),"","only validated flag codes become flags");
 assert.equal(t.flag("gb-sct"),"https://flagcdn.com/gb-sct.svg","Scotland uses its own saltire, not the UK flag");
 assert.equal(t.flag("bd"),"https://flagcdn.com/bd.svg");
+assert(t.flag("wic").includes("WestIndiesCricketFlagPre1999.svg"),"West Indies uses its cricket board flag");
+assert(t.logo({homeTeam:"West Indies Women",homeFlag:"wic"},"home").includes("WestIndiesCricketFlagPre1999.svg"),"West Indies card shows its flag");
 // Every team shows its own identity: flag for national sides, crest for clubs, monogram otherwise.
 const nat=t.logo({homeTeam:"Bangladesh",homeFlag:"bd",homeLogo:"https://example.test/wrong.png"},"home");
 assert(nat.includes("flagcdn.com/bd.svg")&&!nat.includes("wrong.png"),"national flag wins over provider image");

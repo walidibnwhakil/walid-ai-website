@@ -89,9 +89,11 @@ def team(match, sport, side, large=False):
     code = str(match.get(side+"Flag") or "").lower()
     logo = match.get(side+"Logo")
     marker = "team-mark" if large else "mini-mark"
-    if FLAG_CODE.match(code):
-        return ('<span class="' + marker + ' flag-only"><img class="flag-img" src="https://flagcdn.com/' + code +
-                '.svg" alt="' + escape(name) + ' flag" loading="lazy" referrerpolicy="no-referrer"></span>')
+    special = {"wic": "https://commons.wikimedia.org/wiki/Special:FilePath/WestIndiesCricketFlagPre1999.svg?width=160"}
+    if code in special or FLAG_CODE.match(code):
+        src = special.get(code) or "https://flagcdn.com/" + code + ".svg"
+        return ('<span class="' + marker + ' flag-only"><img class="flag-img" src="' + escape(src) +
+                '" alt="' + escape(name) + ' flag" loading="lazy" referrerpolicy="no-referrer"></span>')
     if isinstance(logo, str) and re.match(r"^https://[^\s\"'<>]+$", logo):
         return ('<span class="' + marker + '"><img class="crest-img" src="' + escape(logo) + '" alt="' + escape(name) +
                 ' logo" loading="lazy" referrerpolicy="no-referrer"></span>')

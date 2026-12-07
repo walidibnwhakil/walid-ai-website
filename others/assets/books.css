@@ -192,3 +192,19 @@ html[lang="bn"] body,html[lang="bn"] button,html[lang="bn"] .others-book-title,h
   .others-card-copy strong{font-size:1.05rem}
   .others-card-copy small{font-size:.87rem;line-height:1.57}
 }
+
+/* Plain, unboxed chapter navigation. */
+.others-chapter-navigation,.others-single-chapter-reader .others-chapter-navigation{
+  border-bottom:0;padding-bottom:0;margin-bottom:8px;row-gap:12px
+}
+.others-chapter-nav-link,.others-single-chapter-reader .others-chapter-nav-link{
+  border:0;border-radius:0;background:none;padding:6px 2px;min-height:0;color:#1c6546
+}
+.others-chapter-nav-link strong{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.others-chapter-navigation a:hover,.others-chapter-navigation button:hover{background:none;color:#124d33}
+.others-chapter-bookmark{border:0;background:none;padding:6px 4px;color:#785c27;font-weight:600}
+.others-chapter-bookmark.is-bookmarked{background:none;border:0}
+@media(max-width:620px){
+  .others-chapter-navigation .others-chapter-nav-link,.others-single-chapter-reader .others-chapter-nav-link{padding:6px 2px;min-height:0}
+  .others-chapter-navigation{margin-bottom:4px}
+}

@@ -202,6 +202,100 @@ function fillTexturedRegion(raw,width,height,rect,plane){
   if(edgeCount>4&&edgeTotal/edgeCount>5000)throw Error('This area is too detailed. Try a smaller selection.');
   return output;
 }
+
+// Smooth surface spanning the selection, built from its four (lightly smoothed) borders.
+// It follows gradients and lighting changes across the area instead of a flat average.
+function coonsSurface(data,width,height,rect){
+  const {x,y,w,h}=rect,depth=3,smooth=4;
+  const line=(len,get)=>{
+    const raw=new Float32Array(len*4),out=new Float32Array(len*4);
+    for(let i=0;i<len;i++){const v=get(i);if(!v)return null;for(let c=0;c<4;c++)raw[i*4+c]=v[c]}
+    // Replace short spikes (for example a watermark stroke touching the selection edge) with the
+    // local median before smoothing, so they do not streak across the filled area.
+    const med=8,win=[];
+    const median=new Float32Array(len*4);
+    for(let i=0;i<len;i++)for(let c=0;c<4;c++){win.length=0;for(let k=-med;k<=med;k++){const j=i+k;if(j>=0&&j<len)win.push(raw[j*4+c])}win.sort((a,b)=>a-b);median[i*4+c]=win[win.length>>1]}
+    for(let i=0;i<len*4;i++)if(Math.abs(raw[i]-median[i])>12)raw[i]=median[i];
+    for(let i=0;i<len;i++)for(let c=0;c<4;c++){let sum=0,n=0;for(let k=-smooth;k<=smooth;k++){const j=i+k;if(j<0||j>=len)continue;sum+=raw[j*4+c];n++}out[i*4+c]=sum/n}
+    return out;
+  };
+  const avg=(px,py,dx,dy)=>{const v=[0,0,0,0];let n=0;for(let d=1;d<=depth;d++){const xx=px+dx*d,yy=py+dy*d;if(xx<0||yy<0||xx>=width||yy>=height)continue;const o=index(xx,yy,width);for(let c=0;c<4;c++)v[c]+=data[o+c];n++}if(!n)return null;return v.map(t=>t/n)};
+  let top=line(w,i=>avg(x+i,y,0,-1)),bottom=line(w,i=>avg(x+i,y+h-1,0,1));
+  let left=line(h,i=>avg(x,y+i,-1,0)),right=line(h,i=>avg(x+w-1,y+i,1,0));
+  if(!top&&!bottom&&!left&&!right)return null;
+  // A border on the image edge borrows the opposite side.
+  top=top||bottom;bottom=bottom||top;left=left||right;right=right||left;
+  const out=new Float32Array(w*h*4);
+  const hasTB=!!top,hasLR=!!left;
+  for(let j=0;j<h;j++){const v=h>1?j/(h-1):0;for(let i=0;i<w;i++){const u=w>1?i/(w-1):0,o=(j*w+i)*4;
+    for(let c=0;c<4;c++){
+      if(hasTB&&hasLR){
+        const tb=(1-v)*top[i*4+c]+v*bottom[i*4+c],lr=(1-u)*left[j*4+c]+u*right[j*4+c];
+        const corner=(1-u)*(1-v)*top[c]+u*(1-v)*top[(w-1)*4+c]+(1-u)*v*bottom[c]+u*v*bottom[(w-1)*4+c];
+        // Corners from left/right lines agree closely after smoothing; average both estimates.
+        const corner2=(1-u)*(1-v)*left[c]+u*(1-v)*right[c]+(1-u)*v*left[(h-1)*4+c]+u*v*right[(h-1)*4+c];
+        out[o+c]=tb+lr-(corner+corner2)/2;
+      }else if(hasTB)out[o+c]=(1-v)*top[i*4+c]+v*bottom[i*4+c];
+      else out[o+c]=(1-u)*left[j*4+c]+u*right[j*4+c];
+    }}}
+  return out;
+}
+// Fine grain (camera noise, paper or fabric texture) copied from the clean ring around the area.
+function ringGrain(data,width,height,rect){
+  const band=16,r=2,blocks=[];
+  const x0=Math.max(r,rect.x-band),y0=Math.max(r,rect.y-band),x1=Math.min(width-r-8,rect.x+rect.w+band-8),y1=Math.min(height-r-8,rect.y+rect.h+band-8);
+  const residual=(xx,yy,c)=>{let sum=0;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)sum+=data[index(xx+dx,yy+dy,width)+c];return data[index(xx,yy,width)+c]-sum/((2*r+1)*(2*r+1))};
+  for(let yy=y0;yy<=y1;yy+=4)for(let xx=x0;xx<=x1;xx+=4){
+    if(xx+8+r>rect.x&&xx-r<rect.x+rect.w&&yy+8+r>rect.y&&yy-r<rect.y+rect.h)continue;
+    blocks.push([xx,yy]);
+  }
+  let sq=0,count=0;
+  for(const [bx,by] of blocks.slice(0,400))for(let c=0;c<3;c++){const v=residual(bx+4,by+4,c);sq+=v*v;count++}
+  const sd=count?Math.sqrt(sq/count):0;
+  return {blocks,residual,sd};
+}
+function addGrain(target,rect,grain,strength=1){
+  if(!grain.blocks.length)return;
+  let seed=(rect.x*73856093)^(rect.y*19349663)^(rect.w*83492791);
+  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  for(let by=0;by<rect.h;by+=8)for(let bx=0;bx<rect.w;bx+=8){
+    const [sx,sy]=grain.blocks[Math.floor(rand()*grain.blocks.length)];
+    for(let yy=0;yy<8&&by+yy<rect.h;yy++)for(let xx=0;xx<8&&bx+xx<rect.w;xx++){
+      const o=((by+yy)*rect.w+bx+xx)*4;
+      for(let c=0;c<3;c++)target[o+c]+=grain.residual(sx+xx,sy+yy,c)*strength;
+    }
+  }
+}
+function boundarySmooth(surface,rect,limit=7){
+  // Small changes along the borders mean the background is a smooth gradient, not detailed texture.
+  if(!surface)return false;
+  let maxJump=0;const {w,h}=rect;
+  const at=(i,j,c)=>surface[(j*w+i)*4+c];
+  for(let i=1;i<w;i++)for(const j of [0,h-1])for(let c=0;c<3;c++)maxJump=Math.max(maxJump,Math.abs(at(i,j,c)-at(i-1,j,c)));
+  for(let j=1;j<h;j++)for(const i of [0,w-1])for(let c=0;c<3;c++)maxJump=Math.max(maxJump,Math.abs(at(i,j,c)-at(i,j-1,c)));
+  return maxJump<limit;
+}
+function writeSmoothFill(source,width,rect,surface,grain){
+  const fill=new Float32Array(surface);
+  addGrain(fill,rect,grain,1);
+  for(let j=0;j<rect.h;j++)for(let i=0;i<rect.w;i++){
+    const o=index(rect.x+i,rect.y+j,width),f=(j*rect.w+i)*4;
+    for(let c=0;c<4;c++)source[o+c]=clamp(Math.round(fill[f+c]),0,255);
+  }
+}
+// Keep the copied texture's fine detail but take its brightness and colour from the smooth
+// surface, so neighbouring pieces never show as visible blocks.
+function blendLowFrequency(output,width,rect,surface){
+  if(!surface)return;
+  const {x,y,w,h}=rect,r=Math.max(3,Math.min(8,Math.round(Math.min(w,h)/6)));
+  const tile=new Float32Array(w*h*3);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const o=index(x+i,y+j,width),t=(j*w+i)*3;for(let c=0;c<3;c++)tile[t+c]=output[o+c]}
+  const blur=new Float32Array(w*h*3),tmp=new Float32Array(w*h*3);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)for(let c=0;c<3;c++){let s=0,n=0;for(let k=-r;k<=r;k++){const ii=i+k;if(ii<0||ii>=w)continue;s+=tile[(j*w+ii)*3+c];n++}tmp[(j*w+i)*3+c]=s/n}
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)for(let c=0;c<3;c++){let s=0,n=0;for(let k=-r;k<=r;k++){const jj=j+k;if(jj<0||jj>=h)continue;s+=tmp[(jj*w+i)*3+c];n++}blur[(j*w+i)*3+c]=s/n}
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const o=index(x+i,y+j,width),t=(j*w+i)*3,f=(j*w+i)*4;
+    for(let c=0;c<3;c++)output[o+c]=clamp(Math.round(tile[t+c]-blur[t+c]+surface[f+c]),0,255)}
+}
 export function repairSelectedArea(source,width,height,selection){
   if(!(source instanceof Uint8ClampedArray)||source.length!==width*height*4)
     throw Error('Choose an image and try again.');
@@ -215,19 +309,18 @@ export function repairSelectedArea(source,width,height,selection){
   rect.w=Math.min(width-rect.x,sx+sw+margin-rect.x);
   rect.h=Math.min(height-rect.y,sy+sh+margin-rect.y);
   const plane=fitPlane(source,width,height,rect);
-  if(plane.rmse<=14){
-    const output=new Uint8ClampedArray(source);
-    for(let y=rect.y;y<rect.y+rect.h;y++)for(let x=rect.x;x<rect.x+rect.w;x++){
-      const o=index(x,y,width);
-      for(let c=0;c<4;c++)output[o+c]=Math.round(plane.color(x,y,c));
-      // Reconstruct alpha from the clean surrounding pixels; do not keep an opaque text silhouette.
-    }
-    source.set(output);
+  const surface=coonsSurface(source,width,height,rect);
+  const grain=ringGrain(source,width,height,rect);
+  if(surface&&(plane.rmse<=14||(grain.sd<16&&boundarySmooth(surface,rect)))){
+    // Plain or gently shaded background: smooth fill plus matching fine grain.
+    writeSmoothFill(source,width,rect,surface,grain);
     return {x:rect.x,y:rect.y,w:rect.w,h:rect.h,method:'clean'};
   }
   const whole=tryWholePatch(source,width,height,rect);
   if(whole){source.set(whole);return {x:rect.x,y:rect.y,w:rect.w,h:rect.h,method:'matching texture'}}
   const textured=fillTexturedRegion(source,width,height,rect,plane);
+  // Only even out brightness when the surroundings are free of strong edges or objects.
+  if(grain.sd<12&&boundarySmooth(surface,rect,18))blendLowFrequency(textured,width,rect,surface);
   source.set(textured);
   return {x:rect.x,y:rect.y,w:rect.w,h:rect.h,method:'texture'};
 }
@@ -247,7 +340,7 @@ export async function repairWatermark(context,width,height,selection){
   if(rw*rh>2500000)throw Error('Select a smaller area for better results.');
   const data=context.getImageData(rx,ry,rw,rh);
   if(typeof Worker==='undefined')throw Error('This feature is unavailable in this browser.');
-  const worker=new Worker('/tools/watermark-remover/inpaint-worker.js?v=20261120-wm2',{type:'module'});
+  const worker=new Worker('/tools/watermark-remover/inpaint-worker.js?v=20261207-wm3',{type:'module'});
   return new Promise((resolve,reject)=>{
     let complete=false;
     const job={cancel(){end(Error('Image editing cancelled.'))}};

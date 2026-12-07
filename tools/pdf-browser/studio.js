@@ -1,6 +1,8 @@
-import { PDFDocument, degrees, rgb, BlendMode } from "https://cdn.jsdelivr.net/npm/@cantoo/pdf-lib@2.3.2/+esm";
+import { PDFDocument, degrees, rgb, BlendMode, PDFName, PDFNumber, PDFRawStream, PDFDict, PDFArray, PDFRef } from "https://cdn.jsdelivr.net/npm/@cantoo/pdf-lib@2.3.2/+esm";
 
 const BENGALI_FONT_URL = "/fonts/NotoSansBengali-Regular.ttf";
+// Latin letters, digits and punctuation are not in the Bengali font; this face matches the on-screen Times style.
+const LATIN_FONT_URL = "/fonts/Tinos-Regular.ttf";
 import * as pdfjs from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs";
 
 pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
@@ -257,7 +259,7 @@ function renderAnnotations() {
       el.style.fontSize = (ann.fontSize * ($("stage").clientWidth / view.width)) + "px";
       el.style.color = ann.color || "#14241f";
       el.addEventListener("input", () => {
-        ann.text = el.innerText || "";
+        ann.text = editableText(el);
         const lines = wrapLines(ann.text || " ", ann.fontSize, Math.max(8, ann.w - (ann.type === "note" ? 16 : 4)));
         ann.h = Math.max(ann.fontSize * 1.4, (ann.type === "note" ? 16 : 4) + lines.length * ann.fontSize * 1.35);
         el.style.height = (ann.h / view.height) * 100 + "%";
@@ -290,6 +292,7 @@ function renderAnnotations() {
       remove.className = "ann-delete";
       remove.setAttribute("aria-label", "Remove");
       remove.textContent = "×";
+      remove.contentEditable = "false";
       remove.addEventListener("pointerdown", (event) => {
         event.stopPropagation();
         event.preventDefault();
@@ -299,6 +302,7 @@ function renderAnnotations() {
       if (ann.type !== "ink") {
         const handle = document.createElement("span");
         handle.className = "resize";
+        handle.contentEditable = "false";
         handle.addEventListener("pointerdown", (event) => startResize(event, ann));
         el.append(handle);
       }
@@ -311,8 +315,7 @@ function renderAnnotations() {
       if (event.target.isContentEditable) {
         if (!already) {
           renderAnnotations();
-          const selected = $("overlay").querySelector(".ann.selected");
-          if (selected?.isContentEditable) selected.focus();
+          focusAnnotationText();
         }
         return;
       }
@@ -320,6 +323,28 @@ function renderAnnotations() {
     });
     overlay.append(el);
   }
+}
+
+// Read only the typed text, never the remove button or resize handle inside the box.
+function editableText(el) {
+  const controls = [...el.querySelectorAll(".ann-delete, .resize")];
+  const marker = controls.map((node) => [node, node.style.display]);
+  controls.forEach((node) => { node.style.display = "none"; });
+  const text = el.innerText || "";
+  marker.forEach(([node, display]) => { node.style.display = display; });
+  return text.replace(/\n$/, "");
+}
+
+function focusAnnotationText() {
+  const selected = $("overlay").querySelector(".ann.selected");
+  if (!selected?.isContentEditable) return;
+  selected.focus({ preventScroll: true });
+  const range = document.createRange();
+  range.selectNodeContents(selected);
+  range.collapse(false);
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
 }
 
 function removeAnnotation(id) {
@@ -513,7 +538,10 @@ function onOverlayPointerDown(event) {
       w: state.editTool === "note" ? 160 : 180,
       h: state.editTool === "note" ? 90 : fontSize * 1.6
     });
-    $("overlay").querySelector(".ann.selected")?.focus();
+    // Keep the browser from moving focus back to the page after this press.
+    event.preventDefault();
+    focusAnnotationText();
+    setTimeout(() => { if (!document.activeElement?.isContentEditable) focusAnnotationText(); }, 0);
     return;
   }
   if (state.editTool === "image") {
@@ -697,25 +725,61 @@ function hexRgb(hex) {
   return rgb(((num >> 16) & 255) / 255, ((num >> 8) & 255) / 255, (num & 255) / 255);
 }
 
-async function embedBengaliFont(pdfDoc) {
-  if (pdfDoc.__walidBengaliFont) return pdfDoc.__walidBengaliFont;
-  const response = await fetch(BENGALI_FONT_URL, { cache: "force-cache" });
-  if (!response.ok) throw new Error("Bengali font could not be loaded.");
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  const fontkitModule = await import("https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/+esm");
+async function fetchFontBytes(url) {
+  const response = await fetch(url, { cache: "force-cache" });
+  if (!response.ok) throw new Error("Text support could not be loaded.");
+  return new Uint8Array(await response.arrayBuffer());
+}
+
+async function embedTextFonts(pdfDoc) {
+  if (pdfDoc.__walidTextFonts) return pdfDoc.__walidTextFonts;
+  // The font shaping library expects this helper to exist globally (needed for Bengali).
+  if (!globalThis.regeneratorRuntime) {
+    const runtime = await import("https://cdn.jsdelivr.net/npm/regenerator-runtime@0.14.1/+esm");
+    globalThis.regeneratorRuntime = runtime.default || runtime;
+  }
+  const [bengaliBytes, latinBytes, fontkitModule] = await Promise.all([
+    fetchFontBytes(BENGALI_FONT_URL),
+    fetchFontBytes(LATIN_FONT_URL),
+    import("https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/+esm")
+  ]);
   const fontkit = fontkitModule.default || fontkitModule;
   pdfDoc.registerFontkit(fontkit);
-  pdfDoc.__walidBengaliFont = await pdfDoc.embedFont(bytes, { subset: true });
-  return pdfDoc.__walidBengaliFont;
+  pdfDoc.__walidTextFonts = {
+    bengali: await pdfDoc.embedFont(bengaliBytes, { subset: true }),
+    latin: await pdfDoc.embedFont(latinBytes, { subset: true })
+  };
+  return pdfDoc.__walidTextFonts;
+}
+
+// Bengali letters, signs, digits, dandas and joiners use the Bengali font; everything else
+// (English letters, digits, punctuation) uses the Latin font. Spaces stay with the current run.
+const BENGALI_CHAR = /[\u0980-\u09FF\u0964\u0965\u200C\u200D\u1CD0-\u1CFF\uA8F1\u25CC]/;
+function scriptRuns(text) {
+  const runs = [];
+  for (const char of String(text || "")) {
+    let script = BENGALI_CHAR.test(char) ? "bengali" : "latin";
+    if (/\s/.test(char) && runs.length) script = runs[runs.length - 1].script;
+    const last = runs[runs.length - 1];
+    if (last && last.script === script) last.text += char;
+    else runs.push({ script, text: char });
+  }
+  return runs;
 }
 
 async function drawTextAnnotation(pdfDoc, page, view, ann) {
-  const font = await embedBengaliFont(pdfDoc);
+  const fonts = await embedTextFonts(pdfDoc);
   const pad = ann.type === "note" ? 8 : 2;
   const lines = wrapLines(ann.text, ann.fontSize, Math.max(8, ann.w - pad * 2));
   const lineHeight = ann.fontSize * 1.35;
   const boxHeight = Math.max(ann.h, pad * 2 + lines.length * lineHeight);
   const box = visualRectToPdf(view, ann.x, ann.y, ann.w, boxHeight);
+  // Measure every run first so a font problem is found before anything is drawn.
+  const measured = lines.map((line) => scriptRuns(line).map((run) => ({
+    ...run,
+    width: fonts[run.script].widthOfTextAtSize(run.text, ann.fontSize)
+  })));
+  for (const run of measured.flat()) fonts[run.script].encodeText(run.text);
   if (ann.type === "note") {
     page.drawRectangle({
       x: box.left,
@@ -729,14 +793,19 @@ async function drawTextAnnotation(pdfDoc, page, view, ann) {
   }
   for (let index = 0; index < lines.length; index += 1) {
     const [x, baseline] = view.convertToPdfPoint(ann.x + pad, ann.y + pad + index * lineHeight + ann.fontSize);
-    page.drawText(lines[index], {
-      x,
-      y: baseline - ann.fontSize * 0.18,
-      size: ann.fontSize,
-      font,
-      color: hexRgb(ann.color || "#14241f"),
-      opacity: ann.opacity ?? 1
-    });
+    let cursor = x;
+    for (const run of measured[index]) {
+      const font = fonts[run.script];
+      page.drawText(run.text, {
+        x: cursor,
+        y: baseline - ann.fontSize * 0.18,
+        size: ann.fontSize,
+        font,
+        color: hexRgb(ann.color || "#14241f"),
+        opacity: ann.opacity ?? 1
+      });
+      cursor += run.width;
+    }
   }
   return true;
 }
@@ -814,6 +883,11 @@ async function buildEditedPdf() {
   await ensureFont();
   const src = await PDFDocument.load(state.bytes.slice(0), state.password ? { password: state.password } : {});
   const out = await PDFDocument.create();
+  // Copy every kept page in one pass so pictures and fonts shared by several pages are stored once.
+  const isFlattened = (info) => tool === "edit" && $("flattenReplacements")?.checked && info.annotations.some(ann => ann.kind === "replacement" || ann.kind === "replacement-cover");
+  const copyList = state.pages.filter((info) => !isFlattened(info));
+  const copiedPages = copyList.length ? await out.copyPages(src, copyList.map((info) => info.sourceIndex)) : [];
+  const copiedFor = new Map(copyList.map((info, i) => [info, copiedPages[i]]));
   for (const info of state.pages) {
     const securityMode = tool === "edit" && $("flattenReplacements")?.checked && info.annotations.some(ann => ann.kind === "replacement" || ann.kind === "replacement-cover");
     let page, rotation=totalRotation(info), view;
@@ -835,8 +909,7 @@ async function buildEditedPdf() {
       view={width:view.width,height:view.height,convertToPdfPoint:(x,y)=>[x,view.height-y]};
       rotation=0;
     }else{
-      const [copied]=await out.copyPages(src,[info.sourceIndex]);
-      page=out.addPage(copied);
+      page=out.addPage(copiedFor.get(info));
       page.setRotation(degrees(rotation));
       if(info.annotations.length)({view}=await viewportFor(info,1));
     }
@@ -1209,13 +1282,158 @@ async function createImagePdf() {
   setStatus("Done.");
 }
 
+function nameOf(value) {
+  return value instanceof PDFName ? value.toString() : null;
+}
+
+function decodeAscii85(bytes) {
+  const out = [];
+  let group = [];
+  for (let i = 0; i < bytes.length; i += 1) {
+    const c = bytes[i];
+    if (c === 0x7e) break;
+    if (c <= 0x20) continue;
+    if (c === 0x7a && group.length === 0) { out.push(0, 0, 0, 0); continue; }
+    if (c < 0x21 || c > 0x75) throw new Error("bad data");
+    group.push(c - 33);
+    if (group.length === 5) {
+      let value = 0;
+      for (const d of group) value = value * 85 + d;
+      out.push((value >>> 24) & 255, (value >>> 16) & 255, (value >>> 8) & 255, value & 255);
+      group = [];
+    }
+  }
+  if (group.length > 1) {
+    const count = group.length - 1;
+    while (group.length < 5) group.push(84);
+    let value = 0;
+    for (const d of group) value = value * 85 + d;
+    const tail = [(value >>> 24) & 255, (value >>> 16) & 255, (value >>> 8) & 255, value & 255];
+    out.push(...tail.slice(0, count));
+  }
+  return new Uint8Array(out);
+}
+
+function decodeAsciiHex(bytes) {
+  const text = new TextDecoder().decode(bytes).replace(/>.*$/s, "").replace(/[^0-9a-fA-F]/g, "");
+  const padded = text.length % 2 ? text + "0" : text;
+  const out = new Uint8Array(padded.length / 2);
+  for (let i = 0; i < out.length; i += 1) out[i] = parseInt(padded.slice(i * 2, i * 2 + 2), 16);
+  return out;
+}
+
+async function inflateBytes(bytes) {
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+// Re-save large embedded pictures at a smaller size and quality. Text, fonts and vector
+// drawings are never touched. A picture is only replaced when the new copy is clearly smaller.
+async function recompressEmbeddedImages(doc, preset) {
+  const context = doc.context;
+  const maskRefs = new Set();
+  const entries = context.enumerateIndirectObjects();
+  for (const [, object] of entries) {
+    const dict = object instanceof PDFRawStream ? object.dict : object instanceof PDFDict ? object : null;
+    if (!dict) continue;
+    for (const key of ["SMask", "Mask"]) {
+      const value = dict.get(PDFName.of(key));
+      if (value instanceof PDFRef) maskRefs.add(value.toString());
+    }
+  }
+  let changed = 0;
+  for (const [ref, object] of entries) {
+    if (!(object instanceof PDFRawStream) || maskRefs.has(ref.toString())) continue;
+    const dict = object.dict;
+    if (nameOf(dict.lookup(PDFName.of("Subtype"))) !== "/Image") continue;
+    if (dict.get(PDFName.of("ImageMask")) || dict.get(PDFName.of("Decode"))) continue;
+    const bits = dict.lookup(PDFName.of("BitsPerComponent"));
+    const widthValue = dict.lookup(PDFName.of("Width"));
+    const heightValue = dict.lookup(PDFName.of("Height"));
+    if (!(bits instanceof PDFNumber) || bits.asNumber() !== 8) continue;
+    if (!(widthValue instanceof PDFNumber) || !(heightValue instanceof PDFNumber)) continue;
+    const width = widthValue.asNumber(), height = heightValue.asNumber();
+    if (width * height < 40000 || object.contents.length < 20000) continue;
+    let channels = 0;
+    const space = dict.lookup(PDFName.of("ColorSpace"));
+    if (nameOf(space) === "/DeviceRGB") channels = 3;
+    else if (nameOf(space) === "/DeviceGray") channels = 1;
+    else if (space instanceof PDFArray && nameOf(space.lookup(0)) === "/ICCBased") {
+      const profile = space.lookup(1);
+      const n = profile?.dict?.lookup(PDFName.of("N"));
+      if (n instanceof PDFNumber && (n.asNumber() === 3 || n.asNumber() === 1)) channels = n.asNumber();
+    }
+    if (!channels) continue;
+    const filterValue = dict.lookup(PDFName.of("Filter"));
+    const filters = filterValue instanceof PDFArray
+      ? Array.from({ length: filterValue.size() }, (_, i) => nameOf(filterValue.lookup(i)))
+      : filterValue ? [nameOf(filterValue)] : [];
+    const hasParams = Boolean(dict.get(PDFName.of("DecodeParms")));
+    let source;
+    try {
+      let bytes = object.contents;
+      let jpeg = false;
+      let supported = true;
+      for (let i = 0; i < filters.length && supported; i += 1) {
+        const name = filters[i];
+        if (name === "/ASCII85Decode") bytes = decodeAscii85(bytes);
+        else if (name === "/ASCIIHexDecode") bytes = decodeAsciiHex(bytes);
+        else if (name === "/FlateDecode" && !hasParams) bytes = await inflateBytes(bytes);
+        else if (name === "/DCTDecode" && i === filters.length - 1) jpeg = true;
+        else supported = false;
+      }
+      if (!supported) continue;
+      if (jpeg) {
+        source = await createImageBitmap(new Blob([bytes], { type: "image/jpeg" }));
+      } else {
+        const raw = bytes;
+        if (raw.length < width * height * channels) continue;
+        const pixels = new ImageData(width, height);
+        for (let i = 0, j = 0; i < width * height; i += 1, j += channels) {
+          const o = i * 4;
+          pixels.data[o] = raw[j];
+          pixels.data[o + 1] = raw[channels === 3 ? j + 1 : j];
+          pixels.data[o + 2] = raw[channels === 3 ? j + 2 : j];
+          pixels.data[o + 3] = 255;
+        }
+        source = await createImageBitmap(pixels);
+      }
+    } catch (error) {
+      continue;
+    }
+    const scale = Math.min(1, preset.maxSide / Math.max(width, height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+    source.close?.();
+    const jpeg = new Uint8Array(await (await canvasBlob(canvas, "image/jpeg", preset.imageQuality)).arrayBuffer());
+    if (jpeg.length >= object.contents.length * 0.9) continue;
+    const next = dict.clone(context);
+    next.set(PDFName.of("Filter"), PDFName.of("DCTDecode"));
+    next.set(PDFName.of("Width"), PDFNumber.of(canvas.width));
+    next.set(PDFName.of("Height"), PDFNumber.of(canvas.height));
+    next.set(PDFName.of("ColorSpace"), PDFName.of("DeviceRGB"));
+    next.set(PDFName.of("BitsPerComponent"), PDFNumber.of(8));
+    next.delete(PDFName.of("DecodeParms"));
+    next.set(PDFName.of("Length"), PDFNumber.of(jpeg.length));
+    context.assign(ref, PDFRawStream.of(next, jpeg));
+    changed += 1;
+  }
+  return changed;
+}
+
 async function compressPdf() {
   if (!state.doc || !state.pages.length) {
     setStatus("Choose a PDF file first.");
     return;
   }
   const choice = $("compressQuality").value;
-  const preset = choice === "small" ? { scale: 0.9, quality: 0.42 } : choice === "clear" ? { scale: 1.6, quality: 0.78 } : { scale: 1.15, quality: 0.58 };
+  const preset = choice === "small" ? { scale: 0.9, quality: 0.42, maxSide: 1100, imageQuality: 0.5 } : choice === "clear" ? { scale: 1.6, quality: 0.78, maxSide: 2400, imageQuality: 0.8 } : { scale: 1.15, quality: 0.58, maxSide: 1600, imageQuality: 0.65 };
   setStatus("Checking text and images before compressing…");
   let containsText=false;
   for (let i=0;i<state.pages.length;i++) {
@@ -1225,20 +1443,23 @@ async function compressPdf() {
   }
   let bytes;
   if (containsText) {
-    // Never destroy selectable text for the sake of smaller JPEG page pictures.
-    // Object-stream packing is lossless; a larger result is never forced on users.
+    // Text stays exactly as it is. Only embedded pictures are re-saved smaller.
+    setStatus("Compressing pictures while keeping text selectable…");
+    let pictures = 0;
     try{
       const parsed=await PDFDocument.load(state.bytes.slice(0));
+      pictures=await recompressEmbeddedImages(parsed,preset);
       bytes=await parsed.save({useObjectStreams:true,objectsPerTick:20});
     }catch(error){
-      console.warn("Lossless PDF repack unavailable:",error);
+      console.warn("PDF compression unavailable:",error);
       bytes=state.bytes;
     }
     if(bytes.length>=state.bytes.length)bytes=state.bytes;
     downloadBlob(new Blob([bytes],{type:"application/pdf"}),baseName()+"-compressed.pdf");
     setStatus(bytes.length<state.bytes.length
-      ? "Lossless compression complete: "+formatSize(state.bytes.length)+" → "+formatSize(bytes.length)+". Text remains selectable."
-      : "No safe size reduction was available. Original PDF downloaded unchanged; its text stays selectable.");
+      ? "Compressed "+formatSize(state.bytes.length)+" → "+formatSize(bytes.length)+". Text remains selectable."
+        +(pictures?"":" This PDF is mostly text, so the quality setting makes little difference.")
+      : "This PDF is already well optimized. Your original file was downloaded unchanged; its text stays selectable.");
     return;
   }
   setStatus("Resampling image-only pages…");

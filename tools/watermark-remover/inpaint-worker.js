@@ -1,5 +1,5 @@
 // Repair small selected areas without blocking the image editor.
-import { repairSelectedArea } from './inpaint.js?v=20261120-wm2';
+import { repairSelectedArea } from './inpaint.js?v=20261207-wm3';
 self.onmessage=event=>{
   if(event.data?.type!=='repair')return;
   try{

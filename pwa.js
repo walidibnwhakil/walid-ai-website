@@ -8,6 +8,9 @@
   const INSTALL_KEY = 'walid-pwa-installed-v2';
   const VISIT_KEY = 'walid-pwa-invite-seen';
   const installButton = document.getElementById('pwa-install');
+  // The install invitation belongs to the homepage only (never tool pages or embedded tools).
+  const isHomepage = window.top === window &&
+    (location.pathname === '/' || location.pathname === '/index.html');
   const isMobile = navigator.userAgentData?.mobile === true ||
     /Android|iPhone|iPod|Mobile/i.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -53,7 +56,7 @@
       installed = false; // The prior marker may be stale after uninstall.
       storageDelete(localStorage, INSTALL_KEY);
     }
-    if (installButton && isMobile) installButton.hidden = false;
+    if (installButton && isMobile && isHomepage) installButton.hidden = false;
     if (invite) updateAction();
   });
 
@@ -164,7 +167,7 @@
     storageSet(sessionStorage, VISIT_KEY, '1');
   }
 
-  if (isMobile && !installed) {
+  if (isHomepage && isMobile && !installed) {
     if (installButton) {
       installButton.hidden = false;
       installButton.addEventListener('click', openInvite);

@@ -276,7 +276,26 @@ imageCanvas.onpointerup=event=>{
   dragStart=null;
 };
 imageCanvas.onpointercancel=()=>{dragStart=null;selection=null;showWatermarkSelection(null)};
-function eraseConnectedBackground(){const width=imageCanvas.width,height=imageCanvas.height,total=width*height;if(!total)throw Error(messages.chooseImage);const image=ctx.getImageData(0,0,width,height),data=image.data,edge=[];for(let x=0;x<width;x+=Math.max(1,Math.floor(width/80))){edge.push(x,x+(height-1)*width)}for(let y=0;y<height;y+=Math.max(1,Math.floor(height/80))){edge.push(y*width,y*width+width-1)}const channels=[[],[],[]];for(const index of edge){const o=index*4;if(data[o+3])for(let c=0;c<3;c++)channels[c].push(data[o+c])}if(!channels[0].length)throw Error(messages.fileError);const paper=channels.map(values=>{values.sort((a,b)=>a-b);return values[Math.floor(values.length/2)]}),tolerance=Number($('#tolerance').value)||45,limitSq=tolerance*tolerance;let queue=new Uint32Array(Math.min(total,65536)),head=0,tail=0;const matches=index=>{const o=index*4,dr=data[o]-paper[0],dg=data[o+1]-paper[1],db=data[o+2]-paper[2];return data[o+3]>0&&dr*dr+dg*dg+db*db<=limitSq};const enqueue=index=>{if(tail===queue.length){const next=new Uint32Array(Math.min(total,Math.max(queue.length*2,tail+1)));next.set(queue);queue=next}data[index*4+3]=0;queue[tail++]=index};for(const index of edge)if(matches(index))enqueue(index);while(head<tail){const index=queue[head++],x=index%width;if(x>0&&matches(index-1))enqueue(index-1);if(x+1<width&&matches(index+1))enqueue(index+1);if(index>=width&&matches(index-width))enqueue(index-width);if(index+width<total&&matches(index+width))enqueue(index+width)}ctx.putImageData(image,0,0)};// Image export helpers. No image results or download buttons appear on the editing page.
+async function eraseConnectedBackground(){const width=imageCanvas.width,height=imageCanvas.height;if(!width||!height)throw Error(messages.chooseImage);const image=ctx.getImageData(0,0,width,height),strength=Number($('#tolerance').value)||45;
+  // Paper, shadows and ruled lines are removed on this device; the result is always transparent.
+  setStatus('Processing image…');
+  let result;
+  try{
+    result=await new Promise((resolve,reject)=>{
+      const worker=new Worker('/tools/signature-remover/worker.js?v=20261207-sig1',{type:'module'});
+      const timer=setTimeout(()=>{worker.terminate();reject(Error('This is taking too long. Try a smaller image.'))},120000);
+      worker.onmessage=event=>{clearTimeout(timer);worker.terminate();const msg=event.data;if(msg?.type==='complete')resolve({pixels:new Uint8ClampedArray(msg.pixels),visible:msg.visible});else reject(Error(msg?.message||messages.fileError))};
+      worker.onerror=event=>{clearTimeout(timer);worker.terminate();event.preventDefault?.();reject(Object.assign(Error('worker'),{fallback:true}))};
+      const copy=new Uint8ClampedArray(image.data);
+      worker.postMessage({pixels:copy.buffer,width,height,strength},[copy.buffer]);
+    });
+  }catch(error){
+    if(!error?.fallback)throw error;
+    const {removeSignatureBackground}=await import('/tools/signature-remover/clean.js?v=20261207-sig1');
+    result=removeSignatureBackground(image.data,width,height,strength);
+  }
+  if(!result.visible)throw Error('The image could not be processed. No signature was found. Try a lower strength or a clearer photo.');
+  ctx.clearRect(0,0,width,height);ctx.putImageData(new ImageData(result.pixels,width,height),0,0)};// Image export helpers. No image results or download buttons appear on the editing page.
 const RESULT_URL='/image/result/';
 let pendingImageResults=[];
 function fileExtension(type){return ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[type]||'png'}
@@ -302,8 +321,19 @@ async function thumbBlob(source){
   thumb.getContext('2d').drawImage(source,0,0,thumb.width,thumb.height);
   return encodeCanvas(thumb,'image/png',1);
 }
+function uniqueOutputName(file,type){
+  // Two inputs such as photo.jpg and photo.png must not download under the same name.
+  let name=outputName(file,type);
+  const taken=new Set(pendingImageResults.map(item=>item.name));
+  if(!taken.has(name))return name;
+  const original=(file?.name||'').match(/\.([^.]+)$/)?.[1]?.toLowerCase()||'image';
+  const dot=name.lastIndexOf('.'),stem=name.slice(0,dot),ext=name.slice(dot);
+  name=stem+'-'+original+ext;
+  for(let n=2;taken.has(name);n++)name=stem+'-'+original+'-'+n+ext;
+  return name;
+}
 async function recordImage(blob,file,dimensions,sourceCanvas,note=''){
-  pendingImageResults.push({name:outputName(file,blob.type||'image/png'),blob,beforeBlob:await thumbBlob(sourceCanvas),
+  pendingImageResults.push({name:uniqueOutputName(file,blob.type||'image/png'),blob,beforeBlob:await thumbBlob(sourceCanvas),
     originalSize:file?.size||0,originalType:file?.type||'',originalWidth:sourceCanvas?.width||0,originalHeight:sourceCanvas?.height||0,
     width:dimensions.width,height:dimensions.height,note});
 }
@@ -424,11 +454,11 @@ $('#runImage').onclick=async()=>{
       $('#colorMarker').hidden=true;syncCheckerPreview();
       await downloadCanvas('image/png',1);
     }else if(activeTool==='signature-remove'){
-      eraseConnectedBackground();await downloadCanvas('image/png',1);
+      await eraseConnectedBackground();await downloadCanvas('image/png',1);
     }else if(activeTool==='watermark-remove'){
       if(!selection)throw Error(messages.chooseArea);
       if(selection.w>imageCanvas.width*.90||selection.h>imageCanvas.height*.75)throw Error(messages.areaTooLarge);
-      const {repairWatermark,cancelWatermarkRepair}=await import('/tools/watermark-remover/inpaint.js?v=20261120-wm2');
+      const {repairWatermark,cancelWatermarkRepair}=await import('/tools/watermark-remover/inpaint.js?v=20261207-wm3');
       cancelWmWork=cancelWatermarkRepair;
       setStatus('Removing selected mark…');
       try{await repairWatermark(ctx,imageCanvas.width,imageCanvas.height,selection)}

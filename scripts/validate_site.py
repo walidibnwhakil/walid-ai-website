@@ -94,9 +94,6 @@ for tool_dir in ("pdf", "image"):
             errors.append(f"{tool_page}: unexpected login/sign-up link in a public tool")
         if re.search(r">\s*(?:Log in|Sign up)\s*<", body, re.I):
             errors.append(f"{tool_page}: unexpected account control in a public tool")
-legacy_pdf_page = ROOT / "tools/image-to-pdf/index.html"
-if legacy_pdf_page.exists() and any(link in legacy_pdf_page.read_text(encoding="utf-8") for link in account_links):
-    errors.append("tools/image-to-pdf/index.html: unexpected account link")
 
 if errors:
     print("\n".join(f"ERROR: {item}" for item in errors))

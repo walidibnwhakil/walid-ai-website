@@ -15,7 +15,7 @@ Attested period-specific examples:
 - Mughal: lion-and-sun imperial standard in later period: https://iris.polito.it/retrieve/handle/11583/2901472/e384c433-4a46-d4b2-e053-9f05fe0a1d67/SSRN-id2788568%20-%20Mughal.pdf
 - British: Union flag representing 1801 onward, not entire colonial history.
 - Napoleonic French Empire: imperial eagle by 1804 decree: https://www.napoleon.org/en/history-of-the-two-empires/objects/imperial-eagles-first-second-empires/
-- Rashidun: no surviving standardized official flag for reliable reproduction: https://commons.wikimedia.org/wiki/File:Rashidun_Caliphate_Flag.png
+- Rashidun: no surviving standardized official flag for reliable reproduction, so the catalog shows an early-mosque dome and minaret illustration instead of a flag: https://commons.wikimedia.org/wiki/File:Rashidun_Caliphate_Flag.png
 - Alexander: ancient coinage-themed illustration; no invented personal coat of arms: https://www.mdpi.com/2313-5778/5/2/43
 
 The remainder are subject illustrations (cave, fort, banners, raft, bow, wheel, dhow, manuscript, lamp). They do NOT claim to be authentic historical insignia. Accessible SVG titles label each illustration accurately. Reassess source-specific design details before substituting any image presented as a facsimile.

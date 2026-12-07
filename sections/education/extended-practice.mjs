@@ -1,3 +1,4 @@
+import {subjectFor,isSchoolLevel} from "./subject-map.mjs?v=20261207-edu";
 import {topicLesson} from "./topic-lessons.mjs";
 /*
  * Curriculum-aligned practice categories, not official past examination papers.
@@ -18,10 +19,8 @@ export const STREAM_SUBJECTS = Object.freeze({
 export function needsStream(level) { return ["9","10","11","12","admission"].includes(String(level)); }
 export function isAllowedSubject(level,stream,subject) {
   if(!needsStream(level)) return true;
-  if(["11","12"].includes(String(level))&&subject==="বাংলাদেশ ও বিশ্বপরিচয়")return false;
+  if(isSchoolLevel(level)) return subjectFor(level,stream,subject)!==null;
   if(SHARED.has(subject))return true;
-  if(["11","12"].includes(String(level))&&subject==="গণিত")return stream==="science";
-  if(["9","10"].includes(String(level))&&subject==="গণিত")return true;
   return STREAM_SUBJECTS[stream]?.includes(subject)??false;
 }
 

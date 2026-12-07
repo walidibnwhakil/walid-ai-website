@@ -179,7 +179,7 @@ function subjectFor(level,stream,kind){
   if(stream==="arts"){
     if(["unknown","percent","ratio","average","centimetres"].includes(kind))
       return ["9","10"].includes(level)?"গণিত":(kind==="centimetres"?"ভূগোল":"অর্থনীতি");
-    if(["sequence","calendar","gcd"].includes(kind))return "যুক্তিবিদ্যা";
+    if(["sequence","calendar","gcd"].includes(kind))return ["9","10"].includes(level)?"গণিত":"যুক্তিবিদ্যা";
     if(kind==="speed")return "ভূগোল";
     return SUBJECT[kind];
   }

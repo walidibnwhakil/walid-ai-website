@@ -8,10 +8,11 @@ import {SSC_GROUPS} from "./bank-ssc-groups.mjs?v=20261207-edu";
 import {HSC_BANK} from "./bank-hsc.mjs?v=20261207-edu";
 import {HSC_BANK_2} from "./bank-hsc-2.mjs?v=20261207-edu";
 import {HSC_BANK_3} from "./bank-hsc-3.mjs?v=20261207-edu";
+import {ARTS_BANK} from "./bank-arts.mjs?v=20261207-arts";
 import {RELIGION_BANK,RELIGION_NOTES} from "./bank-religion.mjs?v=20261207-edu";
 import {SCHOOL_NOTES} from "./bank-school-notes.mjs?v=20261207-edu";
 
-const BANKS=[...SSC_SCIENCE,...SSC_GROUPS,...HSC_BANK,...HSC_BANK_2,...HSC_BANK_3,...RELIGION_BANK];
+const BANKS=[...SSC_SCIENCE,...SSC_GROUPS,...HSC_BANK,...HSC_BANK_2,...HSC_BANK_3,...ARTS_BANK,...RELIGION_BANK];
 const scopeLevels=scope=>scope==="jr"?["6","7","8"]:scope==="ssc"?["9","10"]:scope==="hsc"?["11","12"]:[String(scope)];
 function hash(text){let h=2166136261;for(const ch of text){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
 

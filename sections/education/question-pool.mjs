@@ -7,6 +7,8 @@ import {BCS_ROWS} from "./bcs-chapters.mjs";
 import {ADMISSION_ROWS} from "./admission-chapters.mjs";
 import {createSkillPractice} from "./skill-practice.mjs";
 import {createFactQuestions} from "./factual-bank.mjs";
+import {mapSubjects} from "./subject-map.mjs?v=20261207-edu";
+import {authoredSchoolQuestions} from "./school-bank.mjs?v=20261207-edu";
 const normalized=(q,id,subject)=>({id:String(id),q:q.q,grade:q.grade,subject:subject||q.subject,
     options:q.options.map(String),answer:q.answer,why:q.why||"সংশ্লিষ্ট পাঠের ব্যাখ্যা পর্যালোচনা করুন।"});
 
@@ -19,12 +21,14 @@ function chapterQuestions(level,stream){
 }
 export function questionPool(level,stream,questions){
   if(["6","7","8"].includes(level))
-    return questions.filter(q=>q.grade===Number(level)).map(q=>normalized(q,"base-"+q.id))
-      .concat(chapterQuestions(level,stream),createWorkedPractice(level,null,160),createSkillPractice(level,stream));
+    return mapSubjects(level,stream,questions.filter(q=>q.grade===Number(level)).map(q=>normalized(q,"base-"+q.id))
+      .concat(chapterQuestions(level,stream),createWorkedPractice(level,null,160),createSkillPractice(level,stream),
+        authoredSchoolQuestions(level,stream)));
   if(["9","10","11","12"].includes(level)){
     const base=questions.filter(q=>q.grade===Number(level)&&isAllowedSubject(level,stream,q.subject))
       .map(q=>normalized(q,"base-"+q.id));
-    return base.concat(chapterQuestions(level,stream),createWorkedPractice(level,stream,160),createSkillPractice(level,stream));
+    return mapSubjects(level,stream,base.concat(chapterQuestions(level,stream),createWorkedPractice(level,stream,160),
+      createSkillPractice(level,stream),authoredSchoolQuestions(level,stream)));
   }
   if(level==="admission"){
     const common=new Set(["বাংলা","ইংরেজি","বাংলাদেশ ও বিশ্বপরিচয়","তথ্য ও যোগাযোগ প্রযুক্তি"]);

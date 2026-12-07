@@ -1,11 +1,13 @@
 import {createExamExtras,auditQuestion} from "./question-content.mjs";
+import {mapSubjects} from "./subject-map.mjs?v=20261207-edu";
+import {authoredSchoolNotes,shuffleOptions} from "./school-bank.mjs?v=20261207-edu";
 import {STREAMS,needsStream,isAllowedSubject,createWorkedPractice,createWorkedLessons} from "./extended-practice.mjs";
 import {makeQuestion,makeLesson,makeChapterOverviews,registerChapterLessons} from "./chapter-utils.mjs?v=20261203-edu-steps";
 import {SCHOOL_ROWS} from "./grade-chapters.mjs";
 import {BCS_ROWS} from "./bcs-chapters.mjs";
 import {ADMISSION_ROWS} from "./admission-chapters.mjs";
 import {selectQuestions,selectBcsQuestions,updatedHistory} from "./quiz-selection.mjs?v=20261203-edu-mcq2";
-import {questionPool,chapterRowsFor} from "./question-pool.mjs?v=20261203-edu-mcq";
+import {questionPool,chapterRowsFor} from "./question-pool.mjs?v=20261207-edu";
 import {createSkillPractice,createSkillNotes} from "./skill-practice.mjs";
 import {createFactQuestions,createFactNotes,FACT_CHECKED_ON} from "./factual-bank.mjs";
 import {buildStudyVisual} from "./study-visuals.mjs";
@@ -67,7 +69,7 @@ async function fetchNotes(){
   if(baseNotes)return baseNotes;
   if(!notesPromise)notesPromise=Promise.all([
       fetch("/sections/education/notes.json?v=20261203r4").then(r=>{if(!r.ok)throw Error("Study Notes unavailable");return r.json()}),
-      fetch("/sections/education/chapter-lessons.json?v=20261203r5").then(r=>r.ok?r.json():null).catch(()=>null)])
+      fetch("/sections/education/chapter-lessons.json?v=20261207-edu").then(r=>r.ok?r.json():null).catch(()=>null)])
     .then(([data,lessons])=>{if(!Array.isArray(data.notes)||data.notes.length<170)throw Error("Invalid study notes");
       registerChapterLessons(lessons);baseNotes=data.notes;return baseNotes})
     .finally(()=>{notesPromise=null});
@@ -239,7 +241,7 @@ async function startQuiz(){
     const prev=getHistory(key);
     const selected=level==="bcs"?selectBcsQuestions(pool,count,prev):selectQuestions(pool,count,prev);
     storeHistory(key,updatedHistory(pool,count,prev,selected));
-    activeTest={questions:selected,level,stream,responses:Array(count).fill(null)};
+    activeTest={questions:selected.map(q=>shuffleOptions(q)),level,stream,responses:Array(count).fill(null)};
     byId("runningLevel").textContent=levelAndStream(level,stream)+" · "+bn(count)+"টি প্রশ্ন";
     changeView("quizRunning");
     byId("finishConfirm").hidden=true;
@@ -312,7 +314,7 @@ function notePool(level,stream){
     rows.map((row,i)=>makeLesson(row,i)),createWorkedLessons(level,stream),createSkillNotes(level,stream),createFactNotes(level));
   /* A numerical topic is taught once per subject even if both practice generators cover it. */
   const taught=new Set();
-  return fixed.concat(generated).filter(isValidNote).filter(n=>{
+  return mapSubjects(level,stream,fixed.concat(generated,authoredSchoolNotes(level,stream))).filter(isValidNote).filter(n=>{
     if(!n.topic)return true;
     const key=n.topic+"|"+n.subject;
     if(taught.has(key))return false;

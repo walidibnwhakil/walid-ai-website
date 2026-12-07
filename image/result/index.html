@@ -23,8 +23,6 @@ h1{font-size:clamp(30px,4vw,44px);font-weight:500;margin:8px 0}.muted{color:#667
 .preview{display:flex;justify-content:center;align-items:center;min-width:0;padding:8px;background:transparent;border:0;overflow:visible}
 .preview img{display:block;width:auto;height:auto;max-width:100%;max-height:min(82vh,1000px);object-fit:contain}.download{display:inline-flex;text-align:center;justify-content:center;min-width:180px;padding:11px 22px;border:0;border-radius:10px;background:#006a4e;color:#fff;text-decoration:none;font-weight:700}.download:hover,.download:focus-visible{background:#004f3a}
 .result-meta{margin:13px 0 0;color:#57685f;font-size:.92rem;line-height:1.5;overflow-wrap:anywhere}.result-note{margin:8px 0 0;color:#485c51;font-size:.92rem}.legal-footer{margin-top:44px}@media(max-width:650px){.compare{grid-template-columns:1fr}.preview{padding:4px}.preview img{max-height:78vh}.result{padding:14px}.download{width:100%}.shell{padding:18px 14px 48px}.top img{width:112px;height:38px}}
-/* Checkerboard behind PNG/WebP results so transparent areas are visible. */
-.preview img.checker{background:#fff conic-gradient(#e4e9e6 25%,#fff 0 50%,#e4e9e6 0 75%,#fff 0) 0 0/18px 18px}
 .bulk[hidden]{display:none}.bulk{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:-10px 0 22px}.bulk .download{min-width:240px}.bulk .download[aria-disabled="true"]{opacity:.65;pointer-events:none}.bulk-note{color:#57685f;font-size:.92rem}
 @media(max-width:650px){.bulk .download{min-width:0}}
 @media(prefers-reduced-motion:reduce){.shell:before{animation:none}}
@@ -44,7 +42,7 @@ const urls=[];
 const titles={'image-resize':'Resized image','image-compress':'Compressed image','image-convert':'Converted image','background-remove':'Background removed','signature-remove':'Signature background removed','watermark-remove':'Selected area edited'};
 const routes={'image-resize':'resize-image','image-compress':'compress-image','image-convert':'convert-image','background-remove':'background-remover','signature-remove':'signature-remover','watermark-remove':'watermark-remover'};
 function node(tag,cls,value){const element=document.createElement(tag);if(cls)element.className=cls;if(value!==undefined)element.textContent=value;return element}
-function preview(item,label,blob,checker){const figure=node('figure');figure.append(node('figcaption','',label));const box=node('div','preview');if(blob instanceof Blob){const img=document.createElement('img');const url=URL.createObjectURL(blob);urls.push(url);if(checker&&/^image\/(png|webp)$/.test(blob.type))img.className='checker';img.src=url;img.alt=label+' preview of '+item.name;img.loading='lazy';box.append(img)}else box.append(node('span','muted','Preview unavailable'));figure.append(box);return figure}
+function preview(item,label,blob){const figure=node('figure');figure.append(node('figcaption','',label));const box=node('div','preview');if(blob instanceof Blob){const img=document.createElement('img');const url=URL.createObjectURL(blob);urls.push(url);img.src=url;img.alt=label+' preview of '+item.name;img.loading='lazy';box.append(img)}else box.append(node('span','muted','Preview unavailable'));figure.append(box);return figure}
 async function isEmptyCutout(blob){
   // Validate older browser-saved results as well as new results.
   if(typeof createImageBitmap!=='function')return false;
@@ -81,7 +79,7 @@ try {
   if(!(item.blob instanceof Blob))continue;
   const card=node('article','result');
   if(job.items.length>1){const head=node('div','result-head');head.append(node('h2','','Image '+(index+1)));card.append(head)}
-  const compare=node('div','compare');compare.append(preview(item,'Before',item.beforeBlob,true),preview(item,'After',item.blob,true));card.append(compare);
+  const compare=node('div','compare');compare.append(preview(item,'Before',item.beforeBlob),preview(item,'After',item.blob));card.append(compare);
   const details=['Original: '+formatBytes(item.originalSize),'Result: '+formatBytes(item.blob.size)];
   if(Number.isInteger(item.width)&&Number.isInteger(item.height))details.push(item.width+' × '+item.height+' px');
   card.append(node('p','result-meta',details.join(' · ')));

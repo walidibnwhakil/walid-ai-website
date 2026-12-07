@@ -1267,7 +1267,7 @@ function unrelatedJob(state, id) {
   // Extension occupations (xc_lawyer, xc_chef ...) follow the same rule: once the player has
   // confirmed a career such as footballer, an unrelated job is only asked when some candidate
   // really has both, otherwise it is a wasted question.
-  const extJob = state.category === "character" && id.startsWith("xc_") &&
+  const extJob = state.category === "character" && ["footballer", "cricketer"].includes(job) && id.startsWith("xc_") &&
     state.pool.questions[state.pool.qIndex.get(id)]?.group === "job";
   const primary = PRIMARY_JOBS.includes(id) || extJob;
   const politics = id === "politician" || state.pool.questions[state.pool.qIndex.get(id)]?.group === "politics";

@@ -1264,7 +1264,12 @@ function unrelatedJob(state, id) {
       state.weights[i] > 0 && factBit(state.pool,i,firstQi) === 2 &&
       factBit(state.pool,i,nextQi) === 2)) return false;
   }
-  const primary = PRIMARY_JOBS.includes(id);
+  // Extension occupations (xc_lawyer, xc_chef ...) follow the same rule: once the player has
+  // confirmed a career such as footballer, an unrelated job is only asked when some candidate
+  // really has both, otherwise it is a wasted question.
+  const extJob = state.category === "character" && ["footballer", "cricketer"].includes(job) && id.startsWith("xc_") &&
+    state.pool.questions[state.pool.qIndex.get(id)]?.group === "job";
+  const primary = PRIMARY_JOBS.includes(id) || extJob;
   const politics = id === "politician" || state.pool.questions[state.pool.qIndex.get(id)]?.group === "politics";
   if (!primary && !(politics && job !== "politician")) return false;
   const rows = state.alive.length > 7000 ? sampleAlive(state, 6000) : state.alive;

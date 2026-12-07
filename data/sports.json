@@ -1,13 +1,20 @@
 {
   "kind": "sports",
-  "updatedAt": "2026-12-07T08:24:11.364725+00:00",
+  "updatedAt": "2026-12-07T09:18:47.256022+00:00",
   "status": "ok",
   "items": [
     {
-      "title": "Last chance to vote for World Sport Star of the Year - meet the contenders",
-      "url": "https://www.bbc.co.uk/sport/articles/cr8680ne7pj8o?at_medium=RSS&at_campaign=rss",
+      "title": "Women’s World Cup 2027 power rankings: Spain lead the way, USA wobble",
+      "url": "https://www.theguardian.com/football/2026/dec/07/womens-world-cup-2027-power-rankings-spain-england-united-states-australia-brazil",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-07T09:00:31+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Hunt, Kane, Kerr, Littler, McIlroy and Weston on Sports Personality shortlist",
+      "url": "https://www.bbc.co.uk/sport/articles/cqn70kp7d331o?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
-      "publishedAt": "2026-12-07T08:11:14+00:00",
+      "publishedAt": "2026-12-07T08:32:46+00:00",
       "category": "Sports"
     },
     {
@@ -88,6 +95,13 @@
       "category": "Sports"
     },
     {
+      "title": "Hibs & Rangers ready for dry run before Hampden final",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cqx2x6k7n6d3o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-06T20:19:00+00:00",
+      "category": "Sports"
+    },
+    {
       "title": "Late Gabriel header rescues point for Arsenal against Spurs",
       "url": "https://www.bbc.co.uk/sport/football/videos/c32l5g5n952eo?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
@@ -95,7 +109,7 @@
       "category": "Sports"
     },
     {
-      "title": "Emotions overwhelm Verstappen as he makes major statement with one of his great drives",
+      "title": "Emotions overwhelm Verstappen after one of his great drives",
       "url": "https://www.bbc.co.uk/sport/formula1/articles/cm0qj9d40377o?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
       "publishedAt": "2026-12-06T19:27:42+00:00",
@@ -106,13 +120,6 @@
       "url": "https://www.theguardian.com/football/2026/dec/06/england-sweden-israel-norway-euro-2028-qualifiers-graham-potter",
       "source": "The Guardian Football",
       "publishedAt": "2026-12-06T18:57:30+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Sweden or Serbia? England learn Euro 2028 qualifying opponents",
-      "url": "https://www.bbc.co.uk/sport/football/articles/cjn503wx9qnyo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-06T18:56:29+00:00",
       "category": "Sports"
     },
     {
@@ -158,13 +165,6 @@
       "category": "Sports"
     },
     {
-      "title": "Lionesses face fresh cycle challenge of blending old and new in time for World Cup | Suzanne Wrack",
-      "url": "https://www.theguardian.com/football/2026/dec/06/lionesses-womens-world-cup-england-ukraine",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-06T08:00:50+00:00",
-      "category": "Sports"
-    },
-    {
       "title": "Breaking point: fans were pushed to limit by Manchester United hierarchy’s contempt | Dominic Booth",
       "url": "https://www.theguardian.com/football/2026/dec/05/breaking-point-manchester-united-fans-protest-club-contempt",
       "source": "The Guardian Football",
@@ -194,7 +194,7 @@
       "label": "Football",
       "coverage": "available",
       "source": "ESPN",
-      "fetchedAt": "2026-12-07T08:24:11.364734+00:00",
+      "fetchedAt": "2026-12-07T09:18:47.256035+00:00",
       "matches": [
         {
           "id": "espn-401925401",
@@ -4691,7 +4691,8 @@
           "status": "scheduled",
           "source": "CricketData",
           "awayFlag": "pk",
-          "stage": "1st T20I"
+          "stage": "1st T20I",
+          "homeFlag": "wic"
         },
         {
           "id": "9d23263b-4a1d-4c43-81b2-9db0d1ca4b34",

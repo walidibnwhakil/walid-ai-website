@@ -711,10 +711,20 @@ CRICKET_NEW = [
     ("rcb", "Have they played for Royal Challengers Bengaluru (RCB)?", "তিনি কি রয়্যাল চ্যালেঞ্জার্স বেঙ্গালুরুতে (আরসিবি) খেলেছেন?"),
     ("kkr", "Have they played for Kolkata Knight Riders?", "তিনি কি কলকাতা নাইট রাইডার্সে খেলেছেন?"),
 ]
-for _c, _en, _bn in CRICKET_NEW:
-    PERSON_QUESTIONS.append(Q("xc_cr_" + _c, _en, _bn, group="job", parent="cricketer",
-                              prop=_FB_FACET[_c] if _c in _FB_FACET else "league", yes_values=[_c],
-                              closed=_FB_FACET[_c] if _c in _FB_FACET else "league"))
+CRICKET_NEW += [
+    ("batter", "Are they mainly a batter?", "তিনি কি মূলত ব্যাটার?"),
+    ("bowler", "Are they mainly a bowler?", "তিনি কি মূলত বোলার?"),
+    ("keeper", "Are they a wicketkeeper?", "তিনি কি উইকেটকিপার?"),
+    ("allrounder", "Are they an all-rounder?", "তিনি কি অলরাউন্ডার?"),
+    ("captain", "Have they captained their national team?", "তিনি কি জাতীয় দলের অধিনায়ক ছিলেন?"),
+    ("wc_winner", "Have they won a cricket World Cup?", "তিনি কি ক্রিকেট বিশ্বকাপ জিতেছেন?"),
+]
+for _c, _en, _bn in CRICKET_NEW:   # answers come from curated/cricketers.txt only
+    PERSON_QUESTIONS.append(Q("xc_cr_" + _c, _en, _bn, group="job", parent="cricketer", curated=True))
+
+
+def cricket_codes():
+    return {c: "xc_cr_" + c for c, _, _ in CRICKET_NEW} | {"male": "male"}
 
 
 def football_codes():

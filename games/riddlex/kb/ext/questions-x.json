@@ -2149,6 +2149,48 @@
    "parent": "cricketer"
   },
   {
+   "id": "xc_cr_batter",
+   "group": "job",
+   "en": "Are they mainly a batter?",
+   "bn": "তিনি কি মূলত ব্যাটার?",
+   "parent": "cricketer"
+  },
+  {
+   "id": "xc_cr_bowler",
+   "group": "job",
+   "en": "Are they mainly a bowler?",
+   "bn": "তিনি কি মূলত বোলার?",
+   "parent": "cricketer"
+  },
+  {
+   "id": "xc_cr_keeper",
+   "group": "job",
+   "en": "Are they a wicketkeeper?",
+   "bn": "তিনি কি উইকেটকিপার?",
+   "parent": "cricketer"
+  },
+  {
+   "id": "xc_cr_allrounder",
+   "group": "job",
+   "en": "Are they an all-rounder?",
+   "bn": "তিনি কি অলরাউন্ডার?",
+   "parent": "cricketer"
+  },
+  {
+   "id": "xc_cr_captain",
+   "group": "job",
+   "en": "Have they captained their national team?",
+   "bn": "তিনি কি জাতীয় দলের অধিনায়ক ছিলেন?",
+   "parent": "cricketer"
+  },
+  {
+   "id": "xc_cr_wc_winner",
+   "group": "job",
+   "en": "Have they won a cricket World Cup?",
+   "bn": "তিনি কি ক্রিকেট বিশ্বকাপ জিতেছেন?",
+   "parent": "cricketer"
+  },
+  {
    "id": "actor",
    "group": "person",
    "override": true,

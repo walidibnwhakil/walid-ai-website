@@ -28,7 +28,7 @@ def main():
     fiction_ids = {q["id"] for q in spec["questions"] if q.get("curated")}
     entities, qindex = B.scope_entities(kb, person_limit=30000)
     curated, warn = {}, []
-    for fname, codes in (("characters.txt", R.fiction_codes()), ("footballers.txt", R.football_codes())):
+    for fname, codes in (("characters.txt", R.fiction_codes()), ("footballers.txt", R.football_codes()), ("cricketers.txt", R.cricket_codes())):
         items, w = C.parse(Path(__file__).resolve().parent / "curated" / fname, codes)
         curated.update(items)
         warn += w

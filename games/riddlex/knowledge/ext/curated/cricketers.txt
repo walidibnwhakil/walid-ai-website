@@ -1,0 +1,81 @@
+# Hand-written facts about famous CRICKETERS. +code = Yes, -code = No, unwritten = Unknown.
+# Only facts the writer is sure of; '?' stays Unknown.
+
+| Shakib Al Hasan{-batter -bowler -keeper +allrounder +captain -wc_winner +ipl +bpl +kkr +male}
+| Tamim Iqbal{+batter -bowler -keeper -allrounder +captain -wc_winner -ipl +bpl -psl -bbl -csk -mi -rcb -kkr +male}
+| Mashrafe Mortaza{-batter +bowler -keeper -allrounder +captain -wc_winner -ipl +bpl -psl -bbl -csk -mi -rcb -kkr +male}
+| Mushfiqur Rahim{-batter -bowler +keeper -allrounder +captain -wc_winner -ipl +bpl -psl -bbl -csk -mi -rcb -kkr +male}
+| Mahmudullah{-batter -bowler -keeper +allrounder +captain -wc_winner +bpl -psl -bbl +male}
+| Mustafizur Rahman{-batter +bowler -keeper -allrounder -captain -wc_winner +ipl +bpl +csk +mi +male}
+| Taskin Ahmed{-batter +bowler -keeper -allrounder -captain -wc_winner -ipl +bpl -csk -mi -rcb -kkr +male}
+| Virat Kohli{+batter -bowler -keeper -allrounder +captain +wc_winner +ipl -bpl -psl -bbl +rcb +male}
+| MS Dhoni{-batter -bowler +keeper -allrounder +captain +wc_winner +ipl -bpl -psl -bbl +csk +male}
+| Sachin Tendulkar{+batter -bowler -keeper -allrounder +captain +wc_winner +ipl -bpl -psl -bbl +mi +male}
+| Rohit Sharma{+batter -bowler -keeper -allrounder +captain +wc_winner +ipl -bpl -psl -bbl +mi +male}
+| Rahul Dravid{+batter -bowler -keeper -allrounder +captain -wc_winner +ipl -bpl -psl -bbl +rcb +male}
+| Sourav Ganguly{+batter -bowler -keeper -allrounder +captain -wc_winner +ipl -bpl -psl -bbl +kkr +male}
+| Kapil Dev{-batter -bowler -keeper +allrounder +captain +wc_winner -bpl -psl -bbl +male}
+| Virender Sehwag{+batter -bowler -keeper -allrounder +wc_winner +ipl +male}
+| Jasprit Bumrah{-batter +bowler -keeper -allrounder +captain +wc_winner +ipl -bpl -psl -bbl +mi +male}
+| Ravindra Jadeja{-batter -bowler -keeper +allrounder -captain +wc_winner +ipl -bpl -psl -bbl +csk +male}
+| Ravichandran Ashwin{-batter -bowler -keeper +allrounder -captain +wc_winner +ipl -bpl -psl -bbl +csk +male}
+| Yuvraj Singh{-batter -bowler -keeper +allrounder -captain +wc_winner +ipl +male}
+| Hardik Pandya{-batter -bowler -keeper +allrounder +captain +wc_winner +ipl -bpl -psl -bbl +mi +male}
+| Rishabh Pant{-batter -bowler +keeper -allrounder +captain +wc_winner +ipl -bpl -psl -bbl +male}
+| Shubman Gill{+batter -bowler -keeper -allrounder -wc_winner +ipl -bpl -psl -bbl +male}
+| Suryakumar Yadav{+batter -bowler -keeper -allrounder +captain +wc_winner +ipl -bpl -psl -bbl +mi +kkr +male}
+| KL Rahul{+batter -bowler -keeper -allrounder +captain -wc_winner +ipl -bpl -psl -bbl +male}
+| Mohammed Shami{-batter +bowler -keeper -allrounder -captain -wc_winner +ipl -bpl -psl -bbl +male}
+| Anil Kumble{-batter +bowler -keeper -allrounder +captain -wc_winner +ipl -bpl -psl -bbl +rcb +male}
+| Harbhajan Singh{-batter +bowler -keeper -allrounder -captain +wc_winner +ipl +csk +mi +kkr +male}
+| Gautam Gambhir{+batter -bowler -keeper -allrounder +wc_winner +ipl +kkr +male}
+| Suresh Raina{+batter -bowler -keeper -allrounder +wc_winner +ipl +csk +male}
+| Babar Azam{+batter -bowler -keeper -allrounder +captain -wc_winner -ipl +psl -csk -mi -rcb -kkr +male}
+| Imran Khan{-batter -bowler -keeper +allrounder +captain +wc_winner -ipl -csk -mi -rcb -kkr +male}
+| Wasim Akram{-batter +bowler -keeper -allrounder +captain +wc_winner -ipl -csk -mi -rcb -kkr +male}
+| Shoaib Akhtar{-batter +bowler -keeper -allrounder -captain -wc_winner +ipl +kkr +male}
+| Shahid Afridi{-batter -bowler -keeper +allrounder +captain +wc_winner +ipl +psl +male}
+| Shaheen Afridi{-batter +bowler -keeper -allrounder +captain -wc_winner -ipl +psl -csk -mi -rcb -kkr +male}
+| Javed Miandad{+batter -bowler -keeper -allrounder +captain +wc_winner -ipl -csk -mi -rcb -kkr +male}
+| Inzamam-ul-Haq{+batter -bowler -keeper -allrounder +captain +wc_winner -ipl -csk -mi -rcb -kkr +male}
+| Younis Khan{+batter -bowler -keeper -allrounder +captain +wc_winner -ipl -csk -mi -rcb -kkr +male}
+| Mohammad Rizwan{-batter -bowler +keeper -allrounder +captain -wc_winner -ipl +psl -csk -mi -rcb -kkr +male}
+| Ricky Ponting{+batter -bowler -keeper -allrounder +captain +wc_winner +ipl +mi +kkr +male}
+| Shane Warne{-batter +bowler -keeper -allrounder -captain +wc_winner +ipl +bbl +male}
+| Steve Smith{+batter -bowler -keeper -allrounder +captain +wc_winner +ipl +bbl +male}
+| Pat Cummins{-batter +bowler -keeper -allrounder +captain +wc_winner +ipl +kkr +male}
+| David Warner{+batter -bowler -keeper -allrounder -captain +wc_winner +ipl +psl +bbl +male}
+| Mitchell Starc{-batter +bowler -keeper -allrounder -captain +wc_winner +ipl +rcb +kkr +male}
+| Glenn McGrath{-batter +bowler -keeper -allrounder -captain +wc_winner +male}
+| Adam Gilchrist{-batter -bowler +keeper -allrounder +captain +wc_winner +ipl +bbl +male}
+| Donald Bradman{+batter -bowler -keeper -allrounder +captain -wc_winner -ipl -bpl -psl -bbl -csk -mi -rcb -kkr +male}
+| Joe Root{+batter -bowler -keeper -allrounder +captain +wc_winner +ipl +bbl +male}
+| Ben Stokes{-batter -bowler -keeper +allrounder +captain +wc_winner +ipl +csk +male}
+| Jos Buttler{-batter -bowler +keeper -allrounder +captain +wc_winner +ipl +bbl +male}
+| James Anderson{-batter +bowler -keeper -allrounder -captain -wc_winner +male}
+| Ian Botham{-batter -bowler -keeper +allrounder +captain -wc_winner -ipl -csk -mi -rcb -kkr +male}
+| Kane Williamson{+batter -bowler -keeper -allrounder +captain -wc_winner +ipl +male}
+| Brendon McCullum{-batter -bowler +keeper -allrounder +captain -wc_winner +ipl +csk +rcb +kkr +male}
+| Trent Boult{-batter +bowler -keeper -allrounder -captain -wc_winner +ipl +mi +male}
+| Brian Lara{+batter -bowler -keeper -allrounder +captain -wc_winner -ipl -csk -mi -rcb -kkr +male}
+| Chris Gayle{+batter -bowler -keeper -allrounder +captain +wc_winner +ipl +bpl +psl +bbl +rcb +kkr +male}
+| Viv Richards{+batter -bowler -keeper -allrounder +captain +wc_winner -ipl -csk -mi -rcb -kkr +male}
+| Andre Russell{-batter -bowler -keeper +allrounder -captain +wc_winner +ipl +psl +bbl +kkr +male}
+| Sunil Narine{-batter +bowler -keeper -allrounder -captain +wc_winner +ipl +bbl +kkr +male}
+| Kieron Pollard{-batter -bowler -keeper +allrounder +captain -wc_winner +ipl +psl +bbl +mi +male}
+| AB de Villiers{+batter -bowler -keeper -allrounder +captain -wc_winner +ipl +rcb +male}
+| Dale Steyn{-batter +bowler -keeper -allrounder -captain -wc_winner +ipl +male}
+| Jacques Kallis{-batter -bowler -keeper +allrounder -captain -wc_winner +ipl +rcb +kkr +male}
+| Faf du Plessis{+batter -bowler -keeper -allrounder +captain -wc_winner +ipl +psl +csk +rcb +male}
+| Quinton de Kock{-batter -bowler +keeper -allrounder +captain -wc_winner +ipl +male}
+| Lasith Malinga{-batter +bowler -keeper -allrounder +captain +wc_winner +ipl +mi +male}
+| Muttiah Muralitharan{-batter +bowler -keeper -allrounder -captain +wc_winner +ipl +csk +rcb +male}
+| Kumar Sangakkara{-batter -bowler +keeper -allrounder +captain +wc_winner +ipl +male}
+| Mahela Jayawardene{+batter -bowler -keeper -allrounder +captain +wc_winner +ipl +male}
+| Sanath Jayasuriya{-batter -bowler -keeper +allrounder +captain +wc_winner +ipl +mi +male}
+| Rashid Khan{-batter +bowler -keeper -allrounder +captain -wc_winner +ipl +psl +bbl +male}
+| Mohammad Nabi{-batter -bowler -keeper +allrounder +captain -wc_winner +ipl +male}
+| Liton Das{+batter -bowler +keeper -allrounder -captain -wc_winner -ipl +bpl -psl -bbl -csk -mi -rcb -kkr +male}
+| Mehidy Hasan Miraz{-batter -bowler -keeper +allrounder +captain -wc_winner -ipl +bpl -psl -bbl -csk -mi -rcb -kkr +male}
+| Shoriful Islam{-batter +bowler -keeper -allrounder -captain -wc_winner -ipl +bpl -psl -bbl -csk -mi -rcb -kkr +male}
+| Rubel Hossain{-batter +bowler -keeper -allrounder -captain -wc_winner -ipl +bpl -psl -bbl -csk -mi -rcb -kkr +male}

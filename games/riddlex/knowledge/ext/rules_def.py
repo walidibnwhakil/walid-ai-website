@@ -439,25 +439,28 @@ WORK = {"literary_work": ("Q7725634", ("literary work",))}
 
 # Sport vocab. "label:A|B" ids are looked up by English label at resolve time (the item with the most
 # players/clubs pointing at it wins), so no hand-remembered Wikidata id can silently be wrong.
+SPORT_FACETS = ("team", "league", "position")
+
+
 def _L(*labels):
     return ("label:" + "|".join(labels), tuple(l.lower() for l in labels))
 
 
 CLUBS = {
-    "real_madrid": _L("Real Madrid CF", "Real Madrid"), "man_utd": _L("Manchester United F.C.", "Manchester United"),
-    "liverpool": _L("Liverpool F.C.", "Liverpool"), "man_city": _L("Manchester City F.C.", "Manchester City"),
-    "chelsea": _L("Chelsea F.C.", "Chelsea"), "arsenal": _L("Arsenal F.C.", "Arsenal"),
-    "psg": _L("Paris Saint-Germain F.C.", "Paris Saint-Germain"), "juventus": _L("Juventus F.C.", "Juventus"),
-    "bayern": _L("FC Bayern Munich", "Bayern Munich"), "ac_milan": _L("A.C. Milan", "AC Milan"),
-    "inter": _L("Inter Milan", "FC Internazionale Milano", "Internazionale"),
-    "atletico": _L("Atlético Madrid", "Atletico Madrid"),
-    "tottenham": _L("Tottenham Hotspur F.C.", "Tottenham Hotspur"), "dortmund": _L("Borussia Dortmund"),
+    "real_madrid": ('Q8682', ('real madrid cf', 'real madrid')), "man_utd": ('Q18656', ('manchester united f.c.', 'manchester united')),
+    "liverpool": ('Q1130849', ('liverpool f.c.', 'liverpool')), "man_city": ('Q50602', ('manchester city f.c.', 'manchester city')),
+    "chelsea": ('Q9616', ('chelsea f.c.', 'chelsea')), "arsenal": ('Q9617', ('arsenal f.c.', 'arsenal')),
+    "psg": ('Q483020', ('paris saint-germain f.c.', 'paris saint-germain fc', 'paris saint-germain')), "juventus": ('Q1422', ('juventus f.c.', 'juventus fc', 'juventus')),
+    "bayern": ('Q15789', ('fc bayern munich', 'bayern munich')), "ac_milan": ('Q1543', ('a.c. milan', 'ac milan')),
+    "inter": ('Q631', ('inter milan', 'fc internazionale milano', 'internazionale')),
+    "atletico": ('Q8701', ('atlético madrid', 'atletico madrid')),
+    "tottenham": ('Q18741', ('tottenham hotspur f.c.', 'tottenham hotspur')), "dortmund": ('Q41420', ('borussia dortmund',)),
     "csk": _L("Chennai Super Kings"), "mi": _L("Mumbai Indians"),
     "rcb": _L("Royal Challengers Bengaluru", "Royal Challengers Bangalore"), "kkr": _L("Kolkata Knight Riders"),
 }
 LEAGUES = {
-    "premier_league": _L("Premier League"), "la_liga": _L("La Liga"), "serie_a": _L("Serie A"),
-    "bundesliga": _L("Bundesliga"), "ligue1": _L("Ligue 1"), "mls": _L("Major League Soccer"),
+    "premier_league": ('Q9448', ('premier league',)), "la_liga": ('Q324867', ('la liga',)), "serie_a": ('Q15804', ('serie a',)),
+    "bundesliga": ('Q82595', ('bundesliga',)), "ligue1": ('Q13394', ('ligue 1',)), "mls": ('Q18543', ('major league soccer',)),
     "saudi": _L("Saudi Pro League", "Saudi Professional League"),
     "ipl": _L("Indian Premier League"), "bpl": _L("Bangladesh Premier League"),
     "psl": _L("Pakistan Super League"), "bbl": _L("Big Bash League"),

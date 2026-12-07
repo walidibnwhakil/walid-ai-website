@@ -89,17 +89,19 @@ def pick_by_descendants(sp, candidates):
 # ------------------------------------------------------------------ resolve
 
 def resolve_label(sp, labels, out):
-    """Wikidata id of the sport club / league / position with this English label: the candidate that most
-    players, clubs or positions point at (P54 member of team, P118 league, P413 position). Needs >= 20."""
-    rows = sp.run("# riddlex:label\nSELECT ?c (COUNT(?x) AS ?n) WHERE { VALUES ?l { %s } ?c rdfs:label ?l . "
+    """Wikidata id of a sport club / league / position found by English label or alias: the candidate that most
+    players, clubs or positions point at (P54 member of team, P118 league, P413 position). Never fatal:
+    when nothing convincing is found the key is dropped (its question just gets fewer answers)."""
+    rows = sp.run("# riddlex:label\nSELECT ?c (COUNT(?x) AS ?n) WHERE { VALUES ?l { %s } ?c rdfs:label|skos:altLabel ?l . "
                   "?x wdt:P54|wdt:P118|wdt:P413 ?c . } GROUP BY ?c ORDER BY DESC(?n) LIMIT 3"
                   % " ".join(q_str(l) + "@en" for l in labels))
     best = [(qid(r["c"]), int(r["n"]["value"])) for r in rows]
-    if not best or best[0][1] < 20:
-        out["errors"].append(f"label {labels}: no club/league/position item with >= 20 links (got {best})")
-        return f"missing-{labels[0]}"
+    if not best or best[0][1] < 5:
+        out["warnings"].append(f"label {labels}: no club/league/position item found (got {best}); question dropped")
+        return None
     if len(best) > 1 and best[1][1] * 3 > best[0][1]:
-        out["warnings"].append(f"label {labels}: ambiguous {best}; chose {best[0][0]}")
+        out["warnings"].append(f"label {labels}: ambiguous {best}; question dropped")
+        return None
     return best[0][0]
 
 
@@ -159,9 +161,17 @@ def resolve(sp, scopes=("animal", "object", "person"), pins=None):
         for facet, (vals, _) in R.PERSON_FACETS.items():
             out["facets"][facet] = {}
             for k, (q, labs) in vals.items():
-                if q.startswith("label:"):
-                    q = resolve_label(sp, q[6:].split("|"), out)
-                    out["facets"][facet][k] = q
+                if facet in R.SPORT_FACETS:   # never fatal: a wrong or unknown id only drops that question
+                    if q.startswith("label:"):
+                        q = resolve_label(sp, q[6:].split("|"), out)
+                    else:
+                        found = {r["l"]["value"].lower() for r in sp.run(
+                            "# riddlex:sportlabel\nSELECT ?l WHERE { wd:%s rdfs:label|skos:altLabel ?l . FILTER(LANG(?l) = \"en\") }" % q)}
+                        if not found & {a.lower() for a in labs}:
+                            out["warnings"].append(f"{q} ({k}): labels {sorted(found)[:6]} do not match {list(labs)}; dropped")
+                            q = None
+                    if q:
+                        out["facets"][facet][k] = q
                     continue
                 out["facets"][facet][k] = q
                 if q in expect and set(expect[q]) != set(labs):

@@ -1,6 +1,6 @@
 {
   "kind": "sports",
-  "updatedAt": "2026-12-07T05:53:59.420444+00:00",
+  "updatedAt": "2026-12-07T06:07:10.222668+00:00",
   "status": "ok",
   "items": [
     {
@@ -194,7 +194,7 @@
       "label": "Football",
       "coverage": "available",
       "source": "ESPN",
-      "fetchedAt": "2026-12-07T05:53:59.420451+00:00",
+      "fetchedAt": "2026-12-07T06:07:10.222681+00:00",
       "matches": [
         {
           "id": "espn-401925401",

@@ -1,7 +1,27 @@
 {
+ "al wahda fc": {
+  "logo": null,
+  "checkedAt": "2026-12-07T06:07:11.541519+00:00"
+ },
+ "al-faisaly sc": {
+  "logo": null,
+  "checkedAt": "2026-12-07T06:07:11.541519+00:00"
+ },
  "al-hussein sc": {
   "logo": null,
   "checkedAt": "2026-12-07T05:54:05.855442+00:00"
+ },
+ "al-khaldiya sc": {
+  "logo": null,
+  "checkedAt": "2026-12-07T06:07:11.541519+00:00"
+ },
+ "al-muharraq sc": {
+  "logo": null,
+  "checkedAt": "2026-12-07T06:07:11.541519+00:00"
+ },
+ "al-nahda club": {
+  "logo": null,
+  "checkedAt": "2026-12-07T06:07:11.541519+00:00"
  },
  "al-quwa al-jawiya": {
   "logo": null,
@@ -19,17 +39,37 @@
   "logo": null,
   "checkedAt": "2026-12-07T05:54:05.855442+00:00"
  },
+ "arkadag fk": {
+  "logo": null,
+  "checkedAt": "2026-12-07T06:07:11.541519+00:00"
+ },
  "churchill brothers": {
   "logo": null,
   "checkedAt": "2026-12-07T05:54:05.855442+00:00"
+ },
+ "eldoret tigers": {
+  "logo": null,
+  "checkedAt": "2026-12-07T06:07:11.541519+00:00"
  },
  "esteghlal fc": {
   "logo": null,
   "checkedAt": "2026-12-07T05:54:05.855442+00:00"
  },
+ "fc nasaf": {
+  "logo": null,
+  "checkedAt": "2026-12-07T06:07:11.541519+00:00"
+ },
+ "gol gohar sirjan fc": {
+  "logo": null,
+  "checkedAt": "2026-12-07T06:07:11.541519+00:00"
+ },
  "inter kashi": {
   "logo": null,
   "checkedAt": "2026-12-07T05:54:05.855442+00:00"
+ },
+ "kuwait sc": {
+  "logo": null,
+  "checkedAt": "2026-12-07T06:07:11.541519+00:00"
  },
  "neftchi fergana": {
   "logo": null,
@@ -43,8 +83,16 @@
   "logo": null,
   "checkedAt": "2026-12-07T05:54:05.855442+00:00"
  },
+ "sporting club delhi": {
+  "logo": null,
+  "checkedAt": "2026-12-07T06:07:11.541519+00:00"
+ },
  "tractor": {
   "logo": "https://commons.wikimedia.org/wiki/Special:FilePath/Tractor-logo.svg?width=96",
   "checkedAt": "2026-12-07T05:54:05.855442+00:00"
+ },
+ "west indies women": {
+  "logo": null,
+  "checkedAt": "2026-12-07T06:07:11.541519+00:00"
  }
 }

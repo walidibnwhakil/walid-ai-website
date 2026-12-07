@@ -1981,6 +1981,27 @@
    "parent": "footballer"
   },
   {
+   "id": "xc_fb_atletico",
+   "group": "job",
+   "en": "Have they played for Atlético Madrid?",
+   "bn": "তিনি কি অ্যাটলেটিকো মাদ্রিদে খেলেছেন?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_tottenham",
+   "group": "job",
+   "en": "Have they played for Tottenham Hotspur?",
+   "bn": "তিনি কি টটেনহ্যাম হটস্পারে খেলেছেন?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_dortmund",
+   "group": "job",
+   "en": "Have they played for Borussia Dortmund?",
+   "bn": "তিনি কি বরুসিয়া ডর্টমুন্ডে খেলেছেন?",
+   "parent": "footballer"
+  },
+  {
    "id": "xc_fb_premier_league",
    "group": "job",
    "en": "Have they played in the English Premier League?",
@@ -2070,6 +2091,62 @@
    "en": "Have they won the UEFA Champions League?",
    "bn": "তিনি কি উয়েফা চ্যাম্পিয়নস লিগ জিতেছেন?",
    "parent": "footballer"
+  },
+  {
+   "id": "xc_cr_ipl",
+   "group": "job",
+   "en": "Have they played in the IPL (Indian Premier League)?",
+   "bn": "তিনি কি আইপিএলে (ইন্ডিয়ান প্রিমিয়ার লিগ) খেলেছেন?",
+   "parent": "cricketer"
+  },
+  {
+   "id": "xc_cr_bpl",
+   "group": "job",
+   "en": "Have they played in the BPL (Bangladesh Premier League)?",
+   "bn": "তিনি কি বিপিএলে (বাংলাদেশ প্রিমিয়ার লিগ) খেলেছেন?",
+   "parent": "cricketer"
+  },
+  {
+   "id": "xc_cr_psl",
+   "group": "job",
+   "en": "Have they played in the PSL (Pakistan Super League)?",
+   "bn": "তিনি কি পিএসএলে (পাকিস্তান সুপার লিগ) খেলেছেন?",
+   "parent": "cricketer"
+  },
+  {
+   "id": "xc_cr_bbl",
+   "group": "job",
+   "en": "Have they played in the Big Bash League (Australia)?",
+   "bn": "তিনি কি অস্ট্রেলিয়ার বিগ ব্যাশ লিগে খেলেছেন?",
+   "parent": "cricketer"
+  },
+  {
+   "id": "xc_cr_csk",
+   "group": "job",
+   "en": "Have they played for Chennai Super Kings?",
+   "bn": "তিনি কি চেন্নাই সুপার কিংসে খেলেছেন?",
+   "parent": "cricketer"
+  },
+  {
+   "id": "xc_cr_mi",
+   "group": "job",
+   "en": "Have they played for Mumbai Indians?",
+   "bn": "তিনি কি মুম্বাই ইন্ডিয়ানসে খেলেছেন?",
+   "parent": "cricketer"
+  },
+  {
+   "id": "xc_cr_rcb",
+   "group": "job",
+   "en": "Have they played for Royal Challengers Bengaluru (RCB)?",
+   "bn": "তিনি কি রয়্যাল চ্যালেঞ্জার্স বেঙ্গালুরুতে (আরসিবি) খেলেছেন?",
+   "parent": "cricketer"
+  },
+  {
+   "id": "xc_cr_kkr",
+   "group": "job",
+   "en": "Have they played for Kolkata Knight Riders?",
+   "bn": "তিনি কি কলকাতা নাইট রাইডার্সে খেলেছেন?",
+   "parent": "cricketer"
   },
   {
    "id": "actor",

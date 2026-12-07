@@ -1413,7 +1413,7 @@
    "crc": 2285977204
   },
   "person": {
-   "curated_entities": 270,
+   "curated_entities": 272,
    "questions": [
     "xc_lawyer",
     "xc_judge",
@@ -1533,6 +1533,9 @@
     "xc_fb_bayern",
     "xc_fb_ac_milan",
     "xc_fb_inter",
+    "xc_fb_atletico",
+    "xc_fb_tottenham",
+    "xc_fb_dortmund",
     "xc_fb_premier_league",
     "xc_fb_la_liga",
     "xc_fb_serie_a",
@@ -1546,6 +1549,14 @@
     "xc_fb_goalkeeper",
     "xc_fb_wc_winner",
     "xc_fb_cl_winner",
+    "xc_cr_ipl",
+    "xc_cr_bpl",
+    "xc_cr_psl",
+    "xc_cr_bbl",
+    "xc_cr_csk",
+    "xc_cr_mi",
+    "xc_cr_rcb",
+    "xc_cr_kkr",
     "actor",
     "singer",
     "politician",
@@ -1583,8 +1594,8 @@
     "from_ar",
     "from_za"
    ],
-   "records": 19904,
-   "entities": 19904,
+   "records": 19906,
+   "entities": 19906,
    "filled_unknown": 74,
    "conflicts": 4491,
    "conflicts_applied": false,
@@ -1859,11 +1870,13 @@
     "Q21484126": 1500,
     "Q178683": 1500,
     "Q182314": 1500,
-    "Q188632": 1500
+    "Q188632": 1500,
+    "c-cristiano-ronaldo": 1500,
+    "c-sergio-ramos": 1500
    },
    "shard": "people-x.bin",
-   "bytes": 915825,
-   "crc": 2786599922
+   "bytes": 975670,
+   "crc": 881510920
   }
  },
  "questions": {
@@ -2184,6 +2197,9 @@
    "xc_fb_bayern",
    "xc_fb_ac_milan",
    "xc_fb_inter",
+   "xc_fb_atletico",
+   "xc_fb_tottenham",
+   "xc_fb_dortmund",
    "xc_fb_premier_league",
    "xc_fb_la_liga",
    "xc_fb_serie_a",
@@ -2197,6 +2213,14 @@
    "xc_fb_goalkeeper",
    "xc_fb_wc_winner",
    "xc_fb_cl_winner",
+   "xc_cr_ipl",
+   "xc_cr_bpl",
+   "xc_cr_psl",
+   "xc_cr_bbl",
+   "xc_cr_csk",
+   "xc_cr_mi",
+   "xc_cr_rcb",
+   "xc_cr_kkr",
    "actor",
    "singer",
    "politician",

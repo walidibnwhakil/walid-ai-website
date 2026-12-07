@@ -7,10 +7,12 @@ on:
       - "tests/validate_updates.py"
       - ".github/workflows/update-feeds.yml"
   schedule:
-    - cron: "0 */2 * * *"
+    # Every 30 minutes so live scores stay fresh; cricket self-limits to hourly to protect its free quota.
+    - cron: "7,37 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: update-feeds
   cancel-in-progress: true
@@ -26,21 +28,28 @@ jobs:
       - run: python tests/validate_updates.py
       - name: Commit changed caches
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git config user.name "walid-ai-updates[bot]"
           git config user.email "walid-ai-updates[bot]@users.noreply.github.com"
-          if git diff --quiet -- data/news.json data/sports.json; then exit 0; fi
+          if git diff --quiet -- data/news.json data/sports.json data/team-logos.json; then exit 0; fi
           tmp_dir="$(mktemp -d)"
-          cp data/news.json data/sports.json "$tmp_dir/"
+          cp data/news.json data/sports.json data/team-logos.json "$tmp_dir/"
           for attempt in 1 2 3; do
             git fetch origin main
             git reset --hard origin/main
-            cp "$tmp_dir/news.json" "$tmp_dir/sports.json" data/
-            git add data/news.json data/sports.json
+            cp "$tmp_dir/news.json" "$tmp_dir/sports.json" "$tmp_dir/team-logos.json" data/
+            git add data/news.json data/sports.json data/team-logos.json
             if git diff --cached --quiet; then exit 0; fi
             git commit -m "chore: refresh news and sports feeds"
-            if git push origin HEAD:main; then exit 0; fi
+            if git push origin HEAD:main; then
+              # Bot pushes made with GITHUB_TOKEN do not trigger other workflows, so the
+              # live site kept serving an old sports.json. Ask Pages to republish explicitly.
+              gh workflow run publish-pages.yml --ref main || echo "Pages republish request failed; next site push will publish." >&2
+              exit 0
+            fi
           done
           echo "Unable to push refreshed caches after 3 attempts without force-pushing." >&2
           exit 1

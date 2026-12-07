@@ -5,7 +5,7 @@ const path = require("node:path");
 
 const source=fs.readFileSync(path.join(__dirname,"../sports/sports.js"),"utf8").split("/* Anonymous aggregate page-view and active-time counters; never inspect reading content. */")[0].trimEnd();
 assert(source.trimEnd().endsWith("})();"),"sports IIFE shape changed");
-const exposed=source.replace(/\}\)\(\);\s*$/, "globalThis.__sportsTest={statusOf,verifiedStatus,cricketFigures,footballScoreValid,timeLabel,pickFeatured,matchRow,flag};})();");
+const exposed=source.replace(/\}\)\(\);\s*$/, "globalThis.__sportsTest={statusOf,verifiedStatus,cricketFigures,footballScoreValid,timeLabel,pickFeatured,matchRow,flag,logo,featuredCard,resultLine};})();");
 const context={
   Date,console,
   document:{hidden:false,body:{dataset:{}},querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){}},
@@ -29,8 +29,18 @@ assert.equal(t.statusOf({status:"abandoned"}),"abandoned");
 assert.equal(t.statusOf({status:"unrecognized"}),"unavailable");
 assert.equal(t.timeLabel("2026-11-21T14:30:00Z").includes("20:30"),true,"UTC must be shown as Bangladesh time");
 assert.equal(t.timeLabel("2026-11-21T14:30:00").includes("Time to be announced"),true,"ambiguous local timestamps must be rejected");
-assert.equal(t.flag("West Indies"),"","do not substitute Jamaica's flag for West Indies");
-assert.equal(t.flag("Scotland"),"","do not substitute the UK flag for Scotland");
+assert.equal(t.flag("West Indies"),"","only validated flag codes become flags");
+assert.equal(t.flag("gb-sct"),"https://flagcdn.com/gb-sct.svg","Scotland uses its own saltire, not the UK flag");
+assert.equal(t.flag("bd"),"https://flagcdn.com/bd.svg");
+// Every team shows its own identity: flag for national sides, crest for clubs, monogram otherwise.
+const nat=t.logo({homeTeam:"Bangladesh",homeFlag:"bd",homeLogo:"https://example.test/wrong.png"},"home");
+assert(nat.includes("flagcdn.com/bd.svg")&&!nat.includes("wrong.png"),"national flag wins over provider image");
+const club=t.logo({homeTeam:"Arsenal",homeLogo:"https://a.espncdn.com/i/teamlogos/soccer/500/359.png"},"home");
+assert(club.includes("359.png")&&club.includes("Arsenal logo"),"club crest is shown");
+const none=t.logo({homeTeam:"Inter Kashi",homeLogo:"javascript:alert(1)"},"home");
+assert(!none.includes("<img")&&none.includes(">IK<"),"unsafe or missing logos fall back to a monogram");
+assert.equal(t.resultLine({homeTeam:"A",awayTeam:"B",winner:"Draw"},"football"),"Draw","draws are shown");
+assert.equal(t.resultLine({homeTeam:"A",awayTeam:"B",winner:"B",penalties:"4–3"},"football"),"B won on penalties");
 assert.equal(t.footballScoreValid({homeScore:0,awayScore:0}),true);
 assert.equal(t.footballScoreValid({homeScore:1,awayScore:null}),false);
 const cr={
@@ -48,6 +58,13 @@ assert(html.includes("107/10"));
 assert(!html.includes("111/1"));
 assert(html.includes("Ireland Women won"));
 assert(html.includes("Full team-attributed innings scores"));
+const fetchedFresh={updatedAt:iso(now-3*3600000),sports:{cricket:{coverage:"available",fetchedAt:iso(now-60000)}}};
+assert.equal(t.verifiedStatus(fixture,fetchedFresh,"cricket"),"live","per-sport fetchedAt drives live freshness");
+const crLive={...cr,status:"live",winner:null,startTime:iso(now-3600000),innings:[{team:"Pakistan Women Inning 1",runs:107,wickets:10},{team:"Ireland Women Inning 1",runs:60,wickets:1}]};
+const home=t.featuredCard("cricket","Cricket","🏏",{updatedAt:iso(now-60000),sports:{cricket:{coverage:"available",matches:[crLive]}}});
+assert(home.includes("107/10")&&home.includes("60/1"),"cricket home card shows live scores, not just VS");
+const comp=t.matchRow({homeTeam:"A",awayTeam:"B",status:"scheduled",startTime:iso(now+86400000),competition:"Premier League",competitionLogo:"https://a.espncdn.com/i/leaguelogos/soccer/500/23.png"},"football","schedule",fresh);
+assert(comp.includes("leaguelogos/soccer/500/23.png"),"league logo is shown next to the competition");
 const noFuture=t.pickFeatured([{...fixture,status:"scheduled",startTime:iso(now-180000)}],fresh,"football");
 assert.equal(noFuture,null);
 console.log("Sports frontend regression tests passed: freshness, classification, BDT, flags, scoring and fallback.");

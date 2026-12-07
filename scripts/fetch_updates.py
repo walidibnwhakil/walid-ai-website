@@ -588,8 +588,9 @@ def read_cricketdata():
             # Provider names read "A vs B, 3rd Match, Series 2026"; show the series as the competition.
             title=clean(str(e.get("name") or ""))
             parts=[p.strip() for p in title.split(",")]
-            series=parts[-1] if len(parts)>=3 and " vs " in parts[0].casefold() else ""
-            stage=", ".join(parts[1:-1]) if series else ""
+            # Series names can contain commas ("Gelephu Mens T20I Series, 2026"): stage is the 2nd part only.
+            series=", ".join(parts[2:]) if len(parts)>=3 and " vs " in parts[0].casefold() else ""
+            stage=parts[1] if series else ""
             out.append({"id":str(e.get("id") or ""),
                 "homeTeam":teams[0],"awayTeam":teams[1],
                 "homeLogo":logos[0],"awayLogo":logos[1],"stage":stage or None,

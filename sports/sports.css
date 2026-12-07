@@ -226,10 +226,17 @@ body[data-sport-detail="cricket"] .scorecard-team .mini-mark .crest-img{width:46
 .sport-title-hero{text-align:center;padding:clamp(34px,6vw,58px) 0 26px}
 .sport-title-hero h1.sport-word{display:block;margin:0;color:var(--green-deep);font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-size:clamp(3.1rem,11vw,5rem);font-weight:700;line-height:1.05;letter-spacing:-.02em}
 .sport-title-hero h1.sport-word::after{content:"";display:block;width:74px;height:3px;margin:16px auto 0;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--green))}
-.sport-word .ball-o{display:inline-block;margin:0 .03em;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:.56em;line-height:1;vertical-align:.02em}
-.sport-word .ball-o:nth-child(2){animation:ball-roll 6s ease-in-out infinite}
-.sport-word .bat-mark{display:inline-block;margin-left:.18em;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:.62em;vertical-align:.1em}
-@keyframes ball-roll{0%,80%,100%{transform:rotate(0)}90%{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.sport-word .ball-o{animation:none!important}}
+/* The two footballs are the "o"s: sized to the font's x-height and sitting on the baseline like real letters. */
+.sport-word .ball-o{display:inline-block;width:.5em;height:.5em;margin:0 .025em;vertical-align:baseline;transform-origin:50% 50%}
+.sport-word .ball-o:nth-of-type(1){animation:ball-roll 5s ease-in-out infinite}
+.sport-word .ball-o:nth-of-type(2){animation:ball-roll 5s ease-in-out .35s infinite}
+@keyframes ball-roll{0%,62%,100%{transform:translateY(0) rotate(0)}70%{transform:translateY(-.14em) rotate(160deg)}78%{transform:translateY(0) rotate(300deg)}84%{transform:translateY(-.05em) rotate(345deg)}90%{transform:translateY(0) rotate(360deg)}}
+/* Cricket: a ball comes in, the bat swings and sends it flying, then a pause. */
+.cricket-scene{position:relative;display:inline-block;width:1em;height:.78em;margin-left:.34em;vertical-align:baseline;overflow:visible}
+.cricket-scene .cs-bat{position:absolute;left:.08em;bottom:-.04em;width:.3em;height:.75em;transform-origin:50% 5%;transform:rotate(8deg);animation:bat-swing 3.6s ease-in-out infinite}
+.cricket-scene .cs-ball{position:absolute;left:.62em;bottom:.04em;width:.2em;height:.2em;animation:ball-hit 3.6s linear infinite}
+@keyframes bat-swing{0%,28%{transform:rotate(8deg)}38%{transform:rotate(40deg)}45%{transform:rotate(-20deg)}50%{transform:rotate(-55deg)}58%{transform:rotate(-60deg)}72%,100%{transform:rotate(8deg)}}
+@keyframes ball-hit{0%{transform:translate(1.1em,-.05em) rotate(0);opacity:0}8%{opacity:1}44%{transform:translate(-.22em,0) rotate(-260deg);opacity:1}47%{transform:translate(-.2em,-.02em)}70%{transform:translate(1.3em,-1.05em) rotate(200deg);opacity:1}76%,100%{transform:translate(1.5em,-1.2em);opacity:0}}
+@media(prefers-reduced-motion:reduce){.sport-word .ball-o,.cricket-scene .cs-bat,.cricket-scene .cs-ball{animation:none!important}.cricket-scene .cs-ball{transform:translate(-.1em,0)}}
 .sport-title-hero .sport-discovery-intro{margin:16px auto 0;max-width:36rem}
 .sport-title-hero ~ .match-section .section-heading h2{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-weight:700;color:var(--green-deep);letter-spacing:-.01em}

@@ -1,8 +1,155 @@
 {
   "kind": "sports",
-  "updatedAt": "2026-12-07T09:18:47.256022+00:00",
+  "updatedAt": "2026-12-07T18:55:43.772413+00:00",
   "status": "ok",
   "items": [
+    {
+      "title": "FA Cup third-round draw – live",
+      "url": "https://www.theguardian.com/football/live/2026/dec/07/fa-cup-third-round-draw-live",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-07T18:43:07+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "The unexpected and surprising details in the 958-page Man City document",
+      "url": "https://www.bbc.co.uk/sport/football/articles/ckvg241m46y5o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-07T18:37:10+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Kilmarnock appoint ex-Hibs boss Gray as manager",
+      "url": "https://www.bbc.co.uk/sport/football/articles/ckdd1qp7q23jo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-07T18:23:54+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Vitinha: ‘At PSG you play in relation to what your teammates do. You can’t just do what you want’",
+      "url": "https://www.theguardian.com/football/2026/dec/07/vitinha-paris-saint-germain-interview-champions-league-aston-villa",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-07T18:00:36+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Consortium including Amazon founder Jeff Bezos approved to buy 38% stake in Liverpool",
+      "url": "https://www.theguardian.com/football/2026/dec/07/liverpool-premier-league-amazon-stake-jeff-bezos-amit-bhatia",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-07T17:13:32+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Football Daily | Amar Dedic loses his man, his head and place on the pitch in barmy 20 minutes",
+      "url": "https://www.theguardian.com/football/2026/dec/07/amar-dedic-newcastle-football-daily-newsetter",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-07T17:07:52+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Manchester United not planning to alter pre-match travel plans after fans’ blockade",
+      "url": "https://www.theguardian.com/football/2026/dec/07/manchester-united-have-no-plans-to-alter-pre-match-travel-plans-after-fans-blockade",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-07T16:10:45+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Wales memories led Coleman to shock Lithuania role",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cm93ren7vdx4o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-07T16:02:00+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Lazio prove again they are unmissable in rehearsal for pivotal Rome derby",
+      "url": "https://www.theguardian.com/football/2026/dec/07/lazio-gennaro-gattuso-atalanta-roma-seria-a",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-07T16:00:01+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Pochettino criticises Premier League over Yoro injury",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cw5y1vjy4r52o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-07T15:56:57+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Coroner apologises to family of Maddy Cusack after further delay to inquest",
+      "url": "https://www.theguardian.com/football/2026/dec/07/coroner-apologises-family-maddy-cusack-sheffield-united-delay-inquest",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-07T15:46:00+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Maresca 'did not speak' about charges when joining Man City",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c39w9qx4ydpzo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-07T15:07:05+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Betis’ mind-bending win over Atlético was the game of any and every season",
+      "url": "https://www.theguardian.com/football/2026/dec/07/real-betis-atletico-madrid-6-5-la-liga",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-07T14:32:15+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "England to host Nations League finals if they beat Norway",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c6y801rvn7l1o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-07T14:26:13+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Football regulator to assess ‘certain named individuals’ at Manchester City",
+      "url": "https://www.theguardian.com/football/2026/dec/07/football-regulator-to-assess-certain-named-individuals-at-manchester-city",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-07T14:17:58+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Arteta insists Arsenal are better than last season – but the stats say different",
+      "url": "https://www.theguardian.com/football/2026/dec/07/arteta-insists-arsenal-are-better-than-last-season-but-the-stats-say-different",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-07T13:29:45+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "How the Guardian ranked the 100 best female footballers in the world 2026",
+      "url": "https://www.theguardian.com/football/2026/dec/07/how-the-guardian-ranked-the-100-best-female-footballers-in-the-world-2026",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-07T13:00:24+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Genge rampage, Steward solace and Englefield excellence - Prem talking points",
+      "url": "https://www.bbc.co.uk/sport/rugby-union/articles/cm4gn568696jo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-07T12:28:27+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Bezos consortium wins approval to buy Liverpool stake",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cmy0e1yrx3n5o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-07T11:09:03+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Filer's need for speed - being the fastest female bowler in England",
+      "url": "https://www.bbc.co.uk/sport/cricket/articles/c804w1ze2945o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-07T10:01:04+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Hamilton, Leclerc and the question that hangs over Ferrari",
+      "url": "https://www.bbc.co.uk/sport/formula1/articles/c3wy0kenqk87o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-07T10:00:24+00:00",
+      "category": "Sports"
+    },
     {
       "title": "Women’s World Cup 2027 power rankings: Spain lead the way, USA wobble",
       "url": "https://www.theguardian.com/football/2026/dec/07/womens-world-cup-2027-power-rankings-spain-england-united-states-australia-brazil",
@@ -22,153 +169,6 @@
       "url": "https://www.bbc.co.uk/sport/boxing/articles/ck0jxv7p5z50o?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
       "publishedAt": "2026-12-07T08:07:12+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Premier League: 10 talking points from the weekend’s action",
-      "url": "https://www.theguardian.com/football/2026/dec/07/premier-league-10-talking-points-from-the-weekends-action",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-07T08:00:19+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "England to face Northern Ireland at Netball World Cup",
-      "url": "https://www.bbc.co.uk/sport/netball/articles/cmgj30ye3j09o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-07T07:17:09+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "49ers win again as Patriots sweep Bills - NFL week 13",
-      "url": "https://www.bbc.co.uk/sport/american-football/articles/c6kgd9ey7j0xo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-07T06:35:42+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "European football: Betis strike late to seal incredible 6-5 win over Atlético",
-      "url": "https://www.theguardian.com/football/2026/dec/06/european-football-real-madrid-borussia-dortmund-lazio-juventus",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-06T23:27:30+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "'We know what they're capable of now' - can Spurs push for Champions League?",
-      "url": "https://www.bbc.co.uk/sport/football/articles/c9n70jpnvkyvo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-06T23:27:20+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Who has made Troy's Premier League team of the week?",
-      "url": "https://www.bbc.co.uk/sport/football/articles/cwq6ej2d6qmno?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-06T22:06:07+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "‘Disguised funding’ and ‘unreliable witnesses’: Premier League’s full verdict on Manchester City’s rule breaches",
-      "url": "https://www.theguardian.com/football/2026/dec/06/disguised-funding-and-unreliable-witnesses-premier-leagues-full-verdict-on-manchester-citys-rule-breaches",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-06T22:00:07+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Williams-Barnett’s roving menace for Spurs shakes risk-averse Arsenal | Barney Ronay",
-      "url": "https://www.theguardian.com/football/2026/dec/06/luca-williams-barnett-tottenham-arsenal-premier-league-mikel-arteta",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-06T21:36:37+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Extraordinary era is over - but Arsenal set pace in throwback season",
-      "url": "https://www.bbc.co.uk/sport/football/articles/crx20epv4p14o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-06T21:31:26+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "De Zerbi apologises to ‘good guy’ Mikel Arteta for celebration after Kudus goal",
-      "url": "https://www.theguardian.com/football/2026/dec/06/de-zerbi-apologises-to-good-guy-mikel-arteta-for-celebration-after-kudus-goal",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-06T20:58:43+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Hibs & Rangers ready for dry run before Hampden final",
-      "url": "https://www.bbc.co.uk/sport/football/articles/cqx2x6k7n6d3o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-06T20:19:00+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Late Gabriel header rescues point for Arsenal against Spurs",
-      "url": "https://www.bbc.co.uk/sport/football/videos/c32l5g5n952eo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-06T20:00:11+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Emotions overwhelm Verstappen after one of his great drives",
-      "url": "https://www.bbc.co.uk/sport/formula1/articles/cm0qj9d40377o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-06T19:27:42+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Tuchel optimistic over Kane’s fitness and England’s Euro 2028 qualifying draw",
-      "url": "https://www.theguardian.com/football/2026/dec/06/england-sweden-israel-norway-euro-2028-qualifiers-graham-potter",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-06T18:57:30+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "The powerful figures and detail behind Man City deception - over 958 pages",
-      "url": "https://www.bbc.co.uk/sport/football/articles/c60rkx81qxg7o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-06T18:46:09+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Trump defeats Wu to claim third UK title",
-      "url": "https://www.bbc.co.uk/sport/snooker/articles/cxlyld2g9d69o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-06T16:27:23+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Sunderland take derby glory as 10-man Newcastle rue Amar Dedic antics",
-      "url": "https://www.theguardian.com/football/2026/dec/06/newcastle-sunderland-premier-league-match-report",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-06T16:23:04+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Fulham come from behind twice for battling point as boos ring out at Everton",
-      "url": "https://www.theguardian.com/football/2026/dec/06/everton-fulham-premier-league-match-report",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-06T16:15:59+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Avram Glazer concedes Manchester United protesting fans have the right to be ‘frustrated’",
-      "url": "https://www.theguardian.com/football/2026/dec/06/manchester-united-coventry-protest-glazer-family-jim-ratcliffe",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-06T10:51:43+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Studious Rodri faces City reunion on road to taking final ‘small step’ with Barça",
-      "url": "https://www.theguardian.com/football/2026/dec/06/rodri-barcelona-manchester-city-champions-league",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-06T08:00:51+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Breaking point: fans were pushed to limit by Manchester United hierarchy’s contempt | Dominic Booth",
-      "url": "https://www.theguardian.com/football/2026/dec/05/breaking-point-manchester-united-fans-protest-club-contempt",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-05T19:56:12+00:00",
       "category": "Sports"
     }
   ],
@@ -194,65 +194,8 @@
       "label": "Football",
       "coverage": "available",
       "source": "ESPN",
-      "fetchedAt": "2026-12-07T09:18:47.256035+00:00",
+      "fetchedAt": "2026-12-07T18:55:43.772424+00:00",
       "matches": [
-        {
-          "id": "espn-401925401",
-          "homeTeam": "Odisha FC",
-          "awayTeam": "Bengaluru FC",
-          "homeScore": 1,
-          "awayScore": 2,
-          "winner": "Bengaluru FC",
-          "penalties": null,
-          "competition": "Indian Super League",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2334.png",
-          "league": "ind.1",
-          "startTime": "2026-12-04T11:30:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [
-            "Borja Martínez 5'",
-            "Borja Martínez 9'",
-            "Éverton Nascimento De Mendonça 15'"
-          ],
-          "homeScorers": [
-            "Éverton Nascimento De Mendonça 15'"
-          ],
-          "awayScorers": [
-            "Borja Martínez 5'",
-            "Borja Martínez 9'"
-          ],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/17998.png",
-          "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/18851.png"
-        },
-        {
-          "id": "espn-401925400",
-          "homeTeam": "East Bengal FC",
-          "awayTeam": "Punjab FC",
-          "homeScore": 0,
-          "awayScore": 1,
-          "winner": "Punjab FC",
-          "penalties": null,
-          "competition": "Indian Super League",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2334.png",
-          "league": "ind.1",
-          "startTime": "2026-12-04T14:00:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [
-            "Raphaël Éric Messi Bouli 41'"
-          ],
-          "homeScorers": [],
-          "awayScorers": [
-            "Raphaël Éric Messi Bouli 41'"
-          ],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/8897.png",
-          "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/18894.png"
-        },
         {
           "id": "espn-401884718",
           "homeTeam": "Bayern Munich",
@@ -533,11 +476,11 @@
           "clock": null,
           "goalScorers": [
             "Fabio Vieira 17' (pen)",
-            "Andrej Ilić 20'",
+            "Andrej Ilic 20'",
             "Nicolás Capaldo 90'+2'"
           ],
           "homeScorers": [
-            "Andrej Ilić 20'"
+            "Andrej Ilic 20'"
           ],
           "awayScorers": [
             "Fabio Vieira 17' (pen)",
@@ -1762,20 +1705,33 @@
           "id": "espn-401912580",
           "homeTeam": "Pakhtakor",
           "awayTeam": "Tractor",
-          "homeScore": null,
-          "awayScore": null,
-          "winner": null,
+          "homeScore": 3,
+          "awayScore": 2,
+          "winner": "Pakhtakor",
           "penalties": null,
           "competition": "AFC Champions League Elite",
           "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2200.png",
           "league": "afc.champions",
           "startTime": "2026-12-07T13:45:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "finished",
           "clock": null,
-          "goalScorers": [],
-          "homeScorers": [],
-          "awayScorers": [],
+          "goalScorers": [
+            "Stephen Chinedu 12'",
+            "Oybek Bozorov 15'",
+            "Shahriyar Moghanloo 33'",
+            "Milad Zakipour 66'",
+            "Oybek Bozorov 77'"
+          ],
+          "homeScorers": [
+            "Stephen Chinedu 12'",
+            "Oybek Bozorov 15'",
+            "Oybek Bozorov 77'"
+          ],
+          "awayScorers": [
+            "Shahriyar Moghanloo 33'",
+            "Milad Zakipour 66'"
+          ],
           "source": "ESPN",
           "homeLogo": null,
           "awayLogo": "https://commons.wikimedia.org/wiki/Special:FilePath/Tractor-logo.svg?width=96"
@@ -1784,20 +1740,33 @@
           "id": "espn-401912589",
           "homeTeam": "Al Qadsiah",
           "awayTeam": "Al-Shamal",
-          "homeScore": null,
-          "awayScore": null,
-          "winner": null,
+          "homeScore": 3,
+          "awayScore": 2,
+          "winner": "Al Qadsiah",
           "penalties": null,
           "competition": "AFC Champions League Elite",
           "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2200.png",
           "league": "afc.champions",
           "startTime": "2026-12-07T16:00:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "finished",
           "clock": null,
-          "goalScorers": [],
-          "homeScorers": [],
-          "awayScorers": [],
+          "goalScorers": [
+            "Julián Quiñones 16'",
+            "Mateo Retegui 45'+3'",
+            "Mateo Retegui 46'",
+            "Baghdad Bounedjah 49'",
+            "Álex Collado 60'"
+          ],
+          "homeScorers": [
+            "Julián Quiñones 16'",
+            "Mateo Retegui 45'+3'",
+            "Mateo Retegui 46'"
+          ],
+          "awayScorers": [
+            "Baghdad Bounedjah 49'",
+            "Álex Collado 60'"
+          ],
           "source": "ESPN",
           "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/22022.png",
           "awayLogo": null
@@ -1806,20 +1775,35 @@
           "id": "espn-401912579",
           "homeTeam": "Al Wasl",
           "awayTeam": "Al Ittihad",
-          "homeScore": null,
-          "awayScore": null,
-          "winner": null,
+          "homeScore": 4,
+          "awayScore": 2,
+          "winner": "Al Wasl",
           "penalties": null,
           "competition": "AFC Champions League Elite",
           "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2200.png",
           "league": "afc.champions",
           "startTime": "2026-12-07T16:00:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "finished",
           "clock": null,
-          "goalScorers": [],
-          "homeScorers": [],
-          "awayScorers": [],
+          "goalScorers": [
+            "Adryelson 31'",
+            "Mehdi Taremi 40'",
+            "Steven Bergwijn 47'",
+            "Nicolás Gimenez 49'",
+            "Nicolás Gimenez 55' (pen)",
+            "George Ilenikhena 66'"
+          ],
+          "homeScorers": [
+            "Adryelson 31'",
+            "Mehdi Taremi 40'",
+            "Nicolás Gimenez 49'",
+            "Nicolás Gimenez 55' (pen)"
+          ],
+          "awayScorers": [
+            "Steven Bergwijn 47'",
+            "George Ilenikhena 66'"
+          ],
           "source": "ESPN",
           "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/8365.png",
           "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/2276.png"
@@ -1828,8 +1812,8 @@
           "id": "espn-401875011",
           "homeTeam": "Venezia",
           "awayTeam": "Sassuolo",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 1,
+          "awayScore": 1,
           "winner": null,
           "penalties": null,
           "competition": "Italian Serie A",
@@ -1837,11 +1821,18 @@
           "league": "ita.1",
           "startTime": "2026-12-07T17:30:00Z",
           "finishedAt": null,
-          "status": "scheduled",
-          "clock": null,
-          "goalScorers": [],
-          "homeScorers": [],
-          "awayScorers": [],
+          "status": "live",
+          "clock": "64'",
+          "goalScorers": [
+            "Kieron Bowie 11'",
+            "Andrea Adorante 48'"
+          ],
+          "homeScorers": [
+            "Andrea Adorante 48'"
+          ],
+          "awayScorers": [
+            "Kieron Bowie 11'"
+          ],
           "source": "ESPN",
           "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/17530.png",
           "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/3997.png"
@@ -1850,8 +1841,8 @@
           "id": "espn-401912578",
           "homeTeam": "Al Hilal",
           "awayTeam": "Al Ain",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 0,
+          "awayScore": 0,
           "winner": null,
           "penalties": null,
           "competition": "AFC Champions League Elite",
@@ -1859,8 +1850,8 @@
           "league": "afc.champions",
           "startTime": "2026-12-07T18:15:00Z",
           "finishedAt": null,
-          "status": "scheduled",
-          "clock": null,
+          "status": "live",
+          "clock": "38'",
           "goalScorers": [],
           "homeScorers": [],
           "awayScorers": [],
@@ -1872,8 +1863,8 @@
           "id": "espn-401912568",
           "homeTeam": "Al Sadd",
           "awayTeam": "Al-Quwa Al-Jawiya",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 3,
+          "awayScore": 1,
           "winner": null,
           "penalties": null,
           "competition": "AFC Champions League Elite",
@@ -1881,11 +1872,22 @@
           "league": "afc.champions",
           "startTime": "2026-12-07T18:15:00Z",
           "finishedAt": null,
-          "status": "scheduled",
-          "clock": null,
-          "goalScorers": [],
-          "homeScorers": [],
-          "awayScorers": [],
+          "status": "live",
+          "clock": "41'",
+          "goalScorers": [
+            "Yusuf Abdurisag 7'",
+            "Mohamed Camara 9'",
+            "Abbas Fawzi Hasan 25'",
+            "Akram Afif 37'"
+          ],
+          "homeScorers": [
+            "Yusuf Abdurisag 7'",
+            "Mohamed Camara 9'",
+            "Akram Afif 37'"
+          ],
+          "awayScorers": [
+            "Abbas Fawzi Hasan 25'"
+          ],
           "source": "ESPN",
           "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/7135.png",
           "awayLogo": null
@@ -1894,8 +1896,8 @@
           "id": "espn-401912590",
           "homeTeam": "Esteghlal FC",
           "awayTeam": "Neftchi Fergana",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 0,
+          "awayScore": 0,
           "winner": null,
           "penalties": null,
           "competition": "AFC Champions League Elite",
@@ -1903,8 +1905,8 @@
           "league": "afc.champions",
           "startTime": "2026-12-07T18:15:00Z",
           "finishedAt": null,
-          "status": "scheduled",
-          "clock": null,
+          "status": "live",
+          "clock": "39'",
           "goalScorers": [],
           "homeScorers": [],
           "awayScorers": [],
@@ -4673,7 +4675,7 @@
       "label": "Cricket",
       "coverage": "available",
       "source": "CricketData",
-      "fetchedAt": "2026-12-07T08:24:11.364734+00:00",
+      "fetchedAt": "2026-12-07T18:55:43.772424+00:00",
       "matches": [
         {
           "id": "032c2fd6-3526-4ada-add3-ec06d1f76427",
@@ -4777,6 +4779,48 @@
           "source": "CricketData",
           "homeFlag": "np",
           "awayFlag": "ae"
+        },
+        {
+          "id": "4d3508d2-6037-4e8c-b269-f859f6843c5b",
+          "homeTeam": "Pakistan Women U19",
+          "awayTeam": "Thailand Women U19",
+          "homeLogo": "https://g.cricapi.com/iapi/4217-638101636632423042.webp?w=48",
+          "awayLogo": null,
+          "stage": "1st Match",
+          "homeScore": null,
+          "awayScore": null,
+          "innings": [],
+          "winner": null,
+          "resultText": null,
+          "competition": "Group A, ACC Womens U19 Asia Cup 2026",
+          "matchType": "t20",
+          "startTime": "2026-12-11T04:30:00Z",
+          "finishedAt": null,
+          "status": "scheduled",
+          "source": "CricketData",
+          "homeFlag": "pk",
+          "awayFlag": "th"
+        },
+        {
+          "id": "9183ea20-83f0-43df-8fbd-651ed54a0071",
+          "homeTeam": "India Women U19",
+          "awayTeam": "Indonesia Women U19",
+          "homeLogo": "https://g.cricapi.com/iapi/3831-638101641377822973.webp?w=48",
+          "awayLogo": "https://g.cricapi.com/iapi/4214-638101637765122984.png?w=48",
+          "stage": "2nd Match",
+          "homeScore": null,
+          "awayScore": null,
+          "innings": [],
+          "winner": null,
+          "resultText": null,
+          "competition": "Group A, ACC Womens U19 Asia Cup 2026",
+          "matchType": "t20",
+          "startTime": "2026-12-11T09:00:00Z",
+          "finishedAt": null,
+          "status": "scheduled",
+          "source": "CricketData",
+          "homeFlag": "in",
+          "awayFlag": "id"
         },
         {
           "id": "2eeaedfb-49d6-41d6-bfd3-67313d766dfe",

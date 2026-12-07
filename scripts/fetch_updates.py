@@ -48,6 +48,8 @@ COUNTRY_FLAGS={
     "Ukraine":"ua","United States":"us","United States of America":"us","USA":"us","Uruguay":"uy",
     "Uzbekistan":"uz","Vanuatu":"vu","Venezuela":"ve","Vietnam":"vn","Wales":"gb-wls","Yemen":"ye",
     "Zambia":"zm","Zimbabwe":"zw",
+    # Multi-nation cricket side: Cricket West Indies' own (public-domain, pre-1999) flag, served from Wikimedia Commons.
+    "West Indies":"wic",
 }
 _NATIONAL_SUFFIX=re.compile(r"(?:\s+(?:women|men|a|b|xi|national team|emerging|seniors|juniors|legends|u-?\d{2}|under[- ]\d{2}))*$",re.I)
 _FLAGS_FOLDED={k.casefold():v for k,v in COUNTRY_FLAGS.items()}

@@ -89,9 +89,11 @@ def team(match, sport, side, large=False):
     code = str(match.get(side+"Flag") or "").lower()
     logo = match.get(side+"Logo")
     marker = "team-mark" if large else "mini-mark"
-    if FLAG_CODE.match(code):
-        return ('<span class="' + marker + ' flag-only"><img class="flag-img" src="https://flagcdn.com/' + code +
-                '.svg" alt="' + escape(name) + ' flag" loading="lazy" referrerpolicy="no-referrer"></span>')
+    special = {"wic": "https://commons.wikimedia.org/wiki/Special:FilePath/WestIndiesCricketFlagPre1999.svg?width=160"}
+    if code in special or FLAG_CODE.match(code):
+        src = special.get(code) or "https://flagcdn.com/" + code + ".svg"
+        return ('<span class="' + marker + ' flag-only"><img class="flag-img" src="' + escape(src) +
+                '" alt="' + escape(name) + ' flag" loading="lazy" referrerpolicy="no-referrer"></span>')
     if isinstance(logo, str) and re.match(r"^https://[^\s\"'<>]+$", logo):
         return ('<span class="' + marker + '"><img class="crest-img" src="' + escape(logo) + '" alt="' + escape(name) +
                 ' logo" loading="lazy" referrerpolicy="no-referrer"></span>')
@@ -130,13 +132,19 @@ def selected(data, sport, now):
     future.sort(key=lambda m: parse_time(m["startTime"]))
     return results[:3], future[:10]
 
+def card_title(sport):
+    """Reuse the wordmark from the sport's own page so the overview card matches it exactly."""
+    page = (ROOT/"sports"/sport/"index.html").read_text(encoding="utf8")
+    found = re.search(r'<h1 class="sport-word"[^>]*>(.*?)</h1>', page, re.S)
+    inner = re.sub(r'<svg class="cs-ball".*?</svg>', "", found.group(1), flags=re.S).replace("ballclip", "homeballclip") if found else escape(sport.title())
+    return "<h2 class='featured-title sport-word' aria-label='" + sport.title() + "'>" + inner + "</h2>"
+
 def card(match, sport, kind):
     icon="⚽" if sport=="football" else "🏏"
     title="Football" if sport=="football" else "Cricket"
     href="/sports/"+sport+"/"
     if match is None:
-        return ("<article class='featured-card'><div class='featured-top'><span class='sport-tag'>"+
-            icon+" "+title+"</span><span class='status-pill'>Feed check</span></div>"+
+        return ("<article class='featured-card'><div class='featured-top'>"+card_title(sport)+"</div>"+
             "<div class='featured-empty'>No verified match is available in this snapshot.</div>"+
             "<div class='featured-footer'><a class='view-matches' href='"+href+"'>View All Matches</a></div></article>")
     comp=competition(match)
@@ -144,8 +152,7 @@ def card(match, sport, kind):
     as_=match_score(match,sport,"away")
     center=escape(hs+(" vs " if sport=="cricket" else " – ")+as_) if kind=="result" and hs and as_ else "VS"
     tag="Latest verified result" if kind=="result" else "Next match"
-    return ("<article class='featured-card'><div class='featured-top'><span class='sport-tag'>"+
-        icon+" "+title+"</span><span class='status-pill'>"+tag+"</span></div>"+
+    return ("<article class='featured-card'><div class='featured-top'>"+card_title(sport)+"</div>"+
         "<div class='featured-comp'>"+comp+"</div>"+
         "<div class='featured-teams'><div class='featured-team'>"+team(match,sport,"home",True)+
         "<span class='team-name'>"+escape(match["homeTeam"])+"</span></div>"+

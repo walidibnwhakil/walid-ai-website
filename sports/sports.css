@@ -246,3 +246,10 @@ body[data-sport-detail="cricket"] .scorecard-team .mini-mark .crest-img{width:46
 .sport-title-hero ~ .match-section .section-heading h2{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-weight:700;color:var(--green-deep);letter-spacing:-.01em}
 .sports-updated,.feed-note{text-align:center}
 .sport-title-hero ~ .feed-status{text-align:center;border-left:0;border-radius:12px;background:#f6f9f7}
+
+/* Overview cards carry the same Football / Cricket wordmarks as the sport pages, without animation. */
+.featured-card .featured-title.sport-word{margin:2px 0 0;color:var(--green-deep);font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-size:clamp(2.1rem,8vw,2.6rem);font-weight:700;line-height:1.05;letter-spacing:-.02em;text-align:center}
+.featured-card .featured-title .ball-o,.featured-card .featured-title .bat-t .cs-bat{animation:none!important}
+.featured-card .featured-top{flex-direction:column;justify-content:center;gap:10px;text-align:center}
+/* "VS" as plain text, no circle. */
+.versus-mark{width:auto;height:auto;border:0;border-radius:0;background:none;color:var(--muted);font-size:1rem;font-weight:800;letter-spacing:.08em}

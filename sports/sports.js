@@ -142,8 +142,8 @@
       const scorers=!cricket&&!scheduled&&Array.isArray(match[side+"Scorers"])&&match[side+"Scorers"].length?"<span class='side-scorers'>"+match[side+"Scorers"].map(esc).join("<br>")+"</span>":"";
       return "<div class='scorecard-team'>"+logo(match,side,true)+"<span class='scorecard-name'>"+name+"</span>"+(cricket&&!scheduled&&scoreValue!=null?"<strong class='scorecard-figures'>"+esc(scoreValue)+"</strong>"+overs:"")+scorers+"</div>";
     };
-    const stage=cricket&&match.stage?" · "+esc(match.stage):"";
-    const meta=competitionLabel(match,"Match")+(cricket&&(match.matchType||match.format)?"<span> · "+esc(String(match.matchType||match.format).toUpperCase())+stage+"</span>":"");
+    const tags=cricket?[match.matchType||match.format?String(match.matchType||match.format).toUpperCase():"",match.stage||""].filter(Boolean):[];
+    const meta=competitionLabel(match,"Match")+(tags.length?"<span class='match-type'>"+esc(tags.join(" · "))+"</span>":"");
     const when=esc(timeLabel(match.startTime));
     const line=kind==="result"?resultLine(match,sport):"";
     const result=line?"<div class='scorecard-result'>"+esc(line)+"</div>":"";
@@ -187,14 +187,18 @@
     const updated=validDate(current.fetchedAt)??validDate(data?.updatedAt), note=data?.fetchFailed?"Refresh failed; displaying the last verified snapshot where available.":current.note||(current.coverage==="available"?"Scores and fixtures are supplied by the verified match feed.":"Match feed is temporarily unavailable.");
     document.querySelector("#feedStatus").textContent=note+(updated?" Last checked "+timeLabel(new Date(updated).toISOString())+(Date.now()-updated>LIVE_FRESH_MS?" Live status is paused until the feed refreshes.":"")+".":"");
     const word=sport==="football"?"football":"cricket";
-    document.querySelector("#liveSection").hidden=false;
-    document.querySelector("#liveMatches").innerHTML=live.length?live.map(m=>matchRow(m,sport,"live",data)).join(""):"<div class='empty-state'>No live "+word+" match is available in the verified feed right now.</div>";
-    document.querySelector("#recentResults").closest(".match-section").hidden=false;
+    // Sections appear only when they have matches; an empty "Live Now" box looks unfinished.
+    const show=(id,on)=>{const node=document.querySelector(id);if(node)node.hidden=!on;};
+    const nothing=!live.length&&!results.length&&!schedule.length;
+    show("#liveSection",live.length>0);
+    document.querySelector("#liveMatches").innerHTML=live.map(m=>matchRow(m,sport,"live",data)).join("");
+    show("#resultsSection",results.length>0);
     const shownResults=results.slice(0,resultLimit);
-    document.querySelector("#recentResults").innerHTML=shownResults.length?withDayHeadings(shownResults,m=>matchRow(m,sport,"result",data))+(results.length>resultLimit?"<button class='load-more' type='button' id='loadMoreResults'>Show more results</button>":""):"<div class='empty-state'>No verified completed "+word+" results are available in the current feed.</div>";
+    document.querySelector("#recentResults").innerHTML=withDayHeadings(shownResults,m=>matchRow(m,sport,"result",data))+(results.length>resultLimit?"<button class='load-more' type='button' id='loadMoreResults'>Show more results</button>":"");
+    show("#scheduleSection",schedule.length>0||nothing);
     const shown=schedule.slice(0,scheduleLimit), scheduleEl=document.querySelector("#scheduleMatches");
-    scheduleEl.innerHTML=shown.length?withDayHeadings(shown,m=>matchRow(m,sport,"schedule",data))+(schedule.length>scheduleLimit?"<button class='load-more' type='button' id='loadMore'>Show more matches</button>":""):"<div class='empty-state'>No verified upcoming matches are listed right now.</div>";
-    document.querySelector("#scheduleCount").textContent=schedule.length?schedule.length+" scheduled":"No upcoming fixtures";
+    scheduleEl.innerHTML=shown.length?withDayHeadings(shown,m=>matchRow(m,sport,"schedule",data))+(schedule.length>scheduleLimit?"<button class='load-more' type='button' id='loadMore'>Show more matches</button>":""):"<div class='empty-state'>No "+word+" matches are listed right now. Fixtures and scores appear here automatically as soon as the verified feed has them.</div>";
+    document.querySelector("#scheduleCount").textContent=schedule.length?schedule.length+" scheduled":"";
     const button=document.querySelector("#loadMore");
     if(button) button.addEventListener("click",()=>{scheduleLimit+=12;renderDetail(data);});
     const more=document.querySelector("#loadMoreResults");

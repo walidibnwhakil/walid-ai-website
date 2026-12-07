@@ -461,9 +461,9 @@ def scores(previous):
     else:
         cricket, cricket_error=read_cricketdata()
     if cricket is None:
-        pass
+        tidy_cricket_titles(result["cricket"].get("matches"))
     elif cricket:
-        result["cricket"]={"label":"Cricket","coverage":"available","source":"CricketData","fetchedAt":fetched_at,"matches":recent_cache_matches(cricket,old_cricket.get("matches",[])),"note":"Verified cricket fixtures and scores."}
+        result["cricket"]={"label":"Cricket","coverage":"available","source":"CricketData","fetchedAt":fetched_at,"matches":tidy_cricket_titles(recent_cache_matches(cricket,old_cricket.get("matches",[]))),"note":"Verified cricket fixtures and scores."}
     elif old_cricket.get("matches"):
         # A failed provider refresh must preserve the last known-good cricket snapshot;
         # expiry filtering applies to normal refreshes, not outage fallback data.
@@ -486,6 +486,16 @@ GENERIC_CRICKET_IMG=re.compile(r"/img/icon512\.png|placeholder|default",re.I)
 def cricket_logo(value):
     url=https_logo(value)
     return url if url and not GENERIC_CRICKET_IMG.search(url) else None
+def tidy_cricket_titles(matches):
+    """Repair titles cached by older fetcher versions: full "A vs B, stage, series" names or a bare-year series."""
+    for m in matches or []:
+        comp=clean(str(m.get("competition") or "")); parts=[p.strip() for p in comp.split(",")]
+        if len(parts)>=3 and " vs " in parts[0].casefold():
+            m["competition"]=", ".join(parts[2:]); m["stage"]=m.get("stage") or parts[1]
+        elif re.fullmatch(r"\d{4}",comp) and m.get("stage") and "," in str(m["stage"]):
+            stage,series=str(m["stage"]).split(",",1)
+            m["stage"]=stage.strip(); m["competition"]=series.strip()+", "+comp
+    return matches
 def read_cricketdata():
     """Combine provider responses without guessing a team's score from innings order."""
     key=os.getenv("CRICKETDATA_API_KEY","").strip()

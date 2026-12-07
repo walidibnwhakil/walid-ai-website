@@ -211,6 +211,10 @@ def render(root=ROOT, check=False, now=None):
         page=replace_placeholder(page,"scheduleMatches",
             "".join(row(m,sport,"schedule") for m in upcoming) or
             "<div class='empty-state'>No verified upcoming matches in this snapshot.</div>")
+        if not results:
+            page=page.replace('<section class="match-section" id="resultsSection">','<section class="match-section" id="resultsSection" hidden>',1)
+        if not upcoming and results:
+            page=page.replace('<section class="match-section" id="scheduleSection">','<section class="match-section" id="scheduleSection" hidden>',1)
         placeholder="Loading verified "+sport+" information…"
         page=page.replace(placeholder,"Last verified feed snapshot: "+checked)
         outputs[dest]=page

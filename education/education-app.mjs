@@ -57,7 +57,7 @@ function status(id,text,error=false){
 }
 async function fetchBank(){
   if(questionBank)return questionBank;
-  if(!bankPromise)bankPromise=fetch("/sections/education/questions.json?v=20261207-arts")
+  if(!bankPromise)bankPromise=fetch("/education/questions.json?v=20261207-arts")
     .then(r=>{if(!r.ok)throw Error("Question bank unavailable");return r.json()})
     .then(data=>{
       if(!Array.isArray(data.questions)||data.questions.length<2000||data.questions.some(q=>!auditQuestion(q)))throw Error("Invalid question bank");
@@ -68,8 +68,8 @@ async function fetchBank(){
 async function fetchNotes(){
   if(baseNotes)return baseNotes;
   if(!notesPromise)notesPromise=Promise.all([
-      fetch("/sections/education/notes.json?v=20261203r4").then(r=>{if(!r.ok)throw Error("Study Notes unavailable");return r.json()}),
-      fetch("/sections/education/chapter-lessons.json?v=20261207-edu").then(r=>r.ok?r.json():null).catch(()=>null)])
+      fetch("/education/notes.json?v=20261203r4").then(r=>{if(!r.ok)throw Error("Study Notes unavailable");return r.json()}),
+      fetch("/education/chapter-lessons.json?v=20261207-edu").then(r=>r.ok?r.json():null).catch(()=>null)])
     .then(([data,lessons])=>{if(!Array.isArray(data.notes)||data.notes.length<170)throw Error("Invalid study notes");
       registerChapterLessons(lessons);baseNotes=data.notes;return baseNotes})
     .finally(()=>{notesPromise=null});

@@ -23,7 +23,7 @@ server.listen(0,"127.0.0.1");
 await once(server,"listening");
 const origin="http://127.0.0.1:"+server.address().port;
 const expectedRoutes=["/chat/","/pdf/","/image/","/games/",
-  "/sections/education/","/islam/","/sports/","/others/"];
+  "/education/","/islam/","/sports/","/others/"];
 let browser,checks=0;
 try{
   browser=await chromium.launch({headless:true});

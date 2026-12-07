@@ -1,15 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {subjectFor,subjectsFor} from "../sections/education/subject-map.mjs";
-import {bankRows,authoredSchoolQuestions,authoredSchoolNotes,shuffleOptions} from "../sections/education/school-bank.mjs";
-import {questionPool} from "../sections/education/question-pool.mjs";
-import {auditQuestion} from "../sections/education/question-content.mjs";
-import {selectQuestions,updatedHistory} from "../sections/education/quiz-selection.mjs";
+import {subjectFor,subjectsFor} from "../education/subject-map.mjs";
+import {bankRows,authoredSchoolQuestions,authoredSchoolNotes,shuffleOptions} from "../education/school-bank.mjs";
+import {questionPool} from "../education/question-pool.mjs";
+import {auditQuestion} from "../education/question-content.mjs";
+import {selectQuestions,updatedHistory} from "../education/quiz-selection.mjs";
 
 const n=s=>s==null?s:String(s).normalize("NFC");
 const sf=(...a)=>n(subjectFor(...a));
-const bank=JSON.parse(await readFile(new URL("../sections/education/questions.json",import.meta.url),"utf8")).questions;
+const bank=JSON.parse(await readFile(new URL("../education/questions.json",import.meta.url),"utf8")).questions;
 
 test("each class and group sees only the subjects of its board syllabus",()=>{
   assert.equal(sf("9","science","বিজ্ঞান"),null,"SSC science group does not study general science");

@@ -56,14 +56,14 @@ class SectionAnalyticsTests(unittest.TestCase):
             "index.html", "others/index.html", "others/history/index.html",
             "others/folklore/index.html", "others/islamic-literature/index.html",
             "islam/index.html", "islam/stories/index.html", "islam/zikr-dua/index.html",
-            "sections/education/study-notes/index.html",
+            "education/study-notes/index.html",
         ):
             with self.subTest(path=path):
                 self.assertIn('src="/usage.js?', source(path))
         for path in (
             "islam/quran/reader.js", "islam/quran/index.js", "others/assets/reader.js",
-            "sections/education/education-app.mjs",
-            "sections/education/study-notes-enhance.mjs", "sports/sports.js",
+            "education/education-app.mjs",
+            "education/study-notes-enhance.mjs", "sports/sports.js",
         ):
             with self.subTest(path=path):
                 self.assertIn("walid-section-usage", source(path))

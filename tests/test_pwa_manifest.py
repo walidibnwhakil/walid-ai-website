@@ -31,7 +31,7 @@ class PwaManifestChecks(unittest.TestCase):
         paths = [
             "index.html", "chat/index.html", "pdf/index.html", "image/index.html",
             "games/index.html", "islam/index.html", "others/index.html",
-            "sections/education/index.html", "sports/index.html",
+            "education/index.html", "sports/index.html",
         ]
         for relative in paths:
             with self.subTest(relative=relative):

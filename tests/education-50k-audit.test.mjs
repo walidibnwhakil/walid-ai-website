@@ -1,13 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {auditQuestion} from "../sections/education/question-content.mjs";
-import {isAllowedSubject} from "../sections/education/extended-practice.mjs";
-import {distinct,selectQuestions,updatedHistory} from "../sections/education/quiz-selection.mjs";
+import {auditQuestion} from "../education/question-content.mjs";
+import {isAllowedSubject} from "../education/extended-practice.mjs";
+import {distinct,selectQuestions,updatedHistory} from "../education/quiz-selection.mjs";
 import {DEFAULT_VARIANTS_PER_FAMILY,EXPECTED_SKILL_COUNT,SKILL_SCOPES,
-  skillKinds,createSkillItem,createSkillPractice,createSkillNotes} from "../sections/education/skill-practice.mjs";
-const source=await readFile(new URL("../sections/education/education-app.mjs",import.meta.url),"utf8")+
-  await readFile(new URL("../sections/education/question-pool.mjs",import.meta.url),"utf8");
+  skillKinds,createSkillItem,createSkillPractice,createSkillNotes} from "../education/skill-practice.mjs";
+const source=await readFile(new URL("../education/education-app.mjs",import.meta.url),"utf8")+
+  await readFile(new URL("../education/question-pool.mjs",import.meta.url),"utf8");
 
 /* Independent arithmetic oracle: formulas are calculated without reading
    the answer slot or calling the generator's formula functions. */

@@ -3,7 +3,7 @@ import {createServer} from "node:http";
 import {readFile} from "node:fs/promises";
 import {once} from "node:events";
 import {chromium} from "playwright";
-import {bcsQuotas} from "../sections/education/quiz-selection.mjs";
+import {bcsQuotas} from "../education/quiz-selection.mjs";
 const root=new URL("../",import.meta.url);
 const types={".html":"text/html",".css":"text/css",".js":"text/javascript",".mjs":"text/javascript",
  ".json":"application/json",".svg":"image/svg+xml",".png":"image/png",".webp":"image/webp",".ttf":"font/ttf"};
@@ -24,7 +24,7 @@ async function open(width){
   const page=await browser.newPage({viewport:{width,height:840},deviceScaleFactor:1});
   await page.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
   const errors=[];page.on("pageerror",error=>errors.push(error.message));
-  const response=await page.goto(origin+"/sections/education/",{waitUntil:"load"});
+  const response=await page.goto(origin+"/education/",{waitUntil:"load"});
   assert.equal(response.status(),200);
   return {page,errors};
 }

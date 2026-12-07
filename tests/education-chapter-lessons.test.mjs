@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {SCHOOL_ROWS} from "../sections/education/grade-chapters.mjs";
-import {BCS_ROWS} from "../sections/education/bcs-chapters.mjs";
-import {ADMISSION_ROWS} from "../sections/education/admission-chapters.mjs";
-import {makeLesson,makeChapterOverviews,registerChapterLessons,rowKey,groupKey} from "../sections/education/chapter-utils.mjs";
-const data=JSON.parse(await readFile(new URL("../sections/education/chapter-lessons.json",import.meta.url),"utf8"));
+import {SCHOOL_ROWS} from "../education/grade-chapters.mjs";
+import {BCS_ROWS} from "../education/bcs-chapters.mjs";
+import {ADMISSION_ROWS} from "../education/admission-chapters.mjs";
+import {makeLesson,makeChapterOverviews,registerChapterLessons,rowKey,groupKey} from "../education/chapter-utils.mjs";
+const data=JSON.parse(await readFile(new URL("../education/chapter-lessons.json",import.meta.url),"utf8"));
 const ROWS=[...SCHOOL_ROWS,...ADMISSION_ROWS,...BCS_ROWS];
 const STOCK=/বিষয়টির পরিভাষা, প্রয়োগ এবং কাছাকাছি ধারণার পার্থক্য|প্রতিটি ধারণার সংজ্ঞা, প্রয়োগ ও মূল পার্থক্য|বিষয়টির মূল তথ্য, সময়কাল/;
 test("generating every chapter lesson and overview never throws, even before lessons load",()=>{
@@ -29,9 +29,9 @@ test("every chapter row has a full authored lesson and every group an introducti
   assert.deepEqual(noIntro,[],"groups without an introduction");
 });
 test("round-3 authored MCQs are valid, unique and reach a stream that can see them",async()=>{
-  const {auditQuestion}=await import("../sections/education/question-content.mjs");
-  const {isAllowedSubject}=await import("../sections/education/extended-practice.mjs");
-  const bank=JSON.parse(await readFile(new URL("../sections/education/questions.json",import.meta.url),"utf8")).questions;
+  const {auditQuestion}=await import("../education/question-content.mjs");
+  const {isAllowedSubject}=await import("../education/extended-practice.mjs");
+  const bank=JSON.parse(await readFile(new URL("../education/questions.json",import.meta.url),"utf8")).questions;
   const added=bank.filter(q=>String(q.id).startsWith("r3-"));
   assert(added.length>=250,"authored MCQ pack present");
   const norm=q=>q.q.trim().replace(/\s+/g," ");

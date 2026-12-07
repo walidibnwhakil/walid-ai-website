@@ -1,6 +1,6 @@
 {
   "kind": "sports",
-  "updatedAt": "2026-12-07T06:07:10.222668+00:00",
+  "updatedAt": "2026-12-07T06:36:38.406024+00:00",
   "status": "ok",
   "items": [
     {
@@ -109,13 +109,6 @@
       "category": "Sports"
     },
     {
-      "title": "Tonali's all-action display but no Havertz threat - Tottenham v Arsenal ratings",
-      "url": "https://www.bbc.co.uk/sport/football/articles/c893reykwez5o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-06T18:29:57+00:00",
-      "category": "Sports"
-    },
-    {
       "title": "Trump defeats Wu to claim third UK title",
       "url": "https://www.bbc.co.uk/sport/snooker/articles/cxlyld2g9d69o?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
@@ -170,6 +163,13 @@
       "source": "The Guardian Football",
       "publishedAt": "2026-12-05T19:56:12+00:00",
       "category": "Sports"
+    },
+    {
+      "title": "Voting open for World Sport Star of the Year - meet the contenders",
+      "url": "https://www.bbc.co.uk/sport/articles/cr8680ne7pj8o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-03T06:30:14+00:00",
+      "category": "Sports"
     }
   ],
   "sources": [
@@ -194,7 +194,7 @@
       "label": "Football",
       "coverage": "available",
       "source": "ESPN",
-      "fetchedAt": "2026-12-07T06:07:10.222681+00:00",
+      "fetchedAt": "2026-12-07T06:36:38.406035+00:00",
       "matches": [
         {
           "id": "espn-401925401",
@@ -4501,14 +4501,15 @@
           "innings": [],
           "winner": null,
           "resultText": null,
-          "competition": "Maldives vs Thailand, 2nd Match, Gelephu Mens T20I Series, 2026",
+          "competition": "Gelephu Mens T20I Series, 2026",
           "matchType": "t20",
           "startTime": "2026-12-04T08:00:00Z",
           "finishedAt": null,
           "status": "stale",
           "source": "CricketData",
           "homeFlag": "mv",
-          "awayFlag": "th"
+          "awayFlag": "th",
+          "stage": "2nd Match"
         },
         {
           "id": "f4a28590-2a1f-42eb-906c-fcb965520466",
@@ -4519,14 +4520,15 @@
           "innings": [],
           "winner": null,
           "resultText": null,
-          "competition": "Bhutan vs Thailand, 6th Match, Gelephu Mens T20I Series, 2026",
+          "competition": "Gelephu Mens T20I Series, 2026",
           "matchType": "t20",
           "startTime": "2026-12-07T07:30:00Z",
           "finishedAt": null,
           "status": "scheduled",
           "source": "CricketData",
           "homeFlag": "bt",
-          "awayFlag": "th"
+          "awayFlag": "th",
+          "stage": "6th Match"
         },
         {
           "id": "032c2fd6-3526-4ada-add3-ec06d1f76427",
@@ -4537,13 +4539,14 @@
           "innings": [],
           "winner": null,
           "resultText": null,
-          "competition": "West Indies Women vs Pakistan Women, 1st T20I, Pakistan Women tour of West Indies, 2026",
+          "competition": "Pakistan Women tour of West Indies, 2026",
           "matchType": "t20",
           "startTime": "2026-12-08T22:30:00Z",
           "finishedAt": null,
           "status": "scheduled",
           "source": "CricketData",
-          "awayFlag": "pk"
+          "awayFlag": "pk",
+          "stage": "1st T20I"
         },
         {
           "id": "9d23263b-4a1d-4c43-81b2-9db0d1ca4b34",
@@ -4572,13 +4575,13 @@
           "awayTeam": "Uzbekistan",
           "homeLogo": "https://g.cricapi.com/iapi/576-637877085561587712.webp?w=48",
           "awayLogo": null,
-          "stage": "1st T20I, Uzbekistan tour of Singapore",
+          "stage": "1st T20I",
           "homeScore": null,
           "awayScore": null,
           "innings": [],
           "winner": null,
           "resultText": null,
-          "competition": "2026",
+          "competition": "Uzbekistan tour of Singapore, 2026",
           "matchType": "t20",
           "startTime": "2026-12-09T10:00:00Z",
           "finishedAt": null,
@@ -5012,12 +5015,13 @@
           "innings": [],
           "winner": null,
           "resultText": null,
-          "competition": "Real Challengers Bengaluru vs Jharkhand Vanguard, 103rd Match, Group D, Indian Softball Cricket League 2026",
+          "competition": "Group D, Indian Softball Cricket League 2026",
           "matchType": "t20",
           "startTime": "2026-12-21T11:30:00Z",
           "finishedAt": null,
           "status": "scheduled",
-          "source": "CricketData"
+          "source": "CricketData",
+          "stage": "103rd Match"
         },
         {
           "id": "3b782ffb-bc2d-4d06-a0cb-61a230c7b593",
@@ -5028,12 +5032,13 @@
           "innings": [],
           "winner": null,
           "resultText": null,
-          "competition": "Pondicherry Pitchers vs Coral Strikers Lakshadweep, 104th Match, Group D, Indian Softball Cricket League 2026",
+          "competition": "Group D, Indian Softball Cricket League 2026",
           "matchType": "t20",
           "startTime": "2026-12-21T13:30:00Z",
           "finishedAt": null,
           "status": "scheduled",
-          "source": "CricketData"
+          "source": "CricketData",
+          "stage": "104th Match"
         },
         {
           "id": "c2660c13-d55a-4ed1-9ae3-ca178bb62d21",
@@ -5044,12 +5049,13 @@
           "innings": [],
           "winner": null,
           "resultText": null,
-          "competition": "Maharashtra Super Strikers vs Punjab Golden Fighters, 105th Match, Group D, Indian Softball Cricket League 2026",
+          "competition": "Group D, Indian Softball Cricket League 2026",
           "matchType": "t20",
           "startTime": "2026-12-21T15:30:00Z",
           "finishedAt": null,
           "status": "scheduled",
-          "source": "CricketData"
+          "source": "CricketData",
+          "stage": "105th Match"
         },
         {
           "id": "36593a01-3b97-40af-92db-cdb27d205998",
@@ -5060,12 +5066,13 @@
           "innings": [],
           "winner": null,
           "resultText": null,
-          "competition": "Real Challengers Bengaluru vs Mp Malwa Royals, 106th Match, Group D, Indian Softball Cricket League 2026",
+          "competition": "Group D, Indian Softball Cricket League 2026",
           "matchType": "t20",
           "startTime": "2026-12-22T09:30:00Z",
           "finishedAt": null,
           "status": "scheduled",
-          "source": "CricketData"
+          "source": "CricketData",
+          "stage": "106th Match"
         },
         {
           "id": "6b1ecfda-9cf4-4159-9771-77cb7bb7e10a",
@@ -5076,12 +5083,13 @@
           "innings": [],
           "winner": null,
           "resultText": null,
-          "competition": "Pondicherry Pitchers vs Hima Hawks North East, 107th Match, Group D, Indian Softball Cricket League 2026",
+          "competition": "Group D, Indian Softball Cricket League 2026",
           "matchType": "t20",
           "startTime": "2026-12-22T11:30:00Z",
           "finishedAt": null,
           "status": "scheduled",
-          "source": "CricketData"
+          "source": "CricketData",
+          "stage": "107th Match"
         },
         {
           "id": "a67ec8b2-5696-42df-b7a2-d569db6eaafb",
@@ -5092,12 +5100,13 @@
           "innings": [],
           "winner": null,
           "resultText": null,
-          "competition": "Punjab Golden Fighters vs Coral Strikers Lakshadweep, 108th Match, Group D, Indian Softball Cricket League 2026",
+          "competition": "Group D, Indian Softball Cricket League 2026",
           "matchType": "t20",
           "startTime": "2026-12-22T13:30:00Z",
           "finishedAt": null,
           "status": "scheduled",
-          "source": "CricketData"
+          "source": "CricketData",
+          "stage": "108th Match"
         },
         {
           "id": "d742cd7d-0b32-4514-82a9-573e6d6a8a3c",
@@ -5108,12 +5117,13 @@
           "innings": [],
           "winner": null,
           "resultText": null,
-          "competition": "Real Challengers Bengaluru vs Maharashtra Super Strikers, 109th Match, Group D, Indian Softball Cricket League 2026",
+          "competition": "Group D, Indian Softball Cricket League 2026",
           "matchType": "t20",
           "startTime": "2026-12-22T15:30:00Z",
           "finishedAt": null,
           "status": "scheduled",
-          "source": "CricketData"
+          "source": "CricketData",
+          "stage": "109th Match"
         },
         {
           "id": "605227a9-48b3-452f-ac33-0d0ef1c7df89",
@@ -5124,12 +5134,13 @@
           "innings": [],
           "winner": null,
           "resultText": null,
-          "competition": "Jharkhand Vanguard vs Mp Malwa Royals, 110th Match, Group D, Indian Softball Cricket League 2026",
+          "competition": "Group D, Indian Softball Cricket League 2026",
           "matchType": "t20",
           "startTime": "2026-12-23T09:30:00Z",
           "finishedAt": null,
           "status": "scheduled",
-          "source": "CricketData"
+          "source": "CricketData",
+          "stage": "110th Match"
         },
         {
           "id": "4de9bd38-692c-4f33-b899-95c241c64b40",
@@ -5140,12 +5151,13 @@
           "innings": [],
           "winner": null,
           "resultText": null,
-          "competition": "Real Challengers Bengaluru vs Punjab Golden Fighters, 111th Match, Group D, Indian Softball Cricket League 2026",
+          "competition": "Group D, Indian Softball Cricket League 2026",
           "matchType": "t20",
           "startTime": "2026-12-23T11:30:00Z",
           "finishedAt": null,
           "status": "scheduled",
-          "source": "CricketData"
+          "source": "CricketData",
+          "stage": "111th Match"
         },
         {
           "id": "024fe0cf-9684-4fdd-a644-6233a9495522",
@@ -5156,12 +5168,13 @@
           "innings": [],
           "winner": null,
           "resultText": null,
-          "competition": "Coral Strikers Lakshadweep vs Hima Hawks North East, 112th Match, Group D, Indian Softball Cricket League 2026",
+          "competition": "Group D, Indian Softball Cricket League 2026",
           "matchType": "t20",
           "startTime": "2026-12-23T13:30:00Z",
           "finishedAt": null,
           "status": "scheduled",
-          "source": "CricketData"
+          "source": "CricketData",
+          "stage": "112th Match"
         },
         {
           "id": "d4f88f5f-b48f-4a3b-9c40-2a76fa30d7d2",
@@ -5172,12 +5185,13 @@
           "innings": [],
           "winner": null,
           "resultText": null,
-          "competition": "Pondicherry Pitchers vs Mp Malwa Royals, 113th Match, Group D, Indian Softball Cricket League 2026",
+          "competition": "Group D, Indian Softball Cricket League 2026",
           "matchType": "t20",
           "startTime": "2026-12-23T15:30:00Z",
           "finishedAt": null,
           "status": "scheduled",
-          "source": "CricketData"
+          "source": "CricketData",
+          "stage": "113th Match"
         },
         {
           "id": "0a7ae1de-3272-49aa-83bb-a7f650b3cc27",
@@ -5188,12 +5202,13 @@
           "innings": [],
           "winner": null,
           "resultText": null,
-          "competition": "Jharkhand Vanguard vs Maharashtra Super Strikers, 114th Match, Group D, Indian Softball Cricket League 2026",
+          "competition": "Group D, Indian Softball Cricket League 2026",
           "matchType": "t20",
           "startTime": "2026-12-24T09:30:00Z",
           "finishedAt": null,
           "status": "scheduled",
-          "source": "CricketData"
+          "source": "CricketData",
+          "stage": "114th Match"
         },
         {
           "id": "a8263b03-ec25-4f41-bab2-56e09bad26f7",
@@ -5204,12 +5219,13 @@
           "innings": [],
           "winner": null,
           "resultText": null,
-          "competition": "Punjab Golden Fighters vs Hima Hawks North East, 115th Match, Group D, Indian Softball Cricket League 2026",
+          "competition": "Group D, Indian Softball Cricket League 2026",
           "matchType": "t20",
           "startTime": "2026-12-24T11:30:00Z",
           "finishedAt": null,
           "status": "scheduled",
-          "source": "CricketData"
+          "source": "CricketData",
+          "stage": "115th Match"
         },
         {
           "id": "ab74b146-3632-4eba-86ec-92d42471d3b2",
@@ -5220,12 +5236,13 @@
           "innings": [],
           "winner": null,
           "resultText": null,
-          "competition": "Coral Strikers Lakshadweep vs Jharkhand Vanguard, 116th Match, Group D, Indian Softball Cricket League 2026",
+          "competition": "Group D, Indian Softball Cricket League 2026",
           "matchType": "t20",
           "startTime": "2026-12-24T13:30:00Z",
           "finishedAt": null,
           "status": "scheduled",
-          "source": "CricketData"
+          "source": "CricketData",
+          "stage": "116th Match"
         },
         {
           "id": "fbfefad1-618f-4ec5-b447-db1fce3ce350",
@@ -5236,12 +5253,13 @@
           "innings": [],
           "winner": null,
           "resultText": null,
-          "competition": "Maharashtra Super Strikers vs Mp Malwa Royals, 117th Match, Group D, Indian Softball Cricket League 2026",
+          "competition": "Group D, Indian Softball Cricket League 2026",
           "matchType": "t20",
           "startTime": "2026-12-24T15:30:00Z",
           "finishedAt": null,
           "status": "scheduled",
-          "source": "CricketData"
+          "source": "CricketData",
+          "stage": "117th Match"
         },
         {
           "id": "bc543dd6-0a32-4f25-8cd7-98a8a5f9057b",
@@ -5252,12 +5270,13 @@
           "innings": [],
           "winner": null,
           "resultText": null,
-          "competition": "Pondicherry Pitchers vs Real Challengers Bengaluru, 118th Match, Group D, Indian Softball Cricket League 2026",
+          "competition": "Group D, Indian Softball Cricket League 2026",
           "matchType": "t20",
           "startTime": "2026-12-25T11:30:00Z",
           "finishedAt": null,
           "status": "scheduled",
-          "source": "CricketData"
+          "source": "CricketData",
+          "stage": "118th Match"
         },
         {
           "id": "13558d5e-d4f5-42f0-b44a-4d64ffb17a77",
@@ -5267,13 +5286,14 @@
           "awayScore": null,
           "innings": [],
           "winner": null,
-          "competition": "Haryana vs Mumbai, Group B, Vijay Hazare Trophy Elite 2026-27",
+          "competition": "Vijay Hazare Trophy Elite 2026-27",
           "matchType": "odi",
           "overs": null,
           "startTime": "2026-12-29T03:30:00Z",
           "finishedAt": null,
           "status": "scheduled",
-          "source": "CricketData"
+          "source": "CricketData",
+          "stage": "Group B"
         }
       ],
       "note": "Verified cricket fixtures and scores."

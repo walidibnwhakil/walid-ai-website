@@ -130,13 +130,19 @@ def selected(data, sport, now):
     future.sort(key=lambda m: parse_time(m["startTime"]))
     return results[:3], future[:10]
 
+def card_title(sport):
+    """Reuse the wordmark from the sport's own page so the overview card matches it exactly."""
+    page = (ROOT/"sports"/sport/"index.html").read_text(encoding="utf8")
+    found = re.search(r'<h1 class="sport-word"[^>]*>(.*?)</h1>', page, re.S)
+    inner = re.sub(r'<svg class="cs-ball".*?</svg>', "", found.group(1), flags=re.S).replace("ballclip", "homeballclip") if found else escape(sport.title())
+    return "<h2 class='featured-title sport-word' aria-label='" + sport.title() + "'>" + inner + "</h2>"
+
 def card(match, sport, kind):
     icon="⚽" if sport=="football" else "🏏"
     title="Football" if sport=="football" else "Cricket"
     href="/sports/"+sport+"/"
     if match is None:
-        return ("<article class='featured-card'><div class='featured-top'><span class='sport-tag'>"+
-            icon+" "+title+"</span><span class='status-pill'>Feed check</span></div>"+
+        return ("<article class='featured-card'><div class='featured-top'>"+card_title(sport)+"</div>"+
             "<div class='featured-empty'>No verified match is available in this snapshot.</div>"+
             "<div class='featured-footer'><a class='view-matches' href='"+href+"'>View All Matches</a></div></article>")
     comp=competition(match)
@@ -144,8 +150,7 @@ def card(match, sport, kind):
     as_=match_score(match,sport,"away")
     center=escape(hs+(" vs " if sport=="cricket" else " – ")+as_) if kind=="result" and hs and as_ else "VS"
     tag="Latest verified result" if kind=="result" else "Next match"
-    return ("<article class='featured-card'><div class='featured-top'><span class='sport-tag'>"+
-        icon+" "+title+"</span><span class='status-pill'>"+tag+"</span></div>"+
+    return ("<article class='featured-card'><div class='featured-top'>"+card_title(sport)+"</div>"+
         "<div class='featured-comp'>"+comp+"</div>"+
         "<div class='featured-teams'><div class='featured-team'>"+team(match,sport,"home",True)+
         "<span class='team-name'>"+escape(match["homeTeam"])+"</span></div>"+

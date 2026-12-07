@@ -93,7 +93,7 @@
   }
   async function readDay(day,lat,lon) {
     const date=day.split('-').reverse().join('-');
-    const url='https://api.aladhan.com/v1/timings/'+date+'?latitude='+encodeURIComponent(lat)+'&longitude='+encodeURIComponent(lon)+'&method=1&school=1&timezonestring=Asia%2FDhaka';
+    const url='https://api.aladhan.com/v1/timings/'+date+'?latitude='+encodeURIComponent(lat)+'&longitude='+encodeURIComponent(lon)+'&method=1&school=1&tune=0,0,0,3,0,3,0,2,0&timezonestring=Asia%2FDhaka';
     const controller=new AbortController();
     const timeout=setTimeout(()=>controller.abort(),8500);
     try {
@@ -131,6 +131,9 @@
     // The Hanafi prohibited periods are related to the sun's position, not
     // three identical fixed prayer intervals. Use the API's solar events.
     // Sunrise / sunset margins are conservative twenty-minute approximations.
+    // Dhuhr, Maghrib and Isha carry the Islamic Foundation Bangladesh
+    // precautionary minutes (tune=…3…3…2) so they never start earlier than
+    // the published national schedule.
     // Zenith follows the midpoint of sunrise and sunset, capped at Dhuhr.
     const minute=60000;
     const sunset=Number.isFinite(t.Sunset)?t.Sunset:t.Maghrib;
@@ -151,7 +154,8 @@
     else if(now<t.Sunrise){phase='fajr';title='ফজর';caption='সূর্যোদয় হতে বাকি';end=t.Sunrise;}
     else if(now<t.Dhuhr){phase='sunrise';title='এখন কোনো ফরজ নামাজের ওয়াক্ত নয়';caption='যোহর শুরু হতে বাকি';end=t.Dhuhr;}
     else if(now<t.Asr){phase='dhuhr';title='যোহর';caption='আসর শুরু হতে বাকি';end=t.Asr;}
-    else if(now<t.Maghrib){phase='asr';title='আসর';caption='মাগরিব শুরু হতে বাকি';end=t.Maghrib;}
+    else if(now<sunset){phase='asr';title='আসর';caption='সূর্যাস্ত হতে বাকি';end=sunset;}
+    else if(now<t.Maghrib){phase='maghrib';title='সূর্যাস্ত হয়েছে';caption='মাগরিব শুরু হতে বাকি';end=t.Maghrib;}
     else if(now<t.Isha){phase='maghrib';title='মাগরিব';caption='এশা শুরু হতে বাকি';end=t.Isha;}
     else {phase='isha';title='এশা';caption='পরবর্তী ফজর শুরু হতে বাকি';end=tm.Fajr;}
     showPrayerIcon(prohibited && prohibited.title==='সূর্যাস্তের নিষিদ্ধ সময়' ? 'maghrib' : phase);

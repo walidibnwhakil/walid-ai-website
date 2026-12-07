@@ -208,3 +208,9 @@ html[lang="bn"] body,html[lang="bn"] button,html[lang="bn"] .others-book-title,h
   .others-chapter-navigation .others-chapter-nav-link,.others-single-chapter-reader .others-chapter-nav-link{padding:6px 2px;min-height:0}
   .others-chapter-navigation{margin-bottom:4px}
 }
+
+/* Reading text is for reading on the site: no selecting, copying or printing. */
+.others-reader .others-chapter,.others-reader .others-book-title,.others-reader .others-note{
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none
+}
+@media print{.others-reader .others-chapter,.others-reader .others-note{display:none!important}}

@@ -541,4 +541,20 @@
   script.src = '/usage.js?v=20261122-section-analytics';
   script.async = true;
   document.head.append(script);
+
+  // Discourage copying of the story text (reading only). Not a perfect lock:
+  // it stops casual selecting, copying, dragging and the long-press menu.
+  (() => {
+    const area = document.querySelector(".others-reader");
+    if (!area) return;
+    const inText = (e) => e.target instanceof Element &&
+      e.target.closest(".others-chapter,.others-book-title,.others-note");
+    ["copy", "cut", "dragstart", "selectstart", "contextmenu"].forEach((name) => {
+      area.addEventListener(name, (e) => { if (inText(e)) e.preventDefault(); });
+    });
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && ["c", "x", "a", "p", "s", "u"].includes(e.key.toLowerCase())
+        && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || "")) e.preventDefault();
+    });
+  })();
 })();

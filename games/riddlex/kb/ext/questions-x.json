@@ -1904,6 +1904,174 @@
    "bn": "চরিত্রটি কি কোনো ক্লাসিক নাটক বা পুরোনো বিখ্যাত বইয়ের?"
   },
   {
+   "id": "xc_fb_real_madrid",
+   "group": "job",
+   "en": "Have they played for Real Madrid?",
+   "bn": "তিনি কি রিয়াল মাদ্রিদে খেলেছেন?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_man_utd",
+   "group": "job",
+   "en": "Have they played for Manchester United?",
+   "bn": "তিনি কি ম্যানচেস্টার ইউনাইটেডে খেলেছেন?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_liverpool",
+   "group": "job",
+   "en": "Have they played for Liverpool?",
+   "bn": "তিনি কি লিভারপুলে খেলেছেন?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_man_city",
+   "group": "job",
+   "en": "Have they played for Manchester City?",
+   "bn": "তিনি কি ম্যানচেস্টার সিটিতে খেলেছেন?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_chelsea",
+   "group": "job",
+   "en": "Have they played for Chelsea?",
+   "bn": "তিনি কি চেলসিতে খেলেছেন?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_arsenal",
+   "group": "job",
+   "en": "Have they played for Arsenal?",
+   "bn": "তিনি কি আর্সেনালে খেলেছেন?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_psg",
+   "group": "job",
+   "en": "Have they played for Paris Saint-Germain (PSG)?",
+   "bn": "তিনি কি প্যারিস সেন্ট-জার্মেইনে (পিএসজি) খেলেছেন?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_juventus",
+   "group": "job",
+   "en": "Have they played for Juventus?",
+   "bn": "তিনি কি জুভেন্টাসে খেলেছেন?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_bayern",
+   "group": "job",
+   "en": "Have they played for Bayern Munich?",
+   "bn": "তিনি কি বায়ার্ন মিউনিখে খেলেছেন?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_ac_milan",
+   "group": "job",
+   "en": "Have they played for AC Milan?",
+   "bn": "তিনি কি এসি মিলানে খেলেছেন?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_inter",
+   "group": "job",
+   "en": "Have they played for Inter Milan?",
+   "bn": "তিনি কি ইন্টার মিলানে খেলেছেন?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_premier_league",
+   "group": "job",
+   "en": "Have they played in the English Premier League?",
+   "bn": "তিনি কি ইংলিশ প্রিমিয়ার লিগে খেলেছেন?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_la_liga",
+   "group": "job",
+   "en": "Have they played in La Liga (Spain)?",
+   "bn": "তিনি কি স্পেনের লা লিগায় খেলেছেন?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_serie_a",
+   "group": "job",
+   "en": "Have they played in Serie A (Italy)?",
+   "bn": "তিনি কি ইতালির সিরি এ-তে খেলেছেন?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_bundesliga",
+   "group": "job",
+   "en": "Have they played in the Bundesliga (Germany)?",
+   "bn": "তিনি কি জার্মানির বুন্দেসলিগায় খেলেছেন?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_ligue1",
+   "group": "job",
+   "en": "Have they played in Ligue 1 (France)?",
+   "bn": "তিনি কি ফ্রান্সের লিগ ওয়ানে খেলেছেন?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_mls",
+   "group": "job",
+   "en": "Have they played in Major League Soccer (USA)?",
+   "bn": "তিনি কি আমেরিকার মেজর লিগ সকারে খেলেছেন?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_saudi",
+   "group": "job",
+   "en": "Have they played in the Saudi Pro League?",
+   "bn": "তিনি কি সৌদি প্রো লিগে খেলেছেন?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_striker",
+   "group": "job",
+   "en": "Are they a striker or forward?",
+   "bn": "তিনি কি স্ট্রাইকার বা ফরোয়ার্ড?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_midfielder",
+   "group": "job",
+   "en": "Are they a midfielder?",
+   "bn": "তিনি কি মিডফিল্ডার?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_defender",
+   "group": "job",
+   "en": "Are they a defender?",
+   "bn": "তিনি কি ডিফেন্ডার?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_goalkeeper",
+   "group": "job",
+   "en": "Are they a goalkeeper?",
+   "bn": "তিনি কি গোলকিপার?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_wc_winner",
+   "group": "job",
+   "en": "Have they won the FIFA World Cup?",
+   "bn": "তিনি কি ফিফা বিশ্বকাপ জিতেছেন?",
+   "parent": "footballer"
+  },
+  {
+   "id": "xc_fb_cl_winner",
+   "group": "job",
+   "en": "Have they won the UEFA Champions League?",
+   "bn": "তিনি কি উয়েফা চ্যাম্পিয়নস লিগ জিতেছেন?",
+   "parent": "footballer"
+  },
+  {
    "id": "actor",
    "group": "person",
    "override": true,

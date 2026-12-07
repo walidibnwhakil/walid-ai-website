@@ -91,9 +91,12 @@ def build_scope(scope, entities, qindex, records, resolved, out_dir, report_dir,
     alt_names = set()   # other names of a hand-written thing: usable, but not what people think of first
     popular = {}   # hand-written entities are the ones players actually think of: weight them like it
     if scope == "person":
-        path = Path(__file__).resolve().parent / "curated" / "characters.txt"
-        if path.exists():
-            curated_items, curated_warn = C.parse(path, R.fiction_codes())
+        for fname, codes in (("characters.txt", R.fiction_codes()), ("footballers.txt", R.football_codes())):
+            path = Path(__file__).resolve().parent / "curated" / fname
+            if path.exists():
+                items, warn = C.parse(path, codes)
+                curated_items.update(items)
+                curated_warn += warn
     if scope in ("object", "animal"):
         path = Path(__file__).resolve().parent / "curated" / ("objects.txt" if scope == "object" else "animals.txt")
         codes = R.curated_codes() if scope == "object" else R.curated_animal_codes()

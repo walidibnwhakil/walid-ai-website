@@ -26,8 +26,12 @@ def main():
     spec = R.SCOPES["person"]
     qids = [q["id"] for q in spec["questions"]] + [o["id"] for o in spec["overrides"]]
     fiction_ids = {q["id"] for q in spec["questions"] if q.get("curated")}
-    entities, qindex = B.scope_entities(kb, person_limit=1)
-    curated, warn = C.parse(Path(__file__).resolve().parent / "curated" / "characters.txt", R.fiction_codes())
+    entities, qindex = B.scope_entities(kb, person_limit=30000)
+    curated, warn = {}, []
+    for fname, codes in (("characters.txt", R.fiction_codes()), ("footballers.txt", R.football_codes())):
+        items, w = C.parse(Path(__file__).resolve().parent / "curated" / fname, codes)
+        curated.update(items)
+        warn += w
     rows = {}
     for eid, attrs in old_rows.items():
         row = {}

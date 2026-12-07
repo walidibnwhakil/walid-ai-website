@@ -113,8 +113,21 @@ if(window.parent!==window||new URLSearchParams(location.search).has('embedded'))
       <div id="panelWatermark" hidden>
         <p class="hint">Enter your watermark text, then adjust the appearance.</p>
         <label class="field">Text <input id="watermarkText" type="text" value="Walid AI" maxlength="80"></label>
-        <label class="field">Opacity <input id="watermarkOpacity" type="range" min="5" max="60" value="18"></label>
-        <label class="field">Angle <input id="watermarkAngle" type="number" min="-180" max="180" value="-32"></label>
+        <label class="field">Strength
+          <select id="watermarkOpacity">
+            <option value="10">Light</option>
+            <option value="18" selected>Medium</option>
+            <option value="35">Strong</option>
+          </select>
+        </label>
+        <label class="field">Direction
+          <select id="watermarkAngle">
+            <option value="-32" selected>Diagonal</option>
+            <option value="32">Diagonal (reverse)</option>
+            <option value="0">Straight</option>
+            <option value="90">Upright</option>
+          </select>
+        </label>
         <label class="choice"><input id="watermarkTile" type="checkbox"> Repeat across the page</label>
         <button class="action" type="button" id="applyWatermark">Add watermark</button>
       </div>
@@ -126,7 +139,13 @@ if(window.parent!==window||new URLSearchParams(location.search).has('embedded'))
           <button class="minor" type="button" id="uploadSign">Use an image</button>
           <input id="signImage" type="file" accept="image/png,image/jpeg,image/webp" hidden>
         </div>
-        <label class="field">Width on the page <input id="signWidth" type="number" min="40" max="500" value="160"></label>
+        <label class="field">Signature size
+          <select id="signWidth">
+            <option value="110">Small</option>
+            <option value="160" selected>Medium</option>
+            <option value="240">Large</option>
+          </select>
+        </label>
         <button class="action" type="button" id="placeSign">Place signature</button>
         <button class="action" type="button" id="saveSign">Download PDF</button>
       </div>
@@ -173,7 +192,7 @@ if(window.parent!==window||new URLSearchParams(location.search).has('embedded'))
     </form>
   </div>
 </section>
-<script type="module" src="/tools/pdf-browser/studio.js?v=20261207-fix1"></script>
+<script type="module" src="/tools/pdf-browser/studio.js?v=20261207-fix3"></script>
 <footer class="legal-footer"><nav aria-label="Site information"><a href="/about-us/">About Us</a><span aria-hidden="true">·</span><a href="/contact-us/">Contact Us</a><span aria-hidden="true">·</span><a href="/privacy-policy/">Privacy Policy</a><span aria-hidden="true">·</span><a href="/terms-of-service/">Terms of Service</a></nav><p>© 2026 Walid AI. All rights reserved.</p></footer>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // Runs signature background removal off the main page so the tool stays responsive.
-import { removeSignatureBackground } from './clean.js?v=20261207-sig1';
+import { removeSignatureBackground } from './clean.js?v=20261207-sig2';
 self.onmessage = event => {
   const { pixels, width, height, strength } = event.data || {};
   try {

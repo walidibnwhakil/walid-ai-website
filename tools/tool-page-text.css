@@ -1,0 +1,46 @@
+/* One reading style for the guidance below every PDF and image tool, and for the PDF and Image hub pages. */
+body .panel p,
+body .panel li,
+body .hub-info p,
+body .hub-info li {
+  text-align: justify;
+  text-justify: inter-word;
+  text-align-last: left;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  overflow-wrap: break-word;
+  word-break: normal;
+  line-height: 1.65;
+}
+body .panel p,
+body .hub-info p { margin: 8px 0; }
+body .panel ul,
+body .hub-info ul { margin: 8px 0 12px; padding-left: 22px; }
+body .panel li,
+body .hub-info li { margin: 0 0 6px; padding-left: 2px; }
+body .panel li:last-child,
+body .hub-info li:last-child { margin-bottom: 0; }
+body .panel h2 { margin: 0 0 8px; }
+body .panel h2:not(:first-child),
+body .hub-info h2:not(:first-child) { margin-top: 18px; }
+/* Tool names stay in one piece instead of splitting across two lines. */
+body .panel a,
+body .hub-info a { white-space: nowrap; color: #17654f; text-underline-offset: 2px; }
+body .panel p strong:first-child { color: #202326; }
+body .hub-info p:last-child { margin-bottom: 0; }
+
+@media (max-width: 640px) {
+  body .panel { padding: 16px; margin: 16px auto; border-radius: 12px; }
+  body .panel h2 { font-size: 18px; line-height: 1.3; margin-bottom: 8px; }
+  body .hub-info { padding: 16px; }
+  body .hub-info h2 { font-size: 18px; line-height: 1.3; }
+  body .panel p,
+  body .panel li,
+  body .hub-info p,
+  body .hub-info li { font-size: 15px; line-height: 1.6; }
+  body .panel ul,
+  body .hub-info ul { padding-left: 20px; }
+}
+
+/* Short card descriptions on the PDF and Image hub pages read best centred, never stretched. */
+body .tool .desc { text-align: center; text-align-last: center; -webkit-hyphens: none; hyphens: none; }

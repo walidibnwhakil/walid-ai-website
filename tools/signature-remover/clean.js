@@ -62,7 +62,117 @@ function dilateMask(mask, w, h, r) {
   return out;
 }
 
-export function removeSignatureBackground(rgba, width, height, strength = 45) {
+// Long, straight, thin lines (ruled or grid paper) are found by their shape, not by how light they are,
+// so lines as dark as the ink are handled too. A line pixel is kept only where a stroke crosses it.
+function transposeMask(mask, w, h) {
+  const t = new Uint8Array(mask.length);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) t[x * h + y] = mask[y * w + x];
+  return t;
+}
+function shearedRuns(mask, w, h, tan, minFraction, gap, exclude) {
+  // Tilts the mask so a slightly rotated line becomes horizontal, then finds long continuous runs.
+  const pad = Math.ceil(Math.abs(tan) * w / 2) + 3, sh = h + 2 * pad;
+  const sheared = new Uint8Array(w * sh), strokes = new Uint8Array(w * sh), cx = w / 2;
+  const shift = new Int32Array(w);
+  for (let x = 0; x < w; x++) shift[x] = Math.round(tan * (x - cx)) + pad;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (mask[y * w + x]) {
+    sheared[(y + shift[x]) * w + x] = 1;
+    if (!(exclude && exclude[y * w + x])) strokes[(y + shift[x]) * w + x] = 1;
+  }
+  // Rounding makes a tilted line wobble by a row, so look at each row together with its neighbours.
+  const thick = new Uint8Array(w * sh);
+  for (let y = 1; y < sh - 1; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x;
+    thick[i] = sheared[i] | sheared[i - w] | sheared[i + w];
+  }
+  const runs = new Uint8Array(w * sh);
+  let total = 0, count = 0, lastRow = -10;
+  const minRun = Math.round(minFraction * w);
+  for (let y = 0; y < sh; y++) {
+    const row = y * w;
+    let start = -1, last = -1;
+    for (let x = 0; x <= w; x++) {
+      const on = x < w && thick[row + x];
+      if (on) { if (start < 0) start = x; last = x; }
+      else if (start >= 0 && (x >= w || x - last > gap)) {
+        if (last - start + 1 >= minRun) {
+          for (let k = start; k <= last; k++) runs[row + k] = 1;
+          total += last - start + 1;
+          if (y - lastRow > 6) count++;
+          lastRow = y;
+        }
+        start = -1;
+      }
+    }
+  }
+  return { sheared, strokes, runs, shift, pad, sh, total, count };
+}
+function lineGeometry(weak, w, h) {
+  // Choose the small tilt that gives the longest straight runs, using a reduced copy.
+  const ds = Math.max(1, Math.ceil(w / 500)), dw = Math.ceil(w / ds), dh = Math.ceil(h / ds);
+  const small = new Uint8Array(dw * dh);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (weak[y * w + x]) small[((y / ds) | 0) * dw + ((x / ds) | 0)] = 1;
+  let bestTan = 0, bestScore = 0;
+  for (let step = -60; step <= 60; step++) {
+    const tan = step * 0.001, r = shearedRuns(small, dw, dh, tan, 0.6, 1, null);
+    const score = r.total * (1 + 0.0002 * (60 - Math.abs(step)));
+    if (score > bestScore) { bestScore = score; bestTan = tan; }
+  }
+  if (!bestScore) return null;
+  const moderate = shearedRuns(weak, w, h, bestTan, 0.6, 2, null);
+  if (!moderate.count) return null;
+  // Lines of moderate length count only when there are several (ruled or grid paper).
+  const fraction = moderate.count >= 3 ? 0.6 : 0.85;
+  return { tan: bestTan, fraction };
+}
+function lineBand(weak, w, h, geo, exclude) {
+  // Mask (image coordinates) of weak pixels lying on long straight lines; strokes crossing a line are left out.
+  const info = shearedRuns(weak, w, h, geo.tan, geo.fraction, 2, exclude);
+  if (!info.count) return null;
+  const { sheared, strokes, runs, shift, sh } = info;
+  const maxThick = Math.max(10, Math.round(h * 0.02)) + 2;
+  const remove = new Uint8Array(w * sh);
+  const isStroke = (x, y) => (x < 0 || x >= w || y < 0 || y >= sh) ? 0 : (strokes[y * w + x] && !runs[y * w + x] ? 1 : 0);
+  for (let x = 0; x < w; x++) {
+    let y = 0;
+    while (y < sh) {
+      if (!runs[y * w + x]) { y++; continue; }
+      let y1 = y; while (y1 + 1 < sh && runs[(y1 + 1) * w + x]) y1++;
+      if (y1 - y + 1 <= maxThick) {
+        let crossing = false;
+        if (exclude !== undefined) {
+          let above = 0, below = 0;
+          for (let dx = -1; dx <= 1; dx++) for (let k = 1; k <= 6; k++) { above += isStroke(x + dx, y - k); below += isStroke(x + dx, y1 + k); }
+          crossing = (Math.min(above, below) >= 3) || Math.max(above, below) >= 12;
+        }
+        if (!crossing) for (let k = y; k <= y1; k++) if (sheared[k * w + x]) remove[k * w + x] = 1;
+      }
+      y = y1 + 1;
+    }
+  }
+  const out = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (remove[(y + shift[x]) * w + x]) out[y * w + x] = 1;
+  return out;
+}
+function ruledLineMasks(weak, w, h) {
+  const weakT = transposeMask(weak, w, h);
+  const geoH = lineGeometry(weak, w, h), geoV = lineGeometry(weakT, h, w);
+  if (!geoH && !geoV) return null;
+  // Both orientations first, so a grid's crossing lines are not mistaken for strokes of the signature.
+  const candH = geoH ? lineBand(weak, w, h, geoH, undefined) : null;
+  const candVT = geoV ? lineBand(weakT, h, w, geoV, undefined) : null;
+  const candV = candVT ? transposeMask(candVT, h, w) : null;
+  const finalH = geoH ? lineBand(weak, w, h, geoH, candV) : null;
+  const finalVT = geoV ? lineBand(weakT, h, w, geoV, candH ? transposeMask(candH, w, h) : null) : null;
+  const finalV = finalVT ? transposeMask(finalVT, h, w) : null;
+  const out = new Uint8Array(w * h);
+  for (let i = 0; i < out.length; i++) if ((finalH && finalH[i]) || (finalV && finalV[i]) ) out[i] = 1;
+  // Where the two sets of lines meet there is nothing to keep either.
+  if (candH && candV) for (let i = 0; i < out.length; i++) if (candH[i] && candV[i]) out[i] = 1;
+  return out;
+}
+
+function prepareImage(rgba, width, height) {
   const w = width, h = height, n = w * h;
   if (!n || rgba.length !== n * 4) throw Error('The image could not be processed.');
   // 1. Paper lighting from a small copy: per-channel maximum (closing) then smoothing.
@@ -116,7 +226,7 @@ export function removeSignatureBackground(rgba, width, height, strength = 45) {
       dark[i] = 0.25 * tmp[i - (y > 0 ? w : 0)] + 0.5 * tmp[i] + 0.25 * tmp[i + (y < h - 1 ? w : 0)];
     }
   }
-  // 3. Automatic threshold (Otsu) on darkness; strength moves it, soft ramp gives smooth edges.
+  // Automatic threshold (Otsu) on darkness.
   const hist = new Float64Array(256);
   for (let i = 0; i < n; i++) hist[Math.min(255, (dark[i] * 255) | 0)]++;
   let sumAll = 0; for (let t = 0; t < 256; t++) sumAll += t * hist[t];
@@ -130,7 +240,11 @@ export function removeSignatureBackground(rgba, width, height, strength = 45) {
   }
   let cum = 0, p997 = 0;
   for (let t = 0; t < 256; t++) { cum += hist[t]; if (cum >= n * 0.997) { p997 = t / 255; break; } }
-  const level = Math.min(100, Math.max(5, Number(strength) || 45));
+  return { w, h, n, norm, dark, otsu, p997 };
+}
+
+function finishImage(ctx, level) {
+  const { w, h, n, norm, dark, otsu, p997 } = ctx;
   const hi = Math.min(0.9, Math.max(0.12, (otsu / 255) * (0.55 + 0.01 * level)));
   const lo = hi * 0.55;
   const alpha = new Uint8Array(n);
@@ -139,10 +253,15 @@ export function removeSignatureBackground(rgba, width, height, strength = 45) {
     a = a <= 0 ? 0 : a >= 1 ? 1 : a * a * (3 - 2 * a);
     alpha[i] = Math.round(a * 255);
   }
-  // 4a. Ruled paper: long thin horizontal or vertical lines that are lighter than real ink.
+  // 4a. Ruled paper. First by shape: long, straight, thin lines of any darkness (strokes crossing them stay).
   const strongCut = 0.6 * Math.max(0.25, p997);
   const strong = new Uint8Array(n), weak = new Uint8Array(n);
   for (let i = 0; i < n; i++) { weak[i] = alpha[i] > 127 ? 1 : 0; strong[i] = dark[i] > strongCut ? 1 : 0; }
+  {
+    const ruled = ruledLineMasks(weak, w, h);
+    if (ruled) for (let i = 0; i < n; i++) if (ruled[i]) { alpha[i] = 0; weak[i] = 0; }
+  }
+  // Then lighter lines: long thin runs that are weaker than real ink.
   const lines = new Uint8Array(n), spanning = new Uint8Array(n);
   const minH = Math.max(25, Math.round(w / 20)), minV = Math.max(25, Math.round(h / 20));
   for (let y = 0; y < h; y++) {
@@ -175,7 +294,6 @@ export function removeSignatureBackground(rgba, width, height, strength = 45) {
   // keeping only the dark ink where a stroke crosses them.
   const spanZone = dilateMask(spanning, w, h, 2), inkCore = 0.8 * Math.max(0.25, p997);
   for (let i = 0; i < n; i++) if (spanZone[i] && dark[i] < inkCore) alpha[i] = 0;
-  dark = null;
   // 4b. Specks: drop tiny connected pieces and the soft pixels around them.
   const labels = new Int32Array(n);
   const areas = [0], minX = [0], maxX = [0], minY = [0], maxY = [0], inked = [0];
@@ -243,4 +361,28 @@ export function removeSignatureBackground(rgba, width, height, strength = 45) {
   }
   let visible = 0; for (let i = 0; i < n; i++) if (alpha[i] > 127) visible++;
   return { pixels: out, visible };
+}
+
+// Picks the best paper-removal level for each image: starts with the usual level, then moves it if
+// almost nothing is left (ink eaten) or far too much is left (paper kept).
+export function removeSignatureBackground(rgba, width, height, strength = 'auto') {
+  const ctx = prepareImage(rgba, width, height);
+  if (typeof strength === 'number' && Number.isFinite(strength)) return finishImage(ctx, strength);
+  const n = ctx.n;
+  let result = finishImage(ctx, 45);
+  let share = result.visible / n;
+  if (share > 0.12) {
+    for (const level of [60, 75, 90]) {
+      const next = finishImage(ctx, level), nextShare = next.visible / n;
+      if (next.visible && nextShare < share) { result = next; share = nextShare; }
+      if (share <= 0.12) break;
+    }
+  } else if (result.visible < n * 0.0004) {
+    for (const level of [30, 18, 8]) {
+      const next = finishImage(ctx, level);
+      if (next.visible > result.visible) result = next;
+      if (result.visible >= n * 0.0004) break;
+    }
+  }
+  return result;
 }

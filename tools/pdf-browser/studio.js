@@ -1,4 +1,4 @@
-import { PDFDocument, degrees, rgb, BlendMode, PDFName, PDFNumber, PDFRawStream, PDFDict, PDFArray, PDFRef } from "https://cdn.jsdelivr.net/npm/@cantoo/pdf-lib@2.3.2/+esm";
+import { PDFDocument, degrees, rgb, BlendMode, PDFName, PDFNumber, PDFRawStream, PDFDict, PDFArray, PDFRef, PDFHexString, PDFOperator } from "https://cdn.jsdelivr.net/npm/@cantoo/pdf-lib@2.3.2/+esm";
 
 const BENGALI_FONT_URL = "/fonts/NotoSansBengali-Regular.ttf";
 // Latin letters, digits and punctuation are not in the Bengali font; this face matches the on-screen Times style.
@@ -150,32 +150,64 @@ function measureWidth(text, fontSize) {
   return context.measureText(text).width;
 }
 
-function wrapLines(text, fontSize, maxWidth) {
-  const lines = [];
-  for (const paragraph of String(text || "").split("\n")) {
-    if (!paragraph) {
-      lines.push("");
-      continue;
+// Lay the text out with the browser itself, using the same font, size, padding and line rules as
+// the on-screen box, so the saved PDF breaks lines in exactly the same places as the preview.
+function textBoxMetrics(ann) {
+  if (ann.type === "note") return { padX: 9, padY: 7, border: 1 };
+  if (ann.kind === "replacement") return { padX: 2, padY: 0, border: 0 };
+  return { padX: 0, padY: 0, border: 0 };
+}
+
+function layoutText(ann) {
+  const fontSize = ann.fontSize;
+  const { padX, padY, border } = textBoxMetrics(ann);
+  const lineHeight = fontSize * 1.35;
+  const box = document.createElement("div");
+  const side = padX - border;
+  box.setAttribute("aria-hidden", "true");
+  box.style.cssText = [
+    "position:absolute", "left:-100000px", "top:0", "visibility:hidden", "pointer-events:none",
+    "box-sizing:border-box", `width:${Math.max(8, ann.w)}px`, `font-size:${fontSize}px`,
+    'font-family:"Noto Sans Bengali","Times New Roman",Times,serif', "line-height:1.35",
+    "white-space:pre-wrap", "overflow-wrap:break-word", "line-break:after-white-space", "overflow:visible", `padding:${padY - border}px ${side}px`,
+    `border:${border}px solid transparent`
+  ].join(";");
+  const probe = document.createElement("span");
+  probe.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+  const text = String(ann.text || "");
+  const node = document.createTextNode(text);
+  box.append(probe, node);
+  document.body.append(box);
+  try {
+    const boxTop = box.getBoundingClientRect().top;
+    const baseline = probe.getBoundingClientRect().bottom - boxTop;
+    const lines = [];
+    const range = document.createRange();
+    const graphemes = typeof Intl !== "undefined" && Intl.Segmenter
+      ? [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)].map((part) => [part.index, part.segment])
+      : (() => { let at = 0; return [...text].map((ch) => { const entry = [at, ch]; at += ch.length; return entry; }); })();
+    for (const [index, segment] of graphemes) {
+      if (segment === "\n" || segment === "\r\n") continue; // blank lines are filled in by position below
+      range.setStart(node, index);
+      range.setEnd(node, index + segment.length);
+      const rects = range.getClientRects();
+      if (!rects.length) continue;
+      const rect = rects[0];
+      const row = Math.max(0, Math.floor((rect.top + rect.height / 2 - boxTop - padY) / lineHeight));
+      while (lines.length <= row) lines.push("");
+      lines[row] += segment;
     }
-    let line = "";
-    const tokens = paragraph.split(/(\s+)/).flatMap((token) => (measureWidth(token, fontSize) <= maxWidth ? [token] : [...token]));
-    for (const token of tokens) {
-      const trial = line + token;
-      if (line && measureWidth(trial, fontSize) > maxWidth) {
-        lines.push(line.replace(/\s+$/g, ""));
-        line = token.trimStart();
-      } else line = trial;
-    }
-    lines.push(line);
+    const clean = lines.map((line) => line.replace(/[ \t]+$/g, ""));
+    return { lines: clean.length ? clean : [""], baseline, lineHeight, padX, padY };
+  } finally {
+    box.remove();
   }
-  return lines.length ? lines : [""];
 }
 
 function renderLabel(ann, raster = 2) {
-  const pad = ann.type === "note" ? 8 : 2;
-  const lines = wrapLines(ann.text, ann.fontSize, Math.max(8, ann.w - pad * 2));
-  const lineHeight = ann.fontSize * 1.35;
-  const height = Math.max(ann.h, pad * 2 + lines.length * lineHeight);
+  const layout = layoutText(ann);
+  const { lines, lineHeight, padX, padY } = layout;
+  const height = Math.max(ann.h, padY * 2 + lines.length * lineHeight);
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(ann.w * raster));
   canvas.height = Math.max(1, Math.round(height * raster));
@@ -189,8 +221,8 @@ function renderLabel(ann, raster = 2) {
   }
   context.font = fontSpec(ann.fontSize);
   context.fillStyle = ann.color || "#14241f";
-  context.textBaseline = "top";
-  lines.forEach((line, index) => context.fillText(line, pad, pad + index * lineHeight));
+  context.textBaseline = "alphabetic";
+  lines.forEach((line, index) => context.fillText(line, padX, layout.baseline + index * lineHeight));
   return { canvas, height };
 }
 
@@ -256,12 +288,17 @@ function renderAnnotations() {
       el.contentEditable = "true";
       el.dataset.placeholder = ann.type === "note" ? "Note" : "বাংলা লিখুন";
       el.textContent = ann.text || "";
-      el.style.fontSize = (ann.fontSize * ($("stage").clientWidth / view.width)) + "px";
+      const zoom = $("stage").clientWidth / view.width;
+      el.style.fontSize = (ann.fontSize * zoom) + "px";
+      // Padding follows the zoom so the text wraps at the same words in the saved PDF.
+      const inset = textBoxMetrics(ann);
+      if (ann.type === "note") el.style.padding = `${Math.max(0, inset.padY * zoom - inset.border)}px ${Math.max(0, inset.padX * zoom - inset.border)}px`;
+      else if (ann.kind === "replacement") el.style.padding = `0 ${inset.padX * zoom}px`;
       el.style.color = ann.color || "#14241f";
       el.addEventListener("input", () => {
         ann.text = editableText(el);
-        const lines = wrapLines(ann.text || " ", ann.fontSize, Math.max(8, ann.w - (ann.type === "note" ? 16 : 4)));
-        ann.h = Math.max(ann.fontSize * 1.4, (ann.type === "note" ? 16 : 4) + lines.length * ann.fontSize * 1.35);
+        const measured = layoutText({ ...ann, text: ann.text || " " });
+        ann.h = Math.max(ann.fontSize * 1.4, measured.padY * 2 + measured.lines.length * measured.lineHeight);
         el.style.height = (ann.h / view.height) * 100 + "%";
       });
     } else if (ann.type === "cover") {
@@ -752,14 +789,15 @@ async function embedTextFonts(pdfDoc) {
   return pdfDoc.__walidTextFonts;
 }
 
-// Bengali letters, signs, digits, dandas and joiners use the Bengali font; everything else
-// (English letters, digits, punctuation) uses the Latin font. Spaces stay with the current run.
-const BENGALI_CHAR = /[\u0980-\u09FF\u0964\u0965\u200C\u200D\u1CD0-\u1CFF\uA8F1\u25CC]/;
+// Bengali letters, signs, digits, dandas and joiners use the Bengali font. So does the plain space,
+// because that is the font the on-screen box takes spaces from. Everything else (English letters,
+// digits, punctuation) uses the Latin font.
+const BENGALI_CHAR = /[\u0980-\u09FF\u0964\u0965\u200C\u200D\u1CD0-\u1CFF\uA8F1\u25CC\u0020\u00A0]/;
+const BENGALI_LETTER = /[\u0980-\u09FF\u0964\u0965\u200C\u200D]/;
 function scriptRuns(text) {
   const runs = [];
   for (const char of String(text || "")) {
-    let script = BENGALI_CHAR.test(char) ? "bengali" : "latin";
-    if (/\s/.test(char) && runs.length) script = runs[runs.length - 1].script;
+    const script = BENGALI_CHAR.test(char) ? "bengali" : "latin";
     const last = runs[runs.length - 1];
     if (last && last.script === script) last.text += char;
     else runs.push({ script, text: char });
@@ -767,12 +805,20 @@ function scriptRuns(text) {
   return runs;
 }
 
+// Mark a run with its real text so copy, search and screen readers get the typed Bengali
+// instead of the reordered glyph pieces.
+function withActualText(pdfDoc, page, text, draw) {
+  const dict = pdfDoc.context.obj({ ActualText: PDFHexString.fromText(text) });
+  page.pushOperators(PDFOperator.of("BDC", [PDFName.of("Span"), dict]));
+  draw();
+  page.pushOperators(PDFOperator.of("EMC"));
+}
+
 async function drawTextAnnotation(pdfDoc, page, view, ann) {
   const fonts = await embedTextFonts(pdfDoc);
-  const pad = ann.type === "note" ? 8 : 2;
-  const lines = wrapLines(ann.text, ann.fontSize, Math.max(8, ann.w - pad * 2));
-  const lineHeight = ann.fontSize * 1.35;
-  const boxHeight = Math.max(ann.h, pad * 2 + lines.length * lineHeight);
+  const layout = layoutText(ann);
+  const { lines, lineHeight, padX, padY, baseline } = layout;
+  const boxHeight = Math.max(ann.h, padY * 2 + lines.length * lineHeight);
   const box = visualRectToPdf(view, ann.x, ann.y, ann.w, boxHeight);
   // Measure every run first so a font problem is found before anything is drawn.
   const measured = lines.map((line) => scriptRuns(line).map((run) => ({
@@ -792,18 +838,20 @@ async function drawTextAnnotation(pdfDoc, page, view, ann) {
     });
   }
   for (let index = 0; index < lines.length; index += 1) {
-    const [x, baseline] = view.convertToPdfPoint(ann.x + pad, ann.y + pad + index * lineHeight + ann.fontSize);
+    const [x, y] = view.convertToPdfPoint(ann.x + padX, ann.y + baseline + index * lineHeight);
     let cursor = x;
     for (const run of measured[index]) {
       const font = fonts[run.script];
-      page.drawText(run.text, {
+      const draw = () => page.drawText(run.text, {
         x: cursor,
-        y: baseline - ann.fontSize * 0.18,
+        y,
         size: ann.fontSize,
         font,
         color: hexRgb(ann.color || "#14241f"),
         opacity: ann.opacity ?? 1
       });
+      if (run.script === "bengali" && BENGALI_LETTER.test(run.text)) withActualText(pdfDoc, page, run.text, draw);
+      else draw();
       cursor += run.width;
     }
   }

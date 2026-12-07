@@ -437,6 +437,36 @@ AWARD = {
 ORG = {"business": ("Q4830453", ("business",))}
 WORK = {"literary_work": ("Q7725634", ("literary work",))}
 
+# Sport vocab. "label:A|B" ids are looked up by English label at resolve time (the item with the most
+# players/clubs pointing at it wins), so no hand-remembered Wikidata id can silently be wrong.
+def _L(*labels):
+    return ("label:" + "|".join(labels), tuple(l.lower() for l in labels))
+
+
+CLUBS = {
+    "real_madrid": _L("Real Madrid CF", "Real Madrid"), "man_utd": _L("Manchester United F.C.", "Manchester United"),
+    "liverpool": _L("Liverpool F.C.", "Liverpool"), "man_city": _L("Manchester City F.C.", "Manchester City"),
+    "chelsea": _L("Chelsea F.C.", "Chelsea"), "arsenal": _L("Arsenal F.C.", "Arsenal"),
+    "psg": _L("Paris Saint-Germain F.C.", "Paris Saint-Germain"), "juventus": _L("Juventus F.C.", "Juventus"),
+    "bayern": _L("FC Bayern Munich", "Bayern Munich"), "ac_milan": _L("A.C. Milan", "AC Milan"),
+    "inter": _L("Inter Milan", "FC Internazionale Milano", "Internazionale"),
+    "atletico": _L("Atlético Madrid", "Atletico Madrid"),
+    "tottenham": _L("Tottenham Hotspur F.C.", "Tottenham Hotspur"), "dortmund": _L("Borussia Dortmund"),
+    "csk": _L("Chennai Super Kings"), "mi": _L("Mumbai Indians"),
+    "rcb": _L("Royal Challengers Bengaluru", "Royal Challengers Bangalore"), "kkr": _L("Kolkata Knight Riders"),
+}
+LEAGUES = {
+    "premier_league": _L("Premier League"), "la_liga": _L("La Liga"), "serie_a": _L("Serie A"),
+    "bundesliga": _L("Bundesliga"), "ligue1": _L("Ligue 1"), "mls": _L("Major League Soccer"),
+    "saudi": _L("Saudi Pro League", "Saudi Professional League"),
+    "ipl": _L("Indian Premier League"), "bpl": _L("Bangladesh Premier League"),
+    "psl": _L("Pakistan Super League"), "bbl": _L("Big Bash League"),
+}
+POSITIONS = {
+    "forward": _L("forward", "association football forward"), "midfielder": _L("midfielder", "association football midfielder"),
+    "defender": _L("defender", "association football defender"), "goalkeeper": _L("goalkeeper", "association football goalkeeper"),
+}
+
 # Keys whose Wikidata subclass tree is too loose for a full closure (pacifist,
 # autobiographer, ... all end up under "scientist" or "historian"): only the
 # class itself or a direct subclass counts.
@@ -452,6 +482,9 @@ PERSON_FACETS = {
     "award": (AWARD, "?e wdt:P166 ?a . ?a (wdt:P31|wdt:P279)* ?c ."),
     "founded": (ORG, "?o wdt:P112 ?e . ?o wdt:P31/wdt:P279* ?c ."),
     "work": (WORK, "?e wdt:P800 ?w . ?w wdt:P31/wdt:P279* ?c ."),
+    "team": (CLUBS, "?e wdt:P54 ?c ."),
+    "league": (LEAGUES, "?e wdt:P54 ?t . ?t wdt:P118 ?c ."),
+    "position": (POSITIONS, "?e wdt:P413 ?c ."),
 }
 
 # Wikidata's subclass graph is broad: "academic", "philosopher" and
@@ -635,6 +668,9 @@ FOOTBALL_NEW = [
     ("bayern", "Have they played for Bayern Munich?", "তিনি কি বায়ার্ন মিউনিখে খেলেছেন?"),
     ("ac_milan", "Have they played for AC Milan?", "তিনি কি এসি মিলানে খেলেছেন?"),
     ("inter", "Have they played for Inter Milan?", "তিনি কি ইন্টার মিলানে খেলেছেন?"),
+    ("atletico", "Have they played for Atlético Madrid?", "তিনি কি অ্যাটলেটিকো মাদ্রিদে খেলেছেন?"),
+    ("tottenham", "Have they played for Tottenham Hotspur?", "তিনি কি টটেনহ্যাম হটস্পারে খেলেছেন?"),
+    ("dortmund", "Have they played for Borussia Dortmund?", "তিনি কি বরুসিয়া ডর্টমুন্ডে খেলেছেন?"),
     ("premier_league", "Have they played in the English Premier League?", "তিনি কি ইংলিশ প্রিমিয়ার লিগে খেলেছেন?"),
     ("la_liga", "Have they played in La Liga (Spain)?", "তিনি কি স্পেনের লা লিগায় খেলেছেন?"),
     ("serie_a", "Have they played in Serie A (Italy)?", "তিনি কি ইতালির সিরি এ-তে খেলেছেন?"),
@@ -649,7 +685,33 @@ FOOTBALL_NEW = [
     ("wc_winner", "Have they won the FIFA World Cup?", "তিনি কি ফিফা বিশ্বকাপ জিতেছেন?"),
     ("cl_winner", "Have they won the UEFA Champions League?", "তিনি কি উয়েফা চ্যাম্পিয়নস লিগ জিতেছেন?"),
 ]
-PERSON_QUESTIONS += [Q("xc_fb_" + c, en, bn, group="job", parent="footballer", curated=True) for c, en, bn in FOOTBALL_NEW]
+_FB_FACET = {**{k: "team" for k in CLUBS}, **{k: "league" for k in LEAGUES}}
+_FB_POS = {"striker": "forward", "midfielder": "midfielder", "defender": "defender", "goalkeeper": "goalkeeper"}
+for _c, _en, _bn in FOOTBALL_NEW:
+    if _c in _FB_FACET:
+        PERSON_QUESTIONS.append(Q("xc_fb_" + _c, _en, _bn, group="job", parent="footballer", prop=_FB_FACET[_c],
+                                  yes_values=[_c], closed=_FB_FACET[_c]))
+    elif _c in _FB_POS:
+        PERSON_QUESTIONS.append(Q("xc_fb_" + _c, _en, _bn, group="job", parent="footballer", prop="position",
+                                  yes_values=[_FB_POS[_c]], closed="position"))
+    else:   # world cup / champions league winners: hand-written only
+        PERSON_QUESTIONS.append(Q("xc_fb_" + _c, _en, _bn, group="job", parent="footballer", curated=True))
+
+# Cricket (clubs and leagues come from Wikidata team membership).
+CRICKET_NEW = [
+    ("ipl", "Have they played in the IPL (Indian Premier League)?", "তিনি কি আইপিএলে (ইন্ডিয়ান প্রিমিয়ার লিগ) খেলেছেন?"),
+    ("bpl", "Have they played in the BPL (Bangladesh Premier League)?", "তিনি কি বিপিএলে (বাংলাদেশ প্রিমিয়ার লিগ) খেলেছেন?"),
+    ("psl", "Have they played in the PSL (Pakistan Super League)?", "তিনি কি পিএসএলে (পাকিস্তান সুপার লিগ) খেলেছেন?"),
+    ("bbl", "Have they played in the Big Bash League (Australia)?", "তিনি কি অস্ট্রেলিয়ার বিগ ব্যাশ লিগে খেলেছেন?"),
+    ("csk", "Have they played for Chennai Super Kings?", "তিনি কি চেন্নাই সুপার কিংসে খেলেছেন?"),
+    ("mi", "Have they played for Mumbai Indians?", "তিনি কি মুম্বাই ইন্ডিয়ানসে খেলেছেন?"),
+    ("rcb", "Have they played for Royal Challengers Bengaluru (RCB)?", "তিনি কি রয়্যাল চ্যালেঞ্জার্স বেঙ্গালুরুতে (আরসিবি) খেলেছেন?"),
+    ("kkr", "Have they played for Kolkata Knight Riders?", "তিনি কি কলকাতা নাইট রাইডার্সে খেলেছেন?"),
+]
+for _c, _en, _bn in CRICKET_NEW:
+    PERSON_QUESTIONS.append(Q("xc_cr_" + _c, _en, _bn, group="job", parent="cricketer",
+                              prop=_FB_FACET[_c] if _c in _FB_FACET else "league", yes_values=[_c],
+                              closed=_FB_FACET[_c] if _c in _FB_FACET else "league"))
 
 
 def football_codes():

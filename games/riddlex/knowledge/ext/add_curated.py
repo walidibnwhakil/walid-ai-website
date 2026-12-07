@@ -44,7 +44,7 @@ def main():
     for eid, (_, name) in entities["person"].items():
         k = name.strip().lower()
         if k in curated:
-            if k not in best or B.POP.get(eid, 0) > B.POP.get(best[k], 0):
+            if k not in best or (eid.startswith("c-"), B.POP.get(eid, 0)) > (best[k].startswith("c-"), B.POP.get(best[k], 0)):
                 best[k] = eid
     popular = dict(info.get("popular", {}))
     hit = 0
@@ -52,7 +52,7 @@ def main():
         attrs, name = entities["person"][eid]
         row = rows.setdefault(eid, {})
         for q, value in curated[k].items():
-            if q in fiction_ids:
+            if q in qids:
                 row[q] = value
             elif q in qindex and L.get_bit(attrs, qindex[q]) == 0:
                 row[q] = value

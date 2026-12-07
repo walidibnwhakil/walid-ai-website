@@ -88,6 +88,21 @@ def pick_by_descendants(sp, candidates):
 
 # ------------------------------------------------------------------ resolve
 
+def resolve_label(sp, labels, out):
+    """Wikidata id of the sport club / league / position with this English label: the candidate that most
+    players, clubs or positions point at (P54 member of team, P118 league, P413 position). Needs >= 20."""
+    rows = sp.run("# riddlex:label\nSELECT ?c (COUNT(?x) AS ?n) WHERE { VALUES ?l { %s } ?c rdfs:label ?l . "
+                  "?x wdt:P54|wdt:P118|wdt:P413 ?c . } GROUP BY ?c ORDER BY DESC(?n) LIMIT 3"
+                  % " ".join(q_str(l) + "@en" for l in labels))
+    best = [(qid(r["c"]), int(r["n"]["value"])) for r in rows]
+    if not best or best[0][1] < 20:
+        out["errors"].append(f"label {labels}: no club/league/position item with >= 20 links (got {best})")
+        return f"missing-{labels[0]}"
+    if len(best) > 1 and best[1][1] * 3 > best[0][1]:
+        out["warnings"].append(f"label {labels}: ambiguous {best}; chose {best[0][0]}")
+    return best[0][0]
+
+
 def resolve(sp, scopes=("animal", "object", "person"), pins=None):
     pins = pins or {}
     taxa, classes = set(), set()
@@ -142,8 +157,13 @@ def resolve(sp, scopes=("animal", "object", "person"), pins=None):
     expect.update({q: v for q, v in R.REALM_QIDS.items()})
     if "person" in scopes:
         for facet, (vals, _) in R.PERSON_FACETS.items():
-            out["facets"][facet] = {k: v[0] for k, v in vals.items()}
+            out["facets"][facet] = {}
             for k, (q, labs) in vals.items():
+                if q.startswith("label:"):
+                    q = resolve_label(sp, q[6:].split("|"), out)
+                    out["facets"][facet][k] = q
+                    continue
+                out["facets"][facet][k] = q
                 if q in expect and set(expect[q]) != set(labs):
                     out["errors"].append(f"{q}: used with two different label sets")
                 expect[q] = labs

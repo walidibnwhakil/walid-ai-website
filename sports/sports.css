@@ -256,3 +256,7 @@ body[data-sport-detail="cricket"] .scorecard-team .mini-mark .crest-img{width:46
 /* Card footer: kick-off time and the View All Matches button centred, one above the other. */
 .featured-card .featured-footer{flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
 .featured-card .featured-time{max-width:none}
+/* On the static overview cards the bat is drawn in the letter colour, so "Cricket" reads as one word. */
+.featured-title .bat-t .cs-bat{filter:none}
+.featured-title .bat-t .cs-bat rect,.featured-title .bat-t .cs-bat path{fill:var(--green-deep)!important;stroke:none!important}
+.featured-title .bat-t .cs-bat path[fill="none"],.featured-title .bat-t .cs-bat path:not([fill]){display:none}

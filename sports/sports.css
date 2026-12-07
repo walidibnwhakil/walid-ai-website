@@ -220,3 +220,16 @@ body[data-sport-detail="cricket"] .scorecard-team .mini-mark .crest-img{width:46
 /* Cricket format/stage tag sits beside the competition instead of on a loose line. */
 .match-type{display:inline-flex;align-items:center;padding:2px 8px;border:1px solid #dbe5de;border-radius:999px;background:#f4f8f5;color:var(--green-deep);font-size:.68rem;font-weight:750;letter-spacing:.04em;max-width:100%;overflow-wrap:anywhere}
 .match-section[hidden]{display:none!important}
+
+/* Football & Cricket page titles: centred, elegant display face, the ball as the double "o". */
+@font-face{font-family:"Playfair Display";src:url("/fonts/PlayfairDisplay-Bold-latin.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+.sport-title-hero{text-align:center;padding:clamp(34px,6vw,58px) 0 26px}
+.sport-title-hero h1.sport-word{display:block;margin:0;color:var(--green-deep);font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-size:clamp(3.1rem,11vw,5rem);font-weight:700;line-height:1.05;letter-spacing:-.02em}
+.sport-title-hero h1.sport-word::after{content:"";display:block;width:74px;height:3px;margin:16px auto 0;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--green))}
+.sport-word .ball-o{display:inline-block;margin:0 .03em;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:.56em;line-height:1;vertical-align:.02em}
+.sport-word .ball-o:nth-child(2){animation:ball-roll 6s ease-in-out infinite}
+.sport-word .bat-mark{display:inline-block;margin-left:.18em;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:.62em;vertical-align:.1em}
+@keyframes ball-roll{0%,80%,100%{transform:rotate(0)}90%{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.sport-word .ball-o{animation:none!important}}
+.sport-title-hero .sport-discovery-intro{margin:16px auto 0;max-width:36rem}
+.sport-title-hero ~ .match-section .section-heading h2{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-weight:700;color:var(--green-deep);letter-spacing:-.01em}

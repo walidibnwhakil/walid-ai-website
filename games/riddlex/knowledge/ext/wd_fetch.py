@@ -329,6 +329,7 @@ def main(argv=None):
     r = sub.add_parser("resolve")
     r.add_argument("--out", required=True)
     r.add_argument("--pins")
+    r.add_argument("--scopes", default="animal,object,person", help="only resolve what these scopes need (fewer queries)")
     f = sub.add_parser("fetch")
     f.add_argument("--scope", required=True, choices=list(R.SCOPES))
     f.add_argument("--ids", required=True)
@@ -338,7 +339,7 @@ def main(argv=None):
     sp = Sparql()
     if args.cmd == "resolve":
         pins = json.loads(Path(args.pins).read_text()) if args.pins and Path(args.pins).exists() else {}
-        res = resolve(sp, pins=pins)
+        res = resolve(sp, scopes=tuple(x for x in args.scopes.split(",") if x), pins=pins)
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
         for w in res["warnings"]:

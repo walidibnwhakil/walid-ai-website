@@ -1,10 +1,122 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Resize, compress, convert, and edit image backgrounds, signatures, and selected marks with Walid AI."><link rel="canonical" href="https://walid-ai.com/image/"><meta property="og:type" content="website"><meta property="og:site_name" content="Walid AI"><meta property="og:locale" content="en_US"><meta property="og:title" content="Image Tools | Walid AI"><meta property="og:description" content="Resize, compress, convert, and edit image backgrounds, signatures, and selected marks with Walid AI."><meta property="og:url" content="https://walid-ai.com/image/"><meta property="og:image" content="https://walid-ai.com/walid-ai-share-20261122-compatible.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Walid AI logo and illustrated sections for AI Chat, PDF and image tools, education, Quran, sports, games and history"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Image Tools | Walid AI"><meta name="twitter:description" content="Resize, compress, convert, and edit image backgrounds, signatures, and selected marks with Walid AI."><meta name="twitter:image" content="https://walid-ai.com/walid-ai-share-20261122-compatible.jpg"><link rel="stylesheet" href="/walid-branding.css"><link rel="stylesheet" href="/walid-legal.css"><title>Image Tools | Walid AI</title><style>body{margin:0;color:#202326;font:16px/1.5 "Times New Roman",serif}.wrap{max-width:1100px;margin:auto;padding:28px 20px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.logo{width:132px;height:44px;object-fit:contain}.back{padding:8px 14px;border:1px solid #e3e6e9;border-radius:999px;text-decoration:none;color:#202326}.intro{text-align:center;margin:48px auto 26px}.intro h1{font-size:clamp(32px,5vw,46px);font-weight:400;margin:0 0 8px}.intro p{color:#687078}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.tool{display:flex;flex-direction:column;min-height:145px;padding:20px;border:1px solid #e3e6e9;border-radius:14px;text-decoration:none;color:inherit;background:#fff}.tool:hover{border-color:#9ac5b6;box-shadow:0 8px 24px #1d39240d}.tool .icon{flex:none;margin-left:auto;margin-right:auto}.icon{width:54px;height:54px;margin:0 auto 16px;display:grid;place-items:center;border-radius:15px;background:#f2f7f4;color:#165c49;border:1px solid #d5e6dd;box-shadow:0 4px 12px #104a3410;transition:transform .2s,border-color .2s}.tool:hover .icon,.tool:focus-visible .icon{transform:translateY(-2px);border-color:#a9d1bd}.icon svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.icon svg .accent{stroke:#29936e}.name{font-size:19px;font-weight:700;color:#006a4e;margin-bottom:8px;text-align:center}.desc{color:#687078;text-align:justify;text-align-last:left;hyphens:auto;overflow-wrap:break-word}@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:440px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.wrap{padding:20px 12px 40px}.tool{min-width:0;min-height:0;padding:13px 11px;border-radius:12px}.icon{width:46px;height:46px;margin:0 auto 12px;border-radius:13px}.icon svg{width:26px;height:26px}.name{font-size:clamp(14px,3.8vw,16px);line-height:1.25;overflow-wrap:break-word}.desc{font-size:clamp(12px,3.35vw,14px);line-height:1.4;overflow-wrap:break-word}}</style>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Resize, compress, convert, and edit image backgrounds, signatures, and selected marks with Walid AI."><link rel="canonical" href="https://walid-ai.com/image/"><meta property="og:type" content="website"><meta property="og:site_name" content="Walid AI"><meta property="og:locale" content="en_US"><meta property="og:title" content="Image Tools | Walid AI"><meta property="og:description" content="Resize, compress, convert, and edit image backgrounds, signatures, and selected marks with Walid AI."><meta property="og:url" content="https://walid-ai.com/image/"><meta property="og:image" content="https://walid-ai.com/walid-ai-share-20261122-compatible.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Walid AI logo and illustrated sections for AI Chat, PDF and image tools, education, Quran, sports, games and history"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Image Tools | Walid AI"><meta name="twitter:description" content="Resize, compress, convert, and edit image backgrounds, signatures, and selected marks with Walid AI."><meta name="twitter:image" content="https://walid-ai.com/walid-ai-share-20261122-compatible.jpg"><link rel="stylesheet" href="/walid-branding.css"><link rel="stylesheet" href="/walid-legal.css"><title>Image Tools | Walid AI</title>
+
+<style>
+:root{--ink:#202326;--muted:#687078;--green:#006a4e;--line:#e3e6e9;--soft:#f4f7f5}*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 "Times New Roman",Times,serif}.site-header{width:100%;max-width:1450px;margin:0 auto;height:76px;padding:8px clamp(18px,4vw,52px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eceef1;background:#fff}.brand{display:flex;align-items:center;gap:3px;color:var(--ink);text-decoration:none}.brand>img{width:43px;height:43px;object-fit:contain}.brand-copy{display:grid;gap:2px;line-height:1.05}.brand-copy b{font-size:22px}.brand-copy small{position:relative;isolation:isolate;width:max-content;padding:2px 6px;color:#fff;font-size:12px;text-shadow:0 1px 2px #003626}.brand-copy small img{position:absolute;z-index:-1;inset:0;width:100%;height:100%;object-fit:cover;border-radius:2px;animation:flagwave 5s ease-in-out infinite}.account{display:flex;align-items:center;gap:12px}.account a{padding:8px 14px;border-radius:8px;text-decoration:none;color:var(--ink)}.account .signup{background:#111;color:#fff}.wrap{position:relative;isolation:isolate;overflow-x:clip;max-width:1450px;min-height:calc(100vh - 76px);margin:auto;padding:34px clamp(18px,4vw,52px) 64px}.wrap:before{content:"";position:absolute;z-index:-1;pointer-events:none;width:min(620px,78vw);height:min(620px,78vw);left:50%;top:55%;transform:translate(-50%,-50%);background:url("/kathgolap-logo.png") center/contain no-repeat;opacity:.13;animation:turnonce 10s linear infinite}.intro{margin:0 auto 22px;text-align:center;max-width:900px}.intro h1{margin:0 0 5px;font-size:clamp(32px,4vw,44px);line-height:1.1}.intro p{margin:0 auto;color:var(--muted);font-size:16px;text-align:justify;text-align-last:center;text-justify:inter-word;max-width:760px;line-height:1.7}.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.tool{min-height:170px;display:flex;flex-direction:column;align-items:flex-start;padding:18px 19px;border:1px solid var(--line);border-radius:14px;background:#fff;color:inherit;text-decoration:none;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}.tool:hover,.tool:focus-visible{transform:translateY(-2px);border-color:#9ac5b6;box-shadow:0 8px 24px #1d39240d;outline:none}.icon{width:42px;height:42px;margin:0 0 13px;display:grid;place-items:center;border-radius:11px;background:#e9f3ef;color:var(--green)}.tool:nth-child(4n+2) .icon{background:#eff0fa;color:#5557a1}.tool:nth-child(4n+3) .icon{background:#fff2e8;color:#ba5c27}.tool:nth-child(4n+4) .icon{background:#f4ebf2;color:#9a4f83}.tool:nth-child(1) .icon{background:#fff0f0;color:#d64545}.tool:nth-child(2) .icon{background:#f2edff;color:#7256c7}.tool:nth-child(3) .icon{background:#fff2e8;color:#d8782e}.tool:nth-child(4) .icon{background:#edf4ff;color:#3f79c9}.tool:nth-child(5) .icon{background:#eaf7ef;color:#2e9b62}.tool:nth-child(6) .icon{background:#edf4ff;color:#3f79c9}.tool:nth-child(7) .icon{background:#fff8dc;color:#c99b19}.tool:nth-child(8) .icon{background:#f2edff;color:#7256c7}.tool:nth-child(9) .icon{background:#e8fbff;color:#1c9db2}.tool:nth-child(10) .icon{background:#fff0f6;color:#d65b92}.tool:nth-child(11) .icon{background:#f2edff;color:#7256c7}.icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.name{font-size:18px;font-weight:700;margin-bottom:4px}.desc{font-size:15px;line-height:1.4;color:var(--muted);text-align:justify;text-align-last:center;text-justify:inter-word;overflow-wrap:break-word}.section-title{margin:32px 0 12px;font-size:21px}.section-title[hidden],.tool[hidden]{display:none!important}.site-footer{max-width:1450px;margin:36px auto 0;padding:16px clamp(18px,4vw,52px);border-top:1px solid #eceef1;text-align:left;color:#30363b;font-size:14px;font-weight:600}.preview-label{position:fixed;right:16px;bottom:14px;padding:7px 12px;border:1px solid #e5e7e9;border-radius:999px;background:#fff;color:#687078;font:12px Arial,sans-serif;box-shadow:0 4px 16px #0000000d}@keyframes flagwave{0%,100%{transform:perspective(500px) rotateY(-10deg) skewY(-1deg) scaleX(.98);clip-path:polygon(0 5%,20% 0,40% 7%,60% 0,80% 7%,100% 1%,100% 95%,80% 100%,60% 93%,40% 100%,20% 93%,0 98%)}50%{transform:perspective(500px) rotateY(10deg) skewY(1deg) scaleX(1.02);clip-path:polygon(0 0,20% 8%,40% 0,60% 8%,80% 0,100% 6%,100% 100%,80% 92%,60% 100%,40% 92%,20% 100%,0 94%)}}@keyframes turnonce{0%,90%{transform:translate(-50%,-50%) rotate(0)}100%{transform:translate(-50%,-50%) rotate(360deg)}}@media(max-width:1050px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:800px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.site-header{height:68px;padding:7px 14px}.brand>img{width:38px;height:38px}.brand-copy b{font-size:20px}.account{gap:4px}.account a{padding:7px 10px}.wrap{padding:25px 14px 48px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tool{min-height:160px;padding:14px}.icon{width:38px;height:38px;margin-bottom:10px}.name{font-size:16px}.desc{font-size:14px}}@media(max-width:360px){.grid{grid-template-columns:1fr}}.grid{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1100px;margin:0 auto}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.wrap:before{animation:turnonce 10s linear infinite!important}}
+
+/* Premium, centrally composed PDF tool cards. No decorative emoji or external icons. */
+.grid{row-gap:16px;column-gap:16px}
+.grid .tool{
+  --accent:#176b5d;
+  align-items:center;
+  justify-content:flex-start;
+  text-align:center;
+  min-height:194px;
+  padding:22px 14px 20px;
+  border:1px solid #e1e9e5;
+  border-radius:17px;
+  box-shadow:0 2px 9px rgba(28,64,52,.035);
+}
+.grid .tool .icon{
+  width:60px;
+  height:60px;
+  flex:0 0 60px;
+  margin:0 auto 15px;
+  display:grid;
+  place-items:center;
+  border:1px solid #dceae5;
+  border-radius:16px;
+  background:linear-gradient(145deg,#fcfffe,#e7f2ef);
+  color:var(--accent);
+  box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(23,74,61,.055);
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.grid .tool .icon svg{
+  width:30px;
+  height:30px;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.grid .tool .name{
+  display:block;
+  width:100%;
+  text-align:center;
+  font-size:17px;
+  line-height:1.25;
+  letter-spacing:-.15px;
+  margin:0 0 8px;
+}
+.grid .tool .desc{
+  width:100%;
+  text-align:justify;
+  text-align-last:center;
+  line-height:1.48;
+  margin:0 auto;
+}
+.grid .tool:hover .icon,.grid .tool:focus-visible .icon{
+  transform:translateY(-2px);
+  box-shadow:inset 0 1px 0 #fff,0 7px 18px rgba(23,74,61,.13);
+}
+.grid .tool:nth-child(2),.grid .tool:nth-child(6),.grid .tool:nth-child(11){--accent:#4d628d}
+.grid .tool:nth-child(3),.grid .tool:nth-child(8){--accent:#936e43}
+.grid .tool:nth-child(4),.grid .tool:nth-child(7){--accent:#286c8a}
+.grid .tool:nth-child(9){--accent:#805778}
+.grid .tool:nth-child(10){--accent:#516a62}
+@media(max-width:560px){
+  .grid{gap:12px}
+  .grid .tool{min-height:181px;padding:18px 10px 16px}
+  .grid .tool .icon{width:56px;height:56px;flex-basis:56px;border-radius:15px;margin-bottom:13px}
+  .grid .tool .icon svg{width:28px;height:28px}
+  .grid .tool .name{font-size:16px}
+  .grid .tool .desc{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.grid .tool .icon{transition:none}}
+
+/* Image hub: six tools, so a compact page with centred card text. */
+.wrap{min-height:0;padding-bottom:10px}body .hub-info.hub-info-outside{margin-top:28px}.grid .tool .desc{text-align:center;text-align-last:center}
+
+/* Phone: keep two balanced image cards, with compact text rather than stretched gaps. */
+@media(max-width:560px){
+  .wrap{padding:22px 12px 35px}
+  .intro{margin-bottom:18px}
+  .intro h1{font-size:30px}
+  .intro p{text-align:center;text-align-last:center;font-size:14px;line-height:1.5}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .grid .tool{min-width:0;min-height:170px;padding:15px 9px 14px}
+  .grid .tool .icon{width:50px;height:50px;flex-basis:50px;margin-bottom:11px;border-radius:14px}
+  .grid .tool .icon svg{width:26px;height:26px}
+  .grid .tool .name{font-size:15px;line-height:1.2;margin-bottom:5px}
+  .grid .tool .desc{font-size:12.5px;line-height:1.36;text-align:center;text-align-last:center;hyphens:none;overflow-wrap:anywhere}
+}
+</style>
+
+<link rel="stylesheet" href="/walid-branding.css">
+<link rel="stylesheet" href="/walid-legal.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"Image Tools | Walid AI","url":"https://walid-ai.com/image/","description":"Online image tools for resizing, compression, conversion and editing.","isPartOf":{"@id":"https://walid-ai.com/#website"},"mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":1,"name":"Resize Image","url":"https://walid-ai.com/image/resize-image/"},{"@type":"ListItem","position":2,"name":"Compress Image","url":"https://walid-ai.com/image/compress-image/"},{"@type":"ListItem","position":3,"name":"Convert Image","url":"https://walid-ai.com/image/convert-image/"},{"@type":"ListItem","position":4,"name":"Background Remover","url":"https://walid-ai.com/image/background-remover/"},{"@type":"ListItem","position":5,"name":"Signature Remover","url":"https://walid-ai.com/image/signature-remover/"},{"@type":"ListItem","position":6,"name":"Watermark Remover","url":"https://walid-ai.com/image/watermark-remover/"}]}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Walid AI","item":"https://walid-ai.com/"},{"@type":"ListItem","position":2,"name":"Image Tools","item":"https://walid-ai.com/image/"}]}]}</script>
+<link rel="icon" href="/favicon.ico?v=20261109-pink" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261109-pink">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261109-pink">
+
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/walid-ai-approved-flower.png">
 <script src="/pwa.js" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"Image Tools | Walid AI","url":"https://walid-ai.com/image/","description":"Online image tools for resizing, compression, conversion and editing.","isPartOf":{"@id":"https://walid-ai.com/#website"},"mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":1,"name":"Resize Image","url":"https://walid-ai.com/image/resize-image/"},{"@type":"ListItem","position":2,"name":"Compress Image","url":"https://walid-ai.com/image/compress-image/"},{"@type":"ListItem","position":3,"name":"Convert Image","url":"https://walid-ai.com/image/convert-image/"},{"@type":"ListItem","position":4,"name":"Background Remover","url":"https://walid-ai.com/image/background-remover/"},{"@type":"ListItem","position":5,"name":"Signature Remover","url":"https://walid-ai.com/image/signature-remover/"},{"@type":"ListItem","position":6,"name":"Watermark Remover","url":"https://walid-ai.com/image/watermark-remover/"}]}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Walid AI","item":"https://walid-ai.com/"},{"@type":"ListItem","position":2,"name":"Image Tools","item":"https://walid-ai.com/image/"}]}]}</script>
-<style>/* Hub information below the tool grid; reuses the existing card border, radius, and muted text. */.hub-info{max-width:900px;margin:34px auto 0;padding:22px 24px;border:1px solid #e3e6e9;border-radius:14px;background:#fff}.hub-info h2{margin:14px 0 6px;font-size:21px;color:#202326}.hub-info h2:first-child{margin-top:0}.hub-info p,.hub-info li{color:#687078;line-height:1.7;text-align:justify;text-justify:inter-word;overflow-wrap:break-word}.hub-info p{margin:8px 0}.hub-info ul{margin:8px 0;padding-left:22px}.hub-info a{color:#17654f}@media(max-width:700px){.hub-info{margin-top:22px;padding:16px 15px;border-radius:12px}.hub-info h2{font-size:18px}.hub-info p,.hub-info li{text-align:left;line-height:1.55}}</style><link rel="stylesheet" href="/tools/tool-page-text.css?v=20261207-t3"></head><body><main class="wrap"><header class="top"><a href="/"><img class="logo" src="/walid-ai-approved-logo.png" alt="Walid AI"></a></header><section class="intro"><h1>Image Tools</h1></section><section class="grid" aria-label="Image tools"><a class="tool" href="/image/resize-image/"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m-5 0 6 6M20 15v5h-5m5 0-6-6"/><rect class="accent" x="9" y="9" width="6" height="6" rx="1.5"/></svg></span><span class="name">Resize Image</span><span class="desc">Resize images to custom dimensions while maintaining proportions.</span></a><a class="tool" href="/image/compress-image/"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.25" y="3.25" width="17.5" height="17.5" rx="3"/><path class="accent" d="m7 7 4 4m0 0V8m0 3H8m6 2 3 3m0 0v-3m0 3h-3"/></svg></span><span class="name">Compress Image</span><span class="desc">Reduce image file size with adjustable quality and format options.</span></a><a class="tool" href="/image/convert-image/"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="10.5" height="13" rx="2"/><path d="M6 7h4M6 10h2.5M15 9h4a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-1"/><path class="accent" d="m15 4 3 3-3 3M18 7h-3"/></svg></span><span class="name">Convert Image</span><span class="desc">Convert images to JPG/JPEG, PNG, or WebP.</span></a><a class="tool" href="/image/background-remover/"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8" r="1.6"/><path d="m5 17 5-5 3 3 2-2 4 4"/><path class="accent" d="M15 6h5m-2.5-2.5v5"/></svg></span><span class="name">Remove Image Background</span><span class="desc">Remove photo backgrounds and download transparent PNGs.</span></a><a class="tool" href="/image/signature-remover/"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5c2.7-6.5 5.4-10.3 6.7-8.9 1.2 1.3-1.9 7.6.7 7.6 1.8 0 3-3.8 4.4-3.8 1.5 0 1.4 4 3.4 4H21"/><path class="accent" d="m16 6 3.1-3.1 2 2L18 8l-3 1 1-3Z"/></svg></span><span class="name">Remove Signature Background</span><span class="desc">Remove paper backgrounds and save transparent signature PNGs.</span></a><a class="tool" href="/image/watermark-remover/"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 20-4.2-4.2a2 2 0 0 1 0-2.8L13 3.3a2 2 0 0 1 2.8 0l4.9 4.9a2 2 0 0 1 0 2.8L12 20H7.5Z"/><path d="m9 9 7 7"/><path class="accent" d="M14 20h7"/></svg></span><span class="name">Remove Watermark</span><span class="desc">Remove selected watermarks, names, and unwanted text.</span></a></section>
-<section class="hub-info" aria-label="About Image Tools">
+<style>/* Hub information below the tool grid; reuses the existing card border, radius, and muted text. */.hub-info{max-width:900px;margin:34px auto 0;padding:22px 24px;border:1px solid #e3e6e9;border-radius:14px;background:#fff}.hub-info h2{margin:14px 0 6px;font-size:21px;color:#202326}.hub-info h2:first-child{margin-top:0}.hub-info p,.hub-info li{color:#687078;line-height:1.7;text-align:justify;text-justify:inter-word;overflow-wrap:break-word}.hub-info p{margin:8px 0}.hub-info ul{margin:8px 0;padding-left:22px}.hub-info a{color:#17654f}.hub-info-outside{width:calc(100% - 2*clamp(18px,4vw,52px));margin:0 auto 10px}@media(max-width:700px){.hub-info{margin-top:22px;padding:16px 15px;border-radius:12px}.hub-info h2{font-size:18px}.hub-info p,.hub-info li{text-align:left;line-height:1.55}}</style><link rel="stylesheet" href="/tools/tool-page-text.css?v=20261207-t3"></head>
+<body>
+<header class="site-header"><a class="brand" href="/"><img src="/walid-ai-approved-logo.png" alt="Walid AI"></a></header>
+<main class="wrap"><section class="intro"><h1>Image Tools</h1><p>Everything you need to resize, compress, convert, and clean up your images.</p></section>
+<section class="grid" aria-label="Available tools"><a class="tool" data-kind="image" href="/image/resize-image/"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m-5 0 6 6M20 15v5h-5m5 0-6-6"/><rect class="accent" x="9" y="9" width="6" height="6" rx="1.5"/></svg></span><span class="name">Resize Image</span><span class="desc">Resize images to custom dimensions while maintaining proportions.</span></a>
+<a class="tool" data-kind="image" href="/image/compress-image/"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.25" y="3.25" width="17.5" height="17.5" rx="3"/><path class="accent" d="m7 7 4 4m0 0V8m0 3H8m6 2 3 3m0 0v-3m0 3h-3"/></svg></span><span class="name">Compress Image</span><span class="desc">Reduce image file size with adjustable quality and format options.</span></a>
+<a class="tool" data-kind="image" href="/image/convert-image/"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="10.5" height="13" rx="2"/><path d="M6 7h4M6 10h2.5M15 9h4a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-1"/><path class="accent" d="m15 4 3 3-3 3M18 7h-3"/></svg></span><span class="name">Convert Image</span><span class="desc">Convert images to JPG/JPEG, PNG, or WebP.</span></a>
+<a class="tool" data-kind="image" href="/image/background-remover/"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8" r="1.6"/><path d="m5 17 5-5 3 3 2-2 4 4"/><path class="accent" d="M15 6h5m-2.5-2.5v5"/></svg></span><span class="name">Remove Image Background</span><span class="desc">Remove photo backgrounds and download transparent PNGs.</span></a>
+<a class="tool" data-kind="image" href="/image/signature-remover/"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5c2.7-6.5 5.4-10.3 6.7-8.9 1.2 1.3-1.9 7.6.7 7.6 1.8 0 3-3.8 4.4-3.8 1.5 0 1.4 4 3.4 4H21"/><path class="accent" d="m16 6 3.1-3.1 2 2L18 8l-3 1 1-3Z"/></svg></span><span class="name">Remove Signature Background</span><span class="desc">Remove paper backgrounds and save transparent signature PNGs.</span></a>
+<a class="tool" data-kind="image" href="/image/watermark-remover/"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 20-4.2-4.2a2 2 0 0 1 0-2.8L13 3.3a2 2 0 0 1 2.8 0l4.9 4.9a2 2 0 0 1 0 2.8L12 20H7.5Z"/><path d="m9 9 7 7"/><path class="accent" d="M14 20h7"/></svg></span><span class="name">Remove Watermark</span><span class="desc">Remove selected watermarks, names, and unwanted text.</span></a></section></main>
+<section class="hub-info hub-info-outside" aria-label="About Image Tools">
 <h2>Edit images in your browser</h2>
 <p>Walid AI Image Tools help you prepare photos and graphics for forms, documents, websites, and messages. Resize to exact dimensions, reduce file size, convert between JPG/JPEG, PNG, and WebP, remove photo or signature backgrounds, and clean small marks. Images are processed in your browser on this device, and no account is required.</p>
 <h2>Choosing the right tool</h2>
@@ -15,4 +127,7 @@
 <li><a href="/image/signature-remover/">Remove Signature Background</a>, then <a href="/pdf/sign-pdf/">Sign PDF</a> – for a transparent signature on a document.</li>
 <li><a href="/zip/">Create or Extract ZIP</a> – to send many images as one file.</li>
 </ul>
-</section><footer class="legal-footer"><nav aria-label="Site information"><a href="/about-us/">About Us</a><span aria-hidden="true">·</span><a href="/contact-us/">Contact Us</a><span aria-hidden="true">·</span><a href="/privacy-policy/">Privacy Policy</a><span aria-hidden="true">·</span><a href="/terms-of-service/">Terms of Service</a></nav><p>© 2026 Walid AI. All rights reserved.</p></footer></main><script src="/usage.js?v=20261109-2"></script></body></html>
+</section><footer class="legal-footer"><nav aria-label="Site information"><a href="/about-us/">About Us</a><span aria-hidden="true">·</span><a href="/contact-us/">Contact Us</a><span aria-hidden="true">·</span><a href="/privacy-policy/">Privacy Policy</a><span aria-hidden="true">·</span><a href="/terms-of-service/">Terms of Service</a></nav><p>© 2026 Walid AI. All rights reserved.</p></footer>
+
+<script src="/usage.js?v=20261109-2"></script></body></html>
+

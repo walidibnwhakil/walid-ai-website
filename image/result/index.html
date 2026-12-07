@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Image Result | Walid AI</title>
+<link rel="icon" href="/favicon.ico?v=20261109-pink" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261109-pink">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261109-pink">
 <link rel="stylesheet" href="/walid-branding.css"><link rel="stylesheet" href="/walid-legal.css">
 <style>
 *{box-sizing:border-box}body{margin:0;color:#1f2928;background:#fff;font:16px/1.5 "Times New Roman",Times,serif}
@@ -20,11 +23,14 @@ h1{font-size:clamp(30px,4vw,44px);font-weight:500;margin:8px 0}.muted{color:#667
 .preview{display:flex;justify-content:center;align-items:center;min-width:0;padding:8px;background:transparent;border:0;overflow:visible}
 .preview img{display:block;width:auto;height:auto;max-width:100%;max-height:min(82vh,1000px);object-fit:contain}.download{display:inline-flex;text-align:center;justify-content:center;min-width:180px;padding:11px 22px;border:0;border-radius:10px;background:#006a4e;color:#fff;text-decoration:none;font-weight:700}.download:hover,.download:focus-visible{background:#004f3a}
 .result-meta{margin:13px 0 0;color:#57685f;font-size:.92rem;line-height:1.5;overflow-wrap:anywhere}.result-note{margin:8px 0 0;color:#485c51;font-size:.92rem}.legal-footer{margin-top:44px}@media(max-width:650px){.compare{grid-template-columns:1fr}.preview{padding:4px}.preview img{max-height:78vh}.result{padding:14px}.download{width:100%}.shell{padding:18px 14px 48px}.top img{width:112px;height:38px}}
+.bulk[hidden]{display:none}.bulk{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:-10px 0 22px}.bulk .download{min-width:240px}.bulk .download[aria-disabled="true"]{opacity:.65;pointer-events:none}.bulk-note{color:#57685f;font-size:.92rem}
+@media(max-width:650px){.bulk .download{min-width:0}}
 @media(prefers-reduced-motion:reduce){.shell:before{animation:none}}
 </style></head>
 <body><main class="shell"><header class="top"><a href="/"><img src="/walid-ai-approved-logo.png" alt="Walid AI"></a><a class="back" id="editMore" href="/image/">Image Tools</a></header>
 <section class="intro"><h1 id="title">Your image is ready</h1></section>
 <section id="empty" hidden><h2>Result unavailable</h2><p id="errorText">This result is no longer available. Please try again.</p><a class="download" href="/image/">Return to Image Tools</a></section>
+<div class="bulk" id="bulk" hidden><a class="download" id="downloadAll" href="#" role="button">Download all (ZIP)</a></div>
 <section class="results" id="results" aria-live="polite"></section>
 <footer class="legal-footer"><nav aria-label="Site information"><a href="/about-us/">About Us</a><span aria-hidden="true">·</span><a href="/contact-us/">Contact Us</a><span aria-hidden="true">·</span><a href="/privacy-policy/">Privacy Policy</a><span aria-hidden="true">·</span><a href="/terms-of-service/">Terms of Service</a></nav><p>© 2026 Walid AI. All rights reserved.</p></footer>
 </main>
@@ -81,6 +87,20 @@ try {
   const link=node('a','download','Download image');link.href=URL.createObjectURL(item.blob);urls.push(link.href);link.download=item.name||'Walid AI_image.png';card.append(link);holder.append(card);
  }
  if(!holder.children.length)throw Error('The edited image is not available.');
+ const ready=job.items.filter(item=>item.blob instanceof Blob);
+ if(ready.length>1){
+  const bulk=document.querySelector('#bulk'),all=document.querySelector('#downloadAll');bulk.hidden=false;
+  all.addEventListener('click',async event=>{
+   if(all.dataset.ready)return;event.preventDefault();
+   all.setAttribute('aria-disabled','true');all.textContent='Preparing ZIP…';
+   try{
+    const {buildZip}=await import('./zip.js');
+    const zip=await buildZip(ready.map(item=>({name:item.name||'Walid AI_image.png',blob:item.blob})));
+    all.href=URL.createObjectURL(zip);urls.push(all.href);all.download='Walid AI_images.zip';all.dataset.ready='1';
+    all.textContent='Download all (ZIP)';all.removeAttribute('aria-disabled');all.click();
+   }catch(error){all.textContent='Download all (ZIP)';all.removeAttribute('aria-disabled');let note=bulk.querySelector('.bulk-note');if(!note){note=node('p','bulk-note');bulk.append(note)}note.textContent='Could not create the ZIP file. Please download the images one by one.'}
+  });
+ }
 } catch(err){holder.replaceChildren();showError(err.message)}
 addEventListener('pagehide',()=>urls.forEach(url=>URL.revokeObjectURL(url)));
 </script></body></html>

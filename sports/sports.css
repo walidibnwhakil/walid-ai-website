@@ -260,3 +260,22 @@ body[data-sport-detail="cricket"] .scorecard-team .mini-mark .crest-img{width:46
 .featured-title .bat-t .cs-bat{filter:none}
 .featured-title .bat-t .cs-bat rect,.featured-title .bat-t .cs-bat path{fill:var(--green-deep)!important;stroke:none!important}
 .featured-title .bat-t .cs-bat path[fill="none"],.featured-title .bat-t .cs-bat path:not([fill]){display:none}
+/* Wordmarks in black: letters, the football "o"s and the bat "t" all share one ink colour. */
+.sport-word,.sport-title-hero h1.sport-word,.featured-card .featured-title.sport-word{color:#111}
+.sport-word .ball-o g[fill]{fill:#111}
+.sport-word .ball-o g[stroke]{stroke:#111}
+.sport-word .ball-o circle[stroke]{stroke:#111}
+.sport-word .bat-t .cs-bat{filter:none}
+.sport-word .bat-t .cs-bat rect,.sport-word .bat-t .cs-bat path{fill:#111!important;stroke:none!important}
+.sport-word .bat-t .cs-bat path[fill="none"],.sport-word .bat-t .cs-bat path:not([fill]){display:none}
+/* "Show more" as a centred text link, not a separate box. */
+.load-more{display:block;margin:18px auto 4px;padding:6px 10px;border:0;border-radius:6px;background:none;color:var(--green);font:700 .92rem/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;cursor:pointer}
+.load-more::after{content:" ↓";font-weight:700}
+.load-more:hover,.load-more:focus-visible{text-decoration:underline;outline:none}
+/* Header: no rule under the logo; on sport pages the back link sits under the logo on the left. */
+.sports-header{border-bottom:0;padding-bottom:0}
+.sports-header:has(.back-link){flex-direction:column;align-items:flex-start;gap:10px}
+.sports-header .back-link{padding:6px 12px;font-size:.85rem;color:var(--green);border-color:#dbe5de}
+/* "Updated …" is a plain centred line, close to the subtitle, not a separate box. */
+.sport-title-hero{padding-bottom:6px}
+.sport-title-hero ~ .feed-status{margin:6px 0 18px;padding:0;border:0;border-radius:0;background:none;color:var(--muted);font-size:.84rem;text-align:center}

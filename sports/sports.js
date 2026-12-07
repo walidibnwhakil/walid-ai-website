@@ -111,7 +111,7 @@
     const grid=document.querySelector("#featuredMatches"); if(!grid) return;
     grid.innerHTML=featuredCard("football","Football","⚽",data)+featuredCard("cricket","Cricket","🏏",data);
     const updated=validDate(data?.updatedAt), node=document.querySelector("#feedUpdated");
-    if(node) node.textContent=data?.fetchFailed?"Showing the last saved match information. It will refresh automatically.":updated?"Updated "+timeLabel(data.updatedAt)+" · All times in Bangladesh time":"Scores and fixtures are temporarily unavailable.";
+    if(node) node.textContent=data?.fetchFailed?"Showing the last saved match information. It will refresh automatically.":updated?"Updated "+timeLabel(data.updatedAt):"Scores and fixtures are temporarily unavailable.";
   }
   function inningsFor(match,side) {
     const team=String(match[side+"Team"]||"").trim().toLowerCase();
@@ -192,7 +192,7 @@
     const schedule=matches.filter(m=>verifiedStatus(m,data,sport)==="scheduled"&&(validDate(m.startTime)===null||validDate(m.startTime)>=Date.now())).sort((a,b)=>(validDate(a.startTime)||Number.MAX_SAFE_INTEGER)-(validDate(b.startTime)||Number.MAX_SAFE_INTEGER));
     const updated=validDate(current.fetchedAt)??validDate(data?.updatedAt), note=data?.fetchFailed?"Refresh failed; displaying the last verified snapshot where available.":current.note||(current.coverage==="available"?"Scores and fixtures are supplied by the verified match feed.":"Match feed is temporarily unavailable.");
     void note;
-    document.querySelector("#feedStatus").textContent=data?.fetchFailed?"Showing the last saved match information. It will refresh automatically.":updated?"Updated "+timeLabel(new Date(updated).toISOString())+" · All times in Bangladesh time":(current.coverage==="available"?"All times in Bangladesh time":"Match information is temporarily unavailable.");
+    document.querySelector("#feedStatus").textContent=data?.fetchFailed?"Showing the last saved match information. It will refresh automatically.":updated?"Updated "+timeLabel(new Date(updated).toISOString()):(current.coverage==="available"?"All times in Bangladesh time":"Match information is temporarily unavailable.");
     const word=sport==="football"?"football":"cricket";
     // Sections appear only when they have matches; an empty "Live Now" box looks unfinished.
     const show=(id,on)=>{const node=document.querySelector(id);if(node)node.hidden=!on;};

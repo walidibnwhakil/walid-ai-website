@@ -21,4 +21,15 @@ for (let n = 50; n <= 89; n += 1) {
     }
   }
 }
-console.log("Quran pronunciation regression checks passed for surahs 50-89.");
+
+// Connected reading: the article must join the previous word (e.g. "ইয়া আইয়ুহাল ইনসানু"),
+// never appear as a detached " আল-" in the middle of a sentence.
+for (let n = 2; n <= 114; n += 1) {
+  const name = n < 49 ? `pronunciation-${String(n).padStart(3, "0")}.json` : `surah-${String(n).padStart(3, "0")}.json`;
+  const surah = JSON.parse(fs.readFileSync(path.join(dataDir, name), "utf8"));
+  for (const ayah of surah.verses) {
+    assert.ok(typeof ayah.pronunciation === "string" && ayah.pronunciation.trim(), `${n}:${ayah.verse} has empty pronunciation`);
+    assert.equal(/[\u0980-\u09FF] আল-/.test(ayah.pronunciation), false, `${n}:${ayah.verse} has a detached article`);
+  }
+}
+console.log("Quran pronunciation regression checks passed for surahs 2-114.");

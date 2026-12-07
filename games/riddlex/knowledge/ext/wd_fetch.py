@@ -27,7 +27,7 @@ import rules_def as R
 ENDPOINT = os.environ.get("QLEVER_ENDPOINT", "https://qlever.dev/api/wikidata")
 UA = "RiddlexKB/1.0 (https://walid-ai.com/games/riddlex/; free open-data build)"
 PFX = ("PREFIX wd: <http://www.wikidata.org/entity/>\nPREFIX wdt: <http://www.wikidata.org/prop/direct/>\n"
-       "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n")
+       "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n")
 
 
 class Sparql:

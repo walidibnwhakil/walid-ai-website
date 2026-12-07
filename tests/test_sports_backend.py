@@ -110,6 +110,8 @@ class SportsBackendTests(unittest.TestCase):
             "matches": [{"id": "known", "homeTeam": "A", "awayTeam": "B", "status": "finished", "startTime": "2026-11-15T00:00:00Z"}]
         }}}
         with patch.object(fetch, "read_events", return_value=[]), \
+             patch.object(fetch, "read_espn_football", return_value=([], 0)), \
+             patch.object(fetch, "fill_missing_logos"), \
              patch.object(fetch, "read_global_soccer_recent", return_value=[]), \
              patch.object(fetch, "read_openliga", return_value=[]), \
              patch.object(fetch, "read_cricketdata", return_value=([], "http_403")):
@@ -235,6 +237,82 @@ class SportsBackendTests(unittest.TestCase):
                 {"id":"c","status":"finished","homeTeam":"E","awayTeam":"F","startTime":"2026-11-20T09:00:00Z"}]
         result=fetch.safe_outage_matches(rows)
         self.assertEqual([x["status"] for x in result],["stale","stale","finished"])
+
+    def test_every_status_the_fetcher_writes_passes_cache_validation(self):
+        # The feed froze for days because validate_updates.py rejected "stale".
+        source=(Path(__file__).resolve().parent/"validate_updates.py").read_text()
+        for status in ("stale","unavailable","abandoned","postponed","cancelled","live","finished","scheduled"):
+            self.assertIn('"'+status+'"', source)
+
+    def test_espn_football_scores_crests_scorers_and_league_logo(self):
+        payload = {"leagues":[{"name":"English Premier League","logos":[{"href":"https://a.espncdn.com/league/23.png"}]}],
+          "events":[{"id":"1","date":"2026-12-06T14:00Z","status":{"type":{"name":"STATUS_FULL_TIME","state":"post","completed":True}},
+            "competitions":[{"competitors":[
+              {"homeAway":"home","score":"2","team":{"id":"10","displayName":"Everton","logo":"https://a.espncdn.com/368.png"}},
+              {"homeAway":"away","score":"2","team":{"id":"20","displayName":"Fulham","logo":"https://a.espncdn.com/370.png"}}],
+             "details":[{"scoringPlay":True,"team":{"id":"20"},"clock":{"displayValue":"19'"},"athletesInvolved":[{"displayName":"Raúl Jiménez"}]},
+                        {"scoringPlay":True,"penaltyKick":True,"team":{"id":"10"},"clock":{"displayValue":"60'"},"athletesInvolved":[{"displayName":"Iliman Ndiaye"}]}]}]},
+           {"id":"2","date":"2026-12-07T15:00Z","status":{"type":{"name":"STATUS_SECOND_HALF","state":"in","shortDetail":"67'"}},
+            "competitions":[{"competitors":[
+              {"homeAway":"home","score":"1","team":{"id":"1","displayName":"Bangladesh"}},
+              {"homeAway":"away","score":"0","team":{"id":"2","displayName":"India"}}]}]}]}
+        with patch.object(fetch, "urlopen", return_value=Response(payload)):
+            rows = fetch.read_espn_day("eng.1", "20261206")
+        draw, live = rows
+        self.assertEqual((draw["homeScore"], draw["awayScore"], draw["winner"]), (2, 2, "Draw"))
+        self.assertEqual(draw["homeLogo"], "https://a.espncdn.com/368.png")
+        self.assertEqual(draw["competitionLogo"], "https://a.espncdn.com/league/23.png")
+        self.assertEqual(draw["awayScorers"], ["Raúl Jiménez 19'"])
+        self.assertEqual(draw["homeScorers"], ["Iliman Ndiaye 60' (pen)"])
+        self.assertEqual((live["status"], live["clock"], live["homeScore"]), ("live", "67'", 1))
+
+    def test_national_flags_use_own_flag_and_ignore_clubs(self):
+        self.assertEqual(fetch.national_flag("Bangladesh Women"), "bd")
+        self.assertEqual(fetch.national_flag("Scotland U19"), "gb-sct")
+        self.assertEqual(fetch.national_flag("Nepal A"), "np")
+        self.assertEqual(fetch.national_flag("United Arab Emirates"), "ae")
+        self.assertIsNone(fetch.national_flag("West Indies"))
+        self.assertIsNone(fetch.national_flag("Mumbai Indians"))
+
+    def test_limited_overs_chase_with_combined_label_is_attributed(self):
+        rows = [{"id": "t20", "teams": ["Punjab Titans", "Delhi Royals"], "matchType": "t20",
+                 "name": "Punjab Titans vs Delhi Royals, 1st Match, Super 90 League 2026",
+                 "dateTimeGMT": "2026-12-03T11:00:00Z", "matchStarted": True, "matchEnded": True,
+                 "status": "Delhi Royals won by 4 wkts",
+                 "teamInfo": [{"name": "Punjab Titans", "img": "https://g.cricapi.com/iapi/1.png?w=48"},
+                              {"name": "Delhi Royals", "img": "https://h.cricapi.com/img/icon512.png"}],
+                 "score": [{"inning": "punjab titans Inning 1", "r": 170, "w": 6, "o": 15},
+                           {"inning": "Punjab Titans,Delhi Royals Inning 1", "r": 171, "w": 6, "o": 14.1}]}]
+        with patch.dict(os.environ, {"CRICKETDATA_API_KEY": "test-secret"}), \
+             patch.object(fetch, "urlopen", return_value=Response({"status": "success", "data": rows})):
+            matches, _ = fetch.read_cricketdata()
+        m = matches[0]
+        self.assertEqual((m["homeScore"], m["awayScore"]), (170, 171))
+        self.assertEqual(m["innings"][1]["team"], "Delhi Royals Inning 1")
+        self.assertEqual(m["competition"], "Super 90 League 2026")
+        self.assertEqual(m["stage"], "1st Match")
+        self.assertEqual(m["homeLogo"], "https://g.cricapi.com/iapi/1.png?w=48")
+        self.assertIsNone(m["awayLogo"], "generic placeholder images are not team logos")
+
+    def test_cricket_quota_is_protected_between_hourly_refreshes(self):
+        recent = fetch.datetime.now(fetch.timezone.utc).isoformat()
+        previous = {"sports": {"cricket": {"label": "Cricket", "coverage": "available", "fetchedAt": recent,
+            "matches": [{"id": "k", "homeTeam": "A", "awayTeam": "B", "status": "live", "startTime": recent}]}}}
+        with patch.object(fetch, "read_espn_football", return_value=([], 0)), \
+             patch.object(fetch, "read_events", return_value=[]), \
+             patch.object(fetch, "read_global_soccer_recent", return_value=[]), \
+             patch.object(fetch, "read_openliga", return_value=[]), \
+             patch.object(fetch, "fill_missing_logos"), \
+             patch.object(fetch, "read_cricketdata") as cricket:
+            result = fetch.scores(previous)
+        cricket.assert_not_called()
+        self.assertEqual(result["cricket"]["matches"][0]["status"], "live")
+
+    def test_logo_lookup_refuses_ambiguous_club_names(self):
+        search = {"search": [{"id": "Q1", "label": "Al-Shorta SC", "description": "Iraqi association football club"},
+                             {"id": "Q2", "label": "Al-Shorta SC", "description": "Syrian association football club"}]}
+        with patch.object(fetch, "_wikidata", return_value=search):
+            self.assertIsNone(fetch.lookup_team_logo("Al-Shorta SC"))
 
 
 if __name__ == "__main__":

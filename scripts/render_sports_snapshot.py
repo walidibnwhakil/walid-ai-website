@@ -81,13 +81,40 @@ def initials(name):
     parts = str(name).split()
     return escape("".join(part[0] for part in parts[:2]).upper() or "?")
 
+FLAG_CODE = re.compile(r"^[a-z]{2}(?:-[a-z]{3})?$")
+
 def team(match, sport, side, large=False):
+    """National sides show their own flag; clubs and franchises show their crest; else a monogram."""
     name = match.get(side+"Team") or "Team"
-    logo = match.get(side+"Logo") if sport=="football" else ""
-    img = ('<img src="' + escape(logo) + '" alt="' + escape(name) +
-           ' crest" loading="lazy" referrerpolicy="no-referrer">') if isinstance(logo,str) and logo.startswith("https://") else ""
-    marker = ("team-mark" if large else "mini-mark")
-    return '<span class="' + marker + '">' + (img or '<span class="logo-fallback">' + initials(name) + '</span>') + "</span>"
+    code = str(match.get(side+"Flag") or "").lower()
+    logo = match.get(side+"Logo")
+    marker = "team-mark" if large else "mini-mark"
+    if FLAG_CODE.match(code):
+        return ('<span class="' + marker + ' flag-only"><img class="flag-img" src="https://flagcdn.com/' + code +
+                '.svg" alt="' + escape(name) + ' flag" loading="lazy" referrerpolicy="no-referrer"></span>')
+    if isinstance(logo, str) and re.match(r"^https://[^\s\"'<>]+$", logo):
+        return ('<span class="' + marker + '"><img class="crest-img" src="' + escape(logo) + '" alt="' + escape(name) +
+                ' logo" loading="lazy" referrerpolicy="no-referrer"></span>')
+    return '<span class="' + marker + ' no-logo"><span class="logo-fallback">' + initials(name) + '</span></span>'
+
+def competition(match):
+    logo = match.get("competitionLogo")
+    img = ('<img class="comp-logo" src="' + escape(logo) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
+           if isinstance(logo, str) and logo.startswith("https://") else "")
+    return img + "<span>" + escape(match.get("competition") or "Match") + "</span>"
+
+def result_text(match, sport):
+    winner = str(match.get("winner") or "")
+    if sport == "football":
+        if winner == "Draw":
+            return "Draw"
+        if winner.casefold() in {str(match.get("homeTeam")).casefold(), str(match.get("awayTeam")).casefold()}:
+            return winner + " won" + (" on penalties" if match.get("penalties") else "")
+        return ""
+    if winner and winner.casefold() in {str(match.get("homeTeam")).casefold(), str(match.get("awayTeam")).casefold()}:
+        provider = str(match.get("resultText") or "")
+        return provider if provider.casefold().startswith(winner.casefold()+" won by ") else winner + " won"
+    return ""
 
 def matches(sport_data):
     return [m for m in sport_data.get("matches", []) if valid(m)]
@@ -112,10 +139,10 @@ def card(match, sport, kind):
             icon+" "+title+"</span><span class='status-pill'>Feed check</span></div>"+
             "<div class='featured-empty'>No verified match is available in this snapshot.</div>"+
             "<div class='featured-footer'><a class='view-matches' href='"+href+"'>View All Matches</a></div></article>")
-    comp=escape(match.get("competition") or "Match")
+    comp=competition(match)
     hs=match_score(match,sport,"home")
     as_=match_score(match,sport,"away")
-    center=escape(hs+" – "+as_) if kind=="result" and hs and as_ else "VS"
+    center=escape(hs+(" vs " if sport=="cricket" else " – ")+as_) if kind=="result" and hs and as_ else "VS"
     tag="Latest verified result" if kind=="result" else "Next match"
     return ("<article class='featured-card'><div class='featured-top'><span class='sport-tag'>"+
         icon+" "+title+"</span><span class='status-pill'>"+tag+"</span></div>"+
@@ -134,20 +161,13 @@ def row(match, sport, kind):
         name=escape(match.get(which+"Team"))
         return ("<div class='scorecard-team'>"+team(match,sport,which)+"<span class='scorecard-name'>"+name+
                 "</span>"+("<strong class='scorecard-figures'>"+escape(score)+"</strong>" if score else "")+"</div>")
-    competition=escape(match.get("competition") or "Match")
     status="Completed" if kind=="result" else "Upcoming"
-    winner=escape(match.get("winner") or "")
-    winner_text=""
-    if sport=="cricket" and winner and str(match.get("winner")).casefold() in {
-        str(match.get("homeTeam")).casefold(),str(match.get("awayTeam")).casefold()
-    }:
-        provider=str(match.get("resultText") or "")
-        text=provider if provider.casefold().startswith(str(match["winner"]).casefold()+" won by ") else winner+" won"
-        winner_text="<div class='scorecard-result'>"+escape(text)+"</div>"
+    text=result_text(match,sport) if kind=="result" else ""
+    winner_text="<div class='scorecard-result'>"+escape(text)+"</div>" if text else ""
     center="VS"
     if kind=="result" and sport=="football":
         center=escape(match_score(match,sport,"home")+" – "+match_score(match,sport,"away"))
-    return ("<article class='match-row scorecard'><div class='scorecard-top'><span>"+competition+
+    return ("<article class='match-row scorecard'><div class='scorecard-top'><span class='scorecard-comp'>"+competition(match)+
         "</span><span class='scorecard-status'>"+status+"</span></div>"+
         "<div class='scorecard-board'>"+side("home")+"<div class='scorecard-vs'>"+center+
         "</div>"+side("away")+"</div>"+winner_text+

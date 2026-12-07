@@ -1,35 +1,26 @@
 (() => {
   "use strict";
   const REFRESH_MS = 5 * 60 * 1000;
-  const LIVE_FRESH_MS = 70 * 60 * 1000; // The published feed normally refreshes every two hours.
+  const LIVE_FRESH_MS = 95 * 60 * 1000; // Feeds refresh every 30 minutes (cricket hourly); allow for Actions delays.
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const validDate = (value) => { const text=String(value||""); if(!/(?:Z|[+-]\d{2}:\d{2})$/i.test(text)) return null; const time=Date.parse(text); return Number.isFinite(time)?time:null; };
   const timeLabel = (value) => validDate(value)!==null ? new Date(value).toLocaleString("en-GB",{timeZone:"Asia/Dhaka",dateStyle:"medium",timeStyle:"short"})+" BDT" : "Time to be announced";
-  const countryCodes = {Germany:"DE",Spain:"ES",Italy:"IT",France:"FR",India:"IN",Pakistan:"PK",Bangladesh:"BD",Nepal:"NP",Australia:"AU",Canada:"CA",Japan:"JP",China:"CN",Namibia:"NA",Rwanda:"RW",Uganda:"UG","United States of America":"US","Sri Lanka":"LK",Ireland:"IE","Papua New Guinea":"PG",Netherlands:"NL",Thailand:"TH",Zimbabwe:"ZW",Afghanistan:"AF","South Africa":"ZA","New Zealand":"NZ","Falkland Islands":"FK","Costa Rica":"CR",};
-  // A country's league does not make its clubs national teams.
-  function nationalCountry(match,side) {
-    const name=String(match[side+"Team"]||"").trim().toLowerCase();
-    const suffixes=[""," women"," men"," a"," b"," xi"," national"," emerging"," seniors"," juniors"," legends"];
-    const countries=Object.keys(countryCodes).sort((a,b)=>b.length-a.length);
-    return countries.find(country=>{
-      const prefix=country.toLowerCase();
-      return suffixes.some(s=>name===prefix+s)||
-        name.startsWith(prefix+" u")&&/^u[0-9]{2}$/.test(name.slice(prefix.length+1));
-    })||"";
-  }
-  function flag(country) {
-    const code=countryCodes[country]||"";
-    return code?[...code].map(char=>String.fromCodePoint(127397+char.charCodeAt(0))).join(""):"";
-  }
+  // The feed marks national sides with their own flag code (gb-sct for Scotland, never the UK flag).
+  const flagCode=(match,side)=>{const code=String(match[side+"Flag"]||"").toLowerCase();return /^[a-z]{2}(?:-[a-z]{3})?$/.test(code)?code:"";};
+  function flag(code) { return /^[a-z]{2}(?:-[a-z]{3})?$/.test(String(code||""))?"https://flagcdn.com/"+code+".svg":""; }
+  const safeUrl=(value)=>{const text=String(value||"");return /^https:\/\/[^\s"'<>]+$/i.test(text)?text:"";};
+  const initialsOf=(name)=>esc(String(name||"").split(/\s+/).filter(p=>/[\p{L}\p{N}]/u.test(p)).map(p=>[...p][0]).slice(0,2).join("").toUpperCase()||"?");
   function logo(match,side,compact=false) {
-    const name=String(match[side+"Team"]||"Team"), country=nationalCountry(match,side);
-    const candidate=!country?String(match[side+"Logo"]||""):"";
-    const url=/^https:\/\/[^\s]+$/i.test(candidate)?candidate:"";
-    const size=compact?"mini-mark":"team-mark";
-    const initials=esc(name.split(/\s+/).map(p=>p[0]||"").slice(0,2).join("").toUpperCase());
-    const fallback="<span class='logo-fallback' aria-hidden='true'>"+initials+"</span>";
-    const content=country?"<span class='primary-flag' role='img' aria-label='"+esc(country)+" flag'>"+flag(country)+"</span>":url?"<img src='"+esc(url)+"' alt='"+esc(name)+" crest' loading='lazy' referrerpolicy='no-referrer' onerror='this.hidden=true;this.nextElementSibling.hidden=false'>"+ "<span class='logo-fallback' aria-hidden='true' hidden>"+initials+"</span>":fallback;
-    return "<span class='"+size+(country?" flag-only":"")+"'>"+content+"</span>";
+    const name=String(match[side+"Team"]||"Team"), code=flagCode(match,side);
+    const url=code?flag(code):safeUrl(match[side+"Logo"]);
+    const size=compact?"mini-mark":"team-mark", initials=initialsOf(name);
+    if(!url) return "<span class='"+size+" no-logo'><span class='logo-fallback' aria-hidden='true'>"+initials+"</span></span>";
+    const alt=esc(name)+(code?" flag":" logo");
+    return "<span class='"+size+(code?" flag-only":"")+"'><img class='"+(code?"flag-img":"crest-img")+"' src='"+esc(url)+"' alt='"+alt+"' loading='lazy' decoding='async' referrerpolicy='no-referrer' onerror=\"this.hidden=true;this.nextElementSibling.hidden=false;this.parentNode.classList.add('no-logo')\"><span class='logo-fallback' aria-hidden='true' hidden>"+initials+"</span></span>";
+  }
+  function competitionLabel(match,fallback) {
+    const name=esc(match.competition||match.matchType||match.format||fallback), url=safeUrl(match.competitionLogo);
+    return (url?"<img class='comp-logo' src='"+esc(url)+"' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>":"")+"<span>"+name+"</span>";
   }
   function statusOf(match) {
     const status=String(match.status||"").toLowerCase().replace(/[- ]+/g,"_");
@@ -43,7 +34,7 @@
     const status=statusOf(match),start=validDate(match.startTime);
     if(status==="scheduled"&&start!==null&&start<Date.now()) return "unavailable";
     if(status!=="live") return status;
-    const updated=validDate(data?.updatedAt);
+    const updated=validDate(data?.sports?.[sport]?.fetchedAt)??validDate(data?.updatedAt);
     const age=updated===null?Infinity:Date.now()-updated;
     const maxDuration=sport==="cricket"?5*86400000:6*3600000;
     if(data?.sports?.[sport]?.coverage!=="available"||age<0||age>LIVE_FRESH_MS||
@@ -73,6 +64,21 @@
       value!==null&&value!==""&&Number.isInteger(Number(value))&&Number(value)>=0);
   }
   function score(match) { return footballScoreValid(match)?esc(match.homeScore)+" – "+esc(match.awayScore):"VS"; }
+  const penalties=(match)=>/^\d+–\d+$/.test(String(match.penalties||""))?"<span class='pens'>("+esc(match.penalties)+" pens)</span>":"";
+  const liveClock=(match)=>{const text=String(match.clock||"").trim();return text&&text.length<=16?"<span class='live-clock'>"+esc(text)+"</span>":"";};
+  function cricketCenter(match){
+    const f=cricketFigures(match);
+    if(f.homeScore===null&&f.awayScore===null) return "<span class='versus-mark'>VS</span>";
+    return "<span class='cricket-mini'><b>"+esc(f.homeScore??"–")+"</b><i>vs</i><b>"+esc(f.awayScore??"–")+"</b></span>";
+  }
+  function resultLine(match,sport){
+    if(sport==="cricket"){const f=cricketFigures(match);return f.winner?(f.resultText||f.winner+" won"):"";}
+    const winner=String(match.winner||"").trim();
+    if(winner==="Draw") return "Draw";
+    const named=[match.homeTeam,match.awayTeam].find(n=>String(n).toLowerCase()===winner.toLowerCase());
+    if(!named) return "";
+    return named+" won"+(match.penalties?" on penalties":"");
+  }
   function pickFeatured(matches,data,sport) {
     const clean=dedupe(matches);
     const live=clean.filter(m=>verifiedStatus(m,data,sport)==="live").sort((a,b)=>matchTime(a)-matchTime(b));
@@ -86,10 +92,11 @@
     if(!match) return "<article class='featured-card'><div class='featured-top'><span class='sport-tag'><span class='sport-icon'>"+icon+"</span>"+label+"</span><span class='status-pill'>Feed check</span></div><div class='featured-empty'>No verified "+label.toLowerCase()+" fixture is available right now.</div><div class='featured-footer'><span class='featured-time'>Scores and fixtures update automatically</span><a class='view-matches' href='"+target+"'>View All Matches <span aria-hidden='true'>→</span></a></div></article>";
     const status=verifiedStatus(match,data,id), live=status==="live", upcoming=status==="scheduled"&&validDate(match.startTime)!==null&&validDate(match.startTime)>=Date.now();
     const badge=live?"<span class='status-pill live'><i class='status-dot'></i>Live now</span>":"<span class='status-pill'>"+(upcoming?"Next match":"Latest result")+"</span>";
-    const center=live||status==="finished"?"<div class='versus'><span class='versus-score'>"+(id==="cricket"?"VS":score(match))+"</span></div>":"<div class='versus'><span class='versus-mark'>VS</span><span class='countdown' data-countdown='"+esc(match.startTime)+"'>"+countdown(match.startTime)+"</span></div>";
-    const description=live?"In progress":status==="finished"?"Final score":upcoming?timeLabel(match.startTime):"Schedule to be announced";
+    const center=live||status==="finished"?"<div class='versus'>"+(id==="cricket"?cricketCenter(match):"<span class='versus-score'>"+score(match)+"</span>"+penalties(match))+(live?liveClock(match):"")+"</div>":"<div class='versus'><span class='versus-mark'>VS</span><span class='countdown' data-countdown='"+esc(match.startTime)+"'>"+countdown(match.startTime)+"</span></div>";
+    const outcome=status==="finished"?resultLine(match,id):"";
+    const description=live?"In progress":status==="finished"?(outcome||"Final score"):upcoming?timeLabel(match.startTime):"Schedule to be announced";
     return "<article class='featured-card'><div class='featured-top'><span class='sport-tag'><span class='sport-icon'>"+icon+"</span>"+label+"</span>"+badge+"</div>"+
-      "<div class='featured-comp'>"+esc(match.competition||match.matchType||match.format||"Match centre")+"</div>"+
+      "<div class='featured-comp'>"+competitionLabel(match,"Match centre")+"</div>"+
       "<div class='featured-teams'><div class='featured-team'>"+logo(match,"home")+"<span class='team-name'>"+esc(match.homeTeam)+"</span></div>"+center+
       "<div class='featured-team'>"+logo(match,"away")+"<span class='team-name'>"+esc(match.awayTeam)+"</span></div></div>"+
       "<div class='featured-footer'><span class='featured-time'>"+description+"</span><a class='view-matches' href='"+target+"'>View All Matches <span aria-hidden='true'>→</span></a></div></article>";
@@ -132,38 +139,66 @@
     const team=(side,scoreValue,inn)=>{
       const name=esc(match[side+"Team"]);
       const overs=cricket&&inn?.overs!=null?"<span class='score-overs'>"+esc(inn.overs)+" overs</span>":"";
-      return "<div class='scorecard-team'>"+logo(match,side,true)+"<span class='scorecard-name'>"+name+"</span>"+(!scheduled&&scoreValue!=null?"<strong class='scorecard-figures'>"+esc(scoreValue)+"</strong>"+overs:"")+"</div>";
+      const scorers=!cricket&&!scheduled&&Array.isArray(match[side+"Scorers"])&&match[side+"Scorers"].length?"<span class='side-scorers'>"+match[side+"Scorers"].map(esc).join("<br>")+"</span>":"";
+      return "<div class='scorecard-team'>"+logo(match,side,true)+"<span class='scorecard-name'>"+name+"</span>"+(cricket&&!scheduled&&scoreValue!=null?"<strong class='scorecard-figures'>"+esc(scoreValue)+"</strong>"+overs:"")+scorers+"</div>";
     };
-    const meta=esc(match.competition||"Match")+(match.matchType||match.format?" · "+esc(match.matchType||match.format):"");
-    const when=esc(timeLabel(match.finishedAt||match.endTime||match.startTime));
-    const winner=String(match.winner||"").trim();
-    const validWinner=[match.homeTeam,match.awayTeam].some(n=>String(n).toLowerCase()===winner.toLowerCase());
-    const result=kind==="result"&&cricket&&figures.winner?"<div class='scorecard-result'>"+esc(figures.resultText||figures.winner+" won")+"</div>":kind==="result"&&!cricket&&validWinner?"<div class='scorecard-result'>"+esc(winner==="Draw"?"Draw":winner+" won")+"</div>":"";
-    const missingCricket=cricket&&kind!=="schedule"&&(figures.homeScore===null||figures.awayScore===null)?"<div class='scorecard-extra'>Full team-attributed innings scores are not available from this feed.</div>":"";
+    const stage=cricket&&match.stage?" · "+esc(match.stage):"";
+    const meta=competitionLabel(match,"Match")+(cricket&&(match.matchType||match.format)?"<span> · "+esc(String(match.matchType||match.format).toUpperCase())+stage+"</span>":"");
+    const when=esc(timeLabel(match.startTime));
+    const line=kind==="result"?resultLine(match,sport):"";
+    const result=line?"<div class='scorecard-result'>"+esc(line)+"</div>":"";
+    const missingCricket=cricket&&kind!=="schedule"&&(figures.homeScore===null||figures.awayScore===null)&&(Array.isArray(match.innings)&&match.innings.length)?"<div class='scorecard-extra'>Full team-attributed innings scores are not available from this feed.</div>":"";
     const extra=cricket&&match.playerOfMatch?"<div class='scorecard-extra'>Player of the Match: "+esc(match.playerOfMatch)+"</div>":"";
-    const scorers=!cricket&&Array.isArray(match.goalScorers)&&match.goalScorers.length?"<div class='scorecard-extra'>"+esc(match.goalScorers.join(" · "))+"</div>":"";
-    return "<article class='match-row scorecard'><div class='scorecard-top'><span>"+meta+"</span><span class='scorecard-status"+(status==="live"?" is-live":"")+"'>"+(status==="live"?"● LIVE":scheduled?"Upcoming":"Completed")+"</span></div>"+
-      "<div class='scorecard-board'>"+team("home",hScore,figures?.home)+"<div class='scorecard-vs'>"+(scheduled?"VS":cricket?"VS":score(match))+"</div>"+team("away",aScore,figures?.away)+"</div>"+
+    const sideScorers=Array.isArray(match.homeScorers)||Array.isArray(match.awayScorers);
+    const scorers=!cricket&&!sideScorers&&Array.isArray(match.goalScorers)&&match.goalScorers.length?"<div class='scorecard-extra'>"+esc(match.goalScorers.join(" · "))+"</div>":"";
+    const label=status==="live"?"● LIVE"+(match.clock?" "+esc(match.clock):""):scheduled?"Upcoming":"Completed";
+    const center=scheduled||cricket?"VS":score(match)+penalties(match);
+    return "<article class='match-row scorecard"+(status==="live"?" is-live":"")+"'><div class='scorecard-top'><span class='scorecard-comp'>"+meta+"</span><span class='scorecard-status"+(status==="live"?" is-live":"")+"'>"+label+"</span></div>"+
+      "<div class='scorecard-board'>"+team("home",hScore,figures?.home)+"<div class='scorecard-vs"+(!scheduled&&!cricket?" has-score":"")+"'>"+center+"</div>"+team("away",aScore,figures?.away)+"</div>"+
       result+missingCricket+extra+scorers+"<div class='scorecard-date'>"+when+"</div></article>";
   }
-  let scheduleLimit=10;
+  const dayKey=(match)=>{const t=validDate(match.startTime);return t===null?"TBA":new Date(t).toLocaleDateString("en-GB",{timeZone:"Asia/Dhaka",weekday:"long",day:"numeric",month:"long"});};
+  function withDayHeadings(list,render){
+    let last="";
+    return list.map(m=>{const day=dayKey(m),head=day!==last?"<h3 class='day-heading'>"+esc(day==="TBA"?"Date to be announced":day)+"</h3>":"";last=day;return head+render(m);}).join("");
+  }
+  let scheduleLimit=12,resultLimit=8,competitionFilter="all";
+  function competitionChips(matches){
+    const seen=new Map();
+    matches.forEach(m=>{const name=String(m.competition||"").trim();if(name&&!seen.has(name))seen.set(name,safeUrl(m.competitionLogo));});
+    if(seen.size<2) return "";
+    if(competitionFilter!=="all"&&!seen.has(competitionFilter)) competitionFilter="all";
+    const chip=(value,label,url)=>"<button type='button' class='comp-chip"+(competitionFilter===value?" active":"")+"' data-comp='"+esc(value)+"' aria-pressed='"+(competitionFilter===value)+"'>"+(url?"<img src='"+esc(url)+"' alt='' loading='lazy' referrerpolicy='no-referrer' onerror='this.remove()'>":"")+esc(label)+"</button>";
+    return chip("all","All competitions","")+[...seen].sort((a,b)=>a[0].localeCompare(b[0])).map(([name,url])=>chip(name,name,url)).join("");
+  }
   function renderDetail(data) {
     const sport=document.body.dataset.sportDetail; if(!sport) return;
-    const current=data?.sports?.[sport]||{}, matches=dedupe(current.matches);
+    const current=data?.sports?.[sport]||{}, all=dedupe(current.matches);
+    const filterEl=document.querySelector("#competitionFilter");
+    if(filterEl){
+      const chips=competitionChips(all.filter(m=>verifiedStatus(m,data,sport)!=="unavailable"));
+      filterEl.innerHTML=chips; filterEl.hidden=!chips;
+      filterEl.querySelectorAll("[data-comp]").forEach(btn=>btn.addEventListener("click",()=>{competitionFilter=btn.dataset.comp;scheduleLimit=12;resultLimit=8;renderDetail(data);}));
+    }
+    const matches=competitionFilter==="all"?all:all.filter(m=>String(m.competition||"").trim()===competitionFilter);
     const live=matches.filter(m=>verifiedStatus(m,data,sport)==="live").sort((a,b)=>matchTime(a)-matchTime(b));
-    const results=matches.filter(m=>verifiedStatus(m,data,sport)==="finished"&&(sport!=="football"||footballScoreValid(m))).sort((a,b)=>matchTime(b)-matchTime(a)).slice(0,3);
+    const results=matches.filter(m=>verifiedStatus(m,data,sport)==="finished"&&(sport!=="football"||footballScoreValid(m))).sort((a,b)=>matchTime(b)-matchTime(a));
     const schedule=matches.filter(m=>verifiedStatus(m,data,sport)==="scheduled"&&(validDate(m.startTime)===null||validDate(m.startTime)>=Date.now())).sort((a,b)=>(validDate(a.startTime)||Number.MAX_SAFE_INTEGER)-(validDate(b.startTime)||Number.MAX_SAFE_INTEGER));
-    const updated=validDate(data?.updatedAt), note=data?.fetchFailed?"Refresh failed; displaying the last verified snapshot where available.":current.note||(current.coverage==="available"?"Scores and fixtures are supplied by the verified match feed.":"Match feed is temporarily unavailable.");
-    document.querySelector("#feedStatus").textContent=note+(updated?" Last checked "+timeLabel(data.updatedAt)+(Date.now()-updated>LIVE_FRESH_MS?" Live status is paused until the feed refreshes.":"")+".":"");
+    const updated=validDate(current.fetchedAt)??validDate(data?.updatedAt), note=data?.fetchFailed?"Refresh failed; displaying the last verified snapshot where available.":current.note||(current.coverage==="available"?"Scores and fixtures are supplied by the verified match feed.":"Match feed is temporarily unavailable.");
+    document.querySelector("#feedStatus").textContent=note+(updated?" Last checked "+timeLabel(new Date(updated).toISOString())+(Date.now()-updated>LIVE_FRESH_MS?" Live status is paused until the feed refreshes.":"")+".":"");
+    const word=sport==="football"?"football":"cricket";
     document.querySelector("#liveSection").hidden=false;
-    document.querySelector("#liveMatches").innerHTML=live.length?live.map(m=>matchRow(m,sport,"live",data)).join(""):"<div class='empty-state'>No live "+(sport==="football"?"football":"cricket")+" match is available in the verified feed right now.</div>";
+    document.querySelector("#liveMatches").innerHTML=live.length?live.map(m=>matchRow(m,sport,"live",data)).join(""):"<div class='empty-state'>No live "+word+" match is available in the verified feed right now.</div>";
     document.querySelector("#recentResults").closest(".match-section").hidden=false;
-    document.querySelector("#recentResults").innerHTML=results.length?results.map(m=>matchRow(m,sport,"result",data)).join(""):"<div class='empty-state'>No verified completed "+(sport==="football"?"football":"cricket")+" results are available in the current feed.</div>";
+    const shownResults=results.slice(0,resultLimit);
+    document.querySelector("#recentResults").innerHTML=shownResults.length?withDayHeadings(shownResults,m=>matchRow(m,sport,"result",data))+(results.length>resultLimit?"<button class='load-more' type='button' id='loadMoreResults'>Show more results</button>":""):"<div class='empty-state'>No verified completed "+word+" results are available in the current feed.</div>";
     const shown=schedule.slice(0,scheduleLimit), scheduleEl=document.querySelector("#scheduleMatches");
-    scheduleEl.innerHTML=shown.length?shown.map(m=>matchRow(m,sport,"schedule",data)).join("")+(schedule.length>scheduleLimit?"<button class='load-more' type='button' id='loadMore'>Show more matches</button>":""):"<div class='empty-state'>No verified upcoming matches are listed right now.</div>";
+    scheduleEl.innerHTML=shown.length?withDayHeadings(shown,m=>matchRow(m,sport,"schedule",data))+(schedule.length>scheduleLimit?"<button class='load-more' type='button' id='loadMore'>Show more matches</button>":""):"<div class='empty-state'>No verified upcoming matches are listed right now.</div>";
     document.querySelector("#scheduleCount").textContent=schedule.length?schedule.length+" scheduled":"No upcoming fixtures";
     const button=document.querySelector("#loadMore");
-    if(button) button.addEventListener("click",()=>{scheduleLimit+=10;renderDetail(data);});
+    if(button) button.addEventListener("click",()=>{scheduleLimit+=12;renderDetail(data);});
+    const more=document.querySelector("#loadMoreResults");
+    if(more) more.addEventListener("click",()=>{resultLimit+=8;renderDetail(data);});
   }
   function updateCountdowns(){document.querySelectorAll("[data-countdown]").forEach(node=>{node.textContent=countdown(node.dataset.countdown);});}
   let inFlight=false,cachedData=null;

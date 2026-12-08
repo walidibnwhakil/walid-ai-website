@@ -154,7 +154,11 @@
     .chat-search-wrap svg { position:absolute; left:11px; top:50%; width:17px; height:17px; transform:translateY(-50%); fill:none; stroke:#7a7a7a; stroke-width:1.8; stroke-linecap:round; pointer-events:none; }
     .chat-search { width:100%; padding:10px 12px 10px 36px; border:1px solid #e5e5e5; border-radius:999px; height:42px; background:#fff; color:#222; font:500 14px/1.4 "Times New Roman",Times,serif; box-sizing:border-box; }
     .top-actions .private-btn { display:grid; place-items:center; flex:none; width:40px; height:40px; min-width:40px; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; color:var(--ink); }
-    .private-btn svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+        #chatMoreBtn, #privateCloseBtn { display:none; }
+    body.chat-started:not(.private-chat) #chatMoreBtn { display:grid; }
+    body.chat-started #privateBtn, body.private-chat #privateBtn { display:none; }
+    body.private-chat #privateCloseBtn { display:grid; }
+.private-btn svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
     .top-actions .private-btn[aria-pressed="true"] svg path:first-child { fill:currentColor; }
     .top-actions .private-btn[aria-pressed="true"] svg path:last-child { stroke:#fff; stroke-width:2.4; }
     .private-note { margin:10px 0 0; color:var(--muted); font-size:.85rem; text-align:center; }
@@ -1181,6 +1185,8 @@
       <div class="page-brand"><img src="/walid-ai-approved-logo.png" alt="Walid AI"></div>
       <div class="top-actions">
         <button id="privateBtn" class="private-btn" type="button" aria-pressed="false" aria-label="Private chat" title="Private chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10l-3-2-2 2-2-2-2 2-2-2Z"/><path d="M9.5 11h.01M14.5 11h.01"/></svg></button>
+        <button id="chatMoreBtn" class="private-btn chat-more-btn" type="button" aria-haspopup="menu" aria-label="Chat options" title="Chat options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5h.01M12 12h.01M12 18.5h.01" style="stroke-width:3.2"/></svg></button>
+        <button id="privateCloseBtn" class="private-btn private-close-btn" type="button" aria-label="Close private chat" title="Close private chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <button id="loginBtn" class="top-login" type="button" data-i18n="login">Log in</button>
         <button id="signupBtn" class="signup-button" type="button" data-i18n="signup">Sign up for free</button>
         <div id="accountMenuWrap" class="account-menu-wrap hidden">
@@ -1388,7 +1394,7 @@
   <script>
     (()=>{const vv=window.visualViewport;if(!vv||!matchMedia('(max-width: 650px)').matches)return;const root=document.documentElement;let raf=0;const fit=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{root.style.setProperty('--vvh',Math.round(vv.height)+'px');if(vv.offsetTop>0||window.scrollY>0)window.scrollTo(0,0);});};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);window.addEventListener('orientationchange',fit);document.addEventListener('focusin',()=>setTimeout(fit,120));document.addEventListener('focusout',()=>setTimeout(fit,120));fit();})();
     (()=>{if(!matchMedia('(max-width: 650px)').matches)return;let startX=0,startY=0,reloaded=false;document.addEventListener('touchstart',event=>{if(event.touches.length!==1)return;startX=event.touches[0].clientX;startY=event.touches[0].clientY;reloaded=false},{passive:true});document.addEventListener('touchmove',event=>{if(reloaded||event.touches.length!==1)return;const chat=document.getElementById('chat');if(chat&&(chat.contains(event.target)||chat.scrollTop>0))return;if(event.target.closest&&event.target.closest('#form,.composer'))return;const dx=event.touches[0].clientX-startX,dy=event.touches[0].clientY-startY;if(startY<100&&dy>120&&Math.abs(dx)<70){reloaded=true;location.reload()}},{passive:true})})();
-  </script>  <script src="/chat-ui.js?v=20261208k" defer></script><script src="/app.js?v=20261208k" defer></script>
+  </script>  <script src="/chat-ui.js?v=20261208l" defer></script><script src="/app.js?v=20261208l" defer></script>
 <script src="/usage.js?v=20261109-2"></script><footer class="legal-footer"><nav aria-label="Site information"><a href="/about-us/">About Us</a><span aria-hidden="true">·</span><a href="/contact-us/">Contact Us</a><span aria-hidden="true">·</span><a href="/privacy-policy/">Privacy Policy</a><span aria-hidden="true">·</span><a href="/terms-of-service/">Terms of Service</a></nav><p>© 2026 Walid AI. All rights reserved.</p></footer>
 </body>
 </html>

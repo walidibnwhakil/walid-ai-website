@@ -220,7 +220,7 @@
       menu.style.left = Math.max(8, Math.min(innerWidth - width - 8, box.right - width)) + "px";
       menu.style.top = Math.max(8, Math.min(innerHeight - height - 8, box.bottom + 4)) + "px";
     }
-    document.addEventListener("pointerdown", (event) => { if (!event.target.closest("#chatMenu, .history-more")) closeChatMenu(); });
+    document.addEventListener("pointerdown", (event) => { if (!event.target.closest("#chatMenu, .history-more, #chatMoreBtn")) closeChatMenu(); });
     document.addEventListener("keydown", (event) => { if (event.key === "Escape") { closeChatMenu(); closeShareDialog(); } });
     function closeShareDialog() { document.getElementById("shareDialog")?.remove(); }
     function shareUrl(id) { return location.origin + "/share/?id=" + encodeURIComponent(id); }
@@ -1859,6 +1859,18 @@
       chat.replaceChildren();
       restoreWelcome();
       input.focus();
+    });
+
+    document.getElementById("privateCloseBtn").addEventListener("click", () => { if (privateChat) document.getElementById("privateBtn").click(); });
+    function currentChatRecord() {
+      const stored = (historyOwner ? localAccountRecords(historyOwner) : guestRecords()).find((item) => item.id === currentConversationId);
+      if (stored) return stored;
+      return { id: currentConversationId, title: (chatMessages.find((item) => item.kind === "user")?.text || "").slice(0, 72), messages: chatMessages.slice(-40), updatedAt: Date.now() };
+    }
+    document.getElementById("chatMoreBtn").addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (privateChat || !chatMessages.length) return;
+      openChatMenu(event.currentTarget, currentChatRecord());
     });
 
     document.getElementById("chatSearch").addEventListener("input", (event) => {

@@ -943,7 +943,7 @@
       if (hasBengaliScript(text)) bubble.classList.add("bengali");
       if (isTurn) bubble.dataset.messageIndex = String(index);
       const body = document.createElement("span"); body.className = "message-body";
-      if (kind === "ai") renderAnswerContent(body, String(text || "")); else body.textContent = String(text || "");
+      if (kind === "ai") renderAnswerContent(body, String(text || ""), meta.answeringMode === "live_weather"); else body.textContent = String(text || "");
       bubble.append(body);
       const old = isTurn ? chat.querySelector(`[data-message-index="${index}"]`) : null;
       if (old && !restoringChat) old.replaceWith(bubble); else chat.append(bubble);
@@ -1044,9 +1044,55 @@
       };
     }
 
-    function renderAnswerContent(node, text) {
+    function renderWeatherCard(node, prefix, table) {
+      const latin = value => String(value).replace(/[\u09E6-\u09EF]/g, d => String(d.charCodeAt(0) - 0x09E6));
+      const clean = latin(prefix);
+      const temps = [...clean.matchAll(/(-?\d+(?:\.\d+)?)\s*°\s*C/g)].map(m => m[1]);
+      if (!temps.length || !table.rows.length) return false;
+      const humidity = (clean.match(/(\d+(?:\.\d+)?)\s*%/) || [])[1];
+      const placeMatch = prefix.match(/^\s*([^,;।.:]+?)\s*(?:-এ|-র|-তে|\s+এ\s|\s+is\s|\s+in\s|:)/i);
+      const place = placeMatch ? placeMatch[1].replace(/^(?:Weather in|আবহাওয়া)\s*/i, "").trim() : "";
+      const afterSemi = prefix.split(";")[1] || "";
+      const condition = afterSemi.split(/[।.]/)[0].trim();
+      const split = cell => { const m = String(cell).trim().match(/^(\S+)\s+(.+)$/u); return m && !/[\p{L}\p{N}]/u.test(m[1]) ? { icon: m[1], label: m[2] } : { icon: "", label: String(cell).trim() }; };
+      const hours = table.rows.map(values => {
+        const t = latin(values[0] || "").match(/(\d{1,2}):(\d{2})/);
+        const h24 = t ? Number(t[1]) : null;
+        const time = h24 === null ? latin(values[0] || "") : ((h24 % 12) || 12) + " " + (h24 < 12 ? "AM" : "PM");
+        const t2 = latin(values[1] || "").match(/-?\d+(?:\.\d+)?/);
+        return { time, temp: t2 ? Math.round(Number(t2[0])) + "°" : latin(values[1] || ""), ...split(values[2] || "") };
+      });
+      const card = document.createElement("div"); card.className = "wx-card";
+      const head = document.createElement("div"); head.className = "wx-head";
+      head.textContent = new Date().toLocaleDateString("en-US", { weekday: "long" }) + (place ? " • " + place : "");
+      const main = document.createElement("div"); main.className = "wx-main";
+      const icon = document.createElement("span"); icon.className = "wx-icon"; icon.textContent = hours[0].icon || "☀️";
+      const num = document.createElement("span"); num.className = "wx-temp"; num.textContent = Math.round(Number(temps[0]));
+      const unit = document.createElement("span"); unit.className = "wx-unit"; unit.textContent = "°C";
+      main.append(icon, num, unit);
+      const note = document.createElement("div"); note.className = "wx-note";
+      const bn = languageSelect.value === "bn";
+      const parts = [];
+      if (temps[1]) parts.push((bn ? "অনুভূত " : "Feels like ") + Math.round(Number(temps[1])) + "°");
+      if (humidity) parts.push((bn ? "আর্দ্রতা " : "Humidity ") + Math.round(Number(humidity)) + "%");
+      note.textContent = parts.join(" · ");
+      card.append(head, main);
+      if (condition) { const cond = document.createElement("div"); cond.className = "wx-cond"; cond.textContent = condition; card.append(cond); }
+      if (parts.length) card.append(note);
+      const strip = document.createElement("div"); strip.className = "wx-hours";
+      for (const hour of hours) {
+        const item = document.createElement("div"); item.className = "wx-hour";
+        const a = document.createElement("span"); a.textContent = hour.time;
+        const b = document.createElement("span"); b.className = "wx-hour-icon"; b.textContent = hour.icon || "";
+        const c = document.createElement("strong"); c.textContent = hour.temp;
+        item.append(a, b, c); if (hour.label) item.title = hour.label; strip.append(item);
+      }
+      card.append(strip); node.append(card); return true;
+    }
+    function renderAnswerContent(node, text, weather = false) {
       const { body } = ChatUI.splitAnswer(text);
       const table = parseMarkdownTable(body);
+      if (table && weather && renderWeatherCard(node, body.slice(0, body.indexOf("|")).trim(), table)) return;
       if (table) {
         const wrapper = document.createElement("div"); wrapper.className = "answer-table-wrap answer-details";
         const element = document.createElement("table"); element.className = "answer-table";

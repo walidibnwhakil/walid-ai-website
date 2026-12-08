@@ -356,10 +356,33 @@
         night: ["রাতজাগা পাখি, স্বাগতম", "গভীর রাতে কাজ চলছে?", "এখনও জেগে, রাতের পাখি?", "আজ রাতের জোছনা-ভাবনা", "গভীর রাত, বড় বড় ভাবনা"]
       }
     };
-    const welcomeSeed = Math.random();
+    const welcomeNamedLines = {
+      en: {
+        morning: ["Good morning, {name}", "Morning, {name}", "Rise and shine, {name}"],
+        afternoon: ["Good afternoon, {name}", "Afternoon, {name}", "Hope your day is going well, {name}"],
+        evening: ["Good evening, {name}", "Evening, {name}", "Winding down the day, {name}?"],
+        night: ["Night owl, {name}?", "Still up, {name}?", "Burning the midnight oil, {name}?"]
+      },
+      bn: {
+        morning: ["শুভ সকাল, {name}", "সকালের শুভেচ্ছা, {name}", "ঘুম ভাঙল, {name}?"],
+        afternoon: ["শুভ অপরাহ্ন, {name}", "দুপুরের শুভেচ্ছা, {name}", "দিনটা কেমন কাটছে, {name}?"],
+        evening: ["শুভ সন্ধ্যা, {name}", "সন্ধ্যার শুভেচ্ছা, {name}", "আজ সন্ধ্যায় কী ভাবছেন, {name}?"],
+        night: ["রাতজাগা পাখি, {name}?", "এখনও জেগে আছেন, {name}?", "গভীর রাত, {name}"]
+      }
+    };
+    let welcomeSeed = Math.random();
+    let welcomeNameRoll = Math.random();
+    function rerollWelcome() { welcomeSeed = Math.random(); welcomeNameRoll = Math.random(); }
     function welcomeGreeting(lang) {
       const h = new Date().getHours();
       const band = h >= 5 && h < 12 ? "morning" : h >= 12 && h < 17 ? "afternoon" : h >= 17 && h < 21 ? "evening" : "night";
+      let nickname = "";
+      try { nickname = getNickname(); } catch {}
+      // Only sometimes use the saved nickname, so it feels natural.
+      if (nickname && welcomeNameRoll < 0.5) {
+        const named = welcomeNamedLines[lang][band];
+        return named[Math.floor(welcomeSeed * named.length)].replace("{name}", nickname);
+      }
       const list = welcomeLines[lang][band];
       return list[Math.floor(welcomeSeed * list.length)];
     }
@@ -1964,6 +1987,8 @@
 
     document.getElementById("newChat").addEventListener("click", () => {
       setPrivateFlag(false);
+      rerollWelcome();
+      document.getElementById("welcomeTitle").textContent = welcomeGreeting(languageSelect.value === "bn" ? "bn" : "en");
       currentConversationId = newConversationId();
       rememberActiveConversation();
       chatMessages = [];

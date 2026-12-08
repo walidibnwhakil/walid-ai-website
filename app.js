@@ -1399,6 +1399,36 @@
         : "Sorry, I can't answer right now. Please try again in a little while.";
     }
 
+    function addQuotaCard(error) {
+      chat.querySelector(".quota-card")?.remove();
+      const signedIn = isSignedInUser();
+      const providerWide = /Walid AI has reached|Walid AI-এর/.test(String(error && error.message || ""));
+      const bubble = document.createElement("div"); bubble.className = "msg ai quota-card";
+      const title = document.createElement("div"); title.className = "quota-title"; title.textContent = chatT("আজকের কোটা শেষ", "Daily quota reached");
+      const text = document.createElement("p"); text.className = "quota-text";
+      text.textContent = providerWide
+        ? chatT("Walid AI আজকের জন্য বিনামূল্যের সীমায় পৌঁছেছে। আগামীকাল আবার চেষ্টা করুন।", "Walid AI has reached its free limit for today. Please try again tomorrow.")
+        : signedIn
+          ? chatT("আজকের কোটা শেষ হয়েছে। আগামীকাল আবার চালিয়ে যেতে পারবেন।", "You've reached today's quota. You can continue tomorrow.")
+          : chatT("আজকের বিনামূল্যের কোটা শেষ হয়েছে। চালিয়ে যেতে লগ ইন করুন, অথবা আগামীকাল আবার আসুন।", "You've used today's free quota. Log in to keep chatting, or come back tomorrow.");
+      const bar = document.createElement("div"); bar.className = "quota-bar"; bar.append(document.createElement("span"));
+      const meta = document.createElement("div"); meta.className = "quota-meta";
+      const label = document.createElement("span"); label.textContent = chatT("আজকের ব্যবহার", "Today's usage");
+      const percent = document.createElement("span"); percent.textContent = "100%"; meta.append(label, percent);
+      const actions = document.createElement("div"); actions.className = "quota-actions";
+      if (!signedIn && !providerWide) {
+        const login = document.createElement("button"); login.type = "button"; login.className = "primary"; login.textContent = chatT("লগ ইন", "Log in");
+        login.addEventListener("click", () => openLogin("login"));
+        const later = document.createElement("button"); later.type = "button"; later.textContent = chatT("এখন নয়", "Not now");
+        later.addEventListener("click", () => bubble.remove()); actions.append(login, later);
+      } else {
+        const tools = document.createElement("a"); tools.className = "link-card"; tools.href = "/tools/"; tools.target = "_blank"; tools.rel = "noopener";
+        const name = document.createElement("span"); name.className = "link-card-title"; name.textContent = chatT("PDF ও ছবির টুলস", "PDF and image tools");
+        const go = document.createElement("span"); go.className = "link-card-go"; go.textContent = "→"; tools.append(name, go); actions.append(tools);
+      }
+      bubble.append(title, text, bar, meta, actions); chat.append(bubble); dismissWelcome(); scrollChatToLatest();
+    }
+
     function humanizeRequestError(error) {
       const raw = String(error && error.message || "");
       const status = Number(error && error.status || 0);
@@ -1733,7 +1763,8 @@
         if (streamTicker) clearInterval(streamTicker);
         if (currentConversationId !== requestConversationId) return;
         if (operation) { chatMessages = originalMessages; redrawMessages(); void persistConversation(); }
-        addMessage("error", humanizeRequestError(error));
+        if (error && (error.quota === "daily_limit" || error.quota === "upload_daily_limit")) addQuotaCard(error);
+        else addMessage("error", humanizeRequestError(error));
       } finally {
         chat.classList.remove("chat-busy");
         chatSending = false;

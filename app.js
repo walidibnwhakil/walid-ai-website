@@ -1639,7 +1639,7 @@
     // ---- Private chat, chat search, settings ----
     const settingsText = {
       bn: {
-        account: "অ্যাকাউন্ট", chats: "চ্যাট", backup: "আমার চ্যাট ব্যাকআপ রাখুন",
+        about: "সম্পর্কে", account: "অ্যাকাউন্ট", chats: "চ্যাট", backup: "আমার চ্যাট ব্যাকআপ রাখুন",
         backupNote: "চালু করলে চ্যাটের একটা কপি আপনার অ্যাকাউন্টে সার্ভারে থাকবে, ফলে অন্য ফোনেও পাবেন। বন্ধ থাকলে চ্যাট শুধু এই ব্রাউজারে থাকে।",
         recall: "পুরোনো চ্যাট থেকে এআইকে আইডিয়া নিতে দিন", recallNote: "বন্ধ করলে এআই আপনার আগের আলাদা চ্যাট দেখবে না। চলতি চ্যাট সবসময় মনে রাখবে।",
         deleteAll: "সব চ্যাট মুছুন", usage: "ব্যবহার", appearance: "চেহারা", textSize: "লেখার আকার",
@@ -1650,7 +1650,7 @@
         backupFail: "ব্যাকআপ পুরো হয়নি। পরে আবার চেষ্টা করুন।", uploads: "আজকের ফাইল/ছবি আপলোড", left: "বাকি", unlimited: "অ্যাডমিন অ্যাকাউন্টে সীমা নেই", usageFail: "এখন দেখা যাচ্ছে না।"
       },
       en: {
-        account: "Account", chats: "Chats", backup: "Back up my chats",
+        about: "About", account: "Account", chats: "Chats", backup: "Back up my chats",
         backupNote: "When on, a copy of your chats is kept on the server under your account, so you can open them on another phone. When off, chats stay in this browser only.",
         recall: "Let the AI use my older chats for ideas", recallNote: "When off, the AI will not look at your other chats. It always remembers the open chat.",
         deleteAll: "Delete all chats", usage: "Usage", appearance: "Appearance", textSize: "Text size",
@@ -1665,8 +1665,6 @@
     function applySettingsText(lang) {
       const text = settingsText[lang === "bn" ? "bn" : "en"];
       document.querySelectorAll("[data-s]").forEach((node) => { if (text[node.dataset.s]) node.textContent = text[node.dataset.s]; });
-      const sizeSelect = document.getElementById("textSizeSelect");
-      Array.from(sizeSelect.options).forEach((option) => { option.textContent = text[option.value]; });
       const search = document.getElementById("chatSearch");
       search.placeholder = text.searchChats; search.setAttribute("aria-label", text.searchChats);
       const privateButton = document.getElementById("privateBtn");
@@ -1703,9 +1701,14 @@
       return size;
     }
     applyTextSize();
-    document.getElementById("textSizeSelect").addEventListener("change", (event) => {
-      try { localStorage.setItem("walidTextSize", event.target.value); } catch {}
-      applyTextSize();
+    function markTextSize(size) {
+      document.querySelectorAll("#textSizeGroup button").forEach((button) => button.classList.toggle("active", button.dataset.size === size));
+    }
+    document.getElementById("textSizeGroup").addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-size]");
+      if (!button) return;
+      try { localStorage.setItem("walidTextSize", button.dataset.size); } catch {}
+      markTextSize(applyTextSize());
     });
 
     async function refreshSettings() {
@@ -1720,7 +1723,7 @@
       let recallOn = true;
       try { recallOn = localStorage.getItem("walidPastChats") !== "off"; } catch {}
       document.getElementById("recallToggle").checked = recallOn;
-      document.getElementById("textSizeSelect").value = applyTextSize();
+      markTextSize(applyTextSize());
       document.getElementById("settingsStatus").textContent = "";
       const usageGroup = document.getElementById("usageGroup");
       usageGroup.hidden = !signedIn;

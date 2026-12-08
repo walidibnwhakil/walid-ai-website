@@ -148,19 +148,42 @@
     .side-link, .new-chat { display:flex; align-items:center; gap:10px; font:500 15px/1.4 "Times New Roman",Times,serif; }
     .side-link svg, .new-chat svg { width:19px; height:19px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
     .side-link:hover { background:#f5f5f5; }
-    .chat-search { width:100%; margin:8px 0 0; padding:9px 12px; border:1px solid #e5e5e5; border-radius:10px; background:#fff; color:#222; font:500 14px/1.4 "Times New Roman",Times,serif; box-sizing:border-box; }
-    .private-btn { display:grid; place-items:center; width:40px; height:40px; padding:0; border:1px solid var(--line); border-radius:50%; background:var(--paper); color:var(--ink); }
-    .private-btn svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
-    .private-btn[aria-pressed="true"] { background:#111; color:#fff; border-color:#111; }
     .private-note { margin:10px 0 0; color:var(--muted); font-size:.85rem; text-align:center; }
-    .settings-group { margin-top:18px; padding-top:14px; border-top:1px solid var(--line); }
-    .settings-group h3 { margin:0 0 8px; font-size:.78rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
-    .settings-value { color:var(--ink); font-size:.92rem; overflow-wrap:anywhere; }
-    .settings-switch { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 0; color:var(--ink); font-size:.92rem; }
-    .settings-switch input { width:20px; height:20px; accent-color:#111; flex:none; }
-    .settings-note { display:block; margin:0 0 6px; color:var(--muted); font-size:.76rem; line-height:1.45; }
-    .settings-danger { margin-top:8px; padding:9px 14px; border:1px solid #e6b8b3; border-radius:10px; background:#fff; color:#b42318; font-weight:600; }
     .chat { zoom:var(--chat-zoom,1); }
+    .chat-search-wrap { position:relative; margin:8px 0 8px; }
+    .chat-search-wrap svg { position:absolute; left:11px; top:50%; width:17px; height:17px; transform:translateY(-50%); fill:none; stroke:#7a7a7a; stroke-width:1.8; stroke-linecap:round; pointer-events:none; }
+    .chat-search { width:100%; padding:10px 12px 10px 36px; border:1px solid #e5e5e5; border-radius:12px; background:#fff; color:#222; font:500 14px/1.4 "Times New Roman",Times,serif; box-sizing:border-box; }
+    .top-actions .private-btn { display:grid; place-items:center; flex:none; width:42px; height:42px; min-width:42px; padding:0; border:1px solid var(--line); border-radius:50%; background:var(--paper); color:var(--ink); box-sizing:border-box; }
+    .private-btn svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+    .top-actions .private-btn[aria-pressed="true"] { background:#111; color:#fff; border-color:#111; }
+    .private-note { margin:10px 0 0; color:var(--muted); font-size:.85rem; text-align:center; }
+    .login-dialog.settings-dialog { width:min(420px,100%); background:#f5f4f1; text-align:left; padding:26px 18px 20px; }
+    .login-dialog.settings-dialog h2 { margin:0 0 6px 6px; text-align:left; font-size:1.6rem; }
+    .settings-label { margin:20px 0 8px 8px; color:#6d6a64; font-size:.85rem; }
+    .settings-card { overflow:hidden; border:1px solid #e6e3dd; border-radius:18px; background:#fff; }
+    .settings-card > .settings-row + .settings-row { border-top:1px solid #efece7; }
+    .settings-row { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; margin:0; padding:10px 16px; border:0; background:transparent; color:#111; font-family:inherit; font-size:1rem; font-weight:500; line-height:1.3; text-align:left; text-decoration:none; box-sizing:border-box; }
+    .settings-row[hidden] { display:none; }
+    .row-icon { width:22px; height:22px; flex:none; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+    .row-chev { width:18px; height:18px; flex:none; margin-left:auto; fill:none; stroke:#9a968f; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .row-text { flex:1 1 auto; min-width:0; overflow-wrap:anywhere; line-height:1.3; }
+    .settings-row .segmented ~ *, .settings-row .segmented { margin-left:auto; }
+    .settings-row:has(.segmented) .row-text { flex:none; }
+    .settings-danger { color:#a73535; cursor:pointer; }
+    .settings-note { margin:8px 8px 0; color:#7a766f; font-size:.78rem; line-height:1.5; }
+    .settings-note[hidden] { display:none; }
+    .settings-status:empty { display:none; }
+    .switch { position:relative; flex:none; width:46px; height:28px; margin:0; }
+    .switch input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; z-index:1; }
+    .switch-track { position:absolute; inset:0; border-radius:999px; background:#d6d3cd; transition:background .15s; }
+    .switch-track::after { content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:0 1px 3px #0003; transition:transform .15s; }
+    .switch input:checked + .switch-track { background:#111; }
+    .switch input:checked + .switch-track::after { transform:translateX(18px); }
+    .segmented { display:flex; flex:none; padding:3px; border-radius:12px; background:#efede9; }
+    .segmented button { width:auto; margin:0; padding:6px 8px; border:0; border-radius:9px; background:transparent; color:#555; font-family:inherit; font-weight:600; font-size:.78rem; line-height:1.2; white-space:nowrap; cursor:pointer; }
+    .segmented button.active { background:#fff; color:#111; box-shadow:0 1px 3px #0002; }
+    .row-select { flex:none; width:auto; max-width:50%; margin:0; padding:7px 10px; border:1px solid #e0ddd7; border-radius:10px; background:#fff; color:#111; font:inherit; font-size:.95rem; }
+    .settings-legal-links { display:block; gap:0; margin-top:0; }
     .history-note { margin:-4px 9px 8px; color:#8a948e; font-size:.72rem; }
     .history-title { margin:24px 9px 9px; color:#78847d; font-size:.74rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
     .history-list { flex:1; min-height:0; overflow:auto; }
@@ -180,12 +203,8 @@
     .sidebar-language { display:grid; gap:7px; margin:18px 8px 0; color:#69736d; font-size:.8rem; }
     .sidebar-language select { width:100%; padding:9px 10px; border:1px solid #e5e5e5; border-radius:9px; background:#fff; color:#222; }
     .brand-version { margin:6px 8px 12px; color:#69736d; font-size:.78rem; }
-    .settings-dialog { width:min(400px,100%); text-align:left; }
-    .settings-dialog .sidebar-language { margin:18px 0 0; }
-    .settings-dialog .brand-version { margin:14px 0 0; padding-top:12px; border-top:1px solid var(--line); }
-    .settings-legal-links { display:grid; gap:10px; margin-top:16px; }
+    .login-dialog.settings-dialog .brand-version { margin:16px 0 0; padding:0; border:0; text-align:center; }
     .settings-legal-links a { color:var(--ink); text-decoration:none; }
-    .settings-legal-links a:hover { text-decoration:underline; }
     .mobile-menu, .sidebar-backdrop { display:none; }
 
     .topbar {
@@ -1076,7 +1095,7 @@
   <aside class="sidebar" aria-label="Chat and profile">
     <div class="side-brand"><img src="/walid-ai-approved-logo.png" alt="Walid AI"></div>
     <button id="newChat" class="new-chat" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg><span data-i18n="newChat">New chat</span></button>
-    <input id="chatSearch" class="chat-search" type="search" autocomplete="off" placeholder="Search chats" aria-label="Search chats">
+    <div class="chat-search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="chatSearch" class="chat-search" type="search" autocomplete="off" placeholder="Search chats" aria-label="Search chats"></div>
     <button id="helpBtn" class="side-link" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.6 1.3c-.8 1-2.2 1.3-2.2 3"/><path d="M12 17h.01"/></svg><span data-i18n="help">Help</span></button>
     <button id="settingsBtn" class="side-link" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 13a7 7 0 0 0 0-2l2-1.5-2-3.4-2.4 1a7 7 0 0 0-1.7-1L14.5 3h-4L10 6.1a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L6 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.5 3.1h4l.5-3.1a7 7 0 0 0 1.7-1l2.4 1 2-3.4Z"/></svg><span data-i18n="settings">Settings</span></button>
     <div class="history-title" data-i18n="history">Recent chats</div>
@@ -1220,33 +1239,40 @@
     <section class="login-dialog settings-dialog">
       <button id="closeSettings" class="login-close" type="button" aria-label="Close">×</button>
       <h2 id="settingsTitle">Settings</h2>
-      <section class="settings-group" id="settingsAccount" hidden>
-        <h3 data-s="account">Account</h3>
-        <div id="settingsEmail" class="settings-value"></div>
-      </section>
-      <section class="settings-group">
-        <h3 data-s="chats">Chats</h3>
-        <label class="settings-switch" id="backupRow" hidden><span data-s="backup">Back up my chats</span><input id="backupToggle" type="checkbox"></label>
-        <small id="backupNote" class="settings-note" hidden data-s="backupNote"></small>
-        <label class="settings-switch"><span data-s="recall">Use my older chats for ideas</span><input id="recallToggle" type="checkbox"></label>
-        <small class="settings-note" data-s="recallNote"></small>
-        <button id="deleteAllChats" class="settings-danger" type="button" data-s="deleteAll">Delete all chats</button>
-        <div id="settingsStatus" class="settings-note" role="status"></div>
-      </section>
-      <section class="settings-group" id="usageGroup" hidden>
-        <h3 data-s="usage">Usage</h3>
-        <div id="usageValue" class="settings-value"></div>
-      </section>
-      <section class="settings-group">
-        <h3 data-s="appearance">Appearance</h3>
-        <label class="sidebar-language"><span data-s="textSize">Text size</span><select id="textSizeSelect" aria-label="Text size"><option value="small"></option><option value="normal"></option><option value="large"></option></select></label>
-      </section>
-      <label class="sidebar-language"><span data-i18n="language">Language</span><select id="languageSelect" aria-label="Language"><option value="en">English</option><option value="bn">বাংলা</option></select></label>
-      <nav class="settings-legal-links" aria-label="Information">
-        <a id="settingsAboutLink" href="/about-us/" data-i18n="aboutUs">About Us</a>
-        <a id="settingsContactLink" href="/contact-us/" data-i18n="contactUs">Contact Us</a>
-        <a id="settingsPrivacyLink" href="/privacy-policy/" data-i18n="privacyPolicy">Privacy Policy</a>
-        <a id="settingsTermsLink" href="/terms-of-service/" data-i18n="termsOfService">Terms of Service</a>
+
+      <div id="settingsAccount" hidden>
+        <div class="settings-label" data-s="account">Account</div>
+        <div class="settings-card"><div class="settings-row"><svg class="row-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="settingsEmail" class="row-text"></span></div></div>
+      </div>
+
+      <div class="settings-label" data-s="chats">Chats</div>
+      <div class="settings-card">
+        <div id="backupRow" class="settings-row" hidden><svg class="row-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5 4.5 4.5 0 0 1 17 18Z"/></svg><span class="row-text" data-s="backup">Back up my chats</span><label class="switch"><input id="backupToggle" type="checkbox" aria-label="Back up my chats"><span class="switch-track"></span></label></div>
+        <div class="settings-row"><svg class="row-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="row-text" data-s="recall">Use my older chats for ideas</span><label class="switch"><input id="recallToggle" type="checkbox" aria-label="Use my older chats for ideas"><span class="switch-track"></span></label></div>
+        <button id="deleteAllChats" class="settings-row settings-danger" type="button"><svg class="row-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="row-text" data-s="deleteAll">Delete all chats</span></button>
+      </div>
+      <p id="backupNote" class="settings-note" hidden data-s="backupNote"></p>
+      <p class="settings-note" data-s="recallNote"></p>
+      <p id="settingsStatus" class="settings-note settings-status" role="status"></p>
+
+      <div id="usageGroup" hidden>
+        <div class="settings-label" data-s="usage">Usage</div>
+        <div class="settings-card"><div class="settings-row"><svg class="row-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 4-6"/></svg><span id="usageValue" class="row-text"></span></div></div>
+      </div>
+
+      <div class="settings-label" data-s="appearance">Appearance</div>
+      <div class="settings-card">
+        <div class="settings-row"><svg class="row-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5h10v2M9 5v14M7 19h4M15 11V9h6v2M18 9v10M16.5 19h3"/></svg><span class="row-text" data-s="textSize">Text size</span>
+          <div id="textSizeGroup" class="segmented" role="group" aria-label="Text size"><button type="button" data-size="small" data-s="small">Small</button><button type="button" data-size="normal" data-s="normal">Normal</button><button type="button" data-size="large" data-s="large">Large</button></div></div>
+        <div class="settings-row"><svg class="row-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span class="row-text" data-i18n="language">Language</span><select id="languageSelect" class="row-select" aria-label="Language"><option value="en">English</option><option value="bn">বাংলা</option></select></div>
+      </div>
+
+      <div class="settings-label" data-s="about">About</div>
+      <nav class="settings-card settings-legal-links" aria-label="Information">
+        <a id="settingsAboutLink" class="settings-row" href="/about-us/"><span class="row-text" data-i18n="aboutUs">About Us</span><svg class="row-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+        <a id="settingsContactLink" class="settings-row" href="/contact-us/"><span class="row-text" data-i18n="contactUs">Contact Us</span><svg class="row-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+        <a id="settingsPrivacyLink" class="settings-row" href="/privacy-policy/"><span class="row-text" data-i18n="privacyPolicy">Privacy Policy</span><svg class="row-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+        <a id="settingsTermsLink" class="settings-row" href="/terms-of-service/"><span class="row-text" data-i18n="termsOfService">Terms of Service</span><svg class="row-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
       </nav>
       <div class="brand-version">Walid AI 1.0</div>
     </section>
@@ -1259,7 +1285,7 @@
 
   <script>
     (()=>{if(!matchMedia('(max-width: 650px)').matches)return;let startX=0,startY=0,reloaded=false;document.addEventListener('touchstart',event=>{if(event.touches.length!==1)return;startX=event.touches[0].clientX;startY=event.touches[0].clientY;reloaded=false},{passive:true});document.addEventListener('touchmove',event=>{if(reloaded||event.touches.length!==1)return;const chat=document.getElementById('chat');if(chat&&(chat.contains(event.target)||chat.scrollTop>0))return;if(event.target.closest&&event.target.closest('#form,.composer'))return;const dx=event.touches[0].clientX-startX,dy=event.touches[0].clientY-startY;if(startY<100&&dy>120&&Math.abs(dx)<70){reloaded=true;location.reload()}},{passive:true})})();
-  </script>  <script src="/chat-ui.js" defer></script><script src="/app.js" defer></script>
+  </script>  <script src="/chat-ui.js?v=20261208b" defer></script><script src="/app.js?v=20261208b" defer></script>
 <script src="/usage.js?v=20261109-2"></script><footer class="legal-footer"><nav aria-label="Site information"><a href="/about-us/">About Us</a><span aria-hidden="true">·</span><a href="/contact-us/">Contact Us</a><span aria-hidden="true">·</span><a href="/privacy-policy/">Privacy Policy</a><span aria-hidden="true">·</span><a href="/terms-of-service/">Terms of Service</a></nav><p>© 2026 Walid AI. All rights reserved.</p></footer>
 </body>
 </html>

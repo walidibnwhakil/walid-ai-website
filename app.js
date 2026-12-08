@@ -977,12 +977,23 @@
             const key = currentText(), likes = readSet("walidLikedAnswers"), dislikes = readSet("walidDislikedAnswers");
             if (likes.has(key)) likes.delete(key); else { likes.add(key); dislikes.delete(key); }
             writeSet("walidLikedAnswers", likes); writeSet("walidDislikedAnswers", dislikes); paintReactions();
+            reportReaction(likes.has(key) ? "like" : "none");
           });
           const dislikeButton = actionButton("dislike", bnUi ? "খারাপ উত্তর" : "Bad answer", button => {
             const key = currentText(), likes = readSet("walidLikedAnswers"), dislikes = readSet("walidDislikedAnswers");
             if (dislikes.has(key)) dislikes.delete(key); else { dislikes.add(key); likes.delete(key); }
             writeSet("walidLikedAnswers", likes); writeSet("walidDislikedAnswers", dislikes); paintReactions();
+            reportReaction(dislikes.has(key) ? "dislike" : "none");
           });
+          const reportReaction = async reaction => {
+            try {
+              const question = String(chatMessages[index - 1]?.text || meta.question || "");
+              if (!question.trim()) return;
+              const headers = { "Content-Type": "application/json" };
+              try { const token = await getAuthorizationToken(); if (token) headers.Authorization = "Bearer " + token; } catch {}
+              await fetch(API + "/api/reaction", { method: "POST", headers, body: JSON.stringify({ question, answer: currentText(), reaction }) });
+            } catch {}
+          };
           const paintReactions = () => {
             const key = currentText(), liked = readSet("walidLikedAnswers").has(key), disliked = readSet("walidDislikedAnswers").has(key);
             likeButton.classList.toggle("active", liked); likeButton.setAttribute("aria-pressed", String(liked));

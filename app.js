@@ -1399,34 +1399,37 @@
         : "Sorry, I can't answer right now. Please try again in a little while.";
     }
 
+    let quotaBlocked = false, quotaTimer = 0, quotaBlockedUntil = 0;
+    function dhakaMidnightDelay() {
+      const offset = 6 * 3600000, day = 86400000, now = Date.now();
+      return (Math.floor((now + offset) / day) + 1) * day - offset - now + 1000;
+    }
+    function clearQuotaBanner() {
+      document.getElementById("quotaBanner")?.remove(); send.classList.remove("quota-dim");
+      clearTimeout(quotaTimer); quotaBlocked = false; if (!chatSending) send.disabled = false;
+    }
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && quotaBlocked && Date.now() >= quotaBlockedUntil) clearQuotaBanner(); });
     function addQuotaCard(error) {
-      chat.querySelector(".quota-card")?.remove();
+      clearQuotaBanner();
       const signedIn = isSignedInUser();
       const providerWide = /Walid AI has reached|Walid AI-এর/.test(String(error && error.message || ""));
-      const bubble = document.createElement("div"); bubble.className = "msg ai quota-card";
-      const title = document.createElement("div"); title.className = "quota-title"; title.textContent = chatT("আজকের কোটা শেষ", "Daily quota reached");
-      const text = document.createElement("p"); text.className = "quota-text";
+      const banner = document.createElement("div"); banner.id = "quotaBanner"; banner.className = "quota-banner"; banner.setAttribute("role", "status");
+      const text = document.createElement("span"); text.className = "quota-banner-text";
       text.textContent = providerWide
-        ? chatT("Walid AI আজকের জন্য বিনামূল্যের সীমায় পৌঁছেছে। আগামীকাল আবার চেষ্টা করুন।", "Walid AI has reached its free limit for today. Please try again tomorrow.")
-        : signedIn
-          ? chatT("আজকের কোটা শেষ হয়েছে। আগামীকাল আবার চালিয়ে যেতে পারবেন।", "You've reached today's quota. You can continue tomorrow.")
-          : chatT("আজকের বিনামূল্যের কোটা শেষ হয়েছে। চালিয়ে যেতে লগ ইন করুন, অথবা আগামীকাল আবার আসুন।", "You've used today's free quota. Log in to keep chatting, or come back tomorrow.");
-      const bar = document.createElement("div"); bar.className = "quota-bar"; bar.append(document.createElement("span"));
-      const meta = document.createElement("div"); meta.className = "quota-meta";
-      const label = document.createElement("span"); label.textContent = chatT("আজকের ব্যবহার", "Today's usage");
-      const percent = document.createElement("span"); percent.textContent = "100%"; meta.append(label, percent);
-      const actions = document.createElement("div"); actions.className = "quota-actions";
+        ? chatT("Walid AI আজকের জন্য বিনামূল্যের সীমায় পৌঁছেছে — আগামীকাল আবার চেষ্টা করুন", "Walid AI has reached its free limit for today — try again tomorrow")
+        : chatT("আজকের কোটা শেষ — রাত ১২:০০টায় আবার চালু হবে", "Daily quota reached — resets at 12:00 AM");
+      banner.append(text);
       if (!signedIn && !providerWide) {
-        const login = document.createElement("button"); login.type = "button"; login.className = "primary"; login.textContent = chatT("লগ ইন", "Log in");
-        login.addEventListener("click", () => openLogin("login"));
-        const later = document.createElement("button"); later.type = "button"; later.textContent = chatT("এখন নয়", "Not now");
-        later.addEventListener("click", () => bubble.remove()); actions.append(login, later);
-      } else {
-        const tools = document.createElement("a"); tools.className = "link-card"; tools.href = "/tools/"; tools.target = "_blank"; tools.rel = "noopener";
-        const name = document.createElement("span"); name.className = "link-card-title"; name.textContent = chatT("PDF ও ছবির টুলস", "PDF and image tools");
-        const go = document.createElement("span"); go.className = "link-card-go"; go.textContent = "→"; tools.append(name, go); actions.append(tools);
+        const login = document.createElement("button"); login.type = "button"; login.textContent = chatT("লগ ইন", "Log in");
+        login.addEventListener("click", () => openLogin("login")); banner.append(login);
       }
-      bubble.append(title, text, bar, meta, actions); chat.append(bubble); dismissWelcome(); scrollChatToLatest();
+      form.parentNode.insertBefore(banner, form); send.classList.add("quota-dim");
+      if (!providerWide) {
+        // The daily quota resets at midnight Dhaka time; keep Send off until then.
+        quotaBlocked = true; quotaBlockedUntil = Date.now() + dhakaMidnightDelay(); send.disabled = true;
+        clearTimeout(quotaTimer); quotaTimer = setTimeout(clearQuotaBanner, dhakaMidnightDelay());
+      }
+      scrollChatToLatest();
     }
 
     function humanizeRequestError(error) {
@@ -1548,7 +1551,7 @@
       event.preventDefault();
 
       const question = input.value.trim();
-      if (!question || chatSending) return;
+      if (!question || chatSending || quotaBlocked) return;
 
       if (!API) {
         addMessage("error", languageSelect.value === "bn" ? "Walid AI API সেটআপ পাওয়া যায়নি।" : "Walid AI API is not configured.");
@@ -1744,6 +1747,7 @@
         const answer = addMessage("ai", data.answer, sourceLabel(data.answering_mode), {
           question, seconds, sources: data.sources, links: data.links, answeringMode: data.answering_mode, messageIndex: answerIndex
         });
+        clearQuotaBanner();
         void persistConversation();
 
         addFeedback(answer, question, data.answer);
@@ -1768,7 +1772,7 @@
       } finally {
         chat.classList.remove("chat-busy");
         chatSending = false;
-        send.disabled = false;
+        send.disabled = quotaBlocked;
         input.focus();
       }
     });

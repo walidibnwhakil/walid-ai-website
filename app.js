@@ -1312,6 +1312,55 @@
       return kept.reverse();
     }
 
+    const pastChatStopWords = new Set(["the","and","for","are","you","was","with","that","this","what","how","can","have","has","not","but","from","about","tell","please","ami","tumi","apni","amar","tomar","ki","kemon","koro","kore","hobe","ache","achhe","এই","এটা","এটি","আমি","তুমি","আপনি","আমার","তোমার","কী","কি","কেমন","করো","করুন","কর","হবে","আছে","আর","এবং","একটা","একটি","থেকে","জন্য","সাথে","নিয়ে","বলো","বলুন"]);
+    function pastChatWords(text) {
+      const found = String(text || "").toLocaleLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) || [];
+      return Array.from(new Set(found.filter((word) => word.length >= 3 && !pastChatStopWords.has(word)))).slice(0, 12);
+    }
+    // Finds up to 3 older chats (not the open one) that share words with the question.
+    // Everything stays in this browser; only the short matching parts are sent with the question.
+    function pastChatSnippets(question) {
+      try {
+        const words = pastChatWords(question);
+        if (!words.length) return [];
+        const records = (historyOwner ? localAccountRecords(historyOwner) : guestRecords())
+          .filter((record) => record && record.id !== currentConversationId && Array.isArray(record.messages));
+        const scored = [];
+        records.forEach((record) => {
+          const lines = record.messages.filter((item) => (item.kind === "user" || item.kind === "ai") && item.text);
+          const whole = lines.map((item) => String(item.text)).join(" ").toLocaleLowerCase();
+          const hits = words.filter((word) => whole.includes(word));
+          if (hits.length < 2 && !(hits.length === 1 && words.length <= 2 && hits[0].length >= 4)) return;
+          const picked = [];
+          lines.forEach((item, position) => {
+            const lower = String(item.text).toLocaleLowerCase();
+            if (hits.some((word) => lower.includes(word))) picked.push(position);
+          });
+          const parts = [];
+          const used = new Set();
+          picked.slice(0, 3).forEach((position) => {
+            [position, position + 1].forEach((spot) => {
+              if (lines[spot] && !used.has(spot) && parts.length < 4) {
+                used.add(spot);
+                parts.push((lines[spot].kind === "ai" ? "Assistant: " : "User: ") + String(lines[spot].text).replace(/\s+/g, " ").trim().slice(0, 300));
+              }
+            });
+          });
+          scored.push({ score: hits.length, updatedAt: record.updatedAt || 0, text: parts.join(" | ") });
+        });
+        scored.sort((a, b) => b.score - a.score || b.updatedAt - a.updatedAt);
+        let budget = 1500;
+        const out = [];
+        for (const item of scored.slice(0, 3)) {
+          if (budget <= 0) break;
+          const text = item.text.slice(0, budget);
+          budget -= text.length;
+          if (text) out.push(text);
+        }
+        return out;
+      } catch { return []; }
+    }
+
     function thinkingText(seconds, question = "") {
       const bengali = /[\u0980-\u09ff]/.test(question) ||
         /\b(?:ami|tumi|apni|ki|kemon|obostha|obosta|naki|paro|koro|bhalo|valo)\b/i.test(question);
@@ -1352,6 +1401,7 @@
       const originalMessages = chatMessages.map(item => ({ ...item }));
       const turn = ChatUI.prepareTurn(chatMessages, operation, question);
       const priorHistory = trimChatHistory(turn.history);
+      const pastChats = pastChatSnippets(question);
       const answerIndex = turn.answerIndex;
       if (operation) { chatMessages = turn.messages; redrawMessages(); }
       else addMessage("user", question);
@@ -1421,6 +1471,7 @@
           guest_id: getGuestClientId(),
           files: filesToSend,
           history: priorHistory,
+          past_chats: pastChats,
           language: languageSelect.value === "bn" ? "bn" : "en",
           request_id: requestId
         });

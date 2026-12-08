@@ -1060,8 +1060,12 @@
         const h24 = t ? Number(t[1]) : null;
         const time = h24 === null ? latin(values[0] || "") : ((h24 % 12) || 12) + " " + (h24 < 12 ? "AM" : "PM");
         const t2 = latin(values[1] || "").match(/-?\d+(?:\.\d+)?/);
-        return { time, temp: t2 ? Math.round(Number(t2[0])) + "°" : latin(values[1] || ""), ...split(values[2] || "") };
+        const rainCell = latin(values[3] || "").match(/\d+/), windCell = latin(values[4] || "").match(/\d+/);
+        const cellRain = /%/.test(latin(values[2] || "")) ? latin(values[2]).match(/\d+/) : null;
+        return { time, temp: t2 ? Math.round(Number(t2[0])) + "°" : latin(values[1] || ""), rain: (rainCell || cellRain) ? (rainCell || cellRain)[0] + "%" : "", wind: windCell ? windCell[0] + " km/h" : "", ...split(values[2] || "") };
       });
+      const high = (clean.match(/(?:সর্বোচ্চ|high is)\s*(-?\d+(?:\.\d+)?)/i) || [])[1];
+      const low = (clean.match(/(?:সর্বনিম্ন|low is)\s*(-?\d+(?:\.\d+)?)/i) || [])[1];
       const card = document.createElement("div"); card.className = "wx-card";
       const head = document.createElement("div"); head.className = "wx-head";
       head.textContent = new Date().toLocaleDateString("en-US", { weekday: "long" }) + (place ? " • " + place : "");
@@ -1073,6 +1077,7 @@
       const note = document.createElement("div"); note.className = "wx-note";
       const bn = languageSelect.value === "bn";
       const parts = [];
+      if (high && low) parts.push((bn ? "সর্বোচ্চ " : "High ") + Math.round(Number(high)) + "° · " + (bn ? "সর্বনিম্ন " : "Low ") + Math.round(Number(low)) + "°");
       if (temps[1]) parts.push((bn ? "অনুভূত " : "Feels like ") + Math.round(Number(temps[1])) + "°");
       if (humidity) parts.push((bn ? "আর্দ্রতা " : "Humidity ") + Math.round(Number(humidity)) + "%");
       note.textContent = parts.join(" · ");
@@ -1080,14 +1085,30 @@
       if (condition) { const cond = document.createElement("div"); cond.className = "wx-cond"; cond.textContent = condition; card.append(cond); }
       if (parts.length) card.append(note);
       const strip = document.createElement("div"); strip.className = "wx-hours";
-      for (const hour of hours) {
-        const item = document.createElement("div"); item.className = "wx-hour";
-        const a = document.createElement("span"); a.textContent = hour.time;
-        const b = document.createElement("span"); b.className = "wx-hour-icon"; b.textContent = hour.icon || "";
-        const c = document.createElement("strong"); c.textContent = hour.temp;
-        item.append(a, b, c); if (hour.label) item.title = hour.label; strip.append(item);
+      const modes = [["temp", bn ? "তাপমাত্রা" : "Temperature"]];
+      if (hours.some(h => h.rain)) modes.push(["rain", bn ? "বৃষ্টি" : "Rain"]);
+      if (hours.some(h => h.wind)) modes.push(["wind", bn ? "বাতাস" : "Wind"]);
+      const paint = mode => {
+        strip.replaceChildren();
+        for (const hour of hours) {
+          const item = document.createElement("div"); item.className = "wx-hour";
+          const a = document.createElement("span"); a.textContent = hour.time;
+          const b = document.createElement("span"); b.className = "wx-hour-icon"; b.textContent = hour.icon || "";
+          const c = document.createElement("strong"); c.textContent = hour[mode] || hour.temp;
+          item.append(a, b, c); if (hour.label) item.title = hour.label; strip.append(item);
+        }
+      };
+      if (modes.length > 1) {
+        const tabs = document.createElement("div"); tabs.className = "wx-tabs";
+        for (const [mode, label] of modes) {
+          const tab = document.createElement("button"); tab.type = "button"; tab.textContent = label;
+          if (mode === "temp") tab.classList.add("on");
+          tab.addEventListener("click", () => { tabs.querySelectorAll("button").forEach(x => x.classList.remove("on")); tab.classList.add("on"); paint(mode); });
+          tabs.append(tab);
+        }
+        card.append(tabs);
       }
-      card.append(strip); node.append(card); return true;
+      paint("temp"); card.append(strip); node.append(card); return true;
     }
     function renderAnswerContent(node, text, weather = false) {
       const { body } = ChatUI.splitAnswer(text);

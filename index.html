@@ -166,11 +166,11 @@ footer p{margin:16px 0 0}
 <style id="walid-splash-css">
 #walid-splash{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;opacity:1;transition:opacity .45s ease}
 #walid-splash.out{opacity:0;pointer-events:none}
-#walid-splash img{width:92px;height:92px;object-fit:contain;animation:walid-splash-spin 2.6s linear infinite}
-#walid-splash .ws-name{margin:18px 0 0;font:700 2rem/1.1 Georgia,"Times New Roman",Times,serif;letter-spacing:-.01em;color:#1b1c1f}
+#walid-splash .ws-flower{display:block;height:1.1em;width:auto;animation:walid-splash-spin 2.6s linear infinite}
+#walid-splash .ws-name{margin:0;font:700 2rem/1.1 Georgia,"Times New Roman",Times,serif;letter-spacing:-.01em;color:#1b1c1f;display:flex;align-items:center;gap:.2em;white-space:nowrap}
 #walid-splash .ws-by{position:absolute;left:0;right:0;bottom:calc(34px + env(safe-area-inset-bottom));text-align:center;font:600 .78rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6d6f73}
 @keyframes walid-splash-spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){#walid-splash img{animation:none}}
+@media (prefers-reduced-motion:reduce){#walid-splash .ws-flower{animation:none}}
 </style>
 <script>
 /* Walid AI app splash: only when opened from the installed app, once per launch. */
@@ -180,7 +180,7 @@ if(!standalone||location.pathname!=="/"&&location.pathname!=="/index.html")retur
 if(sessionStorage.getItem("walidSplashShown"))return;
 sessionStorage.setItem("walidSplashShown","1");
 var el=document.createElement("div");el.id="walid-splash";el.setAttribute("role","presentation");
-el.innerHTML='<img src="/walid-ai-approved-flower.png" alt=""><div class="ws-name">Walid AI</div><div class="ws-by">By Whakil Ahamed Shakil</div>';
+el.innerHTML='<div class="ws-name">Walid AI<img class="ws-flower" src="/walid-ai-approved-flower.png" alt=""></div><div class="ws-by">By Whakil Ahamed Shakil</div>';
 document.documentElement.appendChild(el);
 setTimeout(function(){el.classList.add("out");setTimeout(function(){el.remove()},500)},4500);
 }catch(e){}})();

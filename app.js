@@ -74,6 +74,9 @@
     let adminCelebrationTimer = null;
     let pendingUploads = [];
     let uploadQuota = null;
+    let privateChat = false;
+    let historySearchTerm = "";
+    let lastHistoryRecords = [];
 
     let firestoreDB = null;
     let historyOwner = "";
@@ -163,9 +166,17 @@
 
     document.getElementById("closeAdminCelebration").addEventListener("click", hideAdminCelebration);
 
+    function matchesHistorySearch(record) {
+      const term = historySearchTerm.trim().toLocaleLowerCase();
+      if (!term) return true;
+      if (String(record.title || "").toLocaleLowerCase().includes(term)) return true;
+      return Array.isArray(record.messages) && record.messages.some((item) => String(item && item.text || "").toLocaleLowerCase().includes(term));
+    }
+
     function drawHistory(records) {
+      lastHistoryRecords = records;
       historyList.replaceChildren();
-      records.slice().sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0)).forEach((record) => {
+      records.filter(matchesHistorySearch).slice().sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0)).forEach((record) => {
         const row = document.createElement("div"); row.className = "history-row";
         const button = document.createElement("button");
         button.type = "button";
@@ -238,7 +249,7 @@
     }
 
     function persistConversation() {
-      if (restoringChat || !chatMessages.length) return;
+      if (restoringChat || !chatMessages.length || privateChat) return;
       rememberActiveConversation();
       const record = {
         id: currentConversationId,
@@ -310,6 +321,7 @@
     }
 
     function openConversation(record) {
+      setPrivateFlag(false);
       restoringChat = true;
       currentConversationId = record.id;
       chatMessages = Array.isArray(record.messages) ? record.messages : [];
@@ -385,6 +397,7 @@
       document.getElementById("settingsContactLink").textContent = text.contactUs;
       document.getElementById("settingsPrivacyLink").textContent = text.privacyPolicy;
       document.getElementById("settingsTermsLink").textContent = text.termsOfService;
+      try { applySettingsText(lang); } catch {}
       document.getElementById("welcomeTitle").textContent = welcomeGreeting(lang);
       input.setAttribute("aria-label", lang === "bn" ? "প্রশ্ন লিখুন" : "Ask a question");
       document.getElementById("attachBtn").setAttribute("aria-label", lang === "bn" ? "ফাইল বা ছবি যোগ করুন" : "Add files or photos");
@@ -432,7 +445,7 @@
     }
 
     document.getElementById("helpBtn").addEventListener("click", () => helpModal.classList.remove("hidden"));
-    document.getElementById("settingsBtn").addEventListener("click", () => settingsModal.classList.remove("hidden"));
+    document.getElementById("settingsBtn").addEventListener("click", () => { settingsModal.classList.remove("hidden"); refreshSettings(); });
     document.getElementById("closeSettings").addEventListener("click", () => settingsModal.classList.add("hidden"));
     settingsModal.addEventListener("click", (event) => { if (event.target === settingsModal) settingsModal.classList.add("hidden"); });
     document.getElementById("closeHelp").addEventListener("click", () => helpModal.classList.add("hidden"));
@@ -1321,6 +1334,7 @@
     // Everything stays in this browser; only the short matching parts are sent with the question.
     function pastChatSnippets(question) {
       try {
+        if (privateChat || localStorage.getItem("walidPastChats") === "off") return [];
         const words = pastChatWords(question);
         if (!words.length) return [];
         const records = (historyOwner ? localAccountRecords(historyOwner) : guestRecords())
@@ -1622,7 +1636,158 @@
 
     input.addEventListener("input", resizeComposer);
 
+    // ---- Private chat, chat search, settings ----
+    const settingsText = {
+      bn: {
+        account: "অ্যাকাউন্ট", chats: "চ্যাট", backup: "আমার চ্যাট ব্যাকআপ রাখুন",
+        backupNote: "চালু করলে চ্যাটের একটা কপি আপনার অ্যাকাউন্টে সার্ভারে থাকবে, ফলে অন্য ফোনেও পাবেন। বন্ধ থাকলে চ্যাট শুধু এই ব্রাউজারে থাকে।",
+        recall: "পুরোনো চ্যাট থেকে এআইকে আইডিয়া নিতে দিন", recallNote: "বন্ধ করলে এআই আপনার আগের আলাদা চ্যাট দেখবে না। চলতি চ্যাট সবসময় মনে রাখবে।",
+        deleteAll: "সব চ্যাট মুছুন", usage: "ব্যবহার", appearance: "চেহারা", textSize: "লেখার আকার",
+        small: "ছোট", normal: "স্বাভাবিক", large: "বড়", searchChats: "চ্যাট খুঁজুন", privateChat: "প্রাইভেট চ্যাট",
+        privateNote: "প্রাইভেট চ্যাট: এই চ্যাট সেভ হবে না, আর এআই পরে এটা মনে রাখবে না।",
+        confirmDelete: "সব চ্যাট মুছে ফেলবেন? এটা ফেরানো যাবে না।", deleted: "সব চ্যাট মুছে ফেলা হয়েছে।",
+        backupOn: "ব্যাকআপ চালু হয়েছে।", backupOff: "ব্যাকআপ বন্ধ হয়েছে। আগে সার্ভারে যাওয়া কপি থাকতে পারে, ওগুলো \"সব চ্যাট মুছুন\" দিলে মুছবে।",
+        backupFail: "ব্যাকআপ পুরো হয়নি। পরে আবার চেষ্টা করুন।", uploads: "আজকের ফাইল/ছবি আপলোড", left: "বাকি", unlimited: "অ্যাডমিন অ্যাকাউন্টে সীমা নেই", usageFail: "এখন দেখা যাচ্ছে না।"
+      },
+      en: {
+        account: "Account", chats: "Chats", backup: "Back up my chats",
+        backupNote: "When on, a copy of your chats is kept on the server under your account, so you can open them on another phone. When off, chats stay in this browser only.",
+        recall: "Let the AI use my older chats for ideas", recallNote: "When off, the AI will not look at your other chats. It always remembers the open chat.",
+        deleteAll: "Delete all chats", usage: "Usage", appearance: "Appearance", textSize: "Text size",
+        small: "Small", normal: "Normal", large: "Large", searchChats: "Search chats", privateChat: "Private chat",
+        privateNote: "Private chat: this chat will not be saved, and the AI will not remember it later.",
+        confirmDelete: "Delete all chats? This cannot be undone.", deleted: "All chats were deleted.",
+        backupOn: "Backup is on.", backupOff: "Backup is off. Copies already on the server may remain; \"Delete all chats\" removes them.",
+        backupFail: "Backup was not completed. Try again later.", uploads: "Today's file/photo uploads", left: "left", unlimited: "No limit for admin", usageFail: "Not available right now."
+      }
+    };
+    function currentSettingsText() { return settingsText[languageSelect.value === "bn" ? "bn" : "en"]; }
+    function applySettingsText(lang) {
+      const text = settingsText[lang === "bn" ? "bn" : "en"];
+      document.querySelectorAll("[data-s]").forEach((node) => { if (text[node.dataset.s]) node.textContent = text[node.dataset.s]; });
+      const sizeSelect = document.getElementById("textSizeSelect");
+      Array.from(sizeSelect.options).forEach((option) => { option.textContent = text[option.value]; });
+      const search = document.getElementById("chatSearch");
+      search.placeholder = text.searchChats; search.setAttribute("aria-label", text.searchChats);
+      const privateButton = document.getElementById("privateBtn");
+      privateButton.title = text.privateChat; privateButton.setAttribute("aria-label", text.privateChat);
+      document.getElementById("privateNote").textContent = text.privateNote;
+    }
+
+    function setPrivateFlag(on) {
+      privateChat = !!on;
+      document.body.classList.toggle("private-chat", privateChat);
+      document.getElementById("privateBtn").setAttribute("aria-pressed", String(privateChat));
+      document.getElementById("privateNote").hidden = !privateChat;
+    }
+    document.getElementById("privateBtn").addEventListener("click", () => {
+      setPrivateFlag(!privateChat);
+      currentConversationId = newConversationId();
+      rememberActiveConversation();
+      chatMessages = [];
+      chat.replaceChildren();
+      restoreWelcome();
+      input.focus();
+    });
+
+    document.getElementById("chatSearch").addEventListener("input", (event) => {
+      historySearchTerm = event.target.value || "";
+      drawHistory(lastHistoryRecords);
+    });
+
+    function applyTextSize() {
+      let size = "normal";
+      try { size = localStorage.getItem("walidTextSize") || "normal"; } catch {}
+      const zoom = { small: 0.92, normal: 1, large: 1.12 }[size] || 1;
+      document.documentElement.style.setProperty("--chat-zoom", String(zoom));
+      return size;
+    }
+    applyTextSize();
+    document.getElementById("textSizeSelect").addEventListener("change", (event) => {
+      try { localStorage.setItem("walidTextSize", event.target.value); } catch {}
+      applyTextSize();
+    });
+
+    async function refreshSettings() {
+      const text = currentSettingsText();
+      const user = firebaseAuth && firebaseAuth.currentUser;
+      const signedIn = !!(historyOwner && user && user.email);
+      document.getElementById("settingsAccount").hidden = !signedIn;
+      document.getElementById("settingsEmail").textContent = signedIn ? user.email : "";
+      document.getElementById("backupRow").hidden = !signedIn;
+      document.getElementById("backupNote").hidden = !signedIn;
+      document.getElementById("backupToggle").checked = signedIn && backupEnabled(historyOwner);
+      let recallOn = true;
+      try { recallOn = localStorage.getItem("walidPastChats") !== "off"; } catch {}
+      document.getElementById("recallToggle").checked = recallOn;
+      document.getElementById("textSizeSelect").value = applyTextSize();
+      document.getElementById("settingsStatus").textContent = "";
+      const usageGroup = document.getElementById("usageGroup");
+      usageGroup.hidden = !signedIn;
+      if (signedIn) {
+        const usageValue = document.getElementById("usageValue");
+        usageValue.textContent = "…";
+        try {
+          const headers = {};
+          const token = await getAuthorizationToken();
+          if (token) headers.Authorization = "Bearer " + token;
+          const response = await fetch(API + "/api/upload-quota", { headers });
+          const quota = await response.json();
+          if (!response.ok) throw new Error("quota");
+          usageValue.textContent = quota.unlimited ? text.unlimited : `${text.uploads}: ${quota.remaining}/${quota.limit} ${text.left}`;
+        } catch { usageValue.textContent = text.usageFail; }
+      }
+    }
+
+    document.getElementById("recallToggle").addEventListener("change", (event) => {
+      try { localStorage.setItem("walidPastChats", event.target.checked ? "on" : "off"); } catch {}
+    });
+
+    document.getElementById("backupToggle").addEventListener("change", async (event) => {
+      const text = currentSettingsText();
+      const status = document.getElementById("settingsStatus");
+      const uid = historyOwner;
+      if (!uid) { event.target.checked = false; return; }
+      if (!event.target.checked) {
+        try { localStorage.removeItem("walidChatBackup:" + uid); } catch {}
+        status.textContent = text.backupOff;
+        return;
+      }
+      try { localStorage.setItem("walidChatBackup:" + uid, "on"); } catch {}
+      try {
+        if (!firestoreDB) throw new Error("no store");
+        for (const record of localAccountRecords(uid)) {
+          await firestoreDB.collection("users").doc(uid).collection("chats").doc(record.id).set(record, { merge: true });
+        }
+        status.textContent = text.backupOn;
+      } catch {
+        status.textContent = text.backupFail;
+      }
+    });
+
+    document.getElementById("deleteAllChats").addEventListener("click", async () => {
+      const text = currentSettingsText();
+      if (!confirm(text.confirmDelete)) return;
+      const uid = historyOwner;
+      if (uid) {
+        saveLocalAccountRecords(uid, []);
+        if (firestoreDB) {
+          try {
+            const snapshot = await firestoreDB.collection("users").doc(uid).collection("chats").get();
+            for (const doc of snapshot.docs) { try { await doc.ref.delete(); } catch {} }
+          } catch {}
+        }
+      } else {
+        try { localStorage.removeItem("walidGuestChats"); sessionStorage.removeItem("walidGuestChats"); } catch {}
+      }
+      currentConversationId = newConversationId(); chatMessages = []; chat.replaceChildren(); restoreWelcome(); rememberActiveConversation();
+      drawHistory([]);
+      document.getElementById("settingsStatus").textContent = text.deleted;
+    });
+    applySettingsText(languageSelect.value);
+
     document.getElementById("newChat").addEventListener("click", () => {
+      setPrivateFlag(false);
       currentConversationId = newConversationId();
       rememberActiveConversation();
       chatMessages = [];

@@ -38,52 +38,58 @@
   const warning=$('prayer-warning');
   const prayerSymbol = card.querySelector('.prayer-spark');
 
-  // Atmospheric sky illustrations: realistic gradient light, soft horizons and
-  // shaded sun/moon. These are display-only and do not rely on image services.
-  const skyThemes={
-    fajr:{top:'#162A49',mid:'#667D96',bottom:'#E8B68D',sunX:49,sunY:74,sunR:19,land:'#41596A'},
-    sunrise:{top:'#507A9A',mid:'#E6A47D',bottom:'#FFD6A5',sunX:50,sunY:74,sunR:20,land:'#5F6C71'},
-    dhuhr:{top:'#287DB1',mid:'#83C2E1',bottom:'#DAEEF4',sunX:50,sunY:36,sunR:18,land:'#6B8B95'},
-    asr:{top:'#547F9C',mid:'#D6B28D',bottom:'#F4D5A8',sunX:68,sunY:54,sunR:18,land:'#677E7A'},
-    maghrib:{top:'#323C68',mid:'#C86E63',bottom:'#F3AD79',sunX:50,sunY:76,sunR:20,land:'#4E536A'},
-    isha:{top:'#0C1830',mid:'#2B3F61',bottom:'#516785',land:'#233850',moon:true}
-  };
+  // Prayer icons: one distinct sky scene per waqt with the same mosque silhouette.
+  // Display-only inline SVG; ban=true adds the small red "no prayer" mark used
+  // for the prohibited periods.
+  function prayerIconSVG(phase,size,ban){
+    const T={
+      fajr:{top:'#0E1D3B',mid:'#3B5C86',bot:'#F0A27E',land:'#1B2A44',glow:{x:50,y:73,r:44,c:'#FFD3A1',o:.75},stars:[[26,22,1.8],[70,16,1.3],[80,34,1.1],[40,34,1]],venus:[58,26]},
+      sunrise:{top:'#5E92BD',mid:'#F4B67E',bot:'#FFE5AE',land:'#35505F',sun:{x:50,y:73,r:15},rays:9,glow:{x:50,y:73,r:40,c:'#FFF0C2',o:.7}},
+      dhuhr:{top:'#1C74BE',mid:'#58A9DB',bot:'#C6E6F6',land:'#3A6B86',sun:{x:50,y:35,r:12.5},rays:12,glow:{x:50,y:35,r:34,c:'#FFFFFF',o:.45},clouds:true},
+      asr:{top:'#4A86B6',mid:'#E5BE8E',bot:'#FBE0AE',land:'#52695F',sun:{x:70,y:41,r:11.5},rays:10,glow:{x:70,y:41,r:32,c:'#FFF0C2',o:.55},clouds:true},
+      maghrib:{top:'#2A2D63',mid:'#C24F6B',bot:'#FF9B5E',land:'#26233F',sun:{x:50,y:72,r:15},rays:0,glow:{x:50,y:72,r:42,c:'#FFC27A',o:.7},stars:[[24,20,1.3],[74,14,1.1],[84,30,.9]]},
+      isha:{top:'#08122A',mid:'#14264A',bot:'#2D4670',land:'#0F1B33',moon:true,stars:[[24,26,1.9],[40,18,1.2],[78,22,1.6],[84,44,1.1],[30,46,1]]}
+    }[phase]; if(!T) return '';
+    const id='pi-'+phase+(ban?'b':''), sz=size||72;
+    let s='<svg viewBox="0 0 100 100" width="'+sz+'" height="'+sz+'" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>'+
+     '<linearGradient id="'+id+'s" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+T.top+'"/><stop offset=".6" stop-color="'+T.mid+'"/><stop offset="1" stop-color="'+T.bot+'"/></linearGradient>'+
+     '<radialGradient id="'+id+'g"><stop stop-color="'+(T.glow?T.glow.c:'#fff')+'" stop-opacity="'+(T.glow?T.glow.o:0)+'"/><stop offset="1" stop-color="'+(T.glow?T.glow.c:'#fff')+'" stop-opacity="0"/></radialGradient>'+
+     '<radialGradient id="'+id+'u" cx=".35" cy=".3" r=".8"><stop stop-color="#FFFFF4"/><stop offset=".6" stop-color="#FFE9A6"/><stop offset="1" stop-color="#F6B450"/></radialGradient>'+
+     '<clipPath id="'+id+'c"><circle cx="50" cy="50" r="48"/></clipPath>'+
+     '<mask id="'+id+'m"><rect width="100" height="100" fill="#fff"/><circle cx="64" cy="31" r="15" fill="#000"/></mask></defs>'+
+     '<g clip-path="url(#'+id+'c)"><rect width="100" height="100" fill="url(#'+id+'s)"/>';
+    if(T.glow) s+='<circle cx="'+T.glow.x+'" cy="'+T.glow.y+'" r="'+T.glow.r+'" fill="url(#'+id+'g)"/>';
+    (T.stars||[]).forEach(function(q){var x=q[0],y=q[1],r=q[2];s+='<path d="M'+x+' '+(y-r*2)+'Q'+x+' '+y+' '+(x+r*2)+' '+y+'Q'+x+' '+y+' '+x+' '+(y+r*2)+'Q'+x+' '+y+' '+(x-r*2)+' '+y+'Q'+x+' '+y+' '+x+' '+(y-r*2)+'Z" fill="#FFFFFF" opacity=".9"/>';});
+    if(T.venus) s+='<circle cx="'+T.venus[0]+'" cy="'+T.venus[1]+'" r="2.6" fill="#FFF7DC"/><circle cx="'+T.venus[0]+'" cy="'+T.venus[1]+'" r="6" fill="#FFF7DC" opacity=".22"/>';
+    if(T.clouds) s+='<g fill="#fff" opacity=".85"><path d="M14 58a7 7 0 0 1 13-3 6 6 0 0 1 10 3Z"/><path d="M68 62a5 5 0 0 1 9-2 5 5 0 0 1 8 2Z" opacity=".8"/></g>';
+    if(T.sun){var u=T.sun;
+      for(var i=0;i<T.rays;i++){var a=(phase==='sunrise'?Math.PI+Math.PI*(i+.5)/T.rays:2*Math.PI*i/T.rays);var c=Math.cos(a),n=Math.sin(a);
+        s+='<path d="M'+(u.x+c*(u.r+4.5)).toFixed(1)+' '+(u.y+n*(u.r+4.5)).toFixed(1)+'L'+(u.x+c*(u.r+10)).toFixed(1)+' '+(u.y+n*(u.r+10)).toFixed(1)+'" stroke="#FFEFB8" stroke-width="2.4" stroke-linecap="round"/>';}
+      s+='<circle cx="'+u.x+'" cy="'+u.y+'" r="'+u.r+'" fill="url(#'+id+'u)"/>';}
+    if(T.moon) s+='<g mask="url(#'+id+'m)"><circle cx="55" cy="38" r="17" fill="#FBF3DC"/></g>';
+    // mosque silhouette (same on every icon)
+    s+='<path d="M0 100V76H20C20 66 26 62 29 56C32 62 38 66 38 76H48V70H51V76H62V54L64 50L66 54V76H78V74H100V100Z" fill="'+T.land+'"/>'+
+       '<path d="M0 100V84C20 80 32 86 50 84S82 80 100 85V100Z" fill="#000" opacity=".18"/>';
+    s+='<circle cx="50" cy="50" r="47.6" stroke="#fff" stroke-opacity=".35" stroke-width="1"/></g>';
+    if(ban) s+='<circle cx="80" cy="80" r="15" fill="#D63B3B" stroke="#fff" stroke-width="3.2"/><path d="M72.5 80h15" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/>';
+    s+='</svg>';
+    return s;
+  }
   let activeIcon='';
   function showPrayerIcon(phase){
-    const t=skyThemes[phase];
-    if(!prayerSymbol||!t||activeIcon===phase)return;
+    if(!prayerSymbol||activeIcon===phase)return;
+    const svg=prayerIconSVG(phase,72);
+    if(!svg)return;
     activeIcon=phase;
     prayerSymbol.dataset.phase=phase;
-    const id='prayer-sky-'+phase;
-    const defs='<defs>'+
-      '<linearGradient id="'+id+'-sky" x1="0" y1="0" x2="0" y2="1">'+
-        '<stop stop-color="'+t.top+'"/><stop offset=".57" stop-color="'+t.mid+'"/><stop offset="1" stop-color="'+t.bottom+'"/></linearGradient>'+
-      '<radialGradient id="'+id+'-sun" cx=".34" cy=".28" r=".77"><stop stop-color="#FFFFFC"/><stop offset=".54" stop-color="#FFF0C2"/><stop offset="1" stop-color="#EFA85F"/></radialGradient>'+
-      '<linearGradient id="'+id+'-moon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFFDEF"/><stop offset=".57" stop-color="#E7E1D6"/><stop offset="1" stop-color="#BBC1C8"/></linearGradient>'+
-      '<radialGradient id="'+id+'-glow"><stop stop-color="#FFE7AD" stop-opacity=".3"/><stop offset="1" stop-color="#FFE7AD" stop-opacity="0"/></radialGradient>'+
-      '<clipPath id="'+id+'-clip"><circle cx="50" cy="50" r="47"/></clipPath>'+
-      '</defs>';
-    const sun=t.moon?'':(
-      '<circle cx="'+t.sunX+'" cy="'+t.sunY+'" r="'+(t.sunR*2.2)+'" fill="url(#'+id+'-glow)"/>'+
-      '<circle cx="'+t.sunX+'" cy="'+t.sunY+'" r="'+t.sunR+'" fill="url(#'+id+'-sun)"/>'
-    );
-    const moon=t.moon?(
-      '<path d="M65 20a17.5 17.5 0 1 0 11 29A17 17 0 0 1 65 20Z" fill="url(#'+id+'-moon)"/>'+
-      '<circle cx="26" cy="25" r="1.1" fill="#DDE7F3" opacity=".8"/>'+
-      '<circle cx="38" cy="38" r=".75" fill="#DDE7F3" opacity=".65"/>'+
-      '<circle cx="80" cy="23" r=".8" fill="#DDE7F3" opacity=".8"/>'
-    ):'';
-    const horizon=t.moon?84:phase==='dhuhr'?90:phase==='asr'?85:75;
-    const cloudColor=t.moon?'#A2B0C7':'#FFF0DE';
-    prayerSymbol.innerHTML='<svg viewBox="0 0 100 100" width="72" height="72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+defs+
-      '<g clip-path="url(#'+id+'-clip)">'+
-        '<circle cx="50" cy="50" r="47" fill="url(#'+id+'-sky)"/>'+
-        sun+moon+
-        '<path d="M3 66c14-7 25 3 40-1 20-5 36-7 54-1v10c-17-4-32 5-51 4C25 76 15 80 3 76Z" fill="'+cloudColor+'" opacity="'+(t.moon ? 0.15 : 0.32)+'"/>'+
-        '<path d="M3 '+horizon+'q24-4 47 0t47-2v30H3Z" fill="'+t.land+'" opacity=".77"/>'+
-        '<path d="M3 '+(horizon+10)+'q24-4 47 0t47-3v24H3Z" fill="#26394B" opacity=".52"/>'+
-        '<circle cx="50" cy="50" r="46.5" stroke="#FFFFFF" stroke-width=".9" stroke-opacity=".34"/>'+
-      '</g></svg>';
+    prayerSymbol.innerHTML=svg;
+  }
+  const warningIcon=card.querySelector('.prayer-warning-icon');
+  let activeWarningIcon='';
+  function showWarningIcon(phase){
+    if(!warningIcon||!phase||activeWarningIcon===phase)return;
+    activeWarningIcon=phase;
+    warningIcon.innerHTML=prayerIconSVG(phase,46,true);
   }
   function showError(message) {
     $('prayer-current').textContent='সময়সূচি পাওয়া যাচ্ছে না';
@@ -140,13 +146,14 @@
     const solarNoon=(t.Sunrise+sunset)/2;
     const middayEnd=Math.min(t.Dhuhr,solarNoon+5*minute);
     const prohibited=[
-      {start:t.Sunrise,end:t.Sunrise+20*minute,title:'সূর্যোদয়ের নিষিদ্ধ সময়'},
-      {start:solarNoon-5*minute,end:middayEnd,title:'মধ্যাহ্নের নিষিদ্ধ সময়'},
-      {start:sunset-20*minute,end:sunset,title:'সূর্যাস্তের নিষিদ্ধ সময়'}
+      {start:t.Sunrise,end:t.Sunrise+20*minute,title:'সূর্যোদয়ের নিষিদ্ধ সময়',icon:'sunrise'},
+      {start:solarNoon-5*minute,end:middayEnd,title:'মধ্যাহ্নের নিষিদ্ধ সময়',icon:'dhuhr'},
+      {start:sunset-20*minute,end:sunset,title:'সূর্যাস্তের নিষিদ্ধ সময়',icon:'maghrib'}
     ].find(x=>x.end>x.start&&now>=x.start&&now<x.end);
     warning.hidden=!prohibited;
     if(prohibited){
       $('prayer-warning-title').textContent=prohibited.title;
+      showWarningIcon(prohibited.icon);
       $('prayer-warning-description').textContent='শেষ হতে '+displayDuration(prohibited.end-now)+' বাকি';
     }
     let title,caption,end,phase;
@@ -158,7 +165,7 @@
     else if(now<t.Maghrib){phase='maghrib';title='সূর্যাস্ত হয়েছে';caption='মাগরিব শুরু হতে বাকি';end=t.Maghrib;}
     else if(now<t.Isha){phase='maghrib';title='মাগরিব';caption='এশা শুরু হতে বাকি';end=t.Isha;}
     else {phase='isha';title='এশা';caption='পরবর্তী ফজর শুরু হতে বাকি';end=tm.Fajr;}
-    showPrayerIcon(prohibited && prohibited.title==='সূর্যাস্তের নিষিদ্ধ সময়' ? 'maghrib' : phase);
+    showPrayerIcon(phase);
     $('prayer-current').textContent=title;
     $('prayer-countdown-caption').textContent=caption;
     $('prayer-countdown').textContent=displayDuration(end-now);

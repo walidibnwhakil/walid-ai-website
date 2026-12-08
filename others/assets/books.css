@@ -222,3 +222,4 @@ html[lang="bn"] body,html[lang="bn"] button,html[lang="bn"] .others-book-title,h
 .others-hero,.others-book-title{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding-left:0!important;padding-right:0!important}
 .others-hero h1,.others-book-title h1{text-align:center!important}
 .others-hero p,.others-book-title p{text-align:justify!important;text-align-last:center}
+.others-hero p,.others-book-title p{text-justify:inter-character}

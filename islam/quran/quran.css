@@ -1398,3 +1398,4 @@ body:not(.quran-reader-page) #surah-search:focus-visible {
 .surah-head::after{display:none!important}
 .page-head h1,.surah-head h1{text-align:center!important}
 .page-head p,.surah-head p,.subtitle{text-align:justify!important;text-align-last:center}
+.page-head p,.surah-head p,.subtitle{text-justify:inter-character}

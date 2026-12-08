@@ -5,7 +5,9 @@
       copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/>',
       edit: '<path d="M12 20h9"/><path d="m16 3 5 5L8 21H3v-5Z"/>',
       regenerate: '<path d="M20 7v5h-5M4 17v-5h5"/><path d="M20 12a8 8 0 0 0-14-5M4 12a8 8 0 0 0 14 5"/>',
-      love: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>',
+      like: '<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>',
+      dislike: '<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>',
+      clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
       check: '<path d="m5 12 4 4L19 6"/>'
     };
 
@@ -874,6 +876,10 @@
       return /[\u0980-\u09FF]/.test(String(text ?? ""));
     }
 
+    function markLatestAnswer() {
+      const answers = chat.querySelectorAll(".msg.ai");
+      answers.forEach((item, i) => item.classList.toggle("latest-answer", i === answers.length - 1));
+    }
     function actionButton(icon, title, callback) {
       const button = document.createElement("button");
       button.type = "button"; button.title = title; button.setAttribute("aria-label", title);
@@ -912,21 +918,20 @@
       const entries = ChatUI.splitAnswer(text, sources).sources;
       if (!entries.length) return;
       const panel = document.createElement("div"); panel.className = "answer-sources";
-      const primary = document.createElement("a"); primary.className = "citation-chip";
-      primary.href = entries[0].url; primary.target = "_blank"; primary.rel = "noopener noreferrer";
-      primary.textContent = ChatUI.publisher(entries[0]); primary.title = entries[0].title;
-      panel.append(primary);
-      const details = document.createElement("details"); const summary = document.createElement("summary");
-      summary.textContent = languageSelect.value === "bn" ? `সূত্র (${entries.length})` : `Sources (${entries.length})`;
-      details.append(summary);
-      const list = document.createElement("div"); list.className = "source-cards";
+      const globe = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>');
+      const seen = new Set();
       for (const source of entries) {
-        const link = document.createElement("a"); link.href = source.url; link.target = "_blank"; link.rel = "noopener noreferrer";
-        const site = document.createElement("small"); site.textContent = ChatUI.publisher(source) + (source.date ? " · " + source.date : "");
-        const title = document.createElement("span"); title.textContent = source.title;
-        link.append(site, title); list.append(link);
+        let host = ""; try { host = new URL(source.url).hostname; } catch { continue; }
+        if (seen.has(host) || seen.size >= 6) continue; seen.add(host);
+        const link = document.createElement("a"); link.className = "source-logo"; link.href = source.url;
+        link.target = "_blank"; link.rel = "noopener noreferrer";
+        link.title = ChatUI.publisher(source); link.setAttribute("aria-label", ChatUI.publisher(source));
+        const logo = document.createElement("img"); logo.alt = ""; logo.loading = "lazy";
+        logo.src = "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(host) + "&sz=64";
+        logo.addEventListener("error", () => { logo.src = globe; }, { once: true });
+        link.append(logo); panel.append(link);
       }
-      details.append(list); panel.append(details);
+      if (!panel.children.length) return;
       bubble.insertBefore(panel, bubble.querySelector(".answer-actions"));
     }
     // Every persisted message owns one position. Regeneration replaces that position.
@@ -965,22 +970,42 @@
           bubble.tabIndex = 0;
           bubble.addEventListener("click", event => { if (!event.target.closest("button, textarea, .question-editor") && window.matchMedia("(hover: none)").matches) bubble.classList.toggle("question-menu-open"); });
         } else {
-          actions.append(actionButton("regenerate", languageSelect.value === "bn" ? "আবার উত্তর তৈরি করুন" : "Regenerate answer", () => {
+          const bnUi = languageSelect.value === "bn";
+          const readSet = name => { try { return new Set(JSON.parse(localStorage.getItem(name) || "[]")); } catch { return new Set(); } };
+          const writeSet = (name, set) => { try { localStorage.setItem(name, JSON.stringify([...set].slice(-100))); } catch {} };
+          const likeButton = actionButton("like", bnUi ? "ভালো উত্তর" : "Good answer", button => {
+            const key = currentText(), likes = readSet("walidLikedAnswers"), dislikes = readSet("walidDislikedAnswers");
+            if (likes.has(key)) likes.delete(key); else { likes.add(key); dislikes.delete(key); }
+            writeSet("walidLikedAnswers", likes); writeSet("walidDislikedAnswers", dislikes); paintReactions();
+          });
+          const dislikeButton = actionButton("dislike", bnUi ? "খারাপ উত্তর" : "Bad answer", button => {
+            const key = currentText(), likes = readSet("walidLikedAnswers"), dislikes = readSet("walidDislikedAnswers");
+            if (dislikes.has(key)) dislikes.delete(key); else { dislikes.add(key); likes.delete(key); }
+            writeSet("walidLikedAnswers", likes); writeSet("walidDislikedAnswers", dislikes); paintReactions();
+          });
+          const paintReactions = () => {
+            const key = currentText(), liked = readSet("walidLikedAnswers").has(key), disliked = readSet("walidDislikedAnswers").has(key);
+            likeButton.classList.toggle("active", liked); likeButton.setAttribute("aria-pressed", String(liked));
+            dislikeButton.classList.toggle("active", disliked); dislikeButton.setAttribute("aria-pressed", String(disliked));
+          };
+          paintReactions(); actions.append(likeButton, dislikeButton);
+          const regen = actionButton("regenerate", bnUi ? "আবার উত্তর তৈরি করুন" : "Regenerate answer", () => {
             if (chatSending) return;
             const turn = ChatUI.prepareTurn(chatMessages, { kind: "regenerate", index }, "");
             pendingTurn = { kind: "regenerate", index }; input.value = turn.question; resizeComposer(); form.requestSubmit();
-          }));
-          const readLikes = () => { try { return new Set(JSON.parse(localStorage.getItem("walidLikedAnswers") || "[]")); } catch { return new Set(); } };
-          const like = actionButton("love", languageSelect.value === "bn" ? "ভালো লেগেছে" : "Like answer", button => {
-            const likes = readLikes(); const key = currentText(); if (likes.has(key)) likes.delete(key); else likes.add(key);
-            localStorage.setItem("walidLikedAnswers", JSON.stringify([...likes].slice(-100)));
-            button.classList.toggle("active", likes.has(key)); button.setAttribute("aria-pressed", String(likes.has(key)));
           });
-          const active = readLikes().has(currentText()); like.classList.toggle("active", active); like.setAttribute("aria-pressed", String(active)); actions.append(like);
+          regen.classList.add("regen-btn"); actions.append(regen);
+          const secs = Number(meta.seconds);
+          if (Number.isFinite(secs) && secs > 0) {
+            const time = document.createElement("span"); time.className = "answer-time";
+            time.innerHTML = '<svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true">' + chatIcons.clock + '</svg>';
+            time.append(Math.max(1, Math.round(secs)) + "s"); actions.append(time);
+          }
         }
         bubble.append(actions);
       }
       if (kind === "ai") addSources(bubble, text, meta.sources);
+      markLatestAnswer();
       scrollChatToLatest(); return bubble;
     }
 

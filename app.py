@@ -259,7 +259,7 @@ def small_talk_answer(question):
     if normalized in normalized_greetings:
         if normalized in {"hi", "hey", "hello", "howareyou"}:
             return "Hi! How are you? What would you like to talk about with Walid AI?"
-        return "আমি ভালো আছি, ধন্যবাদ! তুমি কেমন আছো? Walid AI-কে কী জানতে চাও?"
+        return "আমি ভালো আছি, ধন্যবাদ! তুমি কেমন আছো? Walid AI থেকে কী জানতে চাও?"
     return None
 
 

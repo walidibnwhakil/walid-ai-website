@@ -76,7 +76,7 @@ for banned in ("উৎস ও পরবর্তী পাঠ", "এই অধ�
 assert text.count('class="legal-footer"') == 1, "Footer changed or duplicated"
 assert '<link rel="canonical" href="https://walid-ai.com/others/folklore/mahabharata/">' in text
 for marker in (
-    "/walid-ai-approved-logo.png", "/others/assets/books.css",
+    "/walid-ai-approved-flower.png", "/others/assets/books.css",
     "/others/assets/reader.js", 'class="others-toc-trigger"',
     'class="others-toc-dialog"', 'lang="bn"',
 ):

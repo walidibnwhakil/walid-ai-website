@@ -101,7 +101,7 @@ class OttomanEditorialTests(unittest.TestCase):
         for required in ('href="https://walid-ai.com/others/history/ottoman-empire/"',
                          'href="/others/assets/books.css?v=20261122-symbols"',
                          '/others/assets/reader.js?v=20261122-symbols',
-                         '/walid-ai-approved-logo.png', 'class="legal-footer"',
+                         '/walid-ai-approved-flower.png', 'class="legal-footer"',
                          'href="/about-us/"', 'href="/privacy-policy/"'):
             self.assertIn(required, TEXT)
         self.assertEqual(TEXT.count('class="legal-footer"'), 1)
@@ -208,7 +208,7 @@ class OttomanEditorialTests(unittest.TestCase):
     def test_sources_and_branding_survive_full_editorial_revision(self):
         self.assertEqual(len(SECTIONS), len(LINKS))
         self.assertEqual(TEXT.count('class="legal-footer"'), 1)
-        self.assertIn('/walid-ai-approved-logo.png', TEXT)
+        self.assertIn('/walid-ai-approved-flower.png', TEXT)
         self.assertIn('/others/assets/books.css', TEXT)
         self.assertIn('/others/assets/reader.js', TEXT)
         self.assertNotIn('class="others-sources"', TEXT)

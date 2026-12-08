@@ -55,7 +55,7 @@ class BalancedLibraryEditorial(unittest.TestCase):
                 self.assertEqual(links, ids)
                 self.assertEqual(html.count('class="legal-footer"'), 1)
                 self.assertEqual(html.count('rel="canonical"'), 1)
-                self.assertIn('/walid-ai-approved-logo.png', html)
+                self.assertIn('/walid-ai-approved-flower.png', html)
                 self.assertIn('/others/assets/books.css', html)
                 self.assertIn('/others/assets/reader.js', html)
                 for chapter, token in ((first, first_token), (second, second_token)):

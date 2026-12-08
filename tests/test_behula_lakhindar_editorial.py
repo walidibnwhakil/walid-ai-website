@@ -70,7 +70,7 @@ class BehulaEditorialContract(unittest.TestCase):
     def test_brand_seo_footer_and_removed_links(self):
         for token in (
             'lang="bn"', '<meta name="description" content=', 'rel="canonical" href="' + CANONICAL + '"',
-            '/walid-ai-approved-logo.png', '/others/assets/books.css',
+            '/walid-ai-approved-flower.png', '/others/assets/books.css',
             'class="legal-footer"', '/walid-legal.css', '/about-us/', '/contact-us/',
             '/privacy-policy/', '/terms-of-service/',
         ):

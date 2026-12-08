@@ -59,7 +59,7 @@ def verify():
         assert title_phrase in sections[index - 1][1], f"Book period boundary drift at {index}"
 
     for token in (
-        '<html lang="bn">', '/walid-ai-approved-logo.png',
+        '<html lang="bn">', '/walid-ai-approved-flower.png',
         '/others/assets/books.css', '/others/assets/reader.js',
         'href="https://walid-ai.com/others/folklore/ramayana/"',
         'class="others-toc-dialog"', 'class="others-toc-trigger"',

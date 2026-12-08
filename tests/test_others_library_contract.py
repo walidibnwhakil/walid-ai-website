@@ -103,7 +103,7 @@ def main() -> None:
               f"{rel}: missing SEO description")
         check("noindex" not in html.lower(), f"{rel}: public book is noindex")
         check('name="viewport"' in html, f"{rel}: missing viewport")
-        check('/walid-ai-approved-logo.png' in html, f"{rel}: missing approved logo")
+        check('/walid-ai-approved-flower.png' in html, f"{rel}: missing approved logo")
         check('/others/assets/books.css' in html, f"{rel}: missing shared CSS")
         check('/others/assets/reader.js' in html, f"{rel}: missing reader JS")
         check(html.count('class="legal-footer"') == 1, f"{rel}: footer count != 1")
@@ -133,7 +133,7 @@ def main() -> None:
         html = index.read_text(encoding="utf-8")
         rel = index.relative_to(ROOT).as_posix()
         check(html.count('class="legal-footer"') == 1, f"{rel}: footer count != 1")
-        check('/walid-ai-approved-logo.png' in html, f"{rel}: missing approved logo")
+        check('/walid-ai-approved-flower.png' in html, f"{rel}: missing approved logo")
         check(DOMAIN + "/" + index.parent.relative_to(ROOT).as_posix() + "/" in locs,
               f"{rel}: missing sitemap entry")
         parser = Links()

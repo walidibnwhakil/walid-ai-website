@@ -53,7 +53,7 @@ for item in required_people_and_context:
 for phrase in ("মুতার যুদ্ধের সিদ্ধান্ত", "ইয়ারমুকের যুদ্ধ: একাধিক নেতার সমন্বয়", "সেনা-নেতৃত্বে পরিবর্তন ও পরবর্তী জীবনের দলিল", "উৎস ও পরবর্তী পাঠ", "এই অধ্যায়ে", "পরের অধ্যায়ে"):
     assert phrase not in html, f"Obsolete or fragmented editorial heading/copy returned: {phrase}"
 for marker in (
-    '/walid-ai-approved-logo.png', '/others/assets/books.css',
+    '/walid-ai-approved-flower.png', '/others/assets/books.css',
     '/others/assets/reader.js', 'class="legal-footer"',
     '<link rel="canonical" href="https://walid-ai.com/others/history/khalid-ibn-walid/">',
     'class="others-toc-dialog"', 'class="others-toc-trigger"',

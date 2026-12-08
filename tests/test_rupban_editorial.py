@@ -104,7 +104,7 @@ class RupbanEditorialTest(unittest.TestCase):
         for required in (
             '<html lang="bn">', 'name="viewport"',
             '<link rel="canonical" href="https://walid-ai.com/others/folklore/rupban/"',
-            'name="description"', '/favicon.ico', '/walid-ai-approved-logo.png',
+            'name="description"', '/favicon.ico', '/walid-ai-approved-flower.png',
             '/others/assets/books.css', '/others/assets/reader.js',
             'class="others-toc-trigger"', 'class="others-toc-dialog"',
             'class="legal-footer"', '/about-us/', '/contact-us/',

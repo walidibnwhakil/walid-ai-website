@@ -103,7 +103,7 @@ class AlexanderEditorialTests(unittest.TestCase):
     def test_unchanged_site_brand_navigation_and_footer(self):
         self.assertIn('<html lang="bn">',HTML)
         self.assertIn('rel="canonical" href="https://walid-ai.com/others/history/alexander/"',HTML)
-        self.assertIn('/walid-ai-approved-logo.png',HTML)
+        self.assertIn('/walid-ai-approved-flower.png',HTML)
         self.assertIn('/others/assets/books.css',HTML)
         self.assertIn('/others/assets/reader.js',HTML)
         self.assertEqual(HTML.count('<footer class="legal-footer">'),1)

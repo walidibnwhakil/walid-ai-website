@@ -81,7 +81,7 @@ class SaladinDepthTests(unittest.TestCase):
             '/others/assets/books.css',
             '/walid-legal.css',
             '/others/assets/reader.js',
-            'src="/walid-ai-approved-logo.png"',
+            'src="/walid-ai-approved-flower.png"',
             'class="others-toc-dialog"',
             'class="others-toc-trigger"',
             'class="legal-footer"',

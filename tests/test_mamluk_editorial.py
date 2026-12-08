@@ -123,7 +123,7 @@ class MamlukEditorialTests(unittest.TestCase):
             '<html lang="bn">',
             'rel="canonical" href="https://walid-ai.com/others/history/mamluk-sultanate/"',
             'href="/others/assets/books.css?v=20261122-symbols"',
-            'src="/walid-ai-approved-logo.png"',
+            'src="/walid-ai-approved-flower.png"',
             'src="/others/assets/reader.js?v=20261122-symbols"',
             'class="others-book-title"',
             'class="others-toc-dialog"',

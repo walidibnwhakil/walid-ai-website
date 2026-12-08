@@ -1392,3 +1392,7 @@ body:not(.quran-reader-page) #surah-search:focus-visible {
     margin-left: 0 !important;
   }
 }
+
+/* Title blocks sit directly on the page, same as the other sections */
+.page-head,.surah-head{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding-left:0!important;padding-right:0!important}
+.surah-head::after{display:none!important}

@@ -40,7 +40,7 @@ class PwaManifestChecks(unittest.TestCase):
                 self.assertIn('href="/walid-ai-approved-flower.png"', html)
                 self.assertIn('src="/pwa.js"', html)
         home = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertIn('src="/walid-ai-approved-logo.png"', home)
+        self.assertIn('src="/walid-ai-approved-flower.png"', home)
         self.assertIn('class="legal-footer"', home)
         self.assertIn('id="pwa-install"', home)
 

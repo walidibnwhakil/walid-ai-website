@@ -8,7 +8,11 @@
       like: '<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>',
       dislike: '<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>',
       clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-      check: '<path d="m5 12 4 4L19 6"/>'
+      check: '<path d="m5 12 4 4L19 6"/>',
+      pin: '<path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3Z"/>',
+      share: '<path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+      select: '<path d="M5 3H3v2M9 3h2M15 3h2M21 3v2M3 9v2M21 9v2M3 15v2M21 15v2M3 21h2M9 21h2M15 21h2M21 21h-2"/><path d="M8 12h8M12 8v8"/>',
+      trash: '<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><path d="M9 7V4h6v3"/>'
     };
 
     const API = String(window.WALID_AI_API || "").trim().replace(/\/$/, "");
@@ -202,19 +206,21 @@
       const reopen = document.getElementById("chatMenu")?.dataset.for === record.id;
       closeChatMenu(); if (reopen) return;
       const menu = document.createElement("div"); menu.id = "chatMenu"; menu.className = "chat-menu"; menu.dataset.for = record.id; menu.setAttribute("role", "menu");
-      const add = (label, handler, danger) => {
-        const item = document.createElement("button"); item.type = "button"; item.setAttribute("role", "menuitem"); item.textContent = label;
+      const add = (label, handler, danger, icon) => {
+        const item = document.createElement("button"); item.type = "button"; item.setAttribute("role", "menuitem");
+        const mark = document.createElement("span"); mark.className = "menu-icon"; mark.innerHTML = '<svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true">' + chatIcons[icon || "edit"] + '</svg>';
+        const text = document.createElement("span"); text.textContent = label; item.append(mark, text);
         if (danger) item.className = "danger";
         item.addEventListener("click", (event) => { event.stopPropagation(); closeChatMenu(); handler(); }); menu.append(item);
       };
-      add(record.pinned ? chatT("পিন সরান", "Unpin") : chatT("পিন করুন", "Pin"), () => patchRecord(record, { pinned: !record.pinned }));
-      add(chatT("শেয়ার", "Share"), () => openShareDialog(record));
+      add(record.pinned ? chatT("পিন সরান", "Unpin") : chatT("পিন করুন", "Pin"), () => patchRecord(record, { pinned: !record.pinned }), false, "pin");
+      add(chatT("শেয়ার", "Share"), () => openShareDialog(record), false, "share");
       add(chatT("নাম পরিবর্তন", "Rename"), () => {
         const name = prompt(chatT("চ্যাটের নতুন নাম", "New chat name"), record.title || "");
         if (name === null) return; const clean = name.replace(/\s+/g, " ").trim().slice(0, 72); if (!clean) return;
         patchRecord(record, { title: clean, customTitle: true });
-      });
-      add(chatT("মুছুন", "Delete"), () => deleteChatRecord(record), true);
+      }, false, "edit");
+      add(chatT("মুছুন", "Delete"), () => deleteChatRecord(record), true, "trash");
       document.body.append(menu);
       const box = anchor.getBoundingClientRect(), width = menu.offsetWidth, height = menu.offsetHeight;
       menu.style.left = Math.max(8, Math.min(innerWidth - width - 8, box.right - width)) + "px";
@@ -1008,6 +1014,8 @@
     function markLatestAnswer() {
       const answers = chat.querySelectorAll(".msg.ai");
       answers.forEach((item, i) => item.classList.toggle("latest-answer", i === answers.length - 1));
+      const questions = chat.querySelectorAll(".msg.user");
+      questions.forEach((item, i) => item.classList.toggle("latest-question", i === questions.length - 1));
     }
     function actionButton(icon, title, callback) {
       const button = document.createElement("button");
@@ -1024,6 +1032,28 @@
     document.addEventListener("pointerdown", event => {
       if (!event.target.closest(".msg.user")) chat.querySelectorAll(".question-menu-open").forEach(item => item.classList.remove("question-menu-open"));
     });
+    function openMessageMenu(bubble, index) {
+      const reopen = document.getElementById("chatMenu")?.dataset.for === "msg" + index;
+      closeChatMenu(); if (reopen) return;
+      const menu = document.createElement("div"); menu.id = "chatMenu"; menu.className = "chat-menu"; menu.dataset.for = "msg" + index; menu.setAttribute("role", "menu");
+      const add = (label, icon, handler) => {
+        const item = document.createElement("button"); item.type = "button"; item.setAttribute("role", "menuitem");
+        const mark = document.createElement("span"); mark.className = "menu-icon"; mark.innerHTML = '<svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true">' + chatIcons[icon] + '</svg>';
+        const text = document.createElement("span"); text.textContent = label; item.append(mark, text);
+        item.addEventListener("click", event => { event.stopPropagation(); closeChatMenu(); handler(); }); menu.append(item);
+      };
+      add(chatT("মেসেজ কপি", "Copy message"), "copy", async () => { try { await navigator.clipboard.writeText(String(chatMessages[index]?.text || "")); } catch {} });
+      add(chatT("লেখা নির্বাচন", "Select text"), "select", () => {
+        const body = bubble.querySelector(".message-body"); const range = document.createRange(); range.selectNodeContents(body);
+        const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
+      });
+      if (bubble.classList.contains("latest-question") && !chatSending) add(chatT("সম্পাদনা", "Edit"), "edit", () => showQuestionEditor(bubble, index));
+      document.body.append(menu);
+      const box = bubble.getBoundingClientRect(), width = menu.offsetWidth, height = menu.offsetHeight;
+      menu.style.left = Math.max(8, Math.min(innerWidth - width - 8, box.right - width)) + "px";
+      const below = box.bottom + 6, top = below + height > innerHeight - 8 ? Math.max(8, box.top - height - 6) : below;
+      menu.style.top = top + "px";
+    }
     function showQuestionEditor(bubble, index) {
       if (chatSending || bubble.querySelector(".question-editor")) return;
       const editor = document.createElement("form"); editor.className = "question-editor";
@@ -1078,7 +1108,7 @@
         link.append(logo); panel.append(link);
       }
       if (!panel.children.length) return;
-      bubble.insertBefore(panel, bubble.querySelector(".answer-actions"));
+      const row = bubble.querySelector(".answer-actions"); if (row) row.append(panel); else bubble.append(panel);
     }
     // Every persisted message owns one position. Regeneration replaces that position.
     function addMessage(kind, text, source = "", meta = {}) {
@@ -1112,9 +1142,8 @@
           } catch { button.title = languageSelect.value === "bn" ? "লেখা নির্বাচন করে কপি করুন" : "Select text to copy"; }
         }));
         if (kind === "user") {
-          actions.append(actionButton("edit", languageSelect.value === "bn" ? "প্রশ্ন সম্পাদনা" : "Edit question", () => showQuestionEditor(bubble, index)));
+          bubble.addEventListener("click", event => { if (event.target.closest("button, textarea, .question-editor, a") || bubble.classList.contains("editing")) return; if (String(window.getSelection?.() || "").trim()) return; openMessageMenu(bubble, index); });
           bubble.tabIndex = 0;
-          bubble.addEventListener("click", event => { if (!event.target.closest("button, textarea, .question-editor") && window.matchMedia("(hover: none)").matches) bubble.classList.toggle("question-menu-open"); });
         } else {
           const bnUi = languageSelect.value === "bn";
           const readSet = name => { try { return new Set(JSON.parse(localStorage.getItem(name) || "[]")); } catch { return new Set(); } };
@@ -1159,7 +1188,7 @@
             time.append(Math.max(1, Math.round(secs)) + "s"); actions.append(time);
           }
         }
-        bubble.append(actions);
+        if (kind !== "user") bubble.append(actions);
       }
       if (kind === "ai") { addSources(bubble, text, meta.sources); addLinkCards(bubble, meta.links); }
       markLatestAnswer();

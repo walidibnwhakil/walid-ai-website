@@ -624,7 +624,19 @@
     .answer-actions button[aria-label="Bad answer"].active, .answer-actions button[aria-label="খারাপ উত্তর"].active { color:var(--red); }
     .msg.ai:not(.latest-answer) .regen-btn { display:none; }
     .answer-time { display:inline-flex; align-items:center; gap:4px; margin-left:8px; font-size:12px; color:var(--muted); font-family:system-ui,sans-serif; }
-    .answer-time .action-icon { width:14px; height:14px; }
+    .answer-time .action-icon { width:18px; height:18px; }
+    .answer-actions .action-icon, .question-actions .action-icon { width:18px; height:18px; stroke-width:1.6; }
+    .answer-actions, .question-actions { gap:2px; flex-wrap:nowrap; white-space:nowrap; width:max-content; max-width:none; }
+    .answer-actions button, .question-actions button { width:32px; height:32px; padding:7px; border-radius:10px !important; flex:none; color:#6b7570; }
+    .answer-actions button:hover, .question-actions button:hover { background:#f1f2f0 !important; color:#14231b; }
+    .answer-actions button:active, .question-actions button:active { transform:scale(.92); }
+    .answer-time { gap:5px; margin-left:6px; font-size:13px; font-weight:500; color:#6b7570; height:32px; flex:none; white-space:nowrap; }
+    .answer-actions .answer-sources { flex:none; flex-wrap:nowrap; display:inline-flex; align-items:center; gap:6px; margin:0 0 0 6px; padding-left:10px; border-left:1px solid var(--line); }
+    .answer-actions .source-logo, .answer-actions .source-logo img { width:18px; height:18px; border-radius:5px; }
+    .msg.user { cursor:pointer; -webkit-tap-highlight-color:transparent; user-select:text; }
+    .chat-menu button { display:flex; align-items:center; gap:12px; }
+    .chat-menu .menu-icon { display:inline-grid; place-items:center; flex:none; color:#5f6b64; }
+    .chat-menu button.danger .menu-icon { color:#b42318; }
     .source-logo { display:inline-flex; width:22px; height:22px; border:0; background:none; }
     .source-logo img { width:22px; height:22px; object-fit:contain; display:block; }
     .chat-busy .answer-actions button:not(:first-child), .chat-busy .question-actions button { pointer-events:none; opacity:.4; }
@@ -1409,7 +1421,7 @@
   <script>
     (()=>{const vv=window.visualViewport;if(!vv||!matchMedia('(max-width: 650px)').matches)return;const root=document.documentElement;let raf=0;const fit=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{root.style.setProperty('--vvh',Math.round(vv.height)+'px');if(vv.offsetTop>0||window.scrollY>0)window.scrollTo(0,0);});};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);window.addEventListener('orientationchange',fit);document.addEventListener('focusin',()=>setTimeout(fit,120));document.addEventListener('focusout',()=>setTimeout(fit,120));fit();})();
     (()=>{if(!matchMedia('(max-width: 650px)').matches)return;let startX=0,startY=0,reloaded=false;document.addEventListener('touchstart',event=>{if(event.touches.length!==1)return;startX=event.touches[0].clientX;startY=event.touches[0].clientY;reloaded=false},{passive:true});document.addEventListener('touchmove',event=>{if(reloaded||event.touches.length!==1)return;const chat=document.getElementById('chat');if(chat&&(chat.contains(event.target)||chat.scrollTop>0))return;if(event.target.closest&&event.target.closest('#form,.composer'))return;const dx=event.touches[0].clientX-startX,dy=event.touches[0].clientY-startY;if(startY<100&&dy>120&&Math.abs(dx)<70){reloaded=true;location.reload()}},{passive:true})})();
-  </script>  <script src="/chat-ui.js?v=20261208o" defer></script><script src="/app.js?v=20261208r" defer></script>
+  </script>  <script src="/chat-ui.js?v=20261208o" defer></script><script src="/app.js?v=20261208t" defer></script>
 <script src="/usage.js?v=20261109-2"></script><footer class="legal-footer"><nav aria-label="Site information"><a href="/about-us/">About Us</a><span aria-hidden="true">·</span><a href="/contact-us/">Contact Us</a><span aria-hidden="true">·</span><a href="/privacy-policy/">Privacy Policy</a><span aria-hidden="true">·</span><a href="/terms-of-service/">Terms of Service</a></nav><p>© 2026 Walid AI. All rights reserved.</p></footer>
 </body>
 </html>

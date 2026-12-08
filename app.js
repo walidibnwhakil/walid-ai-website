@@ -1286,11 +1286,12 @@
     }
 
     function trimChatHistory(messages) {
-      const recent = messages.filter((item) => item.kind === "user" || item.kind === "ai").slice(-8);
-      let budget = 4000;
+      const recent = messages.filter((item) => item.kind === "user" || item.kind === "ai").slice(-40);
+      let budget = 12000;
       const kept = [];
       for (let index = recent.length - 1; index >= 0 && budget > 0; index -= 1) {
-        let text = String(recent[index].text || "").replace(/\s+/g, " ").trim().slice(0, 800);
+        const limit = recent.length - 1 - index < 8 ? 800 : 240;
+        let text = String(recent[index].text || "").replace(/\s+/g, " ").trim().slice(0, limit);
         if (!text) continue;
         text = text.slice(0, budget);
         budget -= text.length;

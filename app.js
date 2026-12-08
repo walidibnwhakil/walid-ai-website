@@ -252,6 +252,7 @@
           text: String(item.text || "").slice(0, 8000),
           source: item.source || "",
           sources: ChatUI.normalizeSources(item.sources),
+          links: cleanLinkCards(item.links),
           seconds: Number.isFinite(item.seconds) ? item.seconds : null
         })),
         updatedAt: Date.now()
@@ -949,6 +950,23 @@
       controls.append(cancel, save); editor.append(field, controls); bubble.classList.add("editing"); bubble.append(editor); field.focus();
       field.style.height = Math.max(72, field.scrollHeight) + "px";
     }
+    function cleanLinkCards(links) {
+      return (Array.isArray(links) ? links : []).map((item) => ({ title: String(item && item.title || "").slice(0, 80), path: String(item && item.path || "") }))
+        .filter((item) => item.title && /^\/[A-Za-z0-9_\-./#=]*$/.test(item.path) && !item.path.startsWith("//")).slice(0, 8);
+    }
+    function addLinkCards(bubble, links) {
+      bubble.querySelector(".link-cards")?.remove();
+      const cards = cleanLinkCards(links);
+      if (!cards.length) return;
+      const wrap = document.createElement("div"); wrap.className = "link-cards" + (cards.length > 1 ? " grid" : "");
+      cards.forEach((item) => {
+        const a = document.createElement("a"); a.className = "link-card"; a.href = item.path; a.target = "_blank"; a.rel = "noopener";
+        const title = document.createElement("span"); title.className = "link-card-title"; title.textContent = item.title;
+        const go = document.createElement("span"); go.className = "link-card-go"; go.setAttribute("aria-hidden", "true"); go.textContent = "→";
+        a.append(title, go); wrap.append(a);
+      });
+      bubble.append(wrap);
+    }
     function addSources(bubble, text, sources) {
       bubble.querySelector(".answer-sources")?.remove();
       const entries = ChatUI.splitAnswer(text, sources).sources;
@@ -984,7 +1002,7 @@
       const old = isTurn ? chat.querySelector(`[data-message-index="${index}"]`) : null;
       if (old && !restoringChat) old.replaceWith(bubble); else chat.append(bubble);
       if (isTurn && !restoringChat) {
-        chatMessages[index] = { kind, text: String(text || ""), source, sources: ChatUI.normalizeSources(meta.sources), seconds: meta.seconds ?? null, answeringMode: meta.answeringMode || "" };
+        chatMessages[index] = { kind, text: String(text || ""), source, sources: ChatUI.normalizeSources(meta.sources), seconds: meta.seconds ?? null, answeringMode: meta.answeringMode || "", links: cleanLinkCards(meta.links) };
         dismissWelcome(); void persistConversation();
       }
       const currentText = () => String(chatMessages[index]?.text || "");
@@ -1051,7 +1069,7 @@
         }
         bubble.append(actions);
       }
-      if (kind === "ai") addSources(bubble, text, meta.sources);
+      if (kind === "ai") { addSources(bubble, text, meta.sources); addLinkCards(bubble, meta.links); }
       markLatestAnswer();
       scrollChatToLatest(); return bubble;
     }
@@ -1602,7 +1620,7 @@
         }
         clearInterval(timer); thinking.remove();
         const answer = addMessage("ai", data.answer, sourceLabel(data.answering_mode), {
-          question, seconds, sources: data.sources, answeringMode: data.answering_mode, messageIndex: answerIndex
+          question, seconds, sources: data.sources, links: data.links, answeringMode: data.answering_mode, messageIndex: answerIndex
         });
         void persistConversation();
 

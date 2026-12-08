@@ -438,6 +438,12 @@
       touch-action: pan-y;
     }
     .chat::-webkit-scrollbar { display:none; width:0; height:0; }
+    .link-cards { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+    .link-cards.grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .link-card { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:11px 13px; border:1px solid #e6e4dc; border-radius:12px; background:#fff; color:#1b1c1f; text-decoration:none; font-size:.95rem; }
+    .link-card:hover { border-color:#bbb; background:#faf9f5; }
+    .link-card-title { font-weight:500; min-width:0; }
+    .link-card-go { color:#146c54; flex:none; }
     .chat:empty { display:none; }
     .main:has(.chat .msg) { justify-content: flex-start; }
     .main:has(.chat .msg) .chat { flex: 1 1 auto; min-height: 0; max-height: none; }
@@ -1364,7 +1370,7 @@
   <script>
     (()=>{const vv=window.visualViewport;if(!vv||!matchMedia('(max-width: 650px)').matches)return;const root=document.documentElement;let raf=0;const fit=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{root.style.setProperty('--vvh',Math.round(vv.height)+'px');if(vv.offsetTop>0||window.scrollY>0)window.scrollTo(0,0);});};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);window.addEventListener('orientationchange',fit);document.addEventListener('focusin',()=>setTimeout(fit,120));document.addEventListener('focusout',()=>setTimeout(fit,120));fit();})();
     (()=>{if(!matchMedia('(max-width: 650px)').matches)return;let startX=0,startY=0,reloaded=false;document.addEventListener('touchstart',event=>{if(event.touches.length!==1)return;startX=event.touches[0].clientX;startY=event.touches[0].clientY;reloaded=false},{passive:true});document.addEventListener('touchmove',event=>{if(reloaded||event.touches.length!==1)return;const chat=document.getElementById('chat');if(chat&&(chat.contains(event.target)||chat.scrollTop>0))return;if(event.target.closest&&event.target.closest('#form,.composer'))return;const dx=event.touches[0].clientX-startX,dy=event.touches[0].clientY-startY;if(startY<100&&dy>120&&Math.abs(dx)<70){reloaded=true;location.reload()}},{passive:true})})();
-  </script>  <script src="/chat-ui.js?v=20261208d" defer></script><script src="/app.js?v=20261208d" defer></script>
+  </script>  <script src="/chat-ui.js?v=20261208e" defer></script><script src="/app.js?v=20261208e" defer></script>
 <script src="/usage.js?v=20261109-2"></script><footer class="legal-footer"><nav aria-label="Site information"><a href="/about-us/">About Us</a><span aria-hidden="true">·</span><a href="/contact-us/">Contact Us</a><span aria-hidden="true">·</span><a href="/privacy-policy/">Privacy Policy</a><span aria-hidden="true">·</span><a href="/terms-of-service/">Terms of Service</a></nav><p>© 2026 Walid AI. All rights reserved.</p></footer>
 </body>
 </html>

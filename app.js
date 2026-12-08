@@ -237,15 +237,8 @@
     }
 
     function restoreGuestConversation() {
-      const records = guestRecords().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-      drawHistory(records);
-      const savedId = sessionStorage.getItem("walidActiveChatId");
-      const active = records.find((record) => record.id === savedId) || (!savedId ? records[0] : null);
-      if (active) {
-        openConversation(active);
-      } else if (savedId) {
-        currentConversationId = savedId;
-      }
+      // Every visit starts with a fresh chat; older chats stay in the sidebar.
+      drawHistory(guestRecords().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)));
     }
 
     function persistConversation() {
@@ -714,11 +707,9 @@
           const records = (await loadAccountRecords(false)).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
           if (!current()) return;
           drawHistory(records);
-          if (currentConversationId === conversationAtStart && chatMessages.length === messageCountAtStart) {
-            const savedId = localStorage.getItem(accountChatKey(user.uid));
-            const active = records.find(record => record.id === savedId) || (!savedId ? records[0] : null);
-            if (active) openConversation(active);
-            else if (!chatMessages.length) { currentConversationId = savedId || newConversationId(); rememberActiveConversation(); }
+          // Every visit starts with a fresh chat; older chats stay in the sidebar.
+          if (currentConversationId === conversationAtStart && chatMessages.length === messageCountAtStart && !chatMessages.length) {
+            currentConversationId = newConversationId(); rememberActiveConversation();
           }
           authorizedUid = user.uid;
         }

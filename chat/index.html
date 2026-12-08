@@ -232,6 +232,21 @@
     .history-row { display:flex; align-items:center; }
     .history-row .history-item { flex:1; min-width:0; }
     .history-delete { border:0; background:transparent; border-radius:7px; color:var(--muted); padding:5px 8px; opacity:.65; }
+    .history-item.pinned:before { content:""; display:inline-block; width:11px; height:11px; margin-right:6px; vertical-align:-1px; background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236c7179' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6zM12 15v6'/%3E%3C/svg%3E"); }
+    .history-more { font-size:1.15rem; line-height:1; padding:4px 9px; opacity:.8; }
+    .history-more:hover { color:#222; background:#f0f0f0; }
+    .chat-menu { position:fixed; z-index:200; min-width:170px; padding:6px; border:1px solid #e6e4dc; border-radius:12px; background:#fff; box-shadow:0 8px 28px #0002; }
+    .chat-menu button { display:block; width:100%; padding:10px 12px; border:0; border-radius:8px; background:transparent; color:#1b1c1f; text-align:left; font:inherit; font-size:.95rem; }
+    .chat-menu button:hover { background:#f5f5f5; }
+    .chat-menu button.danger, .share-card button.danger { color:#b42318; }
+    .share-overlay { position:fixed; inset:0; z-index:210; display:flex; align-items:center; justify-content:center; padding:18px; background:#0006; }
+    .share-card { width:min(420px,100%); padding:18px; border-radius:16px; background:#fff; box-shadow:0 12px 40px #0003; }
+    .share-card h3 { margin:0 0 6px; font-size:1.15rem; font-weight:600; }
+    .share-info { margin:0 0 12px; color:#6c7179; font-size:.92rem; line-height:1.5; }
+    .share-link { width:100%; margin-bottom:12px; padding:10px 12px; border:1px solid #e6e4dc; border-radius:10px; background:#faf9f5; font:inherit; font-size:.9rem; }
+    .share-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
+    .share-actions button { padding:9px 14px; border:1px solid #e6e4dc; border-radius:10px; background:#fff; font:inherit; font-size:.92rem; }
+    .share-actions button.primary { border-color:#111; background:#111; color:#fff; }
     .history-delete:hover { color:#b42318; background:#fff0ef; opacity:1; }
     .profile { display:flex; align-items:center; gap:10px; padding:14px 7px 3px; border-top:1px solid #e8e8e8; }
     .avatar { display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:50%; background:#eeeeee; color:#222; font-weight:700; }
@@ -1370,7 +1385,7 @@
   <script>
     (()=>{const vv=window.visualViewport;if(!vv||!matchMedia('(max-width: 650px)').matches)return;const root=document.documentElement;let raf=0;const fit=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{root.style.setProperty('--vvh',Math.round(vv.height)+'px');if(vv.offsetTop>0||window.scrollY>0)window.scrollTo(0,0);});};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);window.addEventListener('orientationchange',fit);document.addEventListener('focusin',()=>setTimeout(fit,120));document.addEventListener('focusout',()=>setTimeout(fit,120));fit();})();
     (()=>{if(!matchMedia('(max-width: 650px)').matches)return;let startX=0,startY=0,reloaded=false;document.addEventListener('touchstart',event=>{if(event.touches.length!==1)return;startX=event.touches[0].clientX;startY=event.touches[0].clientY;reloaded=false},{passive:true});document.addEventListener('touchmove',event=>{if(reloaded||event.touches.length!==1)return;const chat=document.getElementById('chat');if(chat&&(chat.contains(event.target)||chat.scrollTop>0))return;if(event.target.closest&&event.target.closest('#form,.composer'))return;const dx=event.touches[0].clientX-startX,dy=event.touches[0].clientY-startY;if(startY<100&&dy>120&&Math.abs(dx)<70){reloaded=true;location.reload()}},{passive:true})})();
-  </script>  <script src="/chat-ui.js?v=20261208e" defer></script><script src="/app.js?v=20261208e" defer></script>
+  </script>  <script src="/chat-ui.js?v=20261208f" defer></script><script src="/app.js?v=20261208f" defer></script>
 <script src="/usage.js?v=20261109-2"></script><footer class="legal-footer"><nav aria-label="Site information"><a href="/about-us/">About Us</a><span aria-hidden="true">·</span><a href="/contact-us/">Contact Us</a><span aria-hidden="true">·</span><a href="/privacy-policy/">Privacy Policy</a><span aria-hidden="true">·</span><a href="/terms-of-service/">Terms of Service</a></nav><p>© 2026 Walid AI. All rights reserved.</p></footer>
 </body>
 </html>

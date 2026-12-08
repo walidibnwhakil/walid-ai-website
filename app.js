@@ -173,32 +173,118 @@
       return Array.isArray(record.messages) && record.messages.some((item) => String(item && item.text || "").toLocaleLowerCase().includes(term));
     }
 
+    function chatT(bn, en) { return languageSelect.value === "bn" ? bn : en; }
+    async function patchRecord(record, patch) {
+      Object.assign(record, patch);
+      if (historyOwner) {
+        saveLocalAccountRecords(historyOwner, [record, ...localAccountRecords(historyOwner).filter((item) => item.id !== record.id)]);
+        if (firestoreDB && backupEnabled(historyOwner)) {
+          try { await firestoreDB.collection("users").doc(historyOwner).collection("chats").doc(record.id).set(patch, { merge: true }); } catch {}
+        }
+      } else saveGuestRecords([record, ...guestRecords().filter((item) => item.id !== record.id)]);
+      drawHistory(historyOwner ? await loadAccountRecords(false) : guestRecords());
+    }
+    async function deleteChatRecord(record) {
+      if (!confirm(chatT("এই চ্যাটটি মুছে ফেলবেন?", "Delete this chat?"))) return;
+      try {
+        if (historyOwner) {
+          saveLocalAccountRecords(historyOwner, localAccountRecords(historyOwner).filter((item) => item.id !== record.id));
+          if (firestoreDB) { try { await firestoreDB.collection("users").doc(historyOwner).collection("chats").doc(record.id).delete(); } catch {} }
+        } else saveGuestRecords(guestRecords().filter((item) => item.id !== record.id));
+        if (currentConversationId === record.id) {
+          currentConversationId = newConversationId(); chatMessages = []; chat.replaceChildren(); restoreWelcome(); rememberActiveConversation();
+        }
+        drawHistory(historyOwner ? await loadAccountRecords(false) : guestRecords());
+      } catch { addMessage("error", chatT("চ্যাটটি মোছা যায়নি। পরে আবার চেষ্টা করুন।", "This chat could not be deleted. Try again later.")); }
+    }
+    function closeChatMenu() { document.getElementById("chatMenu")?.remove(); }
+    function openChatMenu(anchor, record) {
+      const reopen = document.getElementById("chatMenu")?.dataset.for === record.id;
+      closeChatMenu(); if (reopen) return;
+      const menu = document.createElement("div"); menu.id = "chatMenu"; menu.className = "chat-menu"; menu.dataset.for = record.id; menu.setAttribute("role", "menu");
+      const add = (label, handler, danger) => {
+        const item = document.createElement("button"); item.type = "button"; item.setAttribute("role", "menuitem"); item.textContent = label;
+        if (danger) item.className = "danger";
+        item.addEventListener("click", (event) => { event.stopPropagation(); closeChatMenu(); handler(); }); menu.append(item);
+      };
+      add(record.pinned ? chatT("পিন সরান", "Unpin") : chatT("পিন করুন", "Pin"), () => patchRecord(record, { pinned: !record.pinned }));
+      add(chatT("শেয়ার", "Share"), () => openShareDialog(record));
+      add(chatT("নাম পরিবর্তন", "Rename"), () => {
+        const name = prompt(chatT("চ্যাটের নতুন নাম", "New chat name"), record.title || "");
+        if (name === null) return; const clean = name.replace(/\s+/g, " ").trim().slice(0, 72); if (!clean) return;
+        patchRecord(record, { title: clean, customTitle: true });
+      });
+      add(chatT("মুছুন", "Delete"), () => deleteChatRecord(record), true);
+      document.body.append(menu);
+      const box = anchor.getBoundingClientRect(), width = menu.offsetWidth, height = menu.offsetHeight;
+      menu.style.left = Math.max(8, Math.min(innerWidth - width - 8, box.right - width)) + "px";
+      menu.style.top = Math.max(8, Math.min(innerHeight - height - 8, box.bottom + 4)) + "px";
+    }
+    document.addEventListener("pointerdown", (event) => { if (!event.target.closest("#chatMenu, .history-more")) closeChatMenu(); });
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") { closeChatMenu(); closeShareDialog(); } });
+    function closeShareDialog() { document.getElementById("shareDialog")?.remove(); }
+    function shareUrl(id) { return location.origin + "/share/?id=" + encodeURIComponent(id); }
+    function openShareDialog(record) {
+      closeShareDialog();
+      const overlay = document.createElement("div"); overlay.id = "shareDialog"; overlay.className = "share-overlay";
+      const card = document.createElement("div"); card.className = "share-card"; card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true");
+      const title = document.createElement("h3"); title.textContent = chatT("চ্যাট শেয়ার করুন", "Share chat");
+      const info = document.createElement("p"); info.className = "share-info";
+      const field = document.createElement("input"); field.type = "text"; field.readOnly = true; field.className = "share-link"; field.hidden = true;
+      const actions = document.createElement("div"); actions.className = "share-actions";
+      const close = document.createElement("button"); close.type = "button"; close.textContent = chatT("বন্ধ", "Close"); close.addEventListener("click", closeShareDialog);
+      overlay.addEventListener("click", (event) => { if (event.target === overlay) closeShareDialog(); });
+      card.append(title, info, field, actions); overlay.append(card); document.body.append(overlay);
+      const showLink = () => {
+        info.textContent = chatT("লিংকটি যার কাছে থাকবে সে এই চ্যাটটি পড়তে পারবে। যেকোনো সময় শেয়ার বন্ধ করা যায়।", "Anyone with this link can read this chat. You can stop sharing at any time.");
+        field.value = shareUrl(record.shareId); field.hidden = false; actions.replaceChildren();
+        const copy = document.createElement("button"); copy.type = "button"; copy.className = "primary"; copy.textContent = chatT("লিংক কপি", "Copy link");
+        copy.addEventListener("click", async () => {
+          try { await navigator.clipboard.writeText(field.value); } catch { field.select(); try { document.execCommand("copy"); } catch {} }
+          copy.textContent = chatT("কপি হয়েছে", "Copied");
+        });
+        actions.append(copy);
+        if (navigator.share) {
+          const send = document.createElement("button"); send.type = "button"; send.textContent = chatT("পাঠান", "Share");
+          send.addEventListener("click", () => { navigator.share({ title: record.title || "Walid AI", url: field.value }).catch(() => {}); }); actions.append(send);
+        }
+        const stop = document.createElement("button"); stop.type = "button"; stop.className = "danger"; stop.textContent = chatT("শেয়ার বন্ধ", "Stop sharing");
+        stop.addEventListener("click", async () => {
+          stop.disabled = true;
+          try {
+            const response = await fetch(API + "/api/share/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: record.shareId, token: record.shareToken }) });
+            if (!response.ok && response.status !== 404) throw new Error("delete failed");
+            await patchRecord(record, { shareId: "", shareToken: "" }); closeShareDialog();
+          } catch { stop.disabled = false; info.textContent = chatT("শেয়ার বন্ধ করা যায়নি। পরে আবার চেষ্টা করুন।", "Could not stop sharing. Try again later."); }
+        });
+        actions.append(stop, close);
+      };
+      if (record.shareId && record.shareToken) { showLink(); return; }
+      info.textContent = chatT("লিংক তৈরি হচ্ছে…", "Creating link…"); actions.append(close);
+      const source = record.id === currentConversationId && chatMessages.length ? chatMessages : (record.messages || []);
+      fetch(API + "/api/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+        title: record.title || "", messages: source.map((item) => ({ kind: item.kind === "user" ? "user" : "ai", text: String(item.text || ""), links: cleanLinkCards(item.links) }))
+      }) }).then(async (response) => {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.id) throw new Error(data.error || "share failed");
+        await patchRecord(record, { shareId: data.id, shareToken: data.token });
+        if (document.getElementById("shareDialog")) showLink();
+      }).catch(() => { info.textContent = chatT("লিংক তৈরি করা যায়নি। পরে আবার চেষ্টা করুন।", "Could not create the link. Try again later."); });
+    }
+
     function drawHistory(records) {
       lastHistoryRecords = records;
       historyList.replaceChildren();
-      records.filter(matchesHistorySearch).slice().sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0)).forEach((record) => {
+      records.filter(matchesHistorySearch).slice().sort((a,b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || 0) - (a.updatedAt || 0)).forEach((record) => {
         const row = document.createElement("div"); row.className = "history-row";
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "history-item";
+        button.className = "history-item" + (record.pinned ? " pinned" : "");
         button.textContent = record.title || (languageSelect.value === "bn" ? "নতুন চ্যাট" : "New chat");
         button.addEventListener("click", () => openConversation(record));
-        const remove = document.createElement("button"); remove.type = "button"; remove.className = "history-delete"; remove.textContent = "×"; remove.title = languageSelect.value === "bn" ? "এই চ্যাট মুছুন" : "Delete this chat"; remove.setAttribute("aria-label", remove.title);
-        remove.addEventListener("click", async (event) => {
-          event.stopPropagation();
-          const confirmed = confirm(languageSelect.value === "en" ? "Delete this chat?" : "এই চ্যাটটি মুছে ফেলবেন?");
-          if (!confirmed) return;
-          try {
-            if (historyOwner) {
-              saveLocalAccountRecords(historyOwner, localAccountRecords(historyOwner).filter((item) => item.id !== record.id));
-              if (firestoreDB) { try { await firestoreDB.collection("users").doc(historyOwner).collection("chats").doc(record.id).delete(); } catch {} }
-            } else saveGuestRecords(guestRecords().filter((item) => item.id !== record.id));
-            if (currentConversationId === record.id) {
-              currentConversationId = newConversationId(); chatMessages = []; chat.replaceChildren(); restoreWelcome(); rememberActiveConversation();
-            }
-            drawHistory(historyOwner ? await loadAccountRecords(false) : guestRecords());
-          } catch { addMessage("error", languageSelect.value === "bn" ? "চ্যাটটি মোছা যায়নি। পরে আবার চেষ্টা করুন।" : "This chat could not be deleted. Try again later."); }
-        });
+        const remove = document.createElement("button"); remove.type = "button"; remove.className = "history-delete history-more"; remove.textContent = "⋮"; remove.setAttribute("aria-haspopup", "menu");
+        remove.title = languageSelect.value === "bn" ? "আরও" : "More"; remove.setAttribute("aria-label", remove.title);
+        remove.addEventListener("click", (event) => { event.stopPropagation(); openChatMenu(remove, record); });
         row.append(button, remove); historyList.appendChild(row);
       });
     }
@@ -257,6 +343,12 @@
         })),
         updatedAt: Date.now()
       };
+      const previous = (historyOwner ? localAccountRecords(historyOwner) : guestRecords()).find((item) => item.id === record.id);
+      if (previous) {
+        if (previous.customTitle && previous.title) { record.title = previous.title; record.customTitle = true; }
+        if (previous.pinned) record.pinned = true;
+        if (previous.shareId && previous.shareToken) { record.shareId = previous.shareId; record.shareToken = previous.shareToken; }
+      }
       const ownerAtSave = historyOwner;
       if (ownerAtSave) {
         const localRecords = localAccountRecords(ownerAtSave).filter((item) => item.id !== record.id);

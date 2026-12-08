@@ -1222,6 +1222,16 @@
         if (/clear|পরিষ্কার/.test(c)) return night ? "🌙" : "☀️";
         return "";
       };
+      const COLD_MAX = 17;
+      let moonId = 0;
+      const coldMoon = size => {
+        const id = "wxm" + (++moonId);
+        const span = document.createElement("span");
+        span.setAttribute("role", "img"); span.setAttribute("aria-label", bn ? "ঠান্ডা রাত" : "Cold night");
+        span.style.cssText = "display:inline-block;line-height:0;width:" + size + "px;height:" + size + "px";
+        span.innerHTML = '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9DBBFF"/><stop offset="1" stop-color="#3F6FE0"/></linearGradient></defs><path d="M66 8A43 43 0 1 0 92 68A34 34 0 0 1 66 8Z" fill="url(#' + id + ')"/></svg>';
+        return span;
+      };
       const hours = table.rows.map(values => {
         if (daily) {
           const rainPct = latin(values[1] || "").match(/\d+/);
@@ -1233,7 +1243,7 @@
         const t2 = latin(values[1] || "").match(/-?\d+(?:\.\d+)?/);
         const rainCell = latin(values[3] || "").match(/\d+/), windCell = latin(values[4] || "").match(/\d+/);
         const cellRain = /%/.test(latin(values[2] || "")) ? latin(values[2]).match(/\d+/) : null;
-        return { time, temp: t2 ? Math.round(Number(t2[0])) + "°" : latin(values[1] || ""), rain: (rainCell || cellRain) ? (rainCell || cellRain)[0] + "%" : "", wind: windCell ? windCell[0] + " km/h" : "", ...split(values[2] || "") };
+        return { time, n: t2 ? Number(t2[0]) : NaN, temp: t2 ? Math.round(Number(t2[0])) + "°" : latin(values[1] || ""), rain: (rainCell || cellRain) ? (rainCell || cellRain)[0] + "%" : "", wind: windCell ? windCell[0] + " km/h" : "", ...split(values[2] || "") };
       });
       const high = (clean.match(/(?:সর্বোচ্চ|high is)\s*(-?\d+(?:\.\d+)?)/i) || [])[1];
       const low = (clean.match(/(?:সর্বনিম্ন|low is)\s*(-?\d+(?:\.\d+)?)/i) || [])[1];
@@ -1241,10 +1251,13 @@
       const head = document.createElement("div"); head.className = "wx-head";
       head.textContent = new Date().toLocaleDateString(bn ? "bn-BD" : "en-US", { weekday: "long", timeZone: "Asia/Dhaka" }) + (place ? " • " + place : "");
       const main = document.createElement("div"); main.className = "wx-main";
-      const icon = document.createElement("span"); icon.className = "wx-icon"; icon.textContent = (daily ? skyIcon(condition) : "") || hours[0].icon || "☀️";
+      const icon = document.createElement("span"); icon.className = "wx-icon"; const mainIcon = (daily ? skyIcon(condition) : "") || hours[0].icon || "☀️";
+      if (mainIcon === "🌙" && Number(temps[0]) <= COLD_MAX) icon.append(coldMoon(46)); else icon.textContent = mainIcon;
       const num = document.createElement("span"); num.className = "wx-temp"; num.textContent = Math.round(Number(temps[0]));
       const unit = document.createElement("span"); unit.className = "wx-unit"; unit.textContent = "°C";
-      main.append(icon, num, unit);
+      main.append(icon);
+      if (Number(temps[0]) <= 17) { const cold = document.createElement("span"); cold.className = "wx-icon wx-cold"; cold.textContent = "🥶"; cold.title = bn ? "ঠান্ডা" : "Cold"; main.append(cold); }
+      main.append(num, unit);
       const note = document.createElement("div"); note.className = "wx-note";
       const parts = [];
       if (high && low) parts.push((bn ? "সর্বোচ্চ " : "High ") + Math.round(Number(high)) + "° · " + (bn ? "সর্বনিম্ন " : "Low ") + Math.round(Number(low)) + "°");
@@ -1263,7 +1276,8 @@
         for (const hour of hours) {
           const item = document.createElement("div"); item.className = "wx-hour";
           const a = document.createElement("span"); a.textContent = hour.time;
-          const b = document.createElement("span"); b.className = "wx-hour-icon"; b.textContent = hour.icon || "";
+          const b = document.createElement("span"); b.className = "wx-hour-icon";
+          if (hour.icon === "🌙" && hour.n <= COLD_MAX) b.append(coldMoon(24)); else b.textContent = hour.icon || "";
           const c = document.createElement("strong"); c.textContent = hour[mode] || hour.temp;
           item.append(a, b, c); if (hour.label) item.title = hour.label; strip.append(item);
         }

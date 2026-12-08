@@ -31,6 +31,7 @@
     function restoreWelcome() {
       window.clearTimeout(welcomeHideTimer);
       welcome.classList.remove("is-exiting", "hidden");
+      document.body.classList.remove("chat-started");
       welcome.setAttribute("aria-hidden", "false");
     }
     function scrollChatToLatest(force = true) {
@@ -41,6 +42,7 @@
       requestAnimationFrame(pin);
     }
     function dismissWelcome() {
+      document.body.classList.add("chat-started");
       if (welcome.classList.contains("hidden") || welcome.classList.contains("is-exiting")) return;
       welcome.setAttribute("aria-hidden", "true");
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -314,6 +316,26 @@
 
     setProfile("Guest");
     restoreGuestConversation();
+    const welcomeLines = {
+      en: {
+        morning: ["Good morning. What's on your mind?", "Morning! How can I help today?"],
+        afternoon: ["Good afternoon. What can I help with?", "Afternoon! What are we working on?"],
+        evening: ["Good evening. What's on your mind?", "Evening! What would you like to talk about?"],
+        night: ["Still up? What's on your mind?", "Late night? What can I help with?"]
+      },
+      bn: {
+        morning: ["শুভ সকাল। আজ কী ভাবছেন?", "সুপ্রভাত! আজ কীভাবে সাহায্য করতে পারি?"],
+        afternoon: ["শুভ অপরাহ্ন। কী নিয়ে সাহায্য লাগবে?", "দুপুরের শুভেচ্ছা! আজ কী নিয়ে কাজ করছেন?"],
+        evening: ["শুভ সন্ধ্যা। কী ভাবছেন?", "সন্ধ্যার শুভেচ্ছা! কী নিয়ে কথা বলতে চান?"],
+        night: ["এখনও জেগে? কী ভাবছেন?", "রাত হয়ে গেছে। কী নিয়ে সাহায্য লাগবে?"]
+      }
+    };
+    const welcomePick = Math.random() < .5 ? 0 : 1;
+    function welcomeGreeting(lang) {
+      const h = new Date().getHours();
+      const band = h >= 5 && h < 12 ? "morning" : h >= 12 && h < 17 ? "afternoon" : h >= 17 && h < 21 ? "evening" : "night";
+      return welcomeLines[lang][band][welcomePick];
+    }
     function setLanguage(language) {
       const lang = language === "bn" ? "bn" : "en";
       document.documentElement.lang = lang;
@@ -347,7 +369,7 @@
       document.getElementById("settingsContactLink").textContent = text.contactUs;
       document.getElementById("settingsPrivacyLink").textContent = text.privacyPolicy;
       document.getElementById("settingsTermsLink").textContent = text.termsOfService;
-      document.getElementById("welcomeTitle").textContent = text.welcome;
+      document.getElementById("welcomeTitle").textContent = welcomeGreeting(lang);
       input.setAttribute("aria-label", lang === "bn" ? "প্রশ্ন লিখুন" : "Ask a question");
       document.getElementById("attachBtn").setAttribute("aria-label", lang === "bn" ? "ফাইল বা ছবি যোগ করুন" : "Add files or photos");
       document.getElementById("attachBtn").title = lang === "bn" ? "ফাইল বা ছবি যোগ করুন" : "Add files or photos";

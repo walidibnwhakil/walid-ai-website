@@ -1396,3 +1396,5 @@ body:not(.quran-reader-page) #surah-search:focus-visible {
 /* Title blocks sit directly on the page, same as the other sections */
 .page-head,.surah-head{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding-left:0!important;padding-right:0!important}
 .surah-head::after{display:none!important}
+.page-head h1,.surah-head h1{text-align:center!important}
+.page-head p,.surah-head p,.subtitle{text-align:justify!important;text-align-last:center}

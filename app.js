@@ -1295,6 +1295,52 @@
       if (daily) { const cap = document.createElement("div"); cap.className = "wx-note"; cap.textContent = bn ? "বৃষ্টির সম্ভাবনা" : "Chance of rain"; card.append(cap); }
       paint("temp"); card.append(strip); node.append(card); return true;
     }
+    function hasMarkdownBlocks(text) {
+      return /(^|\n)[ \t]*(#{1,6}[ \t]+\S|[-*•][ \t]+\S|[\d\u09E6-\u09EF]{1,2}[.)][ \t]+\S)/.test(text) || /\*\*[^*\n]+\*\*/.test(text);
+    }
+    function appendInlineMarkdown(parent, text) {
+      const pattern = /\*\*([^*\n]+?)\*\*|`([^`\n]+)`|\[([^\]\n]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]*)\)/g;
+      let last = 0, match;
+      while ((match = pattern.exec(text))) {
+        if (match.index > last) parent.append(text.slice(last, match.index));
+        if (match[1] !== undefined) { const strong = document.createElement("strong"); strong.textContent = match[1]; parent.append(strong); }
+        else if (match[2] !== undefined) { const code = document.createElement("code"); code.textContent = match[2]; parent.append(code); }
+        else { const anchor = document.createElement("a"); anchor.textContent = match[3]; anchor.href = match[4]; if (/^https?:/.test(match[4])) { anchor.target = "_blank"; anchor.rel = "noopener noreferrer"; } parent.append(anchor); }
+        last = pattern.lastIndex;
+      }
+      if (last < text.length) parent.append(text.slice(last));
+    }
+    function renderMarkdownBlocks(node, text) {
+      const fragment = document.createDocumentFragment();
+      let paragraph = [], list = null;
+      const flushParagraph = () => {
+        if (!paragraph.length) return;
+        const p = document.createElement("p"); p.className = "md-p";
+        paragraph.forEach((line, index) => { if (index) p.append(document.createElement("br")); appendInlineMarkdown(p, line); });
+        fragment.append(p); paragraph = [];
+      };
+      for (const raw of String(text).split("\n")) {
+        const line = raw.replace(/\s+$/, "");
+        if (!line.trim()) { flushParagraph(); list = null; continue; }
+        let m;
+        if ((m = line.match(/^[ \t]{0,3}#{1,6}[ \t]+(.+)$/))) {
+          flushParagraph(); list = null;
+          const heading = document.createElement("div"); heading.className = "md-h"; appendInlineMarkdown(heading, m[1].replace(/\*\*/g, "")); fragment.append(heading);
+        } else if ((m = line.match(/^([ \t]*)[-*•][ \t]+(.+)$/))) {
+          flushParagraph();
+          if (!list || list.className !== "md-ul") { list = document.createElement("ul"); list.className = "md-ul"; fragment.append(list); }
+          const item = document.createElement("li"); if (m[1].length >= 2) item.className = "md-sub"; appendInlineMarkdown(item, m[2]); list.append(item);
+        } else if ((m = line.match(/^[ \t]{0,3}([\d\u09E6-\u09EF]{1,2}[.)])[ \t]+(.+)$/))) {
+          flushParagraph();
+          if (!list || list.className !== "md-ol") { list = document.createElement("div"); list.className = "md-ol"; fragment.append(list); }
+          const row = document.createElement("div"); row.className = "md-ol-item";
+          const num = document.createElement("span"); num.className = "md-n"; num.textContent = m[1];
+          const body = document.createElement("span"); appendInlineMarkdown(body, m[2]); row.append(num, body); list.append(row);
+        } else { list = null; paragraph.push(line.trim()); }
+      }
+      flushParagraph();
+      node.replaceChildren(fragment);
+    }
     function renderAnswerContent(node, text, weather = false) {
       const { body } = ChatUI.splitAnswer(text);
       const table = parseMarkdownTable(body);
@@ -1311,6 +1357,7 @@
         if (prefix) { const intro = document.createElement("p"); intro.className = "weather-summary"; intro.textContent = prefix.replace(/পূর্বাভাস:\s*$/i, "").replace(/Forecast:\s*$/i, "").trim(); node.append(intro); }
         wrapper.append(element); node.append(wrapper); return;
       }
+      if (hasMarkdownBlocks(body)) { renderMarkdownBlocks(node, body); return; }
       const fragment = document.createDocumentFragment(); let last = 0;
       for (const link of ChatUI.markdownLinks(body)) {
         // Reference-only parentheticals become compact source chips below.
@@ -1746,10 +1793,11 @@
                   streamedBody = streamedBubble.querySelector(".message-body");
                   streamedBody.classList.add("typing-cursor");
                   streamTicker = setInterval(() => {
-                    const preview = ChatUI.plainAnswer(streamedText);
+                    const preview = ChatUI.plainAnswer(streamedText).replace(/^[ \t]*#{1,6}[ \t]+/gm, "").replace(/\*\*/g, "");
                     if (streamVisible < preview.length) {
                       streamVisible = Math.min(preview.length, streamVisible + Math.max(1, Math.ceil((preview.length - streamVisible) / 90)));
                       const visibleAnswer = preview.slice(0, streamVisible);
+                      streamedBody.style.whiteSpace = "pre-wrap";
                       streamedBody.textContent = visibleAnswer;
                       if (hasBengaliScript(visibleAnswer)) streamedBubble.classList.add("bengali");
                       scrollChatToLatest(false);
@@ -1766,7 +1814,7 @@
           }
           if (streamTicker) clearInterval(streamTicker);
           if (streamedBubble && hasBengaliScript(streamedText)) streamedBubble.classList.add("bengali");
-          if (streamedBody) { streamedBody.classList.remove("typing-cursor"); renderAnswerContent(streamedBody, streamedText); }
+          if (streamedBody) { streamedBody.classList.remove("typing-cursor"); streamedBody.style.whiteSpace = ""; renderAnswerContent(streamedBody, streamedText); }
           data.answer = data.answer || streamedText || "";
         }
 

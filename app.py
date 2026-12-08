@@ -264,7 +264,7 @@ def small_talk_answer(question):
             "kemonaso", "kmnaso", "kemonacho", "kmnacho",
         }:
             return "আমি ভালো আছি, ধন্যবাদ! তুমি কেমন আছো?"
-        return "আমি ভালো আছি, ধন্যবাদ! তুমি কেমন আছো? আমার থেকে কী জানতে চাও?"
+        return "ওয়া আলাইকুমুস সালাম! আজকে কী নিয়ে কথা বলতে চাও?"
     return None
 
 

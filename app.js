@@ -1197,11 +1197,36 @@
       if (!temps.length || !table.rows.length) return false;
       const humidity = (clean.match(/(\d+(?:\.\d+)?)\s*%/) || [])[1];
       const placeMatch = prefix.match(/^\s*([^,;।.:]+?)\s*(?:-এ|-র|-তে|\s+এ\s|\s+is\s|\s+in\s|:)/i);
-      const place = placeMatch ? placeMatch[1].replace(/^(?:Weather in|আবহাওয়া)\s*/i, "").trim() : "";
+      const place = placeMatch ? placeMatch[1].replace(/^(?:Weather in|In|আবহাওয়া)\s+/i, "").replace(/\s+it$/i, "").trim() : "";
       const afterSemi = prefix.split(";")[1] || "";
       const condition = afterSemi.split(/[।.]/)[0].trim();
       const split = cell => { const m = String(cell).trim().match(/^(\S+)\s+(.+)$/u); return m && !/[\p{L}\p{N}]/u.test(m[1]) ? { icon: m[1], label: m[2] } : { icon: "", label: String(cell).trim() }; };
+      const bn = /[\u0980-\u09FF]/.test(prefix);
+      const daily = /^\s*(?:date|তারিখ)/i.test(table.headers[0] || "");
+      const dayLabel = cell => {
+        const raw = String(cell || "").trim();
+        const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (iso) return new Date(Date.UTC(+iso[1], +iso[2] - 1, +iso[3])).toLocaleDateString(bn ? "bn-BD" : "en-US", { day: "numeric", month: "short", timeZone: "UTC" });
+        return raw.split(/\s+/).slice(0, 2).join(" ");
+      };
+      const skyIcon = text => {
+        const hourNow = Number(new Date().toLocaleString("en-US", { timeZone: "Asia/Dhaka", hour: "numeric", hour12: false })) % 24;
+        const night = hourNow < 6 || hourNow >= 18, c = String(text || "").toLowerCase();
+        if (/thunder|বজ্র/.test(c)) return "⛈️";
+        if (/drizzle|গুঁড়ি/.test(c)) return "🌦️";
+        if (/rain|বৃষ্টি/.test(c)) return "🌧️";
+        if (/fog|কুয়াশা/.test(c)) return "🌫️";
+        if (/partly|আংশিক/.test(c)) return night ? "☁️" : "⛅";
+        if (/cloud|মেঘলা/.test(c)) return "☁️";
+        if (/mostly clear|মূলত/.test(c)) return night ? "🌙" : "🌤️";
+        if (/clear|পরিষ্কার/.test(c)) return night ? "🌙" : "☀️";
+        return "";
+      };
       const hours = table.rows.map(values => {
+        if (daily) {
+          const rainPct = latin(values[1] || "").match(/\d+/);
+          return { time: dayLabel(values[0]), temp: rainPct ? rainPct[0] + "%" : "", rain: "", wind: "", ...split(values[2] || "") };
+        }
         const t = latin(values[0] || "").match(/(\d{1,2}):(\d{2})/);
         const h24 = t ? Number(t[1]) : null;
         const time = h24 === null ? latin(values[0] || "") : ((h24 % 12) || 12) + " " + (h24 < 12 ? "AM" : "PM");
@@ -1214,14 +1239,13 @@
       const low = (clean.match(/(?:সর্বনিম্ন|low is)\s*(-?\d+(?:\.\d+)?)/i) || [])[1];
       const card = document.createElement("div"); card.className = "wx-card";
       const head = document.createElement("div"); head.className = "wx-head";
-      head.textContent = new Date().toLocaleDateString("en-US", { weekday: "long" }) + (place ? " • " + place : "");
+      head.textContent = new Date().toLocaleDateString(bn ? "bn-BD" : "en-US", { weekday: "long", timeZone: "Asia/Dhaka" }) + (place ? " • " + place : "");
       const main = document.createElement("div"); main.className = "wx-main";
-      const icon = document.createElement("span"); icon.className = "wx-icon"; icon.textContent = hours[0].icon || "☀️";
+      const icon = document.createElement("span"); icon.className = "wx-icon"; icon.textContent = (daily ? skyIcon(condition) : "") || hours[0].icon || "☀️";
       const num = document.createElement("span"); num.className = "wx-temp"; num.textContent = Math.round(Number(temps[0]));
       const unit = document.createElement("span"); unit.className = "wx-unit"; unit.textContent = "°C";
       main.append(icon, num, unit);
       const note = document.createElement("div"); note.className = "wx-note";
-      const bn = languageSelect.value === "bn";
       const parts = [];
       if (high && low) parts.push((bn ? "সর্বোচ্চ " : "High ") + Math.round(Number(high)) + "° · " + (bn ? "সর্বনিম্ন " : "Low ") + Math.round(Number(low)) + "°");
       if (temps[1]) parts.push((bn ? "অনুভূত " : "Feels like ") + Math.round(Number(temps[1])) + "°");
@@ -1254,6 +1278,7 @@
         }
         card.append(tabs);
       }
+      if (daily) { const cap = document.createElement("div"); cap.className = "wx-note"; cap.textContent = bn ? "বৃষ্টির সম্ভাবনা" : "Chance of rain"; card.append(cap); }
       paint("temp"); card.append(strip); node.append(card); return true;
     }
     function renderAnswerContent(node, text, weather = false) {

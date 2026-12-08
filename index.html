@@ -162,7 +162,30 @@ footer p{margin:16px 0 0}
 <link rel="apple-touch-icon" href="/walid-ai-approved-flower.png">
 <script src="/pwa.js" defer></script><script src="/chat-warm.js" defer></script>
 </head>
-<body><main class="shell">
+<body>
+<style id="walid-splash-css">
+#walid-splash{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;opacity:1;transition:opacity .45s ease}
+#walid-splash.out{opacity:0;pointer-events:none}
+#walid-splash img{width:92px;height:92px;object-fit:contain;animation:walid-splash-spin 2.6s linear infinite}
+#walid-splash .ws-name{margin:18px 0 0;font:700 2rem/1.1 Georgia,"Times New Roman",Times,serif;letter-spacing:-.01em;color:#1b1c1f}
+#walid-splash .ws-by{position:absolute;left:0;right:0;bottom:calc(34px + env(safe-area-inset-bottom));text-align:center;font:600 .78rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6d6f73}
+@keyframes walid-splash-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#walid-splash img{animation:none}}
+</style>
+<script>
+/* Walid AI app splash: only when opened from the installed app, once per launch. */
+(function(){try{
+var standalone=matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true;
+if(!standalone||location.pathname!=="/"&&location.pathname!=="/index.html")return;
+if(sessionStorage.getItem("walidSplashShown"))return;
+sessionStorage.setItem("walidSplashShown","1");
+var el=document.createElement("div");el.id="walid-splash";el.setAttribute("role","presentation");
+el.innerHTML='<img src="/walid-ai-approved-flower.png" alt=""><div class="ws-name">Walid AI</div><div class="ws-by">By Whakil Ahamed Shakil</div>';
+document.documentElement.appendChild(el);
+setTimeout(function(){el.classList.add("out");setTimeout(function(){el.remove()},500)},4500);
+}catch(e){}})();
+</script>
+<main class="shell">
 <section class="hero"><img class="logo" src="/walid-ai-approved-logo.png" alt="Walid AI"><h1>Welcome to <span>Walid AI</span></h1><p>A refined space to think, create, learn, and explore—with practical tools for everyday life.</p><div class="floral-rule" aria-hidden="true"><span></span><img src="/walid-ai-approved-flower.png" alt=""><span></span></div><button id="pwa-install" class="pwa-install" type="button" hidden>Install App</button></section>
 <nav class="menu" aria-label="Main menu">
 <a class="card blue" href="/chat/"><span class="card-visual" aria-hidden="true"><svg class="card-icon" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><path d="M12 14h40a7 7 0 0 1 7 7v18a7 7 0 0 1-7 7H28l-13 8v-8h-3a7 7 0 0 1-7-7V21a7 7 0 0 1 7-7Z" transform="translate(0 -1) scale(.96)"/><path d="m32 20 2.8 7.2L42 30l-7.2 2.8L32 40l-2.8-7.2L22 30l7.2-2.8L32 20Z"/><path d="M15 29h3m28 0h3"/></svg></span><h2>AI Chat</h2><p>A smarter space for questions, writing, and ideas.</p><span class="arrow">Start chatting</span></a>

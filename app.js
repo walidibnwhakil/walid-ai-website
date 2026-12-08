@@ -1497,8 +1497,8 @@
     }
 
     function thinkingText(seconds, question = "") {
-      const bengali = /[\u0980-\u09ff]/.test(question) ||
-        /\b(?:ami|tumi|apni|ki|kemon|obostha|obosta|naki|paro|koro|bhalo|valo)\b/i.test(question);
+      // The status line follows the interface language (English by default), not the question.
+      const bengali = languageSelect.value === "bn";
       return (bengali ? "উত্তর দিচ্ছি… " : "Responding… ") +
         Math.max(0, Math.floor(seconds)) + "s";
     }

@@ -318,23 +318,24 @@
     restoreGuestConversation();
     const welcomeLines = {
       en: {
-        morning: ["Good morning. What's on your mind?", "Morning! How can I help today?"],
-        afternoon: ["Good afternoon. What can I help with?", "Afternoon! What are we working on?"],
-        evening: ["Good evening. What's on your mind?", "Evening! What would you like to talk about?"],
-        night: ["Still up? What's on your mind?", "Late night? What can I help with?"]
+        morning: ["Early bird, welcome", "Rise and shine", "Morning, sunshine", "A fresh morning awaits", "Good morning, early riser"],
+        afternoon: ["Good afternoon", "Afternoon, friend", "Hope your day is going well", "Midday check-in", "Welcome back"],
+        evening: ["Good evening", "Evening, friend", "Winding down the day?", "Golden hour thoughts", "Welcome back this evening"],
+        night: ["Night owl, welcome", "Burning the midnight oil?", "Still up, night owl?", "Moonlit thoughts tonight", "Late night, big ideas"]
       },
       bn: {
-        morning: ["শুভ সকাল। আজ কী ভাবছেন?", "সুপ্রভাত! আজ কীভাবে সাহায্য করতে পারি?"],
-        afternoon: ["শুভ অপরাহ্ন। কী নিয়ে সাহায্য লাগবে?", "দুপুরের শুভেচ্ছা! আজ কী নিয়ে কাজ করছেন?"],
-        evening: ["শুভ সন্ধ্যা। কী ভাবছেন?", "সন্ধ্যার শুভেচ্ছা! কী নিয়ে কথা বলতে চান?"],
-        night: ["এখনও জেগে? কী ভাবছেন?", "রাত হয়ে গেছে। কী নিয়ে সাহায্য লাগবে?"]
+        morning: ["ভোরের পাখি, স্বাগতম", "ঘুম ভাঙার শুভেচ্ছা", "শুভ সকাল, আলোর পথিক", "নতুন সকাল অপেক্ষা করছে", "শুভ সকাল, সকালের মানুষ"],
+        afternoon: ["শুভ অপরাহ্ন", "দুপুরের শুভেচ্ছা, বন্ধু", "আশা করি দিনটা ভালো কাটছে", "দুপুরের ছোট্ট বিরতি", "আবার স্বাগতম"],
+        evening: ["শুভ সন্ধ্যা", "সন্ধ্যার শুভেচ্ছা, বন্ধু", "দিনটা কি শেষের দিকে?", "গোধূলির ভাবনা", "এই সন্ধ্যায় আবার স্বাগতম"],
+        night: ["রাতজাগা পাখি, স্বাগতম", "গভীর রাতে কাজ চলছে?", "এখনও জেগে, রাতের পাখি?", "আজ রাতের জোছনা-ভাবনা", "গভীর রাত, বড় বড় ভাবনা"]
       }
     };
-    const welcomePick = Math.random() < .5 ? 0 : 1;
+    const welcomeSeed = Math.random();
     function welcomeGreeting(lang) {
       const h = new Date().getHours();
       const band = h >= 5 && h < 12 ? "morning" : h >= 12 && h < 17 ? "afternoon" : h >= 17 && h < 21 ? "evening" : "night";
-      return welcomeLines[lang][band][welcomePick];
+      const list = welcomeLines[lang][band];
+      return list[Math.floor(welcomeSeed * list.length)];
     }
     function setLanguage(language) {
       const lang = language === "bn" ? "bn" : "en";

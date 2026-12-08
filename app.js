@@ -445,9 +445,6 @@
     }
 
     document.getElementById("helpBtn").addEventListener("click", () => helpModal.classList.remove("hidden"));
-    document.getElementById("settingsBtn").addEventListener("click", () => { settingsModal.classList.remove("hidden"); refreshSettings(); });
-    document.getElementById("closeSettings").addEventListener("click", () => settingsModal.classList.add("hidden"));
-    settingsModal.addEventListener("click", (event) => { if (event.target === settingsModal) settingsModal.classList.add("hidden"); });
     document.getElementById("closeHelp").addEventListener("click", () => helpModal.classList.add("hidden"));
     const helpFaqTab = document.getElementById("helpFaqTab"), helpContactTab = document.getElementById("helpContactTab");
     function selectHelpTab(tab) {
@@ -1486,6 +1483,7 @@
           files: filesToSend,
           history: priorHistory,
           past_chats: pastChats,
+          nickname: getNickname(),
           language: languageSelect.value === "bn" ? "bn" : "en",
           request_id: requestId
         });
@@ -1636,29 +1634,43 @@
 
     input.addEventListener("input", resizeComposer);
 
-    // ---- Private chat, chat search, settings ----
+    // ---- Private chat, chat search, settings page ----
     const settingsText = {
       bn: {
-        about: "সম্পর্কে", account: "অ্যাকাউন্ট", chats: "চ্যাট", backup: "আমার চ্যাট ব্যাকআপ রাখুন",
+        settings: "সেটিংস", profile: "প্রোফাইল", usage: "ব্যবহার", privacy: "গোপনীয়তা", fontStyle: "ফন্ট স্টাইল",
+        logIn: "লগ ইন করুন", signOut: "সাইন আউট", deleteAccount: "অ্যাকাউন্ট মুছুন",
+        editPhoto: "ছবি বদলান", fullName: "পূর্ণ নাম", nickname: "ডাকনাম", nicknameNote: "Walid AI আপনাকে এই নামে ডাকবে।",
+        usageIntro: "আজ কতটুকু সীমা ব্যবহার হয়েছে তার শতাংশ।", usageChat: "আজকের চ্যাট প্রশ্ন", usageUpload: "আজকের ফাইল ও ছবি আপলোড",
+        usageReset: "প্রতিদিন রাত ১২টায় (বাংলাদেশ সময়) নতুন করে শুরু হয়।", used: "ব্যবহার হয়েছে", unlimited: "সীমা নেই", usageFail: "এখন দেখা যাচ্ছে না।",
+        chats: "চ্যাট", legal: "নীতি ও তথ্য", backup: "আমার চ্যাট ব্যাকআপ রাখুন",
         backupNote: "চালু করলে চ্যাটের একটা কপি আপনার অ্যাকাউন্টে সার্ভারে থাকবে, ফলে অন্য ফোনেও পাবেন। বন্ধ থাকলে চ্যাট শুধু এই ব্রাউজারে থাকে।",
-        recall: "পুরোনো চ্যাট থেকে এআইকে আইডিয়া নিতে দিন", recallNote: "বন্ধ করলে এআই আপনার আগের আলাদা চ্যাট দেখবে না। চলতি চ্যাট সবসময় মনে রাখবে।",
-        deleteAll: "সব চ্যাট মুছুন", usage: "ব্যবহার", appearance: "চেহারা", textSize: "লেখার আকার",
+        recall: "পুরোনো চ্যাট থেকে আইডিয়া নিন", recallNote: "বন্ধ করলে এআই আপনার আগের আলাদা চ্যাট দেখবে না। চলতি চ্যাট সবসময় মনে রাখবে।",
+        deleteAll: "সব চ্যাট মুছুন", fontDefault: "ডিফল্ট", fontSans: "সান্স-সেরিফ", fontSerif: "সেরিফ", textSize: "লেখার আকার",
         small: "ছোট", normal: "স্বাভাবিক", large: "বড়", searchChats: "চ্যাট খুঁজুন", privateChat: "প্রাইভেট চ্যাট",
         privateNote: "প্রাইভেট চ্যাট: এই চ্যাট সেভ হবে না, আর এআই পরে এটা মনে রাখবে না।",
         confirmDelete: "সব চ্যাট মুছে ফেলবেন? এটা ফেরানো যাবে না।", deleted: "সব চ্যাট মুছে ফেলা হয়েছে।",
         backupOn: "ব্যাকআপ চালু হয়েছে।", backupOff: "ব্যাকআপ বন্ধ হয়েছে। আগে সার্ভারে যাওয়া কপি থাকতে পারে, ওগুলো \"সব চ্যাট মুছুন\" দিলে মুছবে।",
-        backupFail: "ব্যাকআপ পুরো হয়নি। পরে আবার চেষ্টা করুন।", uploads: "আজকের ফাইল/ছবি আপলোড", left: "বাকি", unlimited: "অ্যাডমিন অ্যাকাউন্টে সীমা নেই", usageFail: "এখন দেখা যাচ্ছে না।"
+        backupFail: "ব্যাকআপ পুরো হয়নি। পরে আবার চেষ্টা করুন।",
+        confirmAccount: "অ্যাকাউন্ট মুছে ফেলবেন? আপনার চ্যাট ও অ্যাকাউন্ট মুছে যাবে, এটা ফেরানো যাবে না।",
+        needRelogin: "নিরাপত্তার জন্য আগে সাইন আউট করে আবার লগ ইন করুন, তারপর মুছুন।", accountFail: "অ্যাকাউন্ট মোছা যায়নি। পরে আবার চেষ্টা করুন।", photoFail: "ছবিটা সেভ করা যায়নি।"
       },
       en: {
-        about: "About", account: "Account", chats: "Chats", backup: "Back up my chats",
+        settings: "Settings", profile: "Profile", usage: "Usage", privacy: "Privacy", fontStyle: "Font style",
+        logIn: "Log in", signOut: "Sign out", deleteAccount: "Delete account",
+        editPhoto: "Edit photo", fullName: "Full name", nickname: "Nickname", nicknameNote: "Walid AI calls you by your nickname.",
+        usageIntro: "How much of today's limit you have used, in percent.", usageChat: "Chat questions today", usageUpload: "File and photo uploads today",
+        usageReset: "Resets every day at midnight, Bangladesh time.", used: "used", unlimited: "No limit", usageFail: "Not available right now.",
+        chats: "Chats", legal: "Legal and info", backup: "Back up my chats",
         backupNote: "When on, a copy of your chats is kept on the server under your account, so you can open them on another phone. When off, chats stay in this browser only.",
-        recall: "Let the AI use my older chats for ideas", recallNote: "When off, the AI will not look at your other chats. It always remembers the open chat.",
-        deleteAll: "Delete all chats", usage: "Usage", appearance: "Appearance", textSize: "Text size",
+        recall: "Use older chats for ideas", recallNote: "When off, the AI will not look at your other chats. It always remembers the open chat.",
+        deleteAll: "Delete all chats", fontDefault: "Default", fontSans: "Sans-serif", fontSerif: "Serif", textSize: "Text size",
         small: "Small", normal: "Normal", large: "Large", searchChats: "Search chats", privateChat: "Private chat",
         privateNote: "Private chat: this chat will not be saved, and the AI will not remember it later.",
         confirmDelete: "Delete all chats? This cannot be undone.", deleted: "All chats were deleted.",
         backupOn: "Backup is on.", backupOff: "Backup is off. Copies already on the server may remain; \"Delete all chats\" removes them.",
-        backupFail: "Backup was not completed. Try again later.", uploads: "Today's file/photo uploads", left: "left", unlimited: "No limit for admin", usageFail: "Not available right now."
+        backupFail: "Backup was not completed. Try again later.",
+        confirmAccount: "Delete your account? Your chats and account will be removed. This cannot be undone.",
+        needRelogin: "For security, sign out, log in again, then delete.", accountFail: "The account could not be deleted. Try again later.", photoFail: "The photo could not be saved."
       }
     };
     function currentSettingsText() { return settingsText[languageSelect.value === "bn" ? "bn" : "en"]; }
@@ -1670,6 +1682,8 @@
       const privateButton = document.getElementById("privateBtn");
       privateButton.title = text.privateChat; privateButton.setAttribute("aria-label", text.privateChat);
       document.getElementById("privateNote").textContent = text.privateNote;
+      document.getElementById("settingsBtn").setAttribute("aria-label", text.settings);
+      updateSettingsTitle();
     }
 
     function setPrivateFlag(on) {
@@ -1701,51 +1715,188 @@
       return size;
     }
     applyTextSize();
-    function markTextSize(size) {
-      document.querySelectorAll("#textSizeGroup button").forEach((button) => button.classList.toggle("active", button.dataset.size === size));
+    function applyFont() {
+      let font = "default";
+      try { font = localStorage.getItem("walidFont") || "default"; } catch {}
+      if (font === "default") document.documentElement.removeAttribute("data-font");
+      else document.documentElement.setAttribute("data-font", font);
+      return font;
     }
-    document.getElementById("textSizeGroup").addEventListener("click", (event) => {
-      const button = event.target.closest("button[data-size]");
-      if (!button) return;
-      try { localStorage.setItem("walidTextSize", button.dataset.size); } catch {}
-      markTextSize(applyTextSize());
-    });
+    applyFont();
 
-    async function refreshSettings() {
-      const text = currentSettingsText();
+    function isSignedInUser() {
       const user = firebaseAuth && firebaseAuth.currentUser;
-      const signedIn = !!(historyOwner && user && user.email);
+      return !!(historyOwner && user && user.email);
+    }
+    function getNickname() {
+      try { return (localStorage.getItem("walidNickname:" + (historyOwner || "guest")) || "").trim().slice(0, 40); } catch { return ""; }
+    }
+
+    // ----- settings page: views -----
+    let settingsView = "main";
+    const settingsViewTitles = { main: "settings", profile: "profile", usage: "usage", privacy: "privacy", font: "fontStyle" };
+    function updateSettingsTitle() {
+      document.getElementById("settingsTitle").textContent = currentSettingsText()[settingsViewTitles[settingsView]] || "";
+    }
+    function showSettingsView(view) {
+      settingsView = view;
+      document.querySelectorAll(".sp-view").forEach((node) => { node.hidden = node.dataset.view !== view; });
+      updateSettingsTitle();
+      settingsModal.scrollTop = 0;
+      if (view === "usage") loadUsage();
+      if (view === "profile") fillProfile();
+      if (view === "privacy") fillPrivacy();
+      if (view === "font") fillFont();
+    }
+    function openSettings() {
+      closeMobileSidebar();
+      const signedIn = isSignedInUser();
+      const user = firebaseAuth && firebaseAuth.currentUser;
       document.getElementById("settingsAccount").hidden = !signedIn;
       document.getElementById("settingsEmail").textContent = signedIn ? user.email : "";
+      document.getElementById("rowProfile").hidden = !signedIn;
+      document.getElementById("rowUsage").hidden = !signedIn;
+      document.getElementById("rowSignOut").hidden = !signedIn;
+      document.getElementById("rowLogin").hidden = signedIn;
+      settingsModal.classList.remove("hidden");
+      document.body.classList.add("settings-open");
+      showSettingsView("main");
+    }
+    function closeSettings() {
+      settingsModal.classList.add("hidden");
+      document.body.classList.remove("settings-open");
+    }
+    document.getElementById("spBack").addEventListener("click", () => { if (settingsView === "main") closeSettings(); else showSettingsView("main"); });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !settingsModal.classList.contains("hidden")) { if (settingsView === "main") closeSettings(); else showSettingsView("main"); }
+    });
+    settingsModal.addEventListener("click", (event) => {
+      const go = event.target.closest("[data-go]");
+      if (go) showSettingsView(go.dataset.go);
+    });
+    document.getElementById("rowLogin").addEventListener("click", () => { closeSettings(); loginBtn.click(); });
+    function signOutFromSettings() { closeSettings(); logoutBtn.click(); }
+    document.getElementById("rowSignOut").addEventListener("click", signOutFromSettings);
+    document.getElementById("spSignOut").addEventListener("click", signOutFromSettings);
+
+    // ----- profile -----
+    function photoKey() { return "walidProfilePhoto:" + historyOwner; }
+    function drawProfileAvatar() {
+      const holder = document.getElementById("spAvatar");
+      holder.replaceChildren();
+      let photo = "";
+      try { photo = localStorage.getItem(photoKey()) || ""; } catch {}
+      if (photo) { const img = document.createElement("img"); img.alt = ""; img.src = photo; holder.appendChild(img); return; }
+      const user = firebaseAuth && firebaseAuth.currentUser;
+      const name = getNickname() || (user && (user.displayName || user.email)) || "W";
+      holder.textContent = name.trim().charAt(0).toLocaleUpperCase();
+    }
+    function fillProfile() {
+      const user = firebaseAuth && firebaseAuth.currentUser;
+      const fullName = (user && user.displayName) || "";
+      document.getElementById("spFullName").textContent = fullName || (user && user.email) || "";
+      const nick = document.getElementById("spNickname");
+      nick.value = getNickname();
+      nick.placeholder = (fullName || (user && user.email) || "").split(/\s+/)[0];
+      document.getElementById("spProfileStatus").textContent = "";
+      drawProfileAvatar();
+    }
+    document.getElementById("spNickname").addEventListener("input", (event) => {
+      try { localStorage.setItem("walidNickname:" + (historyOwner || "guest"), event.target.value.slice(0, 40)); } catch {}
+      drawProfileAvatar();
+    });
+    document.getElementById("spEditPhoto").addEventListener("click", () => document.getElementById("spPhotoInput").click());
+    document.getElementById("spPhotoInput").addEventListener("change", (event) => {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = "";
+      if (!file || !historyOwner) return;
+      const text = currentSettingsText();
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const size = 256, canvas = document.createElement("canvas");
+            canvas.width = size; canvas.height = size;
+            const side = Math.min(img.width, img.height);
+            canvas.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+            localStorage.setItem(photoKey(), canvas.toDataURL("image/jpeg", 0.85));
+            drawProfileAvatar();
+          } catch { document.getElementById("spProfileStatus").textContent = text.photoFail; }
+        };
+        img.onerror = () => { document.getElementById("spProfileStatus").textContent = text.photoFail; };
+        img.src = String(reader.result || "");
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById("spDelete").addEventListener("click", async () => {
+      const text = currentSettingsText();
+      const status = document.getElementById("spProfileStatus");
+      const user = firebaseAuth && firebaseAuth.currentUser;
+      const uid = historyOwner;
+      if (!user || !uid) return;
+      if (!confirm(text.confirmAccount)) return;
+      try {
+        if (firestoreDB) {
+          try {
+            const snapshot = await firestoreDB.collection("users").doc(uid).collection("chats").get();
+            for (const doc of snapshot.docs) { try { await doc.ref.delete(); } catch {} }
+          } catch {}
+        }
+        await user.delete();
+      } catch (error) {
+        status.textContent = error && error.code === "auth/requires-recent-login" ? text.needRelogin : text.accountFail;
+        return;
+      }
+      try {
+        ["walidAccountChats:", "walidChatBackup:", "walidChatsMigrated:", "walidActiveChatId:", "walidNickname:", "walidProfilePhoto:"].forEach((prefix) => localStorage.removeItem(prefix + uid));
+      } catch {}
+      closeSettings();
+      authSigningOut = true; authGeneration++; clearTimeout(authRetryTimer);
+      resetAccountSession();
+    });
+
+    // ----- usage -----
+    function drawUsageBar(prefix, used, limit, unlimited, text) {
+      const pctNode = document.getElementById(prefix + "Pct"), bar = document.getElementById(prefix + "Bar");
+      bar.className = "";
+      if (unlimited || !limit) { pctNode.textContent = text.unlimited; bar.style.width = "0%"; return; }
+      const pct = Math.max(0, Math.min(100, Math.round(used / limit * 100)));
+      pctNode.textContent = pct + "% " + text.used;
+      bar.style.width = pct + "%";
+      if (pct >= 100) bar.className = "full"; else if (pct >= 80) bar.className = "warn";
+    }
+    async function loadUsage() {
+      const text = currentSettingsText();
+      ["usageChatPct", "usageUploadPct"].forEach((id) => { document.getElementById(id).textContent = "…"; });
+      try {
+        const headers = {};
+        const token = await getAuthorizationToken();
+        if (token) headers.Authorization = "Bearer " + token;
+        const response = await fetch(API + "/api/usage", { headers });
+        const data = await response.json();
+        if (!response.ok) throw new Error("usage");
+        drawUsageBar("usageChat", data.questions.used, data.questions.limit, false, text);
+        drawUsageBar("usageUpload", data.uploads.used, data.uploads.limit, data.uploads.unlimited, text);
+      } catch {
+        ["usageChatPct", "usageUploadPct"].forEach((id) => { document.getElementById(id).textContent = text.usageFail; });
+      }
+    }
+
+    // ----- privacy -----
+    function fillPrivacy() {
+      const signedIn = isSignedInUser();
       document.getElementById("backupRow").hidden = !signedIn;
       document.getElementById("backupNote").hidden = !signedIn;
       document.getElementById("backupToggle").checked = signedIn && backupEnabled(historyOwner);
       let recallOn = true;
       try { recallOn = localStorage.getItem("walidPastChats") !== "off"; } catch {}
       document.getElementById("recallToggle").checked = recallOn;
-      markTextSize(applyTextSize());
       document.getElementById("settingsStatus").textContent = "";
-      const usageGroup = document.getElementById("usageGroup");
-      usageGroup.hidden = !signedIn;
-      if (signedIn) {
-        const usageValue = document.getElementById("usageValue");
-        usageValue.textContent = "…";
-        try {
-          const headers = {};
-          const token = await getAuthorizationToken();
-          if (token) headers.Authorization = "Bearer " + token;
-          const response = await fetch(API + "/api/upload-quota", { headers });
-          const quota = await response.json();
-          if (!response.ok) throw new Error("quota");
-          usageValue.textContent = quota.unlimited ? text.unlimited : `${text.uploads}: ${quota.remaining}/${quota.limit} ${text.left}`;
-        } catch { usageValue.textContent = text.usageFail; }
-      }
     }
-
     document.getElementById("recallToggle").addEventListener("change", (event) => {
       try { localStorage.setItem("walidPastChats", event.target.checked ? "on" : "off"); } catch {}
     });
-
     document.getElementById("backupToggle").addEventListener("change", async (event) => {
       const text = currentSettingsText();
       const status = document.getElementById("settingsStatus");
@@ -1767,7 +1918,6 @@
         status.textContent = text.backupFail;
       }
     });
-
     document.getElementById("deleteAllChats").addEventListener("click", async () => {
       const text = currentSettingsText();
       if (!confirm(text.confirmDelete)) return;
@@ -1787,6 +1937,29 @@
       drawHistory([]);
       document.getElementById("settingsStatus").textContent = text.deleted;
     });
+
+    // ----- font -----
+    function markTextSize(size) {
+      document.querySelectorAll("#textSizeGroup button").forEach((button) => button.classList.toggle("active", button.dataset.size === size));
+    }
+    function fillFont() {
+      const font = applyFont();
+      document.querySelectorAll("#fontList .font-row").forEach((row) => row.classList.toggle("active", row.dataset.font === font));
+      markTextSize(applyTextSize());
+    }
+    document.getElementById("fontList").addEventListener("click", (event) => {
+      const row = event.target.closest("[data-font]");
+      if (!row) return;
+      try { localStorage.setItem("walidFont", row.dataset.font); } catch {}
+      fillFont();
+    });
+    document.getElementById("textSizeGroup").addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-size]");
+      if (!button) return;
+      try { localStorage.setItem("walidTextSize", button.dataset.size); } catch {}
+      markTextSize(applyTextSize());
+    });
+    document.getElementById("settingsBtn").addEventListener("click", openSettings);
     applySettingsText(languageSelect.value);
 
     document.getElementById("newChat").addEventListener("click", () => {

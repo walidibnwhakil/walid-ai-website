@@ -1736,6 +1736,15 @@
       }
     }
 
+    // Stop any read-aloud or voice capture when the visitor leaves the page or switches away.
+    const stopVoiceOnExit = () => {
+      try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch {}
+      try { if (micButton && micButton.classList.contains("recording")) micButton.click(); } catch {}
+    };
+    window.addEventListener("pagehide", stopVoiceOnExit);
+    window.addEventListener("beforeunload", stopVoiceOnExit);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") stopVoiceOnExit(); });
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
 

@@ -1045,6 +1045,12 @@
     function speechText(value, bn) {
       return String(value || "")
         .replace(/\d+\.\d+/g, match => String(Math.round(parseFloat(match))))
+        // Units are spoken as words, so "km/h" is not read as "km h" (which a Bangla voice can mangle).
+        .replace(/km\s*\/\s*h\b|kmh\b/gi, bn ? " কিলোমিটার প্রতি ঘণ্টা " : " kilometers per hour ")
+        .replace(/\bm\s*\/\s*s\b/gi, bn ? " মিটার প্রতি সেকেন্ড " : " meters per second ")
+        .replace(/\bkm\b/gi, bn ? " কিলোমিটার " : " kilometers ")
+        .replace(/\bmm\b/gi, bn ? " মিলিমিটার " : " millimeters ")
+        .replace(/°\s*C\b/g, bn ? " ডিগ্রি সেলসিয়াস " : " degrees Celsius ")
         .replace(/°/g, bn ? " ডিগ্রি " : " degrees ")
         .replace(/%/g, bn ? " শতাংশ " : " percent ")
         .replace(/[^\p{L}\p{N}\p{M}\s]+/gu, " ")

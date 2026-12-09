@@ -1,27 +1,90 @@
 {
   "kind": "news",
-  "updatedAt": "2026-12-09T04:03:12.835440+00:00",
+  "updatedAt": "2026-12-09T17:47:46.412340+00:00",
   "status": "ok",
   "items": [
     {
-      "title": "Alexandria Ocasio-Cortez to run for Senate in 2028",
-      "url": "https://www.bbc.co.uk/news/articles/c6rmgpnrznwmo?at_medium=RSS&at_campaign=rss",
+      "title": "Elephant grave offers rare glimpse into life of early humans",
+      "url": "https://www.bbc.co.uk/news/articles/cr8943k4890lo?at_medium=RSS&at_campaign=rss",
       "source": "BBC World",
-      "publishedAt": "2026-12-09T02:54:35+00:00",
+      "publishedAt": "2026-12-09T16:15:16+00:00",
       "category": "World"
     },
     {
-      "title": "52nd BCS circular in December? What the PSC says",
-      "url": "https://en.prothomalo.com/youth/employment/80nis8u3ei",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-09T02:25:05+00:00",
+      "title": "Germany's Merz heavily criticised as far-right AfD takes charge in eastern state",
+      "url": "https://www.bbc.co.uk/news/articles/cw5y177rm3rlo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-09T15:45:58+00:00",
       "category": "World"
     },
     {
-      "title": "The second sentence: GBV survivors, headlines, and trial by exposure",
-      "url": "https://en.prothomalo.com/opinion/op-ed/22mdqs01d2",
+      "title": "Israel's Eisenkot expands coalition ahead of vote as deal agreed with ultra-Orthodox party",
+      "url": "https://www.bbc.co.uk/news/articles/c54gn4yvp32jo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-09T15:39:22+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Nuh Ul Alam Lenin jailed in attempted murder case over July uprising",
+      "url": "https://en.prothomalo.com/bangladesh/politics/8vx8owei59",
       "source": "Prothom Alo English",
-      "publishedAt": "2026-12-09T02:08:28+00:00",
+      "publishedAt": "2026-12-09T15:29:16+00:00",
+      "category": "Technology"
+    },
+    {
+      "title": "US-Bangla to launch flights to Penang, Johor Bahru",
+      "url": "https://en.prothomalo.com/bangladesh/mvvcqsmpog",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-09T14:31:02+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Flights cancelled across Japan after outage hits travel software firm Amadeus",
+      "url": "https://www.bbc.co.uk/news/articles/cqkg5p9w8970o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-09T14:14:29+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Ramadan: When it could begin in UAE next year, what Astronomy Society says",
+      "url": "https://en.prothomalo.com/international/middle-east/mh50ui3k9o",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-09T13:35:06+00:00",
+      "category": "World"
+    },
+    {
+      "title": "How can Bangladesh break the vicious cycle of corruption?",
+      "url": "https://en.prothomalo.com/opinion/op-ed/8r2rw525d9",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-09T13:13:10+00:00",
+      "category": "Bangladesh"
+    },
+    {
+      "title": "Anthropic tries to block Claude AI from being used to crack security systems",
+      "url": "https://www.bbc.co.uk/news/articles/cmg46px4gee7o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-09T13:08:04+00:00",
+      "category": "Technology"
+    },
+    {
+      "title": "Iran in public shutdown over flu outbreak and gas shortages",
+      "url": "https://www.bbc.co.uk/news/articles/cm04w2vdw7d0o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-09T12:49:43+00:00",
+      "category": "World"
+    },
+    {
+      "title": "TikTok first company to be fined under Australia's social media ban",
+      "url": "https://www.bbc.co.uk/news/articles/c64gn0jqnp09o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-09T11:01:36+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Houthi projectile hits Riyadh skyscraper injuring at least 13, Saudi officials say",
+      "url": "https://www.bbc.co.uk/news/articles/cr782q4gv2glo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-09T10:33:42+00:00",
       "category": "World"
     },
     {
@@ -50,55 +113,6 @@
       "url": "https://www.bbc.co.uk/news/articles/ckvg2zlnn99po?at_medium=RSS&at_campaign=rss",
       "source": "BBC World",
       "publishedAt": "2026-12-08T17:18:43+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Far right takes power in German state for first time since World War Two",
-      "url": "https://www.bbc.co.uk/news/articles/cj5y177legd0o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-08T16:56:50+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Ethiopian athlete Frehiwot Gesese found killed at home",
-      "url": "https://www.bbc.co.uk/news/articles/c9ly4rkzg0d8o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-08T16:42:33+00:00",
-      "category": "World"
-    },
-    {
-      "title": "French right-winger Lisnard shakes up presidential race and challenges front-runners",
-      "url": "https://www.bbc.co.uk/news/articles/cr930x87qz7go?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-08T15:16:32+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Pentagon prepares to pull troops from Europe and halt Ukraine aid if US government shuts down",
-      "url": "https://www.bbc.co.uk/news/articles/cmn503dlkgezo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-08T12:18:11+00:00",
-      "category": "Technology"
-    },
-    {
-      "title": "Two years after Assad, optimism gives way to realism in Syria",
-      "url": "https://www.bbc.co.uk/news/articles/c6kgremdd4rdo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-08T05:53:15+00:00",
-      "category": "World"
-    },
-    {
-      "title": "North Koreans told to use app to donate for warships",
-      "url": "https://www.bbc.co.uk/news/articles/c9gkl0ekemjko?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-08T04:19:33+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Nasa publishes first images of the Universe from new space telescope",
-      "url": "https://www.bbc.co.uk/news/articles/cq782zn2p104o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-07T21:42:06+00:00",
       "category": "World"
     }
   ],

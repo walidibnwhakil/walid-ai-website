@@ -1,48 +1,146 @@
 {
   "kind": "sports",
-  "updatedAt": "2026-12-09T04:03:13.194548+00:00",
+  "updatedAt": "2026-12-09T17:47:46.939967+00:00",
   "status": "ok",
   "items": [
     {
-      "title": "Loss to Barca shows how Man City have fallen behind - and they could fall further",
-      "url": "https://www.bbc.co.uk/sport/football/articles/c6j9mpvgwd9eo?at_medium=RSS&at_campaign=rss",
+      "title": "Decade of acrimony spills out at chaotic Fury-AJ news conference",
+      "url": "https://www.bbc.co.uk/sport/boxing/articles/cq39g23vx3d8o?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
-      "publishedAt": "2026-12-09T00:07:34+00:00",
+      "publishedAt": "2026-12-09T17:40:16+00:00",
       "category": "Sports"
     },
     {
-      "title": "No protests, but no win - Man Utd continue with baby steps",
-      "url": "https://www.bbc.co.uk/sport/football/articles/cmjrep17e71vo?at_medium=RSS&at_campaign=rss",
+      "title": "Norwich City boss Clement diagnosed with cancer",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cm8x0wn0pp0qo?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
-      "publishedAt": "2026-12-08T23:51:39+00:00",
+      "publishedAt": "2026-12-09T17:37:23+00:00",
       "category": "Sports"
     },
     {
-      "title": "Hamilton to keep speaking up despite Musk's 'hypocrite' comment",
-      "url": "https://www.bbc.co.uk/sport/formula1/articles/cxyvd2n44mjzo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-08T23:31:09+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Champions League: Bayern Munich stunned in eight-goal Slavia Prague thriller",
-      "url": "https://www.theguardian.com/football/2026/dec/08/champions-league-bayern-munich-stunned-in-eight-goal-slavia-prague-thriller",
+      "title": "Fifa will order countries to pass on at least 30% of Women’s World Cup prize fund to players",
+      "url": "https://www.theguardian.com/football/2026/dec/09/fifa-will-order-countries-to-pass-on-at-least-30-of-womens-world-cup-prize-fund-to-players",
       "source": "The Guardian Football",
-      "publishedAt": "2026-12-08T23:04:22+00:00",
+      "publishedAt": "2026-12-09T17:04:40+00:00",
       "category": "Sports"
     },
     {
-      "title": "White apologised to Obamas for Hokit insults",
-      "url": "https://www.bbc.co.uk/sport/mixed-martial-arts/articles/crkgvplj2q73o?at_medium=RSS&at_campaign=rss",
+      "title": "One in five women unpaid at recent international tournaments",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cmkgdp49n9k4o?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
-      "publishedAt": "2026-12-08T22:14:47+00:00",
+      "publishedAt": "2026-12-09T17:01:50+00:00",
       "category": "Sports"
     },
     {
-      "title": "Ayden Heaven rues late miss but United show renewed spirit in RB Leipzig draw",
-      "url": "https://www.theguardian.com/football/2026/dec/08/manchester-united-rb-leipzig-champions-league-match-report",
+      "title": "The 'Scottish Messi' on verge of leading team to MLS Cup final",
+      "url": "https://www.bbc.co.uk/sport/football/articles/ckz6q276lz3eo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-09T16:03:21+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Bowlers shine but familiar errors hurt England in warm-up",
+      "url": "https://www.bbc.co.uk/sport/cricket/articles/cvze72kld87go?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-09T15:43:00+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Football Daily | A hellish night for Bayern Lite as Slavia Prague come to town",
+      "url": "https://www.theguardian.com/football/2026/dec/09/bayern-munich-slavia-prague-football-daily-newsletter",
       "source": "The Guardian Football",
-      "publishedAt": "2026-12-08T22:11:21+00:00",
+      "publishedAt": "2026-12-09T15:15:20+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Why the Man City scandal has been met by wall of silence in Abu Dhabi",
+      "url": "https://www.bbc.co.uk/news/articles/c5rmgpnkwr4xo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-09T14:44:10+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Aussie star Caslick '100% open' to Red Roses switch",
+      "url": "https://www.bbc.co.uk/sport/rugby-union/articles/c60qj22k0980o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-09T13:18:52+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Ex-Villa keeper Martinez says Birmingham is 'ugly' and like a 'cemetery'",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cqj3kpp0p32ko?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-09T13:17:52+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Christian Eriksen announces retirement from football: ‘Now is the right time to stop’",
+      "url": "https://www.theguardian.com/football/2026/dec/09/christian-eriksen-announces-retirement-from-football",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-09T12:38:52+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Eriksen retires months after collapsing on pitch for second time",
+      "url": "https://www.bbc.co.uk/sport/football/articles/ck79244559y1o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-09T12:31:18+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "De Ligt praises Pochettino impact but admits new manager is ‘not a magician’",
+      "url": "https://www.theguardian.com/football/2026/dec/09/matthijs-de-ligt-mauricio-pochettino-pochettino-manchester-united",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-09T12:00:38+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "‘We could get drunk on the plane’: forty years on from Liverpool v Celtic in the Dubai Super Cup",
+      "url": "https://www.theguardian.com/football/2026/dec/09/liverpool-celtic-dubai-super-cup-1986",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-09T12:00:38+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Boos for Australia captain Cummins as Clayton makes century on debut",
+      "url": "https://www.bbc.co.uk/sport/cricket/articles/cvwy02kz20jko?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-09T10:38:24+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "What xG tells us about how well Premier League teams are playing",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c8wy521e9p62o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-09T08:24:05+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Has any football team come back from 3-0 down to win after the 72nd minute? | The Knowledge",
+      "url": "https://www.theguardian.com/football/2026/dec/09/come-back-3-0-down-to-win-72nd-minute-the-knowledge",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-09T08:00:02+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "The 100 best female footballers in the world 2026 – Nos 100-41",
+      "url": "https://www.theguardian.com/football/ng-interactive/2026/dec/08/the-100-best-female-footballers-in-the-world-2026",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-09T07:59:51+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "The friends who risked a house deposit on radio rights after sandpapergate",
+      "url": "https://www.bbc.co.uk/sport/cricket/articles/credqw42l32wo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-09T06:34:19+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Vertical Aston Villa put down a marker and make life hard for Paris Saint-Germain | Nick Ames",
+      "url": "https://www.theguardian.com/football/2026/dec/08/aston-villa-paris-saint-germain-psg-champions-league",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-08T23:59:40+00:00",
       "category": "Sports"
     },
     {
@@ -53,34 +151,6 @@
       "category": "Sports"
     },
     {
-      "title": "Willan Pacho rescues European champions PSG to force Aston Villa draw",
-      "url": "https://www.theguardian.com/football/2026/dec/08/aston-villa-paris-saint-germain-psg-champions-league-match-report",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-08T22:02:13+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Victor Montagliani to be re-elected unopposed as Concacaf president",
-      "url": "https://www.theguardian.com/football/2026/dec/08/victor-montagliani-reelected-concacaf-president",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-08T22:00:49+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Lankshear and Joseph strike to reward slick Middlesbrough and deepen West Ham’s woes",
-      "url": "https://www.theguardian.com/football/2026/dec/08/west-ham-middlesbrough-championship-match-report",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-08T22:00:45+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Man Utd keen on Spurs' Udogie - Wednesday's gossip",
-      "url": "https://www.bbc.co.uk/sport/football/articles/c6879qd1vz1eo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-08T21:06:21+00:00",
-      "category": "Sports"
-    },
-    {
       "title": "José Mourinho claims 2018 title should go to his Manchester United side after City verdict",
       "url": "https://www.theguardian.com/football/2026/dec/08/jose-mourinho-claims-2018-title-should-go-to-his-manchester-united-side-after-city-verdict",
       "source": "The Guardian Football",
@@ -88,80 +158,10 @@
       "category": "Sports"
     },
     {
-      "title": "McLaren seek to overturn Norris penalty which cost team £7.7m",
-      "url": "https://www.bbc.co.uk/sport/formula1/articles/cr62p68j4ve0o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-08T20:53:55+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Carse in contention for Test return in South Africa",
-      "url": "https://www.bbc.co.uk/sport/cricket/articles/c3pw4pzz787jo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-08T20:23:12+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "‘We need to always remember Diogo’: Alisson’s Jota pledge before Anfield tribute",
-      "url": "https://www.theguardian.com/football/2026/dec/08/we-need-to-always-remember-diogo-alissons-jota-pledge-before-anfield-tribute",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-08T18:53:13+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Klitschko predicts victory for 'powerhouse' Joshua",
-      "url": "https://www.bbc.co.uk/sport/boxing/articles/cm5y1r66725no?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-08T18:20:50+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Athletes should not be punished if their country is at war - Coventry",
-      "url": "https://www.bbc.co.uk/sport/olympics/articles/cmd71perp10lo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-08T16:58:49+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Ethiopian athlete Gesese killed and body hidden under bed",
-      "url": "https://www.bbc.co.uk/news/articles/c9ly4rkzg0d8o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-08T16:42:33+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Manchester City say their defence is irrefutable - this is their argument",
-      "url": "https://www.bbc.co.uk/sport/football/articles/c3ly7pge0e7go?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-08T16:11:05+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "David Squires on … protests and problems for Manchester’s mega-clubs",
-      "url": "https://www.theguardian.com/football/picture/2026/dec/08/david-squires-on-protests-problems-manchester-united-city-mega-clubs",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-08T11:23:13+00:00",
-      "category": "Sports"
-    },
-    {
       "title": "‘A place of joy became a place of war’: can the Abbasiyyin Stadium in Damascus be rebuilt?",
       "url": "https://www.theguardian.com/football/2026/dec/08/abbasiyyin-stadium-damascus-syria-war",
       "source": "The Guardian Football",
       "publishedAt": "2026-12-08T10:00:57+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "The 100 best female footballers in the world 2026 – Nos 100-71",
-      "url": "https://www.theguardian.com/football/ng-interactive/2026/dec/08/the-100-best-female-footballers-in-the-world-2026",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-08T08:00:54+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Vote for your Sports Personality Team of the Year",
-      "url": "https://www.bbc.co.uk/sport/articles/ckge3x8yzd27o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-08T06:30:23+00:00",
       "category": "Sports"
     },
     {
@@ -194,484 +194,8 @@
       "label": "Football",
       "coverage": "available",
       "source": "ESPN",
-      "fetchedAt": "2026-12-09T04:03:13.194555+00:00",
+      "fetchedAt": "2026-12-09T17:47:46.939978+00:00",
       "matches": [
-        {
-          "id": "espn-401875017",
-          "homeTeam": "Genoa",
-          "awayTeam": "Torino",
-          "homeScore": 2,
-          "awayScore": 2,
-          "winner": "Draw",
-          "penalties": null,
-          "competition": "Italian Serie A",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/12.png",
-          "league": "ita.1",
-          "startTime": "2026-12-06T11:30:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [
-            "Cesare Casadei 13'",
-            "Hamed Traoré 35'",
-            "Junior Messias 61'",
-            "Pietro Pellegri 89'"
-          ],
-          "homeScorers": [
-            "Hamed Traoré 35'",
-            "Junior Messias 61'"
-          ],
-          "awayScorers": [
-            "Cesare Casadei 13'",
-            "Pietro Pellegri 89'"
-          ],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/3263.png",
-          "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/239.png"
-        },
-        {
-          "id": "espn-401925397",
-          "homeTeam": "Kerala Blasters FC",
-          "awayTeam": "Churchill Brothers",
-          "homeScore": 4,
-          "awayScore": 1,
-          "winner": "Kerala Blasters FC",
-          "penalties": null,
-          "competition": "Indian Super League",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2334.png",
-          "league": "ind.1",
-          "startTime": "2026-12-06T11:30:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [
-            "Nebojsa Kosovic 10'",
-            "Mohammed Sanan K 24'",
-            "Gaurav Bora 63'",
-            "Fallou Ndiaye 89'",
-            "Momo Yansane 90'+6'"
-          ],
-          "homeScorers": [
-            "Nebojsa Kosovic 10'",
-            "Mohammed Sanan K 24'",
-            "Fallou Ndiaye 89'",
-            "Momo Yansane 90'+6'"
-          ],
-          "awayScorers": [
-            "Gaurav Bora 63'"
-          ],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/17997.png",
-          "awayLogo": null
-        },
-        {
-          "id": "espn-401882781",
-          "homeTeam": "Osasuna",
-          "awayTeam": "Elche",
-          "homeScore": 2,
-          "awayScore": 0,
-          "winner": "Osasuna",
-          "penalties": null,
-          "competition": "Spanish LALIGA",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/15.png",
-          "league": "esp.1",
-          "startTime": "2026-12-06T13:00:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [
-            "Aimar Oroz 3'",
-            "Ante Budimir 50' (pen)"
-          ],
-          "homeScorers": [
-            "Aimar Oroz 3'",
-            "Ante Budimir 50' (pen)"
-          ],
-          "awayScorers": [],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/97.png",
-          "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/3751.png"
-        },
-        {
-          "id": "espn-401879212",
-          "homeTeam": "Everton",
-          "awayTeam": "Fulham",
-          "homeScore": 2,
-          "awayScore": 2,
-          "winner": "Draw",
-          "penalties": null,
-          "competition": "English Premier League",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/23.png",
-          "league": "eng.1",
-          "startTime": "2026-12-06T14:00:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [
-            "Thierno Barry 19'",
-            "Hugo Larsson 22'",
-            "Kiernan Dewsbury-Hall 68'",
-            "Kenny Tete 82'"
-          ],
-          "homeScorers": [
-            "Thierno Barry 19'",
-            "Kiernan Dewsbury-Hall 68'"
-          ],
-          "awayScorers": [
-            "Hugo Larsson 22'",
-            "Kenny Tete 82'"
-          ],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/368.png",
-          "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/370.png"
-        },
-        {
-          "id": "espn-401878748",
-          "homeTeam": "Newcastle United",
-          "awayTeam": "Sunderland",
-          "homeScore": 0,
-          "awayScore": 1,
-          "winner": "Sunderland",
-          "penalties": null,
-          "competition": "English Premier League",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/23.png",
-          "league": "eng.1",
-          "startTime": "2026-12-06T14:00:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [
-            "Trai Hume 45'+5' (pen)"
-          ],
-          "homeScorers": [],
-          "awayScorers": [
-            "Trai Hume 45'+5' (pen)"
-          ],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/361.png",
-          "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/366.png"
-        },
-        {
-          "id": "espn-401875029",
-          "homeTeam": "Lazio",
-          "awayTeam": "Atalanta",
-          "homeScore": 2,
-          "awayScore": 2,
-          "winner": "Draw",
-          "penalties": null,
-          "competition": "Italian Serie A",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/12.png",
-          "league": "ita.1",
-          "startTime": "2026-12-06T14:00:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [
-            "Franck Kessié 20' (pen)",
-            "Nikola Krstovic 27'",
-            "Romano Floriani 35'",
-            "Mattia Zaccagni 46'"
-          ],
-          "homeScorers": [
-            "Romano Floriani 35'",
-            "Mattia Zaccagni 46'"
-          ],
-          "awayScorers": [
-            "Franck Kessié 20' (pen)",
-            "Nikola Krstovic 27'"
-          ],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/112.png",
-          "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/105.png"
-        },
-        {
-          "id": "espn-401876377",
-          "homeTeam": "Troyes",
-          "awayTeam": "Lyon",
-          "homeScore": 1,
-          "awayScore": 2,
-          "winner": "Lyon",
-          "penalties": null,
-          "competition": "French Ligue 1",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/9.png",
-          "league": "fra.1",
-          "startTime": "2026-12-06T14:00:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [
-            "Alejandro Rodríguez 23'",
-            "Rémi Himbert 49'",
-            "Lucas Maronnier 71'"
-          ],
-          "homeScorers": [
-            "Lucas Maronnier 71'"
-          ],
-          "awayScorers": [
-            "Alejandro Rodríguez 23'",
-            "Rémi Himbert 49'"
-          ],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/170.png",
-          "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/167.png"
-        },
-        {
-          "id": "espn-401925396",
-          "homeTeam": "NorthEast United FC",
-          "awayTeam": "Chennaiyin FC",
-          "homeScore": 1,
-          "awayScore": 3,
-          "winner": "Chennaiyin FC",
-          "penalties": null,
-          "competition": "Indian Super League",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2334.png",
-          "league": "ind.1",
-          "startTime": "2026-12-06T14:00:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [
-            "Alaeddine Ajaray 5'",
-            "Irfan Yadwad 26'",
-            "Emmanuel Imanishimwe 44'",
-            "Bryce Brian Miranda 88'"
-          ],
-          "homeScorers": [
-            "Alaeddine Ajaray 5'"
-          ],
-          "awayScorers": [
-            "Irfan Yadwad 26'",
-            "Emmanuel Imanishimwe 44'",
-            "Bryce Brian Miranda 88'"
-          ],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/18004.png",
-          "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/18000.png"
-        },
-        {
-          "id": "espn-401884711",
-          "homeTeam": "Schalke 04",
-          "awayTeam": "Borussia Dortmund",
-          "homeScore": 0,
-          "awayScore": 1,
-          "winner": "Borussia Dortmund",
-          "penalties": null,
-          "competition": "German Bundesliga",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/10.png",
-          "league": "ger.1",
-          "startTime": "2026-12-06T14:30:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [
-            "Serhou Guirassy 19'"
-          ],
-          "homeScorers": [],
-          "awayScorers": [
-            "Serhou Guirassy 19'"
-          ],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/133.png",
-          "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/124.png"
-        },
-        {
-          "id": "espn-401882785",
-          "homeTeam": "Athletic Club",
-          "awayTeam": "Real Madrid",
-          "homeScore": 1,
-          "awayScore": 1,
-          "winner": "Draw",
-          "penalties": null,
-          "competition": "Spanish LALIGA",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/15.png",
-          "league": "esp.1",
-          "startTime": "2026-12-06T15:15:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [
-            "Aymeric Laporte 51'",
-            "Dean Huijsen 56'"
-          ],
-          "homeScorers": [
-            "Aymeric Laporte 51'"
-          ],
-          "awayScorers": [
-            "Dean Huijsen 56'"
-          ],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/93.png",
-          "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png"
-        },
-        {
-          "id": "espn-401876380",
-          "homeTeam": "Stade Rennais",
-          "awayTeam": "Brest",
-          "homeScore": 4,
-          "awayScore": 3,
-          "winner": "Stade Rennais",
-          "penalties": null,
-          "competition": "French Ligue 1",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/9.png",
-          "league": "fra.1",
-          "startTime": "2026-12-06T16:15:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [
-            "Giovani Versini 23'",
-            "Esteban Lepaul 34'",
-            "Eliezer Mayenda 37'",
-            "Esteban Lepaul 72'",
-            "Ludovic Ajorque 78'",
-            "Arnaud Nordin 90'+3'",
-            "Gautier Lloris 90'+7'"
-          ],
-          "homeScorers": [
-            "Esteban Lepaul 34'",
-            "Eliezer Mayenda 37'",
-            "Esteban Lepaul 72'",
-            "Arnaud Nordin 90'+3'"
-          ],
-          "awayScorers": [
-            "Giovani Versini 23'",
-            "Ludovic Ajorque 78'",
-            "Gautier Lloris 90'+7'"
-          ],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/169.png",
-          "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/6997.png"
-        },
-        {
-          "id": "espn-401879209",
-          "homeTeam": "Tottenham Hotspur",
-          "awayTeam": "Arsenal",
-          "homeScore": 1,
-          "awayScore": 1,
-          "winner": "Draw",
-          "penalties": null,
-          "competition": "English Premier League",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/23.png",
-          "league": "eng.1",
-          "startTime": "2026-12-06T16:30:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [
-            "Mohammed Kudus 37'",
-            "Gabriel Magalhães 74'"
-          ],
-          "homeScorers": [
-            "Mohammed Kudus 37'"
-          ],
-          "awayScorers": [
-            "Gabriel Magalhães 74'"
-          ],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/367.png",
-          "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png"
-        },
-        {
-          "id": "espn-401884710",
-          "homeTeam": "SV Elversberg",
-          "awayTeam": "VfB Stuttgart",
-          "homeScore": 5,
-          "awayScore": 2,
-          "winner": "SV Elversberg",
-          "penalties": null,
-          "competition": "German Bundesliga",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/10.png",
-          "league": "ger.1",
-          "startTime": "2026-12-06T16:30:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [
-            "Francis-Ikechukwu Onyeka 13'",
-            "Noel Futkeu 19'",
-            "Noel Futkeu 41'",
-            "Maurice Krattenmacher 72'",
-            "Deniz Undav 74'",
-            "Dzenan Pejcinovic 76'",
-            "Lasse Günther 79'"
-          ],
-          "homeScorers": [
-            "Francis-Ikechukwu Onyeka 13'",
-            "Noel Futkeu 19'",
-            "Noel Futkeu 41'",
-            "Maurice Krattenmacher 72'",
-            "Lasse Günther 79'"
-          ],
-          "awayScorers": [
-            "Deniz Undav 74'",
-            "Dzenan Pejcinovic 76'"
-          ],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/10388.png",
-          "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/134.png"
-        },
-        {
-          "id": "espn-401875006",
-          "homeTeam": "Juventus",
-          "awayTeam": "Udinese",
-          "homeScore": 4,
-          "awayScore": 0,
-          "winner": "Juventus",
-          "penalties": null,
-          "competition": "Italian Serie A",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/12.png",
-          "league": "ita.1",
-          "startTime": "2026-12-06T17:00:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [
-            "Christian Kabasele 17' (OG)",
-            "Nick Woltemade 51'",
-            "Kerim Alajbegovic 77'",
-            "Jérémie Boga 80'"
-          ],
-          "homeScorers": [
-            "Christian Kabasele 17' (OG)",
-            "Nick Woltemade 51'",
-            "Kerim Alajbegovic 77'",
-            "Jérémie Boga 80'"
-          ],
-          "awayScorers": [],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/111.png",
-          "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/118.png"
-        },
-        {
-          "id": "espn-401882782",
-          "homeTeam": "Getafe",
-          "awayTeam": "Valencia",
-          "homeScore": 0,
-          "awayScore": 3,
-          "winner": "Valencia",
-          "penalties": null,
-          "competition": "Spanish LALIGA",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/15.png",
-          "league": "esp.1",
-          "startTime": "2026-12-06T17:30:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [
-            "Pepelu 65' (pen)",
-            "Arnaut Danjuma 68'",
-            "Arnaut Danjuma 78'"
-          ],
-          "homeScorers": [],
-          "awayScorers": [
-            "Pepelu 65' (pen)",
-            "Arnaut Danjuma 68'",
-            "Arnaut Danjuma 78'"
-          ],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/2922.png",
-          "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png"
-        },
         {
           "id": "espn-401874995",
           "homeTeam": "AC Milan",
@@ -1494,20 +1018,39 @@
           "id": "espn-401925395",
           "homeTeam": "Odisha FC",
           "awayTeam": "FC GOA",
-          "homeScore": null,
-          "awayScore": null,
-          "winner": null,
+          "homeScore": 3,
+          "awayScore": 5,
+          "winner": "FC GOA",
           "penalties": null,
           "competition": "Indian Super League",
           "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2334.png",
           "league": "ind.1",
           "startTime": "2026-12-09T11:30:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "finished",
           "clock": null,
-          "goalScorers": [],
-          "homeScorers": [],
-          "awayScorers": [],
+          "goalScorers": [
+            "Giorgi Aburjania 7'",
+            "Christian Borrego 14'",
+            "Christian Borrego 25'",
+            "Christian Borrego 43'",
+            "Rahul Kannoly 64'",
+            "Muhammed Nemil 68'",
+            "Jorge Ortíz Mendoza 74'",
+            "Rahim Ali 85'"
+          ],
+          "homeScorers": [
+            "Giorgi Aburjania 7'",
+            "Rahul Kannoly 64'",
+            "Rahim Ali 85'"
+          ],
+          "awayScorers": [
+            "Christian Borrego 14'",
+            "Christian Borrego 25'",
+            "Christian Borrego 43'",
+            "Muhammed Nemil 68'",
+            "Jorge Ortíz Mendoza 74'"
+          ],
           "source": "ESPN",
           "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/17998.png",
           "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/18003.png"
@@ -1516,20 +1059,29 @@
           "id": "espn-401912688",
           "homeTeam": "Arkadag FK",
           "awayTeam": "Al Jazira Club",
-          "homeScore": null,
-          "awayScore": null,
-          "winner": null,
+          "homeScore": 1,
+          "awayScore": 2,
+          "winner": "Al Jazira Club",
           "penalties": null,
           "competition": "AFC Champions League Two",
           "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2243.png",
           "league": "afc.cup",
           "startTime": "2026-12-09T13:45:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "finished",
           "clock": null,
-          "goalScorers": [],
-          "homeScorers": [],
-          "awayScorers": [],
+          "goalScorers": [
+            "Vinicius Mello 44'",
+            "Talisca 45'+1'",
+            "Mekan Saparov 77'"
+          ],
+          "homeScorers": [
+            "Mekan Saparov 77'"
+          ],
+          "awayScorers": [
+            "Vinicius Mello 44'",
+            "Talisca 45'+1'"
+          ],
           "source": "ESPN",
           "homeLogo": null,
           "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/8364.png"
@@ -1538,16 +1090,16 @@
           "id": "espn-401912729",
           "homeTeam": "Gol Gohar Sirjan FC",
           "awayTeam": "Al-Muharraq SC",
-          "homeScore": null,
-          "awayScore": null,
-          "winner": null,
+          "homeScore": 0,
+          "awayScore": 0,
+          "winner": "Draw",
           "penalties": null,
           "competition": "AFC Champions League Two",
           "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2243.png",
           "league": "afc.cup",
           "startTime": "2026-12-09T13:45:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "finished",
           "clock": null,
           "goalScorers": [],
           "homeScorers": [],
@@ -1560,20 +1112,24 @@
           "id": "espn-401925394",
           "homeTeam": "Mohun Bagan Super Giant",
           "awayTeam": "Bengaluru FC",
-          "homeScore": null,
-          "awayScore": null,
-          "winner": null,
+          "homeScore": 0,
+          "awayScore": 1,
+          "winner": "Bengaluru FC",
           "penalties": null,
           "competition": "Indian Super League",
           "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2334.png",
           "league": "ind.1",
           "startTime": "2026-12-09T14:00:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "finished",
           "clock": null,
-          "goalScorers": [],
+          "goalScorers": [
+            "Tekcham Singh 41' (OG)"
+          ],
           "homeScorers": [],
-          "awayScorers": [],
+          "awayScorers": [
+            "Tekcham Singh 41' (OG)"
+          ],
           "source": "ESPN",
           "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/20774.png",
           "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/18851.png"
@@ -1582,8 +1138,8 @@
           "id": "espn-401912686",
           "homeTeam": "Al Wahda FC",
           "awayTeam": "FC Nasaf",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 2,
+          "awayScore": 1,
           "winner": null,
           "penalties": null,
           "competition": "AFC Champions League Two",
@@ -1591,11 +1147,20 @@
           "league": "afc.cup",
           "startTime": "2026-12-09T16:00:00Z",
           "finishedAt": null,
-          "status": "scheduled",
-          "clock": null,
-          "goalScorers": [],
-          "homeScorers": [],
-          "awayScorers": [],
+          "status": "live",
+          "clock": "90'+1'",
+          "goalScorers": [
+            "Christian Benteke 21'",
+            "Arnau Pradas 52'",
+            "Bobir Abdixolikov 80' (pen)"
+          ],
+          "homeScorers": [
+            "Christian Benteke 21'",
+            "Arnau Pradas 52'"
+          ],
+          "awayScorers": [
+            "Bobir Abdixolikov 80' (pen)"
+          ],
           "source": "ESPN",
           "homeLogo": null,
           "awayLogo": null
@@ -1604,8 +1169,8 @@
           "id": "espn-401912687",
           "homeTeam": "Al-Khaldiya SC",
           "awayTeam": "Kuwait SC",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 0,
+          "awayScore": 0,
           "winner": null,
           "penalties": null,
           "competition": "AFC Champions League Two",
@@ -1613,8 +1178,8 @@
           "league": "afc.cup",
           "startTime": "2026-12-09T16:00:00Z",
           "finishedAt": null,
-          "status": "scheduled",
-          "clock": null,
+          "status": "live",
+          "clock": "84'",
           "goalScorers": [],
           "homeScorers": [],
           "awayScorers": [],
@@ -1626,8 +1191,8 @@
           "id": "espn-401912685",
           "homeTeam": "Al-Nahda Club",
           "awayTeam": "Al-Faisaly SC",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 3,
+          "awayScore": 2,
           "winner": null,
           "penalties": null,
           "competition": "AFC Champions League Two",
@@ -1635,11 +1200,24 @@
           "league": "afc.cup",
           "startTime": "2026-12-09T16:00:00Z",
           "finishedAt": null,
-          "status": "scheduled",
-          "clock": null,
-          "goalScorers": [],
-          "homeScorers": [],
-          "awayScorers": [],
+          "status": "live",
+          "clock": "88'",
+          "goalScorers": [
+            "Anas Hammad 19'",
+            "Anas Hammad 35'",
+            "Ahad Al Mashaikhi 38'",
+            "Petrus Boumal 74'",
+            "Ahmad Abd Rabbo 85' (OG)"
+          ],
+          "homeScorers": [
+            "Ahad Al Mashaikhi 38'",
+            "Petrus Boumal 74'",
+            "Ahmad Abd Rabbo 85' (OG)"
+          ],
+          "awayScorers": [
+            "Anas Hammad 19'",
+            "Anas Hammad 35'"
+          ],
           "source": "ESPN",
           "homeLogo": null,
           "awayLogo": null
@@ -1648,8 +1226,8 @@
           "id": "espn-401912684",
           "homeTeam": "Al-Rayyan SC",
           "awayTeam": "Al Taawoun",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 1,
+          "awayScore": 3,
           "winner": null,
           "penalties": null,
           "competition": "AFC Champions League Two",
@@ -1657,11 +1235,22 @@
           "league": "afc.cup",
           "startTime": "2026-12-09T16:00:00Z",
           "finishedAt": null,
-          "status": "scheduled",
-          "clock": null,
-          "goalScorers": [],
-          "homeScorers": [],
-          "awayScorers": [],
+          "status": "live",
+          "clock": "89'",
+          "goalScorers": [
+            "Parfait Guiagon 16'",
+            "Marin Petkov 23'",
+            "Younes El Bahraoui 51'",
+            "Mailson 80' (OG)"
+          ],
+          "homeScorers": [
+            "Mailson 80' (OG)"
+          ],
+          "awayScorers": [
+            "Parfait Guiagon 16'",
+            "Marin Petkov 23'",
+            "Younes El Bahraoui 51'"
+          ],
           "source": "ESPN",
           "homeLogo": "https://a.espncdn.com/guid/3537b0de-4d7e-d529-f36e-58888e65e902/logos/default.png",
           "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/18459.png"
@@ -1670,8 +1259,8 @@
           "id": "espn-401915283",
           "homeTeam": "Real Betis",
           "awayTeam": "Como",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 0,
+          "awayScore": 0,
           "winner": null,
           "penalties": null,
           "competition": "UEFA Champions League",
@@ -1679,8 +1268,8 @@
           "league": "uefa.champions",
           "startTime": "2026-12-09T17:45:00Z",
           "finishedAt": null,
-          "status": "scheduled",
-          "clock": null,
+          "status": "live",
+          "clock": "2'",
           "goalScorers": [],
           "homeScorers": [],
           "awayScorers": [],
@@ -1692,8 +1281,8 @@
           "id": "espn-401915282",
           "homeTeam": "Slovan Bratislava",
           "awayTeam": "Shakhtar Donetsk",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 0,
+          "awayScore": 0,
           "winner": null,
           "penalties": null,
           "competition": "UEFA Champions League",
@@ -1701,8 +1290,8 @@
           "league": "uefa.champions",
           "startTime": "2026-12-09T17:45:00Z",
           "finishedAt": null,
-          "status": "scheduled",
-          "clock": null,
+          "status": "live",
+          "clock": "2'",
           "goalScorers": [],
           "homeScorers": [],
           "awayScorers": [],
@@ -1723,7 +1312,7 @@
           "league": "esp.1",
           "startTime": "2026-12-09T19:00:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "abandoned",
           "clock": null,
           "goalScorers": [],
           "homeScorers": [],
@@ -3965,7 +3554,7 @@
       "label": "Cricket",
       "coverage": "available",
       "source": "CricketData",
-      "fetchedAt": "2026-12-09T04:03:13.194555+00:00",
+      "fetchedAt": "2026-12-09T17:47:46.939978+00:00",
       "matches": [
         {
           "id": "a1616248-e31a-4011-bb0e-e188f8c48e30",
@@ -3983,7 +3572,7 @@
           "matchType": "t20",
           "startTime": "2026-12-09T10:00:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "live",
           "source": "CricketData",
           "homeFlag": "sg",
           "awayFlag": "uz"

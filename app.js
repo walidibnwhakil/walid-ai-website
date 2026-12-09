@@ -1019,6 +1019,13 @@
       const questions = chat.querySelectorAll(".msg.user");
       questions.forEach((item, i) => item.classList.toggle("latest-question", i === questions.length - 1));
     }
+    // Pick the best free Bangla voice installed on the device: Bangladesh accent first, then a voice whose name suggests a woman's voice.
+    function pickBanglaVoice() {
+      const bnVoices = speechSynthesis.getVoices().filter(item => /^bn/i.test(item.lang));
+      if (!bnVoices.length) return null;
+      const score = item => (/bn-BD/i.test(item.lang) ? 4 : 0) + (/female|woman|nabanita|google/i.test(item.name) ? 2 : 0) + (/male|pradeep/i.test(item.name) && !/female/i.test(item.name) ? -1 : 0);
+      return bnVoices.slice().sort((a, b) => score(b) - score(a))[0];
+    }
     // Split an answer into speakable parts. A markdown table is read row by row as "column value" pairs.
     function speechParts(text, bn) {
       const parts = [];
@@ -1199,7 +1206,7 @@
             if (speakingNow) { speechSynthesis.cancel(); speakingNow = false; button.classList.remove("active"); return; }
             const parts = speechParts(ChatUI.plainAnswer(currentText()), bnUi);
             if (!parts.length) return;
-            const voice = speechSynthesis.getVoices().find(item => /^bn/i.test(item.lang));
+            const voice = pickBanglaVoice();
             speakingNow = true; button.classList.add("active");
             // One utterance per line or table row, so the voice pauses between them.
             parts.forEach((part, index) => {

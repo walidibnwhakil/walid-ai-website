@@ -1191,7 +1191,19 @@
           } catch { button.title = languageSelect.value === "bn" ? "লেখা নির্বাচন করে কপি করুন" : "Select text to copy"; }
         }));
         if (kind === "user") {
-          bubble.addEventListener("click", event => { if (event.target.closest("button, textarea, .question-editor, a") || bubble.classList.contains("editing")) return; if (String(window.getSelection?.() || "").trim()) return; openMessageMenu(bubble, index); });
+          // A plain click does nothing; pressing and holding the question opens its options.
+          let pressTimer = 0, pressOpened = false;
+          const cancelPress = () => clearTimeout(pressTimer);
+          bubble.addEventListener("pointerdown", event => {
+            if (event.button > 0 || event.target.closest("button, textarea, .question-editor, a") || bubble.classList.contains("editing")) return;
+            pressOpened = false; cancelPress();
+            pressTimer = setTimeout(() => {
+              if (String(window.getSelection?.() || "").trim()) return;
+              pressOpened = true; openMessageMenu(bubble, index);
+            }, 500);
+          });
+          ["pointerup", "pointerleave", "pointercancel", "pointermove"].forEach(name => bubble.addEventListener(name, cancelPress));
+          bubble.addEventListener("contextmenu", event => { if (pressOpened) event.preventDefault(); });
           bubble.tabIndex = 0;
         } else {
           const bnUi = languageSelect.value === "bn";

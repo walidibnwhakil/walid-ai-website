@@ -1115,11 +1115,13 @@
       const isTurn = ["user", "ai"].includes(kind);
       const index = Number.isInteger(meta.messageIndex) ? meta.messageIndex : chatMessages.length;
       const bubble = document.createElement("div"); bubble.className = "msg " + kind;
-      if (kind === "ai" && meta.answeringMode === "live_weather") bubble.classList.add("weather-answer");
+      // Saved chats do not keep the answer mode, so recognise a weather table by its content as well.
+      const weatherLike = kind === "ai" && (meta.answeringMode === "live_weather" || (!meta.answeringMode && /\|\s*:?-{3,}/.test(String(text || "")) && /°\s*C/.test(String(text || ""))));
+      if (weatherLike) bubble.classList.add("weather-answer");
       if (hasBengaliScript(text)) bubble.classList.add("bengali");
       if (isTurn) bubble.dataset.messageIndex = String(index);
       const body = document.createElement("span"); body.className = "message-body";
-      if (kind === "ai") renderAnswerContent(body, String(text || ""), meta.answeringMode === "live_weather"); else body.textContent = String(text || "");
+      if (kind === "ai") renderAnswerContent(body, String(text || ""), weatherLike); else body.textContent = String(text || "");
       bubble.append(body);
       const old = isTurn ? chat.querySelector(`[data-message-index="${index}"]`) : null;
       if (old && !restoringChat) old.replaceWith(bubble); else chat.append(bubble);

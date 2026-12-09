@@ -1019,12 +1019,14 @@
       const questions = chat.querySelectorAll(".msg.user");
       questions.forEach((item, i) => item.classList.toggle("latest-question", i === questions.length - 1));
     }
-    // Make text sound natural when read aloud: drop symbols that a voice would spell out (colon, comma, bullets, slashes).
+    // Text for read-aloud: only words and numbers. Decimals are rounded to match the figures shown on screen,
+    // degree and percent signs are spoken as words, and every other symbol (including danda and colon) is dropped.
     function speechText(value, bn) {
       return String(value || "")
+        .replace(/\d+\.\d+/g, match => String(Math.round(parseFloat(match))))
         .replace(/°/g, bn ? " ডিগ্রি " : " degrees ")
         .replace(/%/g, bn ? " শতাংশ " : " percent ")
-        .replace(/[*#`_~|<>\[\]{}()"“”‘’'\\\/:;,·•–—\-]+/g, " ")
+        .replace(/[^\p{L}\p{N}\p{M}\s]+/gu, " ")
         .replace(/\s+/g, " ")
         .trim();
     }

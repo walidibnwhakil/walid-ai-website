@@ -1192,7 +1192,7 @@
       }
       if (kind === "ai") { addSources(bubble, text, meta.sources); addLinkCards(bubble, meta.links); }
       markLatestAnswer();
-      scrollChatToLatest(); return bubble;
+      if (!meta.noScroll) scrollChatToLatest(); return bubble;
     }
 
     function parseMarkdownTable(text) {
@@ -1695,7 +1695,10 @@
       resizeComposer();
       const requestStarted = performance.now();
       const requestId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2));
-      let streamedBubble = null, streamedBody = null, streamedText = "", streamVisible = 0, streamTicker = null;
+      let streamedBubble = null, streamedBody = null, streamedText = "", streamVisible = 0, streamTicker = null, streamUserScrolled = false;
+      const streamPreview = () => ChatUI.plainAnswer(streamedText).replace(/^[ \t]*#{1,6}[ \t]+/gm, "").replace(/\*\*/g, "");
+      const stopFollow = () => { streamUserScrolled = true; };
+      chat.addEventListener("wheel", stopFollow, { passive: true }); chat.addEventListener("touchmove", stopFollow, { passive: true });
       let attempt = 0;
       const thinking = addMessage("thinking", thinkingText(0, question));
       const timer = setInterval(() => {
@@ -1822,16 +1825,26 @@
                   streamedBody = streamedBubble.querySelector(".message-body");
                   streamedBody.classList.add("typing-cursor");
                   streamTicker = setInterval(() => {
-                    const preview = ChatUI.plainAnswer(streamedText).replace(/^[ \t]*#{1,6}[ \t]+/gm, "").replace(/\*\*/g, "");
+                    const preview = streamPreview();
                     if (streamVisible < preview.length) {
-                      streamVisible = Math.min(preview.length, streamVisible + Math.max(1, Math.ceil((preview.length - streamVisible) / 90)));
+                      // Reveal word by word at a steady pace; speed up only when a long backlog builds up.
+                      const backlog = (preview.slice(streamVisible).match(/\S+/g) || []).length;
+                      const words = 1 + Math.floor(backlog / 110);
+                      const rest = preview.slice(streamVisible);
+                      const chunk = rest.match(new RegExp("^(?:\\s*\\S+){1," + words + "}\\s*"));
+                      streamVisible = Math.min(preview.length, streamVisible + (chunk ? chunk[0].length : rest.length));
                       const visibleAnswer = preview.slice(0, streamVisible);
                       streamedBody.style.whiteSpace = "pre-wrap";
                       streamedBody.textContent = visibleAnswer;
                       if (hasBengaliScript(visibleAnswer)) streamedBubble.classList.add("bengali");
-                      scrollChatToLatest(false);
+                      // Keep the start of the reply in view instead of chasing the bottom; stop once the person scrolls.
+                      if (!streamUserScrolled) {
+                        const anchor = chat.querySelector('[data-message-index="' + (answerIndex - 1) + '"]') || streamedBubble;
+                        const gap = anchor.getBoundingClientRect().top - chat.getBoundingClientRect().top - 12;
+                        if (gap > 0) chat.scrollTop += gap;
+                      }
                     }
-                  }, 18);
+                  }, 55);
                 }
                 streamedText += event.text || "";
                 if (hasBengaliScript(streamedText)) streamedBubble.classList.add("bengali");
@@ -1841,7 +1854,12 @@
             }
             if (done) break;
           }
-          if (streamTicker) clearInterval(streamTicker);
+          if (streamTicker) {
+            // Let the word-by-word reveal finish before swapping in the formatted answer.
+            const revealDeadline = Date.now() + 30000;
+            while (streamVisible < streamPreview().length && Date.now() < revealDeadline && currentConversationId === requestConversationId) await new Promise(resolve => setTimeout(resolve, 40));
+            clearInterval(streamTicker);
+          }
           if (streamedBubble && hasBengaliScript(streamedText)) streamedBubble.classList.add("bengali");
           if (streamedBody) { streamedBody.classList.remove("typing-cursor"); streamedBody.style.whiteSpace = ""; renderAnswerContent(streamedBody, streamedText); }
           data.answer = data.answer || streamedText || "";
@@ -1860,9 +1878,11 @@
           document.getElementById("uploadQuotaHint").textContent = "আজকের আপলোড: " + uploadQuota.remaining + "/" + uploadQuota.limit + " বাকি";
         }
         clearInterval(timer); thinking.remove();
+        const savedScroll = chat.scrollTop;
         const answer = addMessage("ai", data.answer, sourceLabel(data.answering_mode), {
-          question, seconds, sources: data.sources, links: data.links, answeringMode: data.answering_mode, messageIndex: answerIndex
+          question, seconds, sources: data.sources, links: data.links, answeringMode: data.answering_mode, messageIndex: answerIndex, noScroll: Boolean(streamedBubble)
         });
+        if (streamedBubble) chat.scrollTop = savedScroll;
         clearQuotaBanner();
         void persistConversation();
 

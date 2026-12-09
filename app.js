@@ -1947,6 +1947,13 @@
       }
     });
 
+    // On phones, tapping the box raises the keyboard; keep the end of the latest answer visible above it.
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      const keepEndVisible = () => { if (document.activeElement === input) scrollChatToLatest(); };
+      input.addEventListener("focus", () => { [60, 250, 500].forEach(delay => setTimeout(keepEndVisible, delay)); });
+      if (window.visualViewport) window.visualViewport.addEventListener("resize", keepEndVisible);
+    }
+
     function resizeComposer() {
       input.style.height = "42px";
       const nextHeight = Math.min(input.scrollHeight, 140);
@@ -2021,7 +2028,7 @@
       chatMessages = [];
       chat.replaceChildren();
       restoreWelcome();
-      input.focus();
+      if (!window.matchMedia("(pointer: coarse)").matches) input.focus();
     });
 
     document.getElementById("privateCloseBtn").addEventListener("click", () => { if (privateChat) document.getElementById("privateBtn").click(); });
@@ -2305,7 +2312,7 @@
       chatMessages = [];
       chat.replaceChildren();
       restoreWelcome();
-      input.focus();
+      if (!window.matchMedia("(pointer: coarse)").matches) input.focus();
     });
 
     if (API) void wakeBackend(70000);

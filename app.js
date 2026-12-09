@@ -1935,7 +1935,8 @@
         chat.classList.remove("chat-busy");
         chatSending = false;
         send.disabled = quotaBlocked;
-        input.focus();
+        // On phones focusing the box would pop the keyboard up over the answer.
+        if (!window.matchMedia("(pointer: coarse)").matches) input.focus();
       }
     });
 

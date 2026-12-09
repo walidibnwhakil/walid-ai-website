@@ -1019,6 +1019,27 @@
       const questions = chat.querySelectorAll(".msg.user");
       questions.forEach((item, i) => item.classList.toggle("latest-question", i === questions.length - 1));
     }
+    // Split an answer into speakable parts. A markdown table is read row by row as "column value" pairs.
+    function speechParts(text, bn) {
+      const parts = [];
+      let header = null;
+      for (const raw of String(text || "").split("\n")) {
+        const line = raw.trim();
+        if (/^\|.*\|$/.test(line)) {
+          const cells = line.slice(1, -1).split("|").map(cell => cell.trim());
+          if (cells.every(cell => /^:?-{3,}:?$/.test(cell))) continue;
+          if (!header) { header = cells; continue; }
+          const row = cells.map((cell, i) => (cell ? (header[i] ? header[i] + " " + cell : cell) : "")).filter(Boolean).join(", ");
+          const spoken = speechText(row, bn);
+          if (spoken) parts.push(spoken);
+        } else {
+          header = null;
+          const spoken = speechText(line, bn);
+          if (spoken) parts.push(spoken);
+        }
+      }
+      return parts;
+    }
     // Text for read-aloud: only words and numbers. Decimals are rounded to match the figures shown on screen,
     // degree and percent signs are spoken as words, and every other symbol (including danda and colon) is dropped.
     function speechText(value, bn) {
@@ -1170,12 +1191,18 @@
           actions.append(actionButton("speak", bnUi ? "উত্তর শুনুন" : "Listen to answer", button => {
             if (!("speechSynthesis" in window)) return;
             if (speakingNow) { speechSynthesis.cancel(); speakingNow = false; button.classList.remove("active"); return; }
-            const utterance = new SpeechSynthesisUtterance(speechText(ChatUI.plainAnswer(currentText()), bnUi));
-            utterance.lang = bnUi ? "bn-BD" : "en-US";
+            const parts = speechParts(ChatUI.plainAnswer(currentText()), bnUi);
+            if (!parts.length) return;
             const voice = speechSynthesis.getVoices().find(item => /^bn/i.test(item.lang));
-            if (bnUi && voice) utterance.voice = voice;
-            utterance.onend = utterance.onerror = () => { speakingNow = false; button.classList.remove("active"); };
-            speakingNow = true; button.classList.add("active"); speechSynthesis.speak(utterance);
+            speakingNow = true; button.classList.add("active");
+            // One utterance per line or table row, so the voice pauses between them.
+            parts.forEach((part, index) => {
+              const utterance = new SpeechSynthesisUtterance(part);
+              utterance.lang = bnUi ? "bn-BD" : "en-US";
+              if (bnUi && voice) utterance.voice = voice;
+              if (index === parts.length - 1) utterance.onend = utterance.onerror = () => { speakingNow = false; button.classList.remove("active"); };
+              speechSynthesis.speak(utterance);
+            });
           }));
           const readSet = name => { try { return new Set(JSON.parse(localStorage.getItem(name) || "[]")); } catch { return new Set(); } };
           const writeSet = (name, set) => { try { localStorage.setItem(name, JSON.stringify([...set].slice(-100))); } catch {} };

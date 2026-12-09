@@ -1019,6 +1019,15 @@
       const questions = chat.querySelectorAll(".msg.user");
       questions.forEach((item, i) => item.classList.toggle("latest-question", i === questions.length - 1));
     }
+    // Make text sound natural when read aloud: drop symbols that a voice would spell out (colon, comma, bullets, slashes).
+    function speechText(value, bn) {
+      return String(value || "")
+        .replace(/°/g, bn ? " ডিগ্রি " : " degrees ")
+        .replace(/%/g, bn ? " শতাংশ " : " percent ")
+        .replace(/[*#`_~|<>\[\]{}()"“”‘’'\\\/:;,·•–—\-]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
     function actionButton(icon, title, callback) {
       const button = document.createElement("button");
       button.type = "button"; button.title = title; button.setAttribute("aria-label", title);
@@ -1159,7 +1168,7 @@
           actions.append(actionButton("speak", bnUi ? "উত্তর শুনুন" : "Listen to answer", button => {
             if (!("speechSynthesis" in window)) return;
             if (speakingNow) { speechSynthesis.cancel(); speakingNow = false; button.classList.remove("active"); return; }
-            const utterance = new SpeechSynthesisUtterance(ChatUI.plainAnswer(currentText()));
+            const utterance = new SpeechSynthesisUtterance(speechText(ChatUI.plainAnswer(currentText()), bnUi));
             utterance.lang = bnUi ? "bn-BD" : "en-US";
             const voice = speechSynthesis.getVoices().find(item => /^bn/i.test(item.lang));
             if (bnUi && voice) utterance.voice = voice;

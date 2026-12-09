@@ -1,20 +1,41 @@
 {
   "kind": "news",
-  "updatedAt": "2026-12-08T18:57:48.176023+00:00",
+  "updatedAt": "2026-12-09T04:03:12.835440+00:00",
   "status": "ok",
   "items": [
     {
-      "title": "Executive linked to Megaspeed charged with diverting Nvidia chips worth billions to China",
-      "url": "https://www.bbc.co.uk/news/articles/cm3wg2131z7yo?at_medium=RSS&at_campaign=rss",
+      "title": "Alexandria Ocasio-Cortez to run for Senate in 2028",
+      "url": "https://www.bbc.co.uk/news/articles/c6rmgpnrznwmo?at_medium=RSS&at_campaign=rss",
       "source": "BBC World",
-      "publishedAt": "2026-12-08T18:57:19+00:00",
+      "publishedAt": "2026-12-09T02:54:35+00:00",
+      "category": "World"
+    },
+    {
+      "title": "52nd BCS circular in December? What the PSC says",
+      "url": "https://en.prothomalo.com/youth/employment/80nis8u3ei",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-09T02:25:05+00:00",
+      "category": "World"
+    },
+    {
+      "title": "The second sentence: GBV survivors, headlines, and trial by exposure",
+      "url": "https://en.prothomalo.com/opinion/op-ed/22mdqs01d2",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-09T02:08:28+00:00",
       "category": "World"
     },
     {
       "title": "Batman and Daredevil comic book author Frank Miller dies at 69",
       "url": "https://www.bbc.co.uk/news/articles/crgj3p5z121eo?at_medium=RSS&at_campaign=rss",
       "source": "BBC World",
-      "publishedAt": "2026-12-08T18:23:44+00:00",
+      "publishedAt": "2026-12-08T19:15:56+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Executive linked to Megaspeed charged with diverting Nvidia chips worth billions to China",
+      "url": "https://www.bbc.co.uk/news/articles/cm3wg2131z7yo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-08T18:58:15+00:00",
       "category": "World"
     },
     {
@@ -32,13 +53,6 @@
       "category": "World"
     },
     {
-      "title": "Culture of waste and risky economy",
-      "url": "https://en.prothomalo.com/opinion/op-ed/g65c122hft",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-08T17:05:00+00:00",
-      "category": "World"
-    },
-    {
       "title": "Far right takes power in German state for first time since World War Two",
       "url": "https://www.bbc.co.uk/news/articles/cj5y177legd0o?at_medium=RSS&at_campaign=rss",
       "source": "BBC World",
@@ -53,24 +67,10 @@
       "category": "World"
     },
     {
-      "title": "Alexandria Ocasio-Cortez to run for Senate in 2028",
-      "url": "https://www.bbc.co.uk/news/articles/c6rmgpnrznwmo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-08T15:59:24+00:00",
-      "category": "World"
-    },
-    {
       "title": "French right-winger Lisnard shakes up presidential race and challenges front-runners",
       "url": "https://www.bbc.co.uk/news/articles/cr930x87qz7go?at_medium=RSS&at_campaign=rss",
       "source": "BBC World",
       "publishedAt": "2026-12-08T15:16:32+00:00",
-      "category": "World"
-    },
-    {
-      "title": "'The Odyssey' leads Golden Globe nominations with 9",
-      "url": "https://en.prothomalo.com/entertainment/movies/19evicypg5",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-08T14:57:21+00:00",
       "category": "World"
     },
     {

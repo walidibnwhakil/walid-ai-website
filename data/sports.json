@@ -1,20 +1,111 @@
 {
   "kind": "sports",
-  "updatedAt": "2026-12-08T18:57:48.489003+00:00",
+  "updatedAt": "2026-12-09T04:03:13.194548+00:00",
   "status": "ok",
   "items": [
     {
-      "title": "Manchester United v RB Leipzig, Aston Villa v PSG, and more: Champions League – live",
-      "url": "https://www.theguardian.com/football/live/2026/dec/08/manchester-united-rb-leipzig-aston-villa-psg-champions-league-live",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-08T18:34:41+00:00",
+      "title": "Loss to Barca shows how Man City have fallen behind - and they could fall further",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c6j9mpvgwd9eo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-09T00:07:34+00:00",
       "category": "Sports"
     },
     {
-      "title": "Barcelona v Manchester City: Champions League – live",
-      "url": "https://www.theguardian.com/football/live/2026/dec/08/barcelona-v-manchester-city-champions-league-live",
+      "title": "No protests, but no win - Man Utd continue with baby steps",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cmjrep17e71vo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-08T23:51:39+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Hamilton to keep speaking up despite Musk's 'hypocrite' comment",
+      "url": "https://www.bbc.co.uk/sport/formula1/articles/cxyvd2n44mjzo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-08T23:31:09+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Champions League: Bayern Munich stunned in eight-goal Slavia Prague thriller",
+      "url": "https://www.theguardian.com/football/2026/dec/08/champions-league-bayern-munich-stunned-in-eight-goal-slavia-prague-thriller",
       "source": "The Guardian Football",
-      "publishedAt": "2026-12-08T18:30:45+00:00",
+      "publishedAt": "2026-12-08T23:04:22+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "White apologised to Obamas for Hokit insults",
+      "url": "https://www.bbc.co.uk/sport/mixed-martial-arts/articles/crkgvplj2q73o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-08T22:14:47+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Ayden Heaven rues late miss but United show renewed spirit in RB Leipzig draw",
+      "url": "https://www.theguardian.com/football/2026/dec/08/manchester-united-rb-leipzig-champions-league-match-report",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-08T22:11:21+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Raphinha sinks Manchester City after Haaland makes impression at Barcelona",
+      "url": "https://www.theguardian.com/football/2026/dec/08/barcelona-manchester-city-champions-league-match-report",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-08T22:05:59+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Willan Pacho rescues European champions PSG to force Aston Villa draw",
+      "url": "https://www.theguardian.com/football/2026/dec/08/aston-villa-paris-saint-germain-psg-champions-league-match-report",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-08T22:02:13+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Victor Montagliani to be re-elected unopposed as Concacaf president",
+      "url": "https://www.theguardian.com/football/2026/dec/08/victor-montagliani-reelected-concacaf-president",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-08T22:00:49+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Lankshear and Joseph strike to reward slick Middlesbrough and deepen West Ham’s woes",
+      "url": "https://www.theguardian.com/football/2026/dec/08/west-ham-middlesbrough-championship-match-report",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-08T22:00:45+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Man Utd keen on Spurs' Udogie - Wednesday's gossip",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c6879qd1vz1eo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-08T21:06:21+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "José Mourinho claims 2018 title should go to his Manchester United side after City verdict",
+      "url": "https://www.theguardian.com/football/2026/dec/08/jose-mourinho-claims-2018-title-should-go-to-his-manchester-united-side-after-city-verdict",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-08T20:56:34+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "McLaren seek to overturn Norris penalty which cost team £7.7m",
+      "url": "https://www.bbc.co.uk/sport/formula1/articles/cr62p68j4ve0o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-08T20:53:55+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Carse in contention for Test return in South Africa",
+      "url": "https://www.bbc.co.uk/sport/cricket/articles/c3pw4pzz787jo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-08T20:23:12+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "‘We need to always remember Diogo’: Alisson’s Jota pledge before Anfield tribute",
+      "url": "https://www.theguardian.com/football/2026/dec/08/we-need-to-always-remember-diogo-alissons-jota-pledge-before-anfield-tribute",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-08T18:53:13+00:00",
       "category": "Sports"
     },
     {
@@ -22,13 +113,6 @@
       "url": "https://www.bbc.co.uk/sport/boxing/articles/cm5y1r66725no?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
       "publishedAt": "2026-12-08T18:20:50+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Man Utd fan group rules out protest before Leipzig game",
-      "url": "https://www.bbc.co.uk/sport/football/articles/cjg46pz317nro?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-08T16:59:05+00:00",
       "category": "Sports"
     },
     {
@@ -53,66 +137,10 @@
       "category": "Sports"
     },
     {
-      "title": "Football Daily | From the Ocado clásico to the Copa del Moyes, the FA Cup draw delivers",
-      "url": "https://www.theguardian.com/football/2026/dec/08/fa-cup-third-round-draw-football-daily-newsletter",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-08T16:03:23+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Football's hidden climate costs - could clubs go out of business?",
-      "url": "https://www.bbc.co.uk/sport/football/articles/cm5y182w0015o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-08T12:54:30+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "F1 prospect, 16, signals change in McLaren focus",
-      "url": "https://www.bbc.co.uk/sport/formula1/articles/cm1j62r12e51o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-08T12:23:10+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Carla Ward shapes golden generation as Republic of Ireland head to World Cup",
-      "url": "https://www.theguardian.com/football/2026/dec/08/carla-ward-shapes-golden-generation-as-republic-of-ireland-head-to-world-cup",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-08T12:14:00+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Australia's civil war rumbles on - could they really get booed?",
-      "url": "https://www.bbc.co.uk/sport/cricket/articles/cr8943l5q9geo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-08T11:25:25+00:00",
-      "category": "Sports"
-    },
-    {
       "title": "David Squires on … protests and problems for Manchester’s mega-clubs",
       "url": "https://www.theguardian.com/football/picture/2026/dec/08/david-squires-on-protests-problems-manchester-united-city-mega-clubs",
       "source": "The Guardian Football",
       "publishedAt": "2026-12-08T11:23:13+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Fury wary of flu but predicts 'early night' against Joshua",
-      "url": "https://www.bbc.co.uk/sport/boxing/articles/cjn50pww5qvzo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-08T10:52:05+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Declan Rice commits long-term future to Arsenal by signing contract to 2031",
-      "url": "https://www.theguardian.com/football/2026/dec/08/declan-rice-contract-arsenal-champions-league-real-madrid",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-08T10:25:43+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "East Asian football federations back Infantino re-election in blow to Tashima",
-      "url": "https://www.theguardian.com/football/2026/dec/08/east-asian-football-federations-fifa-infantino-tashima",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-08T10:17:31+00:00",
       "category": "Sports"
     },
     {
@@ -123,38 +151,10 @@
       "category": "Sports"
     },
     {
-      "title": "‘Defending our city’: Marseille fans in focus amid horrendous violence and anti-racism march",
-      "url": "https://www.theguardian.com/football/2026/dec/08/marseille-ultras-anti-racism-violence-levski-sofia",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-08T08:00:55+00:00",
-      "category": "Sports"
-    },
-    {
       "title": "The 100 best female footballers in the world 2026 – Nos 100-71",
       "url": "https://www.theguardian.com/football/ng-interactive/2026/dec/08/the-100-best-female-footballers-in-the-world-2026",
       "source": "The Guardian Football",
       "publishedAt": "2026-12-08T08:00:54+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "A damning body of evidence, a ruling without precedent, yet City fight to the death | David Conn",
-      "url": "https://www.theguardian.com/football/2026/dec/08/defiant-manchester-city-defence-financial-charges-crown-prince-abu-dhabi",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-08T08:00:54+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Years of internet beef, now it's about to get real - Joshua",
-      "url": "https://www.bbc.co.uk/sport/boxing/videos/cm3rg3y2e7l2o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-08T07:05:19+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Pochettino's attacking tactics need time but early signs impressive",
-      "url": "https://www.bbc.co.uk/sport/football/articles/cwj3k78d4pepo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-08T06:50:32+00:00",
       "category": "Sports"
     },
     {
@@ -194,205 +194,8 @@
       "label": "Football",
       "coverage": "available",
       "source": "ESPN",
-      "fetchedAt": "2026-12-08T18:57:48.489017+00:00",
+      "fetchedAt": "2026-12-09T04:03:13.194555+00:00",
       "matches": [
-        {
-          "id": "espn-401874788",
-          "homeTeam": "Napoli",
-          "awayTeam": "Lecce",
-          "homeScore": 0,
-          "awayScore": 1,
-          "winner": "Lecce",
-          "penalties": null,
-          "competition": "Italian Serie A",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/12.png",
-          "league": "ita.1",
-          "startTime": "2026-12-05T19:45:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [
-            "Willem Geubbels 10'"
-          ],
-          "homeScorers": [],
-          "awayScorers": [
-            "Willem Geubbels 10'"
-          ],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/114.png",
-          "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/113.png"
-        },
-        {
-          "id": "espn-401876382",
-          "homeTeam": "AS Monaco",
-          "awayTeam": "Angers",
-          "homeScore": 2,
-          "awayScore": 1,
-          "winner": "AS Monaco",
-          "penalties": null,
-          "competition": "French Ligue 1",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/9.png",
-          "league": "fra.1",
-          "startTime": "2026-12-05T19:45:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [
-            "Amine El Ouazzani 6'",
-            "Matthis Abline 25'",
-            "Matthis Abline 89'"
-          ],
-          "homeScorers": [
-            "Matthis Abline 25'",
-            "Matthis Abline 89'"
-          ],
-          "awayScorers": [
-            "Amine El Ouazzani 6'"
-          ],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/174.png",
-          "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/7868.png"
-        },
-        {
-          "id": "espn-401876385",
-          "homeTeam": "Lens",
-          "awayTeam": "Le Havre AC",
-          "homeScore": 0,
-          "awayScore": 1,
-          "winner": "Le Havre AC",
-          "penalties": null,
-          "competition": "French Ligue 1",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/9.png",
-          "league": "fra.1",
-          "startTime": "2026-12-05T19:45:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [
-            "Vincent Sasso 10'"
-          ],
-          "homeScorers": [],
-          "awayScorers": [
-            "Vincent Sasso 10'"
-          ],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/175.png",
-          "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/3236.png"
-        },
-        {
-          "id": "espn-401876381",
-          "homeTeam": "Paris FC",
-          "awayTeam": "Le Mans",
-          "homeScore": 0,
-          "awayScore": 0,
-          "winner": "Draw",
-          "penalties": null,
-          "competition": "French Ligue 1",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/9.png",
-          "league": "fra.1",
-          "startTime": "2026-12-05T19:45:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [],
-          "homeScorers": [],
-          "awayScorers": [],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/6851.png",
-          "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/2697.png"
-        },
-        {
-          "id": "espn-401876379",
-          "homeTeam": "Strasbourg",
-          "awayTeam": "Lorient",
-          "homeScore": 0,
-          "awayScore": 2,
-          "winner": "Lorient",
-          "penalties": null,
-          "competition": "French Ligue 1",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/9.png",
-          "league": "fra.1",
-          "startTime": "2026-12-05T19:45:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [
-            "Mamadou Koné 49'",
-            "Mamadou Koné 58'"
-          ],
-          "homeScorers": [],
-          "awayScorers": [
-            "Mamadou Koné 49'",
-            "Mamadou Koné 58'"
-          ],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/180.png",
-          "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/273.png"
-        },
-        {
-          "id": "espn-401879214",
-          "homeTeam": "Brentford",
-          "awayTeam": "Manchester City",
-          "homeScore": 1,
-          "awayScore": 1,
-          "winner": "Draw",
-          "penalties": null,
-          "competition": "English Premier League",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/23.png",
-          "league": "eng.1",
-          "startTime": "2026-12-05T20:00:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [
-            "Erling Haaland 45' (pen)",
-            "Igor Thiago 88'"
-          ],
-          "homeScorers": [
-            "Igor Thiago 88'"
-          ],
-          "awayScorers": [
-            "Erling Haaland 45' (pen)"
-          ],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/337.png",
-          "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/382.png"
-        },
-        {
-          "id": "espn-401882783",
-          "homeTeam": "Barcelona",
-          "awayTeam": "Celta Vigo",
-          "homeScore": 4,
-          "awayScore": 1,
-          "winner": "Barcelona",
-          "penalties": null,
-          "competition": "Spanish LALIGA",
-          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/15.png",
-          "league": "esp.1",
-          "startTime": "2026-12-05T20:00:00Z",
-          "finishedAt": null,
-          "status": "finished",
-          "clock": null,
-          "goalScorers": [
-            "Gavi 42'",
-            "Anthony Gordon 57'",
-            "Raphinha 68'",
-            "Raphinha 81'",
-            "Williot Swedberg 89'"
-          ],
-          "homeScorers": [
-            "Gavi 42'",
-            "Anthony Gordon 57'",
-            "Raphinha 68'",
-            "Raphinha 81'"
-          ],
-          "awayScorers": [
-            "Williot Swedberg 89'"
-          ],
-          "source": "ESPN",
-          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
-          "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/85.png"
-        },
         {
           "id": "espn-401875017",
           "homeTeam": "Genoa",
@@ -1322,11 +1125,11 @@
           "clock": null,
           "goalScorers": [
             "Masoud Juma 35'",
-            "Aref Al Haj 51'"
+            "Aref Al-Haj 51'"
           ],
           "homeScorers": [
             "Masoud Juma 35'",
-            "Aref Al Haj 51'"
+            "Aref Al-Haj 51'"
           ],
           "awayScorers": [],
           "source": "ESPN",
@@ -1367,28 +1170,32 @@
           "id": "espn-401915290",
           "homeTeam": "Viking FK",
           "awayTeam": "Feyenoord Rotterdam",
-          "homeScore": 2,
-          "awayScore": 1,
-          "winner": null,
+          "homeScore": 3,
+          "awayScore": 2,
+          "winner": "Viking FK",
           "penalties": null,
           "competition": "UEFA Champions League",
           "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2.png",
           "league": "uefa.champions",
           "startTime": "2026-12-08T17:45:00Z",
           "finishedAt": null,
-          "status": "live",
-          "clock": "55'",
+          "status": "finished",
+          "clock": null,
           "goalScorers": [
             "Kristoffer Askildsen 13'",
             "Peter Christiansen 19'",
-            "Givairo Read 25'"
+            "Givairo Read 25'",
+            "Gianni Stensness 77'",
+            "Luciano Valente 87'"
           ],
           "homeScorers": [
             "Kristoffer Askildsen 13'",
-            "Peter Christiansen 19'"
+            "Peter Christiansen 19'",
+            "Gianni Stensness 77'"
           ],
           "awayScorers": [
-            "Givairo Read 25'"
+            "Givairo Read 25'",
+            "Luciano Valente 87'"
           ],
           "source": "ESPN",
           "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/510.png",
@@ -1398,28 +1205,34 @@
           "id": "espn-401915372",
           "homeTeam": "Villarreal",
           "awayTeam": "Sabah FK",
-          "homeScore": 2,
-          "awayScore": 1,
-          "winner": null,
+          "homeScore": 4,
+          "awayScore": 2,
+          "winner": "Villarreal",
           "penalties": null,
           "competition": "UEFA Champions League",
           "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2.png",
           "league": "uefa.champions",
           "startTime": "2026-12-08T17:45:00Z",
           "finishedAt": null,
-          "status": "live",
-          "clock": "54'",
+          "status": "finished",
+          "clock": null,
           "goalScorers": [
             "Ayoze Pérez 10'",
             "Ayoze Pérez 12'",
-            "Veljko Simic 27'"
+            "Veljko Simic 27'",
+            "Steve Solvet 65'",
+            "Pape Gueye 71'",
+            "Georges Mikautadze 90'+5'"
           ],
           "homeScorers": [
             "Ayoze Pérez 10'",
-            "Ayoze Pérez 12'"
+            "Ayoze Pérez 12'",
+            "Pape Gueye 71'",
+            "Georges Mikautadze 90'+5'"
           ],
           "awayScorers": [
-            "Veljko Simic 27'"
+            "Veljko Simic 27'",
+            "Steve Solvet 65'"
           ],
           "source": "ESPN",
           "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/102.png",
@@ -1429,22 +1242,28 @@
           "id": "espn-401912566",
           "homeTeam": "Al Ahli",
           "awayTeam": "Shabab Al Ahli",
-          "homeScore": 1,
+          "homeScore": 4,
           "awayScore": 0,
-          "winner": null,
+          "winner": "Al Ahli",
           "penalties": null,
           "competition": "AFC Champions League Elite",
           "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2200.png",
           "league": "afc.champions",
           "startTime": "2026-12-08T18:15:00Z",
           "finishedAt": null,
-          "status": "live",
-          "clock": "42'",
+          "status": "finished",
+          "clock": null,
           "goalScorers": [
-            "Eduard Spertsyan 17'"
+            "Eduard Spertsyan 17'",
+            "Galeno 61'",
+            "Feras Al-Brikan 75'",
+            "Ivan Toney 90'+4' (pen)"
           ],
           "homeScorers": [
-            "Eduard Spertsyan 17'"
+            "Eduard Spertsyan 17'",
+            "Galeno 61'",
+            "Feras Al-Brikan 75'",
+            "Ivan Toney 90'+4' (pen)"
           ],
           "awayScorers": [],
           "source": "ESPN",
@@ -1455,20 +1274,35 @@
           "id": "espn-401915289",
           "homeTeam": "AEK Athens",
           "awayTeam": "Galatasaray",
-          "homeScore": null,
-          "awayScore": null,
-          "winner": null,
+          "homeScore": 3,
+          "awayScore": 3,
+          "winner": "Draw",
           "penalties": null,
           "competition": "UEFA Champions League",
           "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2.png",
           "league": "uefa.champions",
           "startTime": "2026-12-08T20:00:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "finished",
           "clock": null,
-          "goalScorers": [],
-          "homeScorers": [],
-          "awayScorers": [],
+          "goalScorers": [
+            "Luka Jovic 25' (pen)",
+            "Lucas Torreira 41'",
+            "Baris Alper Yilmaz 49'",
+            "Zini 66'",
+            "Baris Alper Yilmaz 69'",
+            "Zini 90'+2'"
+          ],
+          "homeScorers": [
+            "Luka Jovic 25' (pen)",
+            "Zini 66'",
+            "Zini 90'+2'"
+          ],
+          "awayScorers": [
+            "Lucas Torreira 41'",
+            "Baris Alper Yilmaz 49'",
+            "Baris Alper Yilmaz 69'"
+          ],
           "source": "ESPN",
           "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/887.png",
           "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/432.png"
@@ -1477,16 +1311,16 @@
           "id": "espn-401915288",
           "homeTeam": "AS Roma",
           "awayTeam": "Sporting CP",
-          "homeScore": null,
-          "awayScore": null,
-          "winner": null,
+          "homeScore": 0,
+          "awayScore": 0,
+          "winner": "Draw",
           "penalties": null,
           "competition": "UEFA Champions League",
           "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2.png",
           "league": "uefa.champions",
           "startTime": "2026-12-08T20:00:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "finished",
           "clock": null,
           "goalScorers": [],
           "homeScorers": [],
@@ -1499,20 +1333,27 @@
           "id": "espn-401915286",
           "homeTeam": "Aston Villa",
           "awayTeam": "Paris Saint-Germain",
-          "homeScore": null,
-          "awayScore": null,
-          "winner": null,
+          "homeScore": 1,
+          "awayScore": 1,
+          "winner": "Draw",
           "penalties": null,
           "competition": "UEFA Champions League",
           "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2.png",
           "league": "uefa.champions",
           "startTime": "2026-12-08T20:00:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "finished",
           "clock": null,
-          "goalScorers": [],
-          "homeScorers": [],
-          "awayScorers": [],
+          "goalScorers": [
+            "Leon Goretzka 35'",
+            "Willian Pacho 88'"
+          ],
+          "homeScorers": [
+            "Leon Goretzka 35'"
+          ],
+          "awayScorers": [
+            "Willian Pacho 88'"
+          ],
           "source": "ESPN",
           "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/362.png",
           "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/160.png"
@@ -1521,20 +1362,29 @@
           "id": "espn-401915285",
           "homeTeam": "Barcelona",
           "awayTeam": "Manchester City",
-          "homeScore": null,
-          "awayScore": null,
-          "winner": null,
+          "homeScore": 2,
+          "awayScore": 1,
+          "winner": "Barcelona",
           "penalties": null,
           "competition": "UEFA Champions League",
           "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2.png",
           "league": "uefa.champions",
           "startTime": "2026-12-08T20:00:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "finished",
           "clock": null,
-          "goalScorers": [],
-          "homeScorers": [],
-          "awayScorers": [],
+          "goalScorers": [
+            "Fermín López 34'",
+            "Erling Haaland 73'",
+            "Raphinha 78'"
+          ],
+          "homeScorers": [
+            "Fermín López 34'",
+            "Raphinha 78'"
+          ],
+          "awayScorers": [
+            "Erling Haaland 73'"
+          ],
           "source": "ESPN",
           "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
           "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/382.png"
@@ -1543,20 +1393,39 @@
           "id": "espn-401915284",
           "homeTeam": "Bayern Munich",
           "awayTeam": "Slavia Prague",
-          "homeScore": null,
-          "awayScore": null,
-          "winner": null,
+          "homeScore": 3,
+          "awayScore": 5,
+          "winner": "Slavia Prague",
           "penalties": null,
           "competition": "UEFA Champions League",
           "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2.png",
           "league": "uefa.champions",
           "startTime": "2026-12-08T20:00:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "finished",
           "clock": null,
-          "goalScorers": [],
-          "homeScorers": [],
-          "awayScorers": [],
+          "goalScorers": [
+            "Hiroki Ito 5'",
+            "David Jurásek 19'",
+            "Oskar Kubiak 40'",
+            "David Jurásek 45'+1'",
+            "Lennart Karl 49'",
+            "Oskar Kubiak 64'",
+            "Michael Olise 76'",
+            "Mubarak Suleiman 78'"
+          ],
+          "homeScorers": [
+            "Hiroki Ito 5'",
+            "Lennart Karl 49'",
+            "Michael Olise 76'"
+          ],
+          "awayScorers": [
+            "David Jurásek 19'",
+            "Oskar Kubiak 40'",
+            "David Jurásek 45'+1'",
+            "Oskar Kubiak 64'",
+            "Mubarak Suleiman 78'"
+          ],
           "source": "ESPN",
           "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/132.png",
           "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/494.png"
@@ -1565,20 +1434,27 @@
           "id": "espn-401915371",
           "homeTeam": "Manchester United",
           "awayTeam": "RB Leipzig",
-          "homeScore": null,
-          "awayScore": null,
-          "winner": null,
+          "homeScore": 1,
+          "awayScore": 1,
+          "winner": "Draw",
           "penalties": null,
           "competition": "UEFA Champions League",
           "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2.png",
           "league": "uefa.champions",
           "startTime": "2026-12-08T20:00:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "finished",
           "clock": null,
-          "goalScorers": [],
-          "homeScorers": [],
-          "awayScorers": [],
+          "goalScorers": [
+            "Mason Mount 33'",
+            "Ridle Baku 63'"
+          ],
+          "homeScorers": [
+            "Mason Mount 33'"
+          ],
+          "awayScorers": [
+            "Ridle Baku 63'"
+          ],
           "source": "ESPN",
           "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png",
           "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/11420.png"
@@ -1587,20 +1463,29 @@
           "id": "espn-401915287",
           "homeTeam": "Napoli",
           "awayTeam": "Club Brugge",
-          "homeScore": null,
-          "awayScore": null,
-          "winner": null,
+          "homeScore": 2,
+          "awayScore": 1,
+          "winner": "Napoli",
           "penalties": null,
           "competition": "UEFA Champions League",
           "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2.png",
           "league": "uefa.champions",
           "startTime": "2026-12-08T20:00:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "finished",
           "clock": null,
-          "goalScorers": [],
-          "homeScorers": [],
-          "awayScorers": [],
+          "goalScorers": [
+            "Rasmus Højlund 10'",
+            "Nicolo Tresoldi 36'",
+            "Kevin De Bruyne 81' (pen)"
+          ],
+          "homeScorers": [
+            "Rasmus Højlund 10'",
+            "Kevin De Bruyne 81' (pen)"
+          ],
+          "awayScorers": [
+            "Nicolo Tresoldi 36'"
+          ],
           "source": "ESPN",
           "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/114.png",
           "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/570.png"
@@ -4028,6 +3913,50 @@
           "source": "ESPN",
           "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/88.png",
           "awayLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/85.png"
+        },
+        {
+          "id": "espn-401925387",
+          "homeTeam": "Chennaiyin FC",
+          "awayTeam": "Inter Kashi",
+          "homeScore": null,
+          "awayScore": null,
+          "winner": null,
+          "penalties": null,
+          "competition": "Indian Super League",
+          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2334.png",
+          "league": "ind.1",
+          "startTime": "2026-12-16T11:30:00Z",
+          "finishedAt": null,
+          "status": "scheduled",
+          "clock": null,
+          "goalScorers": [],
+          "homeScorers": [],
+          "awayScorers": [],
+          "source": "ESPN",
+          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/18000.png",
+          "awayLogo": null
+        },
+        {
+          "id": "espn-401925386",
+          "homeTeam": "Odisha FC",
+          "awayTeam": "Sporting Club Delhi",
+          "homeScore": null,
+          "awayScore": null,
+          "winner": null,
+          "penalties": null,
+          "competition": "Indian Super League",
+          "competitionLogo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2334.png",
+          "league": "ind.1",
+          "startTime": "2026-12-16T14:00:00Z",
+          "finishedAt": null,
+          "status": "scheduled",
+          "clock": null,
+          "goalScorers": [],
+          "homeScorers": [],
+          "awayScorers": [],
+          "source": "ESPN",
+          "homeLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/17998.png",
+          "awayLogo": null
         }
       ],
       "note": "Verified fixtures and recent results; times are stored in UTC and rendered in Bangladesh time."
@@ -4036,48 +3965,8 @@
       "label": "Cricket",
       "coverage": "available",
       "source": "CricketData",
-      "fetchedAt": "2026-12-08T18:57:48.489017+00:00",
+      "fetchedAt": "2026-12-09T04:03:13.194555+00:00",
       "matches": [
-        {
-          "id": "032c2fd6-3526-4ada-add3-ec06d1f76427",
-          "homeTeam": "West Indies Women",
-          "awayTeam": "Pakistan Women",
-          "homeScore": null,
-          "awayScore": null,
-          "innings": [],
-          "winner": null,
-          "resultText": null,
-          "competition": "Pakistan Women tour of West Indies, 2026",
-          "matchType": "t20",
-          "startTime": "2026-12-08T22:30:00Z",
-          "finishedAt": null,
-          "status": "scheduled",
-          "source": "CricketData",
-          "awayFlag": "pk",
-          "stage": "1st T20I",
-          "homeFlag": "wic"
-        },
-        {
-          "id": "9d23263b-4a1d-4c43-81b2-9db0d1ca4b34",
-          "homeTeam": "Jersey",
-          "awayTeam": "Uganda",
-          "homeLogo": "https://g.cricapi.com/iapi/619-637877088641021958.webp?w=48",
-          "awayLogo": "https://g.cricapi.com/iapi/664-637877086718333803.webp?w=48",
-          "stage": "10th Match",
-          "homeScore": null,
-          "awayScore": null,
-          "innings": [],
-          "winner": null,
-          "resultText": null,
-          "competition": "ICC Cricket World Cup Qualifier Play-off 2026",
-          "matchType": "t20",
-          "startTime": "2026-12-09T03:15:00Z",
-          "finishedAt": null,
-          "status": "scheduled",
-          "source": "CricketData",
-          "homeFlag": "je",
-          "awayFlag": "ug"
-        },
         {
           "id": "a1616248-e31a-4011-bb0e-e188f8c48e30",
           "homeTeam": "Singapore",

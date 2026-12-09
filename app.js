@@ -14,7 +14,11 @@
       pin: '<path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3Z"/>',
       share: '<path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
       select: '<path d="M5 3H3v2M9 3h2M15 3h2M21 3v2M3 9v2M21 9v2M3 15v2M21 15v2M3 21h2M9 21h2M15 21h2M21 21h-2"/><path d="M8 12h8M12 8v8"/>',
-      trash: '<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><path d="M9 7V4h6v3"/>'
+      trash: '<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><path d="M9 7V4h6v3"/>',
+      menuPin: '<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11-1.79V7a1 1 0 0 1 0-2h8a1 1 0 0 1 0 2v1.97a2 2 0 0 1-1.11 1.79L15 12H9z"/>',
+      menuShare: '<path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+      menuEdit: '<path d="M17 3a2.85 2.83 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
+      menuTrash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'
     };
 
     const API = String(window.WALID_AI_API || "").trim().replace(/\/$/, "");
@@ -215,14 +219,14 @@
         if (danger) item.className = "danger";
         item.addEventListener("click", (event) => { event.stopPropagation(); closeChatMenu(); handler(); }); menu.append(item);
       };
-      add(record.pinned ? chatT("পিন সরান", "Unpin") : chatT("পিন করুন", "Pin"), () => patchRecord(record, { pinned: !record.pinned }), false, "pin");
-      add(chatT("শেয়ার", "Share"), () => openShareDialog(record), false, "share");
+      add(record.pinned ? chatT("পিন সরান", "Unpin") : chatT("পিন করুন", "Pin"), () => patchRecord(record, { pinned: !record.pinned }), false, "menuPin");
+      add(chatT("শেয়ার", "Share"), () => openShareDialog(record), false, "menuShare");
       add(chatT("নাম পরিবর্তন", "Rename"), () => {
         const name = prompt(chatT("চ্যাটের নতুন নাম", "New chat name"), record.title || "");
         if (name === null) return; const clean = name.replace(/\s+/g, " ").trim().slice(0, 72); if (!clean) return;
         patchRecord(record, { title: clean, customTitle: true });
-      }, false, "edit");
-      add(chatT("মুছুন", "Delete"), () => deleteChatRecord(record), true, "trash");
+      }, false, "menuEdit");
+      add(chatT("মুছুন", "Delete"), () => deleteChatRecord(record), true, "menuTrash");
       document.body.append(menu);
       const box = anchor.getBoundingClientRect(), width = menu.offsetWidth, height = menu.offsetHeight;
       menu.style.left = Math.max(8, Math.min(innerWidth - width - 8, box.right - width)) + "px";

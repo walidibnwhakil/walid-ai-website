@@ -521,6 +521,7 @@
       document.getElementById("attachBtn").title = lang === "bn" ? "ফাইল বা ছবি যোগ করুন" : "Add files or photos";
       document.querySelector('#attachMenu [data-upload-kind="file"] .upload-label').textContent = lang === "bn" ? "ফাইল" : "Files";
       document.querySelector('#attachMenu [data-upload-kind="photo"] .upload-label').textContent = lang === "bn" ? "ছবি" : "Photos";
+      document.querySelector('#attachMenu [data-upload-kind="camera"] .upload-label').textContent = lang === "bn" ? "ক্যামেরা" : "Camera";
       document.getElementById("helpTitle").textContent = text.helpTitle;
       document.getElementById("helpFaqTab").textContent = text.faqTab;
       document.getElementById("helpContactTab").textContent = text.contactTab;
@@ -618,9 +619,11 @@
         loginStatus.textContent = languageSelect.value === "bn" ? "ফাইল বা ছবি দিতে আগে লগ ইন করুন।" : "Log in to add files or photos.";
         return;
       }
-      fileInput.accept = kind === "photo"
+      // Camera opens the phone's rear camera (the browser asks for permission the first time).
+      fileInput.accept = kind === "photo" || kind === "camera"
         ? "image/png,image/jpeg,image/webp,image/gif"
         : ".pdf,.docx,.txt,.md,.csv,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown,text/csv";
+      if (kind === "camera") fileInput.setAttribute("capture", "environment"); else fileInput.removeAttribute("capture");
       fileInput.click();
     }
     attachMenu.addEventListener("click", event => {

@@ -763,10 +763,11 @@
     .attach-menu.hidden { display:none; }
     .upload-icon { display:grid; place-items:center; flex:0 0 32px; width:32px; height:32px; border-radius:9px; background:var(--soft); color:var(--green); }
     .upload-icon svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
-    .upload-label { font-size:15px; font-weight:400; }
+    .upload-label { font-size:16px; font-weight:400; }
+    .attach-menu .upload-icon { background:transparent; color:#26342b; flex:0 0 26px; width:26px; height:26px; }
+    .attach-menu .upload-icon svg { width:22px; height:22px; }
+    .attach-menu button { min-height:50px; }
     .attach-button[aria-expanded=true] { background:#e5eee7; }
-    .attach-button svg { transition:transform .16s ease; }
-    .attach-button[aria-expanded=true] svg { transform:rotate(45deg); }
     @media(prefers-reduced-motion:reduce) { .attach-button svg { transition:none; } }
     .attach-menu button { display:flex; align-items:center; width:100%; gap:11px; min-height:48px; padding:7px 10px; border:0; border-radius:10px; background:transparent; color:var(--ink); text-align:left; font:inherit; }
     .attach-menu button:hover, .attach-menu button:focus-visible { background:var(--soft); }
@@ -1261,6 +1262,7 @@
         </button>
         <div id="attachMenu" class="attach-menu hidden" role="menu" aria-label="Add to chat">
           <button type="button" role="menuitem" data-upload-kind="file"><span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><span class="upload-label">Files</span></button>
+          <button type="button" role="menuitem" data-upload-kind="camera"><span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="upload-label">Camera</span></button>
           <button type="button" role="menuitem" data-upload-kind="photo"><span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><span class="upload-label">Photos</span></button>
         </div>
         <textarea id="question" maxlength="2000"
@@ -1442,7 +1444,7 @@
   <script>
     (()=>{const vv=window.visualViewport;if(!vv||!matchMedia('(max-width: 650px)').matches)return;const root=document.documentElement;let raf=0;const fit=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{root.style.setProperty('--vvh',Math.round(vv.height)+'px');if(vv.offsetTop>0||window.scrollY>0)window.scrollTo(0,0);});};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);window.addEventListener('orientationchange',fit);document.addEventListener('focusin',()=>setTimeout(fit,120));document.addEventListener('focusout',()=>setTimeout(fit,120));fit();})();
     (()=>{if(!matchMedia('(max-width: 650px)').matches)return;let startX=0,startY=0,reloaded=false;document.addEventListener('touchstart',event=>{if(event.touches.length!==1)return;startX=event.touches[0].clientX;startY=event.touches[0].clientY;reloaded=false},{passive:true});document.addEventListener('touchmove',event=>{if(reloaded||event.touches.length!==1)return;const chat=document.getElementById('chat');if(chat&&(chat.contains(event.target)||chat.scrollTop>0))return;if(event.target.closest&&event.target.closest('#form,.composer'))return;const dx=event.touches[0].clientX-startX,dy=event.touches[0].clientY-startY;if(startY<100&&dy>120&&Math.abs(dx)<70){reloaded=true;location.reload()}},{passive:true})})();
-  </script>  <script src="/chat-ui.js?v=20261208o" defer></script><script src="/app.js?v=20261209g" defer></script>
+  </script>  <script src="/chat-ui.js?v=20261208o" defer></script><script src="/app.js?v=20261209h" defer></script>
 <script src="/usage.js?v=20261109-2"></script><footer class="legal-footer"><nav aria-label="Site information"><a href="/about-us/">About Us</a><span aria-hidden="true">·</span><a href="/contact-us/">Contact Us</a><span aria-hidden="true">·</span><a href="/privacy-policy/">Privacy Policy</a><span aria-hidden="true">·</span><a href="/terms-of-service/">Terms of Service</a></nav><p>© 2026 Walid AI. All rights reserved.</p></footer>
 </body>
 </html>

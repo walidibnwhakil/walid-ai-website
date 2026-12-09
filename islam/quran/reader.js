@@ -120,7 +120,7 @@
           !Array.isArray(item.occasions) || !Array.isArray(item.virtues) || !Array.isArray(item.practices)) {
         throw new Error('Invalid background for surah ' + n);
       }
-      return item;
+      return Object.assign({}, item, { generalVirtue: data.generalVirtue });
     });
     return backgroundPromise;
   }
@@ -133,7 +133,7 @@
     if (!paragraph || paragraph.tagName !== 'P') return;
     const labels = [...new Set(sources
       .filter(src => src && typeof src.label === 'string' && src.label.trim())
-      .map(src => digits(src.label.trim())))];
+      .map(src => digits(src.label.trim().replace(/(\d)[a-z]$/i, '$1'))))];
     if (labels.length) {
       paragraph.append(document.createTextNode(' ' + labels.map(label => '[' + label + ']').join(' ')));
     }
@@ -189,28 +189,38 @@
         if (sectionVersion !== version) return;
         loading.remove();
         if (key === 'revelation') {
-          simpleParagraph(panel, 'নাজিল-পর্ব: ' + info.period + '। মাক্কি/মাদানি শ্রেণিবিভাগ মূলত হিজরতের আগে বা পরে অবতীর্ণ হওয়ার পরিচয়; প্রতিটি আয়াত একই সময়ে নাজিল হয়েছে এমন নয়।');
-          simpleParagraph(panel, 'সূরার আলোচ্য বিষয়: ' + info.theme + ' (এটি নির্দিষ্ট শানে নুযুলের দাবি নয়।)');
-          renderReferences(panel, [info.themeSource]);
+          simpleParagraph(panel, info.period === 'মাক্কি'
+            ? 'এটি মাক্কি সূরা—হিজরতের আগে মক্কায় অবতীর্ণ। এই পর্বে মুশরিকদের বিরোধিতার মুখে তাওহিদ, রিসালাত ও আখিরাতের দাওয়াত ছিল প্রধান বিষয়।'
+            : 'এটি মাদানি সূরা—হিজরতের পর মদিনায় অবতীর্ণ। এই পর্বে মুসলিম সমাজ গঠন, বিধিবিধান ও সামাজিক নীতির আলোচনা ছিল প্রধান বিষয়।');
+          for (const text of (Array.isArray(info.history) ? info.history : [])) simpleParagraph(panel, text);
           if (info.occasions.length) {
             const h3 = document.createElement('h3');
-            h3.textContent = 'প্রমাণিত বা কুরআনে উল্লেখিত নির্দিষ্ট প্রেক্ষাপট';
+            h3.textContent = 'শানে নুযূল ও সংশ্লিষ্ট ঘটনা';
             panel.append(h3);
             renderBackgroundEntries(info.occasions);
           } else {
-            simpleParagraph(panel, 'এই সূরার নির্দিষ্ট আয়াত নাজিলের পৃথকভাবে যাচাই করা ঘটনা এখানে এখনো যুক্ত করা হয়নি।');
+            const h3 = document.createElement('h3');
+            h3.textContent = 'শানে নুযূল';
+            panel.append(h3);
+            simpleParagraph(panel, 'এই সূরার নির্দিষ্ট কোনো শানে নুযূল সহিহ সূত্রে বর্ণিত হয়নি। সূরাটি উপরে উল্লিখিত প্রেক্ষাপটে ধারাবাহিক ওহির অংশ হিসেবে নাজিল হয়েছে।');
           }
         } else {
           if (info.virtues.length) {
             renderBackgroundEntries(info.virtues);
           } else {
-            simpleParagraph(panel, 'এই সূরার স্বতন্ত্র ফযীলত সম্পর্কে সহিহ সূত্রে যাচাই করা কোনো নির্দিষ্ট বর্ণনা এখনো এখানে যুক্ত করা হয়নি।');
+            simpleParagraph(panel, 'এই সূরার স্বতন্ত্র ফযীলত সম্পর্কে সহিহ সূত্রে নির্দিষ্ট কোনো বর্ণনা পাওয়া যায় না।');
           }
           if (info.practices.length) {
             const h3 = document.createElement('h3');
-            h3.textContent = 'সহিহ সূত্রে বর্ণিত পাঠের আমল (পৃথক বিশেষ সওয়াবের দাবি নয়)';
+            h3.textContent = 'সহিহ সূত্রে বর্ণিত আমল';
             panel.append(h3);
             renderBackgroundEntries(info.practices);
+          }
+          if (info.generalVirtue && typeof info.generalVirtue.text === 'string') {
+            const g = document.createElement('h3');
+            g.textContent = 'কুরআন তিলাওয়াত ও শেখার সাধারণ মর্যাদা';
+            panel.append(g);
+            renderBackgroundEntries([info.generalVirtue]);
           }
         }
       }).catch(() => {
@@ -219,7 +229,14 @@
       return;
     }
     if (key === 'intro') {
-      if (htmlIntro) simpleParagraph(panel, htmlIntro);
+      const introSlot = document.createElement('div');
+      panel.append(introSlot);
+      getBackground().then(info => {
+        if (sectionVersion !== version) return;
+        const list = Array.isArray(info.intro) ? info.intro : [];
+        if (list.length) list.forEach(text => simpleParagraph(introSlot, text));
+        else if (htmlIntro) simpleParagraph(introSlot, htmlIntro);
+      }).catch(() => { if (sectionVersion === version && htmlIntro) simpleParagraph(introSlot, htmlIntro); });
       if (surahMeta) simpleParagraph(panel, 'সূরা ' + (bengaliMeta?.title || surahMeta.transliteration) + ' — কুরআনের ' + digits(n) + ' নম্বর সূরা; ' + digits(surahMeta.verseCount) + 'টি আয়াত; ' + (surahMeta.revelation === 'meccan' ? 'মাক্কি' : 'মাদানি') + '।');
       const loading = simpleParagraph(panel, 'সূরা-সংক্রান্ত উৎস-নোট লোড হচ্ছে…');
       getNotes().then(notes => {
@@ -231,7 +248,6 @@
           noteText(panel, virtueHeading > 0 ? first.text.slice(0, virtueHeading) : first.text);
 
         }
-        else simpleParagraph(panel, 'এই সূরার অতিরিক্ত পরিচিতিমূলক উৎস-নোট পাওয়া যায়নি।');
       }).catch(() => {
         if (sectionVersion === version) loading.textContent = 'সূরার পরিচিতিমূলক উৎস-নোট এখন লোড করা যাচ্ছে না।';
       });

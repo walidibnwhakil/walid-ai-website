@@ -1566,7 +1566,8 @@
       return (Math.floor((now + offset) / day) + 1) * day - offset - now + 1000;
     }
     function clearQuotaBanner() {
-      document.getElementById("quotaBanner")?.remove(); send.classList.remove("quota-dim");
+      document.getElementById("quotaBanner")?.remove(); send.classList.remove("quota-dim"); micButton?.classList.remove("quota-dim");
+      if (micButton && !chatSending) micButton.disabled = false;
       clearTimeout(quotaTimer); quotaBlocked = false; if (!chatSending) send.disabled = false;
     }
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && quotaBlocked && Date.now() >= quotaBlockedUntil) clearQuotaBanner(); });
@@ -1584,10 +1585,10 @@
         const login = document.createElement("button"); login.type = "button"; login.textContent = chatT("লগ ইন", "Log in");
         login.addEventListener("click", () => openLogin("login")); banner.append(login);
       }
-      form.parentNode.insertBefore(banner, form); send.classList.add("quota-dim");
+      form.parentNode.insertBefore(banner, form); send.classList.add("quota-dim"); micButton?.classList.add("quota-dim");
       if (!providerWide) {
-        // The daily quota resets at midnight Dhaka time; keep Send off until then.
-        quotaBlocked = true; quotaBlockedUntil = Date.now() + dhakaMidnightDelay(); send.disabled = true;
+        // The daily quota resets at midnight Dhaka time; keep Send and voice off until then.
+        quotaBlocked = true; quotaBlockedUntil = Date.now() + dhakaMidnightDelay(); send.disabled = true; if (micButton) micButton.disabled = true;
         clearTimeout(quotaTimer); quotaTimer = setTimeout(clearQuotaBanner, dhakaMidnightDelay());
       }
       scrollChatToLatest();
@@ -1982,6 +1983,7 @@
         chat.classList.remove("chat-busy");
         chatSending = false;
         send.disabled = quotaBlocked;
+        if (micButton) micButton.disabled = quotaBlocked;
         // On phones focusing the box would pop the keyboard up over the answer.
         if (!window.matchMedia("(pointer: coarse)").matches) input.focus();
       }

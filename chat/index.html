@@ -816,6 +816,9 @@
       border-radius:50%;
     }
     .composer-hint { display:none; }
+    .mic-button { background:#f2f5f2; color:#26342b; }
+    .mic-button:hover { background:#e5eee7; }
+    .mic-button.recording { background:#e5484d; color:#fff; }
 
     .send-arrow {
       width:20px;
@@ -1259,6 +1262,9 @@
           aria-label="Ask a question"></textarea>
         <div class="composer-bottom">
           <span id="uploadQuotaHint" class="composer-hint">Files and photos are processed to answer your request</span>
+          <button id="micBtn" class="mic-button send-button" type="button" aria-label="Voice input" aria-pressed="false" title="Voice input">
+            <svg class="send-arrow" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </button>
           <button id="send" class="primary send-button" type="submit" aria-label="Send">
             <svg class="send-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
             <span class="sr-only">Send</span>
@@ -1430,7 +1436,7 @@
   <script>
     (()=>{const vv=window.visualViewport;if(!vv||!matchMedia('(max-width: 650px)').matches)return;const root=document.documentElement;let raf=0;const fit=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{root.style.setProperty('--vvh',Math.round(vv.height)+'px');if(vv.offsetTop>0||window.scrollY>0)window.scrollTo(0,0);});};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);window.addEventListener('orientationchange',fit);document.addEventListener('focusin',()=>setTimeout(fit,120));document.addEventListener('focusout',()=>setTimeout(fit,120));fit();})();
     (()=>{if(!matchMedia('(max-width: 650px)').matches)return;let startX=0,startY=0,reloaded=false;document.addEventListener('touchstart',event=>{if(event.touches.length!==1)return;startX=event.touches[0].clientX;startY=event.touches[0].clientY;reloaded=false},{passive:true});document.addEventListener('touchmove',event=>{if(reloaded||event.touches.length!==1)return;const chat=document.getElementById('chat');if(chat&&(chat.contains(event.target)||chat.scrollTop>0))return;if(event.target.closest&&event.target.closest('#form,.composer'))return;const dx=event.touches[0].clientX-startX,dy=event.touches[0].clientY-startY;if(startY<100&&dy>120&&Math.abs(dx)<70){reloaded=true;location.reload()}},{passive:true})})();
-  </script>  <script src="/chat-ui.js?v=20261208o" defer></script><script src="/app.js?v=20261208z" defer></script>
+  </script>  <script src="/chat-ui.js?v=20261208o" defer></script><script src="/app.js?v=20261209a" defer></script>
 <script src="/usage.js?v=20261109-2"></script><footer class="legal-footer"><nav aria-label="Site information"><a href="/about-us/">About Us</a><span aria-hidden="true">·</span><a href="/contact-us/">Contact Us</a><span aria-hidden="true">·</span><a href="/privacy-policy/">Privacy Policy</a><span aria-hidden="true">·</span><a href="/terms-of-service/">Terms of Service</a></nav><p>© 2026 Walid AI. All rights reserved.</p></footer>
 </body>
 </html>

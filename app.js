@@ -9,6 +9,8 @@
       dislike: '<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>',
       clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
       check: '<path d="m5 12 4 4L19 6"/>',
+      speak: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+      mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
       pin: '<path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3Z"/>',
       share: '<path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
       select: '<path d="M5 3H3v2M9 3h2M15 3h2M21 3v2M3 9v2M21 9v2M3 15v2M21 15v2M3 21h2M9 21h2M15 21h2M21 21h-2"/><path d="M8 12h8M12 8v8"/>',
@@ -1148,6 +1150,22 @@
           bubble.tabIndex = 0;
         } else {
           const bnUi = languageSelect.value === "bn";
+          actions.append(actionButton("share", bnUi ? "উত্তর শেয়ার করুন" : "Share answer", async () => {
+            const shareText = ChatUI.plainAnswer(currentText());
+            if (navigator.share) { navigator.share({ text: shareText }).catch(() => {}); return; }
+            try { await navigator.clipboard.writeText(shareText); } catch {}
+          }));
+          let speakingNow = false;
+          actions.append(actionButton("speak", bnUi ? "উত্তর শুনুন" : "Listen to answer", button => {
+            if (!("speechSynthesis" in window)) return;
+            if (speakingNow) { speechSynthesis.cancel(); speakingNow = false; button.classList.remove("active"); return; }
+            const utterance = new SpeechSynthesisUtterance(ChatUI.plainAnswer(currentText()));
+            utterance.lang = bnUi ? "bn-BD" : "en-US";
+            const voice = speechSynthesis.getVoices().find(item => /^bn/i.test(item.lang));
+            if (bnUi && voice) utterance.voice = voice;
+            utterance.onend = utterance.onerror = () => { speakingNow = false; button.classList.remove("active"); };
+            speakingNow = true; button.classList.add("active"); speechSynthesis.speak(utterance);
+          }));
           const readSet = name => { try { return new Set(JSON.parse(localStorage.getItem(name) || "[]")); } catch { return new Set(); } };
           const writeSet = (name, set) => { try { localStorage.setItem(name, JSON.stringify([...set].slice(-100))); } catch {} };
           const likeButton = actionButton("like", bnUi ? "ভালো উত্তর" : "Good answer", button => {
@@ -1688,6 +1706,33 @@
       if (/(split|extract pages|separate pages|ভাগ|আলাদা পৃষ্ঠা|পৃষ্ঠা আলাদা)/i.test(text)) return "split-pdf";
       if (/(compress|shrink|reduce.*size|file size|কমপ্রেস|সাইজ কম|ছোট করে)/i.test(text)) return "compress-pdf";
       return "";
+    }
+
+    const micButton = document.getElementById("micBtn");
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (micButton) {
+      if (!SpeechRec) {
+        micButton.style.display = "none";
+      } else {
+        const recognizer = new SpeechRec();
+        recognizer.lang = "bn-BD";
+        recognizer.interimResults = false;
+        recognizer.maxAlternatives = 1;
+        let listening = false;
+        const setListening = on => { listening = on; micButton.classList.toggle("recording", on); micButton.setAttribute("aria-pressed", String(on)); };
+        recognizer.onresult = event => {
+          const spoken = String(event.results[0]?.[0]?.transcript || "").trim();
+          if (spoken) { input.value = input.value ? input.value + " " + spoken : spoken; resizeComposer(); input.focus(); }
+        };
+        recognizer.onend = () => setListening(false);
+        recognizer.onerror = () => setListening(false);
+        micButton.title = chatT("ভয়েসে বলুন", "Speak your question");
+        micButton.setAttribute("aria-label", chatT("ভয়েসে বলুন", "Speak your question"));
+        micButton.addEventListener("click", () => {
+          if (listening) { recognizer.stop(); return; }
+          try { recognizer.start(); setListening(true); } catch { setListening(false); }
+        });
+      }
     }
 
     form.addEventListener("submit", async (event) => {

@@ -1370,8 +1370,34 @@
       flushParagraph();
       node.replaceChildren(fragment);
     }
+    function renderTimeCard(node, text) {
+      const m = String(text).trim().match(/^(?:এখন বাংলাদেশ সময়|The time in Bangladesh is) (\d{2}):(\d{2}) (AM|PM) \((?:ঢাকা|Dhaka)\), (\d{2})-(\d{2})-(\d{4})[।.]$/);
+      if (!m) return false;
+      const bn = /^এখন/.test(String(text).trim());
+      const hour = Number(m[1]), minute = Number(m[2]), day = Number(m[4]), month = Number(m[5]), year = Number(m[6]);
+      if (hour < 1 || hour > 12 || minute > 59 || month < 1 || month > 12) return false;
+      const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+      const digits = value => bn ? String(value).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]) : String(value);
+      const days = bn ? ["রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার"] : ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const months = bn ? ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"] : ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      const hourAngle = ((hour % 12) + minute / 60) * 30, minuteAngle = minute * 6;
+      const card = document.createElement("div"); card.className = "time-card";
+      const face = document.createElement("div"); face.className = "time-face";
+      face.innerHTML = '<svg width="104" height="104" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#d9ddd9" stroke-width="2.5"/>'
+        + '<g stroke="#9aa49d" stroke-width="2" stroke-linecap="round"><path d="M50 8v6M50 86v6M8 50h6M86 50h6"/></g>'
+        + '<g stroke="#111" stroke-linecap="round"><path d="M50 50V28" stroke-width="3.6" transform="rotate(' + hourAngle + ' 50 50)"/><path d="M50 50V17" stroke-width="2.6" transform="rotate(' + minuteAngle + ' 50 50)"/></g>'
+        + '<circle cx="50" cy="50" r="3" fill="#14532d"/></svg>';
+      const info = document.createElement("div"); info.className = "time-info";
+      const label = document.createElement("div"); label.className = "time-label"; label.textContent = bn ? "বাংলাদেশ সময় (ঢাকা)" : "Bangladesh time (Dhaka)";
+      const big = document.createElement("div"); big.className = "time-big"; big.textContent = digits(String(hour)) + ":" + digits(m[2]);
+      const ampm = document.createElement("small"); ampm.textContent = m[3]; big.append(ampm);
+      const date = document.createElement("div"); date.className = "time-date"; date.textContent = days[weekday] + ", " + digits(day) + " " + months[month - 1] + " " + digits(year);
+      info.append(label, big, date); card.append(face, info); node.append(card);
+      return true;
+    }
     function renderAnswerContent(node, text, weather = false) {
       const { body } = ChatUI.splitAnswer(text);
+      if (renderTimeCard(node, body)) return;
       const table = parseMarkdownTable(body);
       if (table && weather && renderWeatherCard(node, body.slice(0, body.indexOf("|")).trim(), table)) return;
       if (table) {

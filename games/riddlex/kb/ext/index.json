@@ -1600,8 +1600,8 @@
     "from_ar",
     "from_za"
    ],
-   "records": 19932,
-   "entities": 19932,
+   "records": 19937,
+   "entities": 19937,
    "filled_unknown": 74,
    "conflicts": 4491,
    "conflicts_applied": false,
@@ -1902,7 +1902,7 @@
     "Q2532395": 1500
    },
    "shard": "people-x.bin",
-   "bytes": 997053,
+   "bytes": 997375,
    "crc": 1109910340
   }
  },

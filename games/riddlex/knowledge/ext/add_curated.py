@@ -64,6 +64,19 @@ def main():
             else:
                 warn.append(f"by_id: {eid} unknown question {tok}")
         id_hit += 1
+    # A person confirmed in one sport is NOT in the other (combat sports may overlap).
+    sports = ["xc_tennis", "xc_basketball", "xc_boxer", "xc_wrestler", "xc_mma", "xc_racing", "xc_swimmer", "xc_track", "xc_chess"]
+    combat = {"xc_boxer", "xc_wrestler", "xc_mma"}
+    for eid, row in rows.items():
+        yes_s = {x for x in sports if row.get(x) == L.YES}
+        if not yes_s:
+            continue
+        for x in sports:
+            if x in yes_s or x not in qids or row.get(x):
+                continue
+            if x in combat and yes_s & combat:
+                continue
+            row[x] = L.NO
     for k, eid in best.items():
         attrs, name = entities["person"][eid]
         row = rows.setdefault(eid, {})

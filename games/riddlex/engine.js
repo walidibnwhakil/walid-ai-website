@@ -333,6 +333,7 @@ function hardFacts() {
     // missing facts or an ambiguous ex must NOT receive
     // HARD_MISSING scores. Keep these likelihoods soft.
     ...PRIMARY_JOBS.map((job) => [job]),
+    ...["xc_tennis","xc_basketball","xc_boxer","xc_wrestler","xc_mma","xc_racing","xc_swimmer","xc_track","xc_chess"].map((id) => [id]),
     ["played_barcelona"],
     ["ballon_dor"],
     ["zia_family"],
@@ -3715,6 +3716,16 @@ export function decide(state) {
         state.answers.slice(-3).every(row => row.value === "unknown")) {
       const pick = topTwo(state).best;
       if (pick >= 0 && state.alive.includes(pick)) return { type: "guess", index: pick };
+    }
+    // A person left with a handful of candidates and a question that every one of them answers the same
+    // way cannot learn anything from it: name the most likely one instead of asking until the game ends.
+    if (result?.type === "ask" && state.category === "character" && state.guesses < 3 &&
+        state.alive.length > 0 && state.alive.length <= 10 && state.answers.length >= 12) {
+      const qi = pool.qIndex.get(result.qid);
+      if (qi != null && new Set(state.alive.map(i => factBit(pool, i, qi))).size === 1) {
+        const pick = topTwo(state).best;
+        if (pick >= 0 && state.alive.includes(pick)) return { type: "guess", index: pick };
+      }
     }
     return result;
   } finally { if (!outer) fbMemo = null; }

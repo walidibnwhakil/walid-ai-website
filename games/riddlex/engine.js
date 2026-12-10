@@ -112,9 +112,20 @@ function regionBit(pool, index, members) {
     else if (bit === 1) nos += 1;
   }
   if (yes) return 2;
+  // People from a country outside the 24 packed ones carry it as an extension fact (xc_from_ch ...):
+  // that still decides the continent.
+  const ext = REGION_EXT[members[0]];
+  if (ext) for (const code of ext) if (extBit(pool.ids[index], "xc_from_" + code) === 2) return 2;
   if (present > 0 && nos === present) return 1;
   return 0;
 }
+const REGION_EXT = (() => {
+  const eu = ["nl", "pt", "se", "no", "pl", "ua", "be", "ch", "gr", "ie", "at", "dk", "hr"];
+  const as = ["np", "lk", "af", "ir", "iq", "il", "ae", "qa", "my", "th", "ph", "vn", "sg", "mm"];
+  const af = ["ke", "gh", "et", "ma", "sn", "cm", "dz"];
+  const na = ["jm", "cu"], sa = ["co", "cl", "uy", "pe"], oc = ["nz"];
+  return { from_gb: eu, from_bd: as, from_ng: af, from_us: na, from_br: sa, from_au: oc };
+})();
 
 // The real casebook is the one that already contains Fakhrul. Small test
 // pools keep the attributes they were built with.
@@ -334,6 +345,7 @@ function hardFacts() {
     // HARD_MISSING scores. Keep these likelihoods soft.
     ...PRIMARY_JOBS.map((job) => [job]),
     ...["xc_tennis","xc_basketball","xc_boxer","xc_wrestler","xc_mma","xc_racing","xc_swimmer","xc_track","xc_chess"].map((id) => [id]),
+    ...["np","lk","af","ir","iq","il","ae","qa","my","th","ph","vn","sg","mm","nl","pt","se","no","pl","ua","be","ch","gr","ie","at","dk","hr","ke","gh","et","ma","sn","cm","dz","co","cl","uy","pe","jm","cu","nz"].map((c) => ["xc_from_" + c]),
     ["played_barcelona"],
     ["ballon_dor"],
     ["zia_family"],

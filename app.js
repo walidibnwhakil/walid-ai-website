@@ -133,6 +133,7 @@
     let currentConversationId = newConversationId();
     let chatMessages = [];
     let pendingTurn = null;
+    let editingIndex = null, editDraft = "", editHint = null;
     const ChatUI = window.WalidChatUI;
     let restoringChat = false;
     let persistQueue = Promise.resolve();
@@ -1217,31 +1218,39 @@
         const body = bubble.querySelector(".message-body"); const range = document.createRange(); range.selectNodeContents(body);
         const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
       });
-      if (bubble.classList.contains("latest-question") && !chatSending) add(chatT("সম্পাদনা", "Edit"), "edit", () => showQuestionEditor(bubble, index));
+      if (bubble.classList.contains("latest-question") && !chatSending) add(chatT("সম্পাদনা", "Edit"), "edit", () => startMessageEdit(bubble, index));
       document.body.append(menu);
       const box = bubble.getBoundingClientRect(), width = menu.offsetWidth, height = menu.offsetHeight;
       menu.style.left = Math.max(8, Math.min(innerWidth - width - 8, box.right - width)) + "px";
       const below = box.bottom + 6, top = below + height > innerHeight - 8 ? Math.max(8, box.top - height - 6) : below;
       menu.style.top = top + "px";
     }
-    function showQuestionEditor(bubble, index) {
-      if (chatSending || bubble.querySelector(".question-editor")) return;
-      const editor = document.createElement("form"); editor.className = "question-editor";
-      const field = document.createElement("textarea"); field.value = chatMessages[index].text; field.maxLength = 2000;
-      field.setAttribute("aria-label", languageSelect.value === "bn" ? "প্রশ্ন সম্পাদনা" : "Edit question");
-      const controls = document.createElement("div"); controls.className = "edit-controls";
-      const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = languageSelect.value === "bn" ? "বাতিল" : "Cancel";
-      const save = document.createElement("button"); save.type = "submit"; save.textContent = languageSelect.value === "bn" ? "পাঠান" : "Send";
-      const close = () => { editor.remove(); bubble.classList.remove("editing", "question-menu-open"); bubble.focus(); };
-      cancel.addEventListener("click", close);
-      field.addEventListener("keydown", event => { if (event.key === "Escape") { event.preventDefault(); close(); } });
-      editor.addEventListener("submit", event => {
-        event.preventDefault(); event.stopPropagation(); if (!field.value.trim() || chatSending) return;
-        pendingTurn = { kind: "edit", index }; input.value = field.value.trim(); close(); resizeComposer(); form.requestSubmit();
-      });
-      controls.append(cancel, save); editor.append(field, controls); bubble.classList.add("editing"); bubble.append(editor); field.focus();
-      field.style.height = Math.max(72, field.scrollHeight) + "px";
+    // Editing a message works like the Claude app: the original message stays, and the composer switches to an "Editing message" mode.
+    function startMessageEdit(bubble, index) {
+      if (chatSending || editingIndex !== null) return;
+      editDraft = input.value; editingIndex = index;
+      input.value = String(chatMessages[index]?.text || "");
+      document.getElementById("editBarLabel").textContent = chatT("মেসেজ সম্পাদনা", "Editing message");
+      const cancelButton = document.getElementById("editCancel");
+      const cancelLabel = chatT("সম্পাদনা বাতিল", "Cancel edit"); cancelButton.setAttribute("aria-label", cancelLabel); cancelButton.title = cancelLabel;
+      form.classList.add("is-editing");
+      editHint = document.createElement("div"); editHint.className = "edit-hint";
+      editHint.textContent = chatT("Walid AI আপনার সম্পাদিত মেসেজ থেকে নতুন করে শুরু করবে।", "Walid AI will start over from your edited message.");
+      bubble.after(editHint);
+      resizeComposer(); input.focus(); input.setSelectionRange(input.value.length, input.value.length);
     }
+    function cancelMessageEdit(restoreDraft = true) {
+      if (editingIndex === null) return;
+      editingIndex = null;
+      editHint?.remove(); editHint = null;
+      form.classList.remove("is-editing");
+      if (restoreDraft) input.value = editDraft;
+      editDraft = ""; resizeComposer();
+    }
+    document.getElementById("editCancel").addEventListener("click", () => { cancelMessageEdit(true); input.focus(); });
+    input.addEventListener("keydown", event => { if (event.key === "Escape" && editingIndex !== null) { event.preventDefault(); cancelMessageEdit(true); } });
+    // If the chat view is cleared or switched while editing, leave edit mode and bring back the earlier draft.
+    new MutationObserver(() => { if (editingIndex !== null && !(editHint && editHint.isConnected)) cancelMessageEdit(true); }).observe(chat, { childList: true });
     function cleanLinkCards(links) {
       return (Array.isArray(links) ? links : []).map((item) => ({ title: String(item && item.title || "").slice(0, 80), path: String(item && item.path || "") }))
         .filter((item) => item.title && /^\/[A-Za-z0-9_\-./#=]*$/.test(item.path) && !item.path.startsWith("//")).slice(0, 8);
@@ -1999,7 +2008,8 @@
       chatSending = true;
       send.disabled = true;
       const requestConversationId = currentConversationId;
-      const operation = pendingTurn; pendingTurn = null;
+      const operation = pendingTurn || (editingIndex !== null ? { kind: "edit", index: editingIndex } : null); pendingTurn = null;
+      if (editingIndex !== null) cancelMessageEdit(false);
       const originalMessages = chatMessages.map(item => ({ ...item }));
       const turn = ChatUI.prepareTurn(chatMessages, operation, question);
       const priorHistory = trimChatHistory(turn.history);

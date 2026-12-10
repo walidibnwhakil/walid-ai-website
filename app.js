@@ -351,7 +351,8 @@
           source: item.source || "",
           sources: ChatUI.normalizeSources(item.sources),
           links: cleanLinkCards(item.links),
-          seconds: Number.isFinite(item.seconds) ? item.seconds : null
+          seconds: Number.isFinite(item.seconds) ? item.seconds : null,
+          attachments: Array.isArray(item.attachments) ? item.attachments : []
         })),
         updatedAt: Date.now()
       };
@@ -684,13 +685,27 @@
           return;
         }
       }
+      const makeChatThumb = (dataUrl) => new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, 160 / Math.max(img.width, img.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale)); canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", 0.6));
+        };
+        img.onerror = () => resolve("");
+        img.src = dataUrl;
+      });
       for (const file of files) {
         if (pendingUploads.length >= 5) { addMessage("error", languageSelect.value === "bn" ? "একটি বার্তায় সর্বোচ্চ ৫টি ফাইল যোগ করা যাবে।" : "You can attach up to 5 files to one message."); break; }
         if (file.size > 5 * 1024 * 1024) { addMessage("error", languageSelect.value === "bn" ? `${file.name}: ফাইলটি ৫ MB-এর বেশি।` : `${file.name}: files must be 5 MB or smaller.`); continue; }
         if (!/^(image\/(png|jpeg|webp|gif)|application\/pdf|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document|text\/(plain|markdown|csv))$/i.test(file.type)) { addMessage("error", languageSelect.value === "bn" ? `${file.name}: এই ফাইলের ধরন সমর্থিত নয়।` : `${file.name}: this file type is not supported.`); continue; }
         try {
           const data = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); });
-          pendingUploads.push({ name: file.name, type: file.type, data: "data:" + file.type + ";base64," + String(data).split(",").pop() });
+          const dataUrl = "data:" + file.type + ";base64," + String(data).split(",").pop();
+          const thumb = file.type.startsWith("image/") ? await makeChatThumb(dataUrl) : "";
+          pendingUploads.push({ name: file.name, type: file.type, data: dataUrl, thumb });
         } catch { addMessage("error", file.name + ": ফাইলটি পড়া যায়নি।"); }
       }
       fileInput.value = "";
@@ -1216,8 +1231,8 @@
         meta.attachments.forEach(item => {
           const tile = document.createElement("div"); tile.className = "attachment-tile"; tile.title = item.name;
           const media = document.createElement("div"); media.className = "attachment-tile-media";
-          if (String(item.type).startsWith("image/")) {
-            const img = document.createElement("img"); img.src = item.data; img.alt = item.name; media.append(img);
+          if (String(item.type).startsWith("image/") && (item.thumb || item.data)) {
+            const img = document.createElement("img"); img.src = item.thumb || item.data; img.alt = item.name; media.append(img);
           } else {
             media.classList.add("attachment-tile-doc");
             media.textContent = item.type === "application/pdf" ? "PDF" : item.type.includes("wordprocessingml") ? "DOCX" : item.type === "text/csv" ? "CSV" : item.type === "text/markdown" ? "MD" : "TXT";
@@ -1230,7 +1245,7 @@
       const old = isTurn ? chat.querySelector(`[data-message-index="${index}"]`) : null;
       if (old && !restoringChat) old.replaceWith(bubble); else chat.append(bubble);
       if (isTurn && !restoringChat) {
-        chatMessages[index] = { kind, text: String(text || ""), source, sources: ChatUI.normalizeSources(meta.sources), seconds: meta.seconds ?? null, answeringMode: meta.answeringMode || "", links: cleanLinkCards(meta.links) };
+        chatMessages[index] = { kind, text: String(text || ""), source, sources: ChatUI.normalizeSources(meta.sources), seconds: meta.seconds ?? null, answeringMode: meta.answeringMode || "", links: cleanLinkCards(meta.links), attachments: (Array.isArray(meta.attachments) ? meta.attachments : []).slice(0, 3).map(a => ({ name: a.name, type: a.type, thumb: a.thumb || "" })) };
         dismissWelcome(); void persistConversation();
       }
       const currentText = () => String(chatMessages[index]?.text || "");

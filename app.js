@@ -394,6 +394,38 @@
       drawHistory(guestRecords().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)));
     }
 
+    // Name a chat from the gist of its first exchange (like Claude or ChatGPT) instead of cutting its first message.
+    // Falls back silently to the first message when no title comes back.
+    const titleAttempts = new Map();
+    async function requestAutoTitle() {
+      if (privateChat || !API) return;
+      const id = currentConversationId;
+      const firstUser = chatMessages.find((item) => item.kind === "user");
+      const firstAnswer = chatMessages.find((item) => item.kind === "ai");
+      if (!firstUser || !firstAnswer) return;
+      const source = String(firstUser.text || "").slice(0, 200);
+      const attemptKey = id + "|" + source;
+      if ((titleAttempts.get(attemptKey) || 0) >= 2) return;
+      await persistQueue; // the chat must be saved before its title can be changed
+      const find = () => (historyOwner ? localAccountRecords(historyOwner) : guestRecords()).find((item) => item.id === id);
+      const stored = find();
+      if (!stored || stored.customTitle || (stored.autoTitle && stored.titleSource === source)) return;
+      titleAttempts.set(attemptKey, (titleAttempts.get(attemptKey) || 0) + 1);
+      try {
+        const headers = { "Content-Type": "application/json" };
+        try { const token = await getAuthorizationToken(); if (token) headers.Authorization = "Bearer " + token; } catch {}
+        const files = (Array.isArray(firstUser.attachments) ? firstUser.attachments : []).map((item) => String(item && item.name || "")).filter(Boolean).slice(0, 3);
+        const response = await fetch(API + "/api/title", { method: "POST", headers, body: JSON.stringify({
+          question: String(firstUser.text || "").replace("__FILE_ONLY__", "").slice(0, 500),
+          answer: ChatUI.plainAnswer(String(firstAnswer.text || "")).slice(0, 1500), files }) });
+        if (!response.ok) return;
+        const title = String((await response.json()).title || "").trim().slice(0, 72);
+        const latest = find(); // the person may have renamed the chat while this was running
+        if (!title || !latest || latest.customTitle || latest.titleSource !== source && latest.titleSource !== undefined) return;
+        await patchRecord(latest, { title, autoTitle: true, titleSource: source });
+      } catch {}
+    }
+
     function persistConversation() {
       if (restoringChat || !chatMessages.length || privateChat) return;
       rememberActiveConversation();
@@ -411,9 +443,11 @@
         })),
         updatedAt: Date.now()
       };
+      record.titleSource = String(chatMessages.find((item) => item.kind === "user")?.text || "").slice(0, 200);
       const previous = (historyOwner ? localAccountRecords(historyOwner) : guestRecords()).find((item) => item.id === record.id);
       if (previous) {
         if (previous.customTitle && previous.title) { record.title = previous.title; record.customTitle = true; }
+        else if (previous.autoTitle && previous.title && previous.titleSource === record.titleSource) { record.title = previous.title; record.autoTitle = true; }
         if (previous.pinned) record.pinned = true;
         if (previous.shareId && previous.shareToken) { record.shareId = previous.shareId; record.shareToken = previous.shareToken; }
       }
@@ -2230,6 +2264,7 @@
         if (streamedBubble) chat.scrollTop = savedScroll;
         clearQuotaBanner();
         void persistConversation();
+        void requestAutoTitle();
 
         addFeedback(answer, question, data.answer);
 

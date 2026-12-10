@@ -126,6 +126,8 @@
     let uploadQuota = null;
     let privateChat = false;
     let historySearchTerm = "";
+    let historyExpanded = false;
+    const HISTORY_PREVIEW = 5;
     let lastHistoryRecords = [];
 
     let firestoreDB = null;
@@ -330,7 +332,10 @@
     function drawHistory(records) {
       lastHistoryRecords = records;
       historyList.replaceChildren();
-      records.filter(matchesHistorySearch).slice().sort((a,b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || 0) - (a.updatedAt || 0)).forEach((record) => {
+      const sorted = records.filter(matchesHistorySearch).slice().sort((a,b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || 0) - (a.updatedAt || 0));
+      // Like the Claude app: a few recent chats, then "Show more". While searching, every match is shown.
+      const collapsed = !historySearchTerm.trim() && !historyExpanded && sorted.length > HISTORY_PREVIEW;
+      (collapsed ? sorted.slice(0, HISTORY_PREVIEW) : sorted).forEach((record) => {
         const row = document.createElement("div"); row.className = "history-row";
         const button = document.createElement("button");
         button.type = "button";
@@ -342,6 +347,13 @@
         remove.addEventListener("click", (event) => { event.stopPropagation(); openChatMenu(remove, record); });
         row.append(button, remove); historyList.appendChild(row);
       });
+      if (!historySearchTerm.trim() && sorted.length > HISTORY_PREVIEW) {
+        const toggle = document.createElement("button"); toggle.type = "button"; toggle.className = "history-more-toggle";
+        toggle.textContent = historyExpanded ? chatT("কম দেখুন", "Show less") : chatT("আরও দেখুন", "Show more");
+        toggle.setAttribute("aria-expanded", historyExpanded ? "true" : "false");
+        toggle.addEventListener("click", () => { historyExpanded = !historyExpanded; drawHistory(lastHistoryRecords); });
+        historyList.appendChild(toggle);
+      }
     }
 
     function guestRecords() {

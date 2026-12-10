@@ -20,6 +20,15 @@
           });
           db.close();
         },
+        remove: async (id) => {
+          const db = await open();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction("files", "readwrite");
+            tx.objectStore("files").delete(id);
+            tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+          });
+          db.close();
+        },
         load: async (id) => {
           const db = await open();
           const value = await new Promise((resolve, reject) => {
@@ -235,6 +244,8 @@
         if (currentConversationId === record.id) {
           currentConversationId = newConversationId(); chatMessages = []; chat.replaceChildren(); restoreWelcome(); rememberActiveConversation();
         }
+        // Remove this chat's stored attachment files from this browser too.
+        (record.messages || []).forEach((message) => (message.attachments || []).forEach((item) => { if (item.fid) chatFiles.remove(item.fid).catch(() => {}); }));
         drawHistory(historyOwner ? await loadAccountRecords(false) : guestRecords());
       } catch { addMessage("error", chatT("চ্যাটটি মোছা যায়নি। পরে আবার চেষ্টা করুন।", "This chat could not be deleted. Try again later.")); }
     }

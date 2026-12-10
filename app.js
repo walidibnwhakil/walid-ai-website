@@ -695,12 +695,46 @@
       }
       fileInput.value = "";
       attachmentList.replaceChildren();
+      const attachmentLabel = type => (type === "application/pdf" ? "PDF" : type.includes("wordprocessingml") ? "DOCX" : type === "text/csv" ? "CSV" : type === "text/markdown" ? "MD" : "TXT");
+      // PDF first-page preview uses pdf.js (free, loaded from cdnjs only when a PDF is attached).
+      const loadPdfJs = () => new Promise((resolve, reject) => {
+        if (window.pdfjsLib) { resolve(window.pdfjsLib); return; }
+        const script = document.createElement("script");
+        script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+        script.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; resolve(window.pdfjsLib); };
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+      const drawPdfThumb = async (dataUrl, host) => {
+        const pdfjs = await loadPdfJs();
+        const bytes = Uint8Array.from(atob(dataUrl.split(",")[1]), char => char.charCodeAt(0));
+        const pdf = await pdfjs.getDocument({ data: bytes }).promise;
+        const page = await pdf.getPage(1);
+        const natural = page.getViewport({ scale: 1 });
+        const viewport = page.getViewport({ scale: 112 / natural.width });
+        const canvas = document.createElement("canvas");
+        canvas.width = viewport.width; canvas.height = viewport.height;
+        await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+        host.replaceChildren(canvas);
+      };
       pendingUploads.forEach((item, index) => {
-        const chip = document.createElement("span"); chip.className = "attachment-chip";
-        const filename = document.createElement("span"); filename.className = "attachment-chip-name"; filename.textContent = item.name; filename.title = item.name;
-        const remove = document.createElement("button"); remove.type = "button"; remove.textContent = " ×"; remove.setAttribute("aria-label", item.name + (languageSelect.value === "bn" ? " সরান" : " remove"));
+        const isImage = item.type.startsWith("image/");
+        const isPdf = item.type === "application/pdf";
+        const tile = document.createElement("div"); tile.className = "attachment-tile"; tile.title = item.name;
+        const media = document.createElement("div"); media.className = "attachment-tile-media";
+        if (isImage) {
+          const img = document.createElement("img"); img.src = item.data; img.alt = item.name; media.appendChild(img);
+        } else if (isPdf) {
+          media.classList.add("attachment-tile-doc"); media.textContent = "PDF";
+          drawPdfThumb(item.data, media).catch(() => {});
+        } else {
+          media.classList.add("attachment-tile-doc"); media.textContent = attachmentLabel(item.type);
+        }
+        const remove = document.createElement("button"); remove.type = "button"; remove.className = "attachment-tile-remove"; remove.textContent = "×"; remove.setAttribute("aria-label", item.name + (languageSelect.value === "bn" ? " সরান" : " remove"));
         remove.addEventListener("click", () => { pendingUploads.splice(index, 1); fileInput.dispatchEvent(new Event("change")); });
-        chip.append(filename, remove); attachmentList.appendChild(chip);
+        tile.append(media, remove);
+        if (isPdf) { const badge = document.createElement("span"); badge.className = "attachment-tile-badge"; badge.textContent = "PDF"; tile.append(badge); }
+        attachmentList.appendChild(tile);
       });
       attachmentList.classList.toggle("hidden", pendingUploads.length === 0);
     });

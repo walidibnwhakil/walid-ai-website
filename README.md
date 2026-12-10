@@ -16,7 +16,7 @@
 ## Learning and knowledge
 
 - [Al-Quran & Islam](https://walid-ai.com/islam/): all 114 surahs with Arabic text and Bengali translation, introductions and source acknowledgments.
-- [Education](https://walid-ai.com/sections/education/): study and learning resources.
+- [Education](https://walid-ai.com/education/): study and learning resources.
 - [History and literature](https://walid-ai.com/others/): Bengali historical narratives and literary works.
 - [Sports](https://walid-ai.com/sports/): football and cricket information.
 - [AI Chat](https://walid-ai.com/chat/): an additional conversational assistant.

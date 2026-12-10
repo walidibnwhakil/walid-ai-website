@@ -122,7 +122,7 @@ check("১৯৪৭ সালের" not in sections[20][1], "post-colonial king
 
 check('href="https://walid-ai.com/others/history/british-empire/"' in HTML,
       "canonical URL changed")
-check('src="/walid-ai-approved-logo.png"' in HTML, "approved logo changed")
+check('src="/walid-ai-approved-flower.png"' in HTML, "approved logo changed")
 check('/others/assets/books.css' in HTML, "reader stylesheet missing")
 check('/others/assets/reader.js' in HTML, "reader sidebar JavaScript missing")
 check(HTML.count('class="legal-footer"') == 1, "shared footer changed or duplicated")

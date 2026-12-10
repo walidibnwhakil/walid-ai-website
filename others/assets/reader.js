@@ -200,7 +200,7 @@
       link.className = "others-chapter-nav-link " + (previous ? "others-nav-previous" : "others-nav-next");
       link.href = "#" + target.id;
       const label = document.createElement("strong");
-      label.textContent = previous ? "← আগের অধ্যায়" : "পরের অধ্যায় →";
+      label.textContent = previous ? "← পূর্ববর্তী অধ্যায়" : "পরবর্তী অধ্যায় →";
       const title = document.createElement("small");
       title.textContent = target.querySelector("h2")?.textContent.trim() || "";
       link.append(label, title);
@@ -258,7 +258,7 @@
     link.href = "#" + chapter.id;
     link.className = "others-chapter-nav-link " + (next ? "others-nav-next" : "others-nav-previous");
     const title = document.createElement("strong");
-    title.textContent = next ? "পরের পাঠপর্ব →" : "← আগের পাঠপর্ব";
+    title.textContent = next ? "পরবর্তী অধ্যায় →" : "← পূর্ববর্তী অধ্যায়";
     const description = document.createElement("small");
     description.textContent = chapter.querySelector("h2")?.textContent.trim() || "";
     link.append(title, description);
@@ -271,7 +271,7 @@
     if (!bookmarkAction) return;
     const prevStart = index ? groups[index - 1][0] : null;
     const nextStart = groups[index + 1]?.[0] || null;
-    nav.setAttribute("aria-label", "পাঠপর্ব " + bn(index + 1) + " / " + bn(groups.length));
+    nav.setAttribute("aria-label", "অংশ " + bn(index + 1) + " / " + bn(groups.length));
     nav.replaceChildren(
       readingLink(prevStart, false),
       bookmarkAction,
@@ -541,4 +541,20 @@
   script.src = '/usage.js?v=20261122-section-analytics';
   script.async = true;
   document.head.append(script);
+
+  // Discourage copying of the story text (reading only). Not a perfect lock:
+  // it stops casual selecting, copying, dragging and the long-press menu.
+  (() => {
+    const area = document.querySelector(".others-reader");
+    if (!area) return;
+    const inText = (e) => e.target instanceof Element &&
+      e.target.closest(".others-chapter,.others-book-title,.others-note");
+    ["copy", "cut", "dragstart", "selectstart", "contextmenu"].forEach((name) => {
+      area.addEventListener(name, (e) => { if (inText(e)) e.preventDefault(); });
+    });
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && ["c", "x", "a", "p", "s", "u"].includes(e.key.toLowerCase())
+        && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || "")) e.preventDefault();
+    });
+  })();
 })();

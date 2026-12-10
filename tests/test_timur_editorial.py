@@ -78,7 +78,7 @@ class TimurEditorialTests(unittest.TestCase):
         html = self.html
         for required in (
             'href="https://walid-ai.com/others/history/timur/"',
-            '/walid-ai-approved-logo.png',
+            '/walid-ai-approved-flower.png',
             '/others/assets/books.css',
             '/others/assets/reader.js',
             'class="others-toc-dialog"',

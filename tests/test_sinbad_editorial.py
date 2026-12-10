@@ -96,7 +96,7 @@ for i, words in detailed_milestones.items():
         assert word in chapters[i - 1][2], f"Chapter {i} lost a core scene: {word}"
 
 for invariant in (
-    "/walid-ai-approved-logo.png",
+    "/walid-ai-approved-flower.png",
     "/others/assets/books.css",
     "/others/assets/reader.js",
     '<link rel="canonical" href="https://walid-ai.com/others/islamic-literature/sinbad/">',

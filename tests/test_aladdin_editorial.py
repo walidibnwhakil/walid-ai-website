@@ -71,7 +71,7 @@ class AladdinEditorial(unittest.TestCase):
 
     def test_branding_fonts_seo_footer_ads_and_no_legacy_blocks(self):
         required = (
-            '/walid-ai-approved-logo.png',
+            '/walid-ai-approved-flower.png',
             '/others/assets/books.css?v=20261122-symbols',
             '/others/assets/reader.js?v=20261122-symbols',
             '<link rel="canonical" href="https://walid-ai.com/others/islamic-literature/aladdin/">',

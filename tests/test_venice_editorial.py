@@ -75,7 +75,7 @@ class VeniceStaticTests(unittest.TestCase):
     def test_branding_canonical_and_footer(self):
         for expected in (
             'href="https://walid-ai.com/others/history/venice/"',
-            "/walid-ai-approved-logo.png",
+            "/walid-ai-approved-flower.png",
             "/others/assets/books.css",
             "/others/assets/reader.js",
             'class="others-toc-dialog"',

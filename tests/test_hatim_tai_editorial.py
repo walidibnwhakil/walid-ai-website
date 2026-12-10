@@ -111,7 +111,7 @@ class HatimTaiEditorialTests(unittest.TestCase):
     def test_design_canonical_footer_and_ads_remain_untouched(self):
         for required in (
             '<html lang="bn">',
-            '/walid-ai-approved-logo.png',
+            '/walid-ai-approved-flower.png',
             '/others/assets/books.css?v=20261122-symbols',
             '/others/assets/reader.js?v=20261122-symbols',
             'class="others-toc-trigger"',

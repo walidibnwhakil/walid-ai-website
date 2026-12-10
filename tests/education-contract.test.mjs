@@ -1,19 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {createExamExtras,auditQuestion} from "../sections/education/question-content.mjs";
-import {needsStream,isAllowedSubject,createConceptQuestions,createWorkedPractice,conceptNotes,createWorkedLessons} from "../sections/education/extended-practice.mjs";
-import {selectQuestions,distinct,updatedHistory} from "../sections/education/quiz-selection.mjs";
-import {SCHOOL_ROWS} from "../sections/education/grade-chapters.mjs";
-import {BCS_ROWS} from "../sections/education/bcs-chapters.mjs";
-import {ADMISSION_ROWS} from "../sections/education/admission-chapters.mjs";
-import {makeQuestion,makeLesson,makeChapterOverviews} from "../sections/education/chapter-utils.mjs";
+import {createExamExtras,auditQuestion} from "../education/question-content.mjs";
+import {needsStream,isAllowedSubject,createConceptQuestions,createWorkedPractice,conceptNotes,createWorkedLessons} from "../education/extended-practice.mjs";
+import {selectQuestions,distinct,updatedHistory} from "../education/quiz-selection.mjs";
+import {SCHOOL_ROWS} from "../education/grade-chapters.mjs";
+import {BCS_ROWS} from "../education/bcs-chapters.mjs";
+import {ADMISSION_ROWS} from "../education/admission-chapters.mjs";
+import {makeQuestion,makeLesson,makeChapterOverviews} from "../education/chapter-utils.mjs";
 const root=new URL("../",import.meta.url);
-const questions=JSON.parse(await readFile(new URL("sections/education/questions.json",root),"utf8")).questions;
-const notes=JSON.parse(await readFile(new URL("sections/education/notes.json",root),"utf8")).notes;
-const html=await readFile(new URL("sections/education/index.html",root),"utf8");
-const css=await readFile(new URL("sections/education/education.css",root),"utf8");
-const app=await readFile(new URL("sections/education/education-app.mjs",root),"utf8");
+const questions=JSON.parse(await readFile(new URL("education/questions.json",root),"utf8")).questions;
+const notes=JSON.parse(await readFile(new URL("education/notes.json",root),"utf8")).notes;
+const html=await readFile(new URL("education/index.html",root),"utf8");
+const css=await readFile(new URL("education/education.css",root),"utf8");
+const app=await readFile(new URL("education/education-app.mjs",root),"utf8");
 
 test("grade options start at 6 and subject groups are required only at 9–12 and admission",()=>{
   for(let grade=1;grade<=5;grade++)assert(!/values:\[[^\]]*\b[1-5]\b/.test(app.split("const levels=")[1].split("function populateLevels")[0]),
@@ -143,7 +143,7 @@ test("brand, footer and mobile layout remain intact",async()=>{
   assert.match(css,/\.mode-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\);gap:10px/);
   assert.match(html,/viewBox="0 0 48 48"/);
   assert.match(app,/buildStudyVisual\(note\)/);
-  const visualSource=await readFile(new URL("sections/education/study-visuals.mjs",root),"utf8");
+  const visualSource=await readFile(new URL("education/study-visuals.mjs",root),"utf8");
   assert((visualSource.match(/match:\//g)||[]).length>=18,"Study Notes need topic-specific illustrated examples");
   assert.match(css,/\.lesson-illustration svg/);
 });
@@ -193,7 +193,7 @@ test("education academic icons are centered and all 133 standalone lessons teach
   assert.match(css,/\.card-symbol\{display:grid;place-items:center/);
   assert.doesNotMatch(JSON.stringify(notes),/a\^m|a\^n|a\^\(/);
   for(const grade of [6,7,8,9,10,11,12]){
-    const page=await readFile(new URL("sections/education/study-notes/class-"+grade+"/index.html",root),"utf8");
+    const page=await readFile(new URL("education/study-notes/class-"+grade+"/index.html",root),"utf8");
     assert.equal((page.match(/<article class="note"/g)||[]).length,19,"Class "+grade+" count");
     assert.equal((page.match(/class="practice-answer"/g)||[]).length,19,"Class "+grade+" answers");
     assert.equal((page.match(/<h3>সমাধানসহ উদাহরণ<\/h3>/g)||[]).length,19,"Class "+grade+" worked examples");

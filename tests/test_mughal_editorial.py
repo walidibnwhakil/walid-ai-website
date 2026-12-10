@@ -113,7 +113,7 @@ class MughalEditorialTests(unittest.TestCase):
             self.assertTrue(citation["url"].startswith("https://"))
         for token in (
             'href="https://walid-ai.com/others/history/mughal-empire/"',
-            '/walid-ai-approved-logo.png',
+            '/walid-ai-approved-flower.png',
             '/others/assets/books.css?v=20261122-symbols',
             '/others/assets/reader.js?v=20261122-symbols',
             'class="others-toc-dialog"',

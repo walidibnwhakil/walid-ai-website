@@ -147,7 +147,7 @@ class CrusadesEditorialTests(unittest.TestCase):
         text = self.page
         self.assertIn('<html lang="bn">', text)
         self.assertIn('<link rel="canonical" href="' + CANONICAL + '">', text)
-        self.assertIn("/walid-ai-approved-logo.png", text)
+        self.assertIn("/walid-ai-approved-flower.png", text)
         self.assertIn("/others/assets/books.css", text)
         self.assertIn("/others/assets/reader.js", text)
         self.assertIn('class="others-toc-trigger"', text)

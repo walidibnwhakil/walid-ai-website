@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {FACT_ROWS,FACT_COUNT,CURRENT_AFFAIRS_COUNT,FACT_CHECKED_ON,
-  createFactQuestions,createFactNotes} from "../sections/education/factual-bank.mjs";
-import {auditQuestion} from "../sections/education/question-content.mjs";
-import {BCS_PRELIM_50_WEIGHTS,bcsQuotas,selectBcsQuestions} from "../sections/education/quiz-selection.mjs";
-import {createSkillPractice,EXPECTED_SKILL_COUNT,SKILL_SCOPES} from "../sections/education/skill-practice.mjs";
+  createFactQuestions,createFactNotes} from "../education/factual-bank.mjs";
+import {auditQuestion} from "../education/question-content.mjs";
+import {BCS_PRELIM_50_WEIGHTS,bcsQuotas,selectBcsQuestions} from "../education/quiz-selection.mjs";
+import {createSkillPractice,EXPECTED_SKILL_COUNT,SKILL_SCOPES} from "../education/skill-practice.mjs";
 
 test("sourced factual BCS bank has distinct propositions and dated 2026 current affairs",()=>{
   assert(FACT_COUNT>=200,"Expected 200+ authored/curated factual propositions");
@@ -86,10 +86,10 @@ test("six-digit numerical count is explicitly separated from independently curat
   assert.equal(SKILL_SCOPES.length,19);
   assert.equal(EXPECTED_SKILL_COUNT,103000);
   assert(FACT_COUNT<EXPECTED_SKILL_COUNT);
-  const src=await readFile(new URL("../sections/education/skill-practice.mjs",import.meta.url),"utf8");
+  const src=await readFile(new URL("../education/skill-practice.mjs",import.meta.url),"utf8");
   assert.match(src,/not 103,000 independently authored/);
-  const app=await readFile(new URL("../sections/education/education-app.mjs",import.meta.url),"utf8")+
-    await readFile(new URL("../sections/education/question-pool.mjs",import.meta.url),"utf8");
+  const app=await readFile(new URL("../education/education-app.mjs",import.meta.url),"utf8")+
+    await readFile(new URL("../education/question-pool.mjs",import.meta.url),"utf8");
   assert.match(app,/createFactQuestions\(level\)/);
   assert.match(app,/createFactNotes\(level\)/);
   assert.match(app,/selectBcsQuestions\(pool,count,prev\)/);

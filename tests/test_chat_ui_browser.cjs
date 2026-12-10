@@ -57,7 +57,7 @@ const assert = require('node:assert/strict');
   await mobile.route('**/*',async route=>{const u=new URL(route.request().url()); if(u.hostname!=='127.0.0.1')return route.abort(); if(u.pathname==='/backend-config.js')return route.fulfill({contentType:'application/javascript',body:'window.WALID_AI_API="http://127.0.0.1:8765";'}); if(u.pathname==='/firebase-config.js')return route.fulfill({contentType:'application/javascript',body:'window.WALID_FIREBASE_CONFIG={};'});return route.continue();});
   await mobile.addInitScript(()=>{sessionStorage.setItem('walidGuestChats',JSON.stringify([{id:'mobile-test',title:'mobile',messages:[{kind:'user',text:'test question'},{kind:'ai',text:'Test answer.\n\nSources:\n- [News](https://example.com/news)'}]}]));sessionStorage.setItem('walidActiveChatId','mobile-test');});
   const m=await mobile.newPage();await m.goto('http://127.0.0.1:8765/',{waitUntil:'networkidle'});
-  assert.equal(await m.locator('.question-actions').isVisible(),false);await m.locator('.msg.user .message-body').tap();assert.equal(await m.locator('.question-actions').isVisible(),true);
+  assert.equal(await m.locator('.question-actions').count(),0);await m.locator('.msg.user .message-body').tap();assert.equal(await m.locator('#chatMenu').isVisible(),true);
   await m.getByRole('button',{name:'Edit question',exact:true}).tap();assert.equal(await m.locator('.question-editor').isVisible(),true);await m.getByRole('button',{name:'Cancel',exact:true}).tap();
   assert.ok(await m.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
 

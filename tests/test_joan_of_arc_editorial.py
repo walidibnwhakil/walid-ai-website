@@ -102,7 +102,7 @@ class JoanOfArcEditorialTests(unittest.TestCase):
         expected = (
             '<html lang="bn">', 'name="viewport"',
             'href="https://walid-ai.com/others/history/joan-of-arc/"',
-            'src="/walid-ai-approved-logo.png"', '/others/assets/books.css',
+            'src="/walid-ai-approved-flower.png"', '/others/assets/books.css',
             '/others/assets/reader.js', 'class="others-toc-dialog"',
             'class="others-toc-trigger"', 'class="others-book-title"',
             'class="legal-footer"', 'href="/about-us/"',

@@ -3,19 +3,21 @@ name: Education MCQ and Study Notes QA
 on:
   pull_request:
     paths:
-      - "sections/education/**"
+      - "education/**"
       - "tests/education-contract.test.mjs"
       - "tests/education-50k-audit.test.mjs"
       - "tests/education-factual-audit.test.mjs"
+      - "tests/education-syllabus.test.mjs"
       - "tests/education-responsive-e2e.mjs"
       - ".github/workflows/education-qa.yml"
   push:
     branches: [main]
     paths:
-      - "sections/education/**"
+      - "education/**"
       - "tests/education-contract.test.mjs"
       - "tests/education-50k-audit.test.mjs"
       - "tests/education-factual-audit.test.mjs"
+      - "tests/education-syllabus.test.mjs"
       - "tests/education-responsive-e2e.mjs"
       - ".github/workflows/education-qa.yml"
 
@@ -32,12 +34,12 @@ jobs:
         with: { node-version: 20 }
       - name: Validate Education JavaScript
         run: |
-          node --check sections/education/question-content.mjs
-          node --check sections/education/education-app.mjs
-          node --check sections/education/skill-practice.mjs
-          node --check sections/education/factual-bank.mjs
+          node --check education/question-content.mjs
+          node --check education/education-app.mjs
+          node --check education/skill-practice.mjs
+          node --check education/factual-bank.mjs
       - name: Check question banks and lesson coverage
-        run: node --test tests/education-contract.test.mjs tests/education-50k-audit.test.mjs tests/education-factual-audit.test.mjs
+        run: node --test tests/education-contract.test.mjs tests/education-50k-audit.test.mjs tests/education-factual-audit.test.mjs tests/education-syllabus.test.mjs
       - name: Install headless Chromium
         run: |
           npm install --no-save playwright@1.56.1

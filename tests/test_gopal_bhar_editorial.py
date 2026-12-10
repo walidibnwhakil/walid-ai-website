@@ -170,7 +170,7 @@ class GopalBharEditorialTest(unittest.TestCase):
     def test_walid_shell_and_seo_unchanged(self):
         required = (
             'href="https://walid-ai.com/others/folklore/gopal-bhar/"',
-            '/walid-ai-approved-logo.png',
+            '/walid-ai-approved-flower.png',
             '/others/assets/books.css',
             '/others/assets/reader.js',
             'class="others-toc-trigger"',

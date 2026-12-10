@@ -59,7 +59,7 @@ assert "সম্মত হলেন।" in chapter_texts[11], "Chapter 12: Beng
 assert html.count('<footer class="legal-footer">') == 1, "Shared footer changed"
 assert html.count('<a class="others-brand"') == 1, "Approved logo wrapper changed"
 for fragment in [
-    'src="/walid-ai-approved-logo.png"', 'others/assets/books.css',
+    'src="/walid-ai-approved-flower.png"', 'others/assets/books.css',
     'others/assets/reader.js', 'rel="canonical" href="https://walid-ai.com/others/islamic-literature/ali-baba/"',
     'class="others-toc-trigger"', 'class="others-toc-dialog"',
     '/about-us/', '/contact-us/', '/privacy-policy/', '/terms-of-service/'

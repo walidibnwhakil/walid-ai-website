@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {auditQuestion} from "../sections/education/question-content.mjs";
-import {questionPool} from "../sections/education/question-pool.mjs";
-import {selectQuestions,selectBcsQuestions,updatedHistory,distinct} from "../sections/education/quiz-selection.mjs";
-const questions=JSON.parse(await readFile(new URL("../sections/education/questions.json",import.meta.url),"utf8")).questions;
+import {auditQuestion} from "../education/question-content.mjs";
+import {questionPool} from "../education/question-pool.mjs";
+import {selectQuestions,selectBcsQuestions,updatedHistory,distinct} from "../education/quiz-selection.mjs";
+const questions=JSON.parse(await readFile(new URL("../education/questions.json",import.meta.url),"utf8")).questions;
 const authored=questions.filter(q=>String(q.id).startsWith("r4-"));
 const scopes=[["6",null],["7",null],["8",null],["bcs",null]];
 for(const g of ["9","10","11","12","admission"])for(const s of ["science","commerce","arts"])scopes.push([g,s]);

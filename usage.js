@@ -43,7 +43,7 @@ const featureForPath=()=>{
   if(/^\/others(?:\/|$)/.test(path))return 'others';
   if(/^\/pdf(?:\/|$)/.test(path))return 'tools_pdf';
   if(/^\/image(?:\/|$)/.test(path))return 'tools_image';
-  if(/^\/sections(?:\/|$)/.test(path))return 'sections';
+  if(/^\/education(?:\/|$)/.test(path))return 'sections';
   return 'site_info';
 };
 let feature=featureForPath();

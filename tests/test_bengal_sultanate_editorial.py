@@ -49,7 +49,7 @@ class BengalSultanateEditorialTests(unittest.TestCase):
   self.assertTrue(all(c["url"].startswith("https://") for c in data["citation"]))
  def test_reader_shell(self):
   for token in ('<html lang="bn">',f'<link rel="canonical" href="{URL}">',
-   '/walid-ai-approved-logo.png','/others/assets/books.css','/others/assets/reader.js',
+   '/walid-ai-approved-flower.png','/others/assets/books.css','/others/assets/reader.js',
    '/walid-legal.css','class="others-toc-trigger"','class="others-toc-dialog"'):
    self.assertIn(token,PAGE)
   self.assertEqual(PAGE.count('class="legal-footer"'),1)

@@ -29,6 +29,8 @@ a.site-logo-link > img,
 .side-brand { gap: 4px !important; align-items: center; }
 .page-brand { min-height: 44px; align-items: center; justify-items: center; }
 .page-brand > img { display: none; }
+body:not(.chat-started) .page-brand > img { visibility: hidden; }
+.welcome h1 { white-space: nowrap; font-size: clamp(1.1rem, 5vw, 2.2rem); }
 .brand > .brand-copy, .brand-tagline, .tagline-ribbon, .site-brand small { display: none !important; }
 .site-brand, a.brand { gap: 0 !important; }
 a.site-logo-link { display: inline-flex; margin: 0 0 12px; line-height: 0; }
@@ -85,7 +87,7 @@ body::before {
 }
 .welcome-brand {
   display: block;
-  width: min(180px, 48vw);
+  width: min(96px, 28vw);
   height: auto;
   margin: 0 auto 12px;
   object-fit: contain;
@@ -104,7 +106,7 @@ body::before {
     max-width: 112px !important;
   }
   .page-brand > img { display: block; }
-  .welcome-brand { width: min(156px, 44vw); margin-bottom: 8px; }
+  .welcome-brand { width: min(84px, 26vw); margin-bottom: 8px; }
   body::before {
     left: 50% !important;
     width: min(92vw, 520px) !important;

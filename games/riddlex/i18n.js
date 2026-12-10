@@ -50,7 +50,7 @@ export const UI = {
   bn: {
     lang: "English",
     play: "Play Now",
-    back: "পেছনে",
+    back: "ফিরে যান",
     yes: "হ্যাঁ",
     no: "না",
     unknown: "জানি না",

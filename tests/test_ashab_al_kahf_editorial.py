@@ -73,7 +73,7 @@ check(HTML.count('class="legal-footer"') == 1, "footer must appear exactly once"
 check(HTML.count('class="others-toc-dialog"') == 1, "chapter drawer missing or repeated")
 check('class="others-toc-trigger"' in HTML and '/others/assets/reader.js' in HTML,
       "interactive chapter drawer script or trigger missing")
-check('src="/walid-ai-approved-logo.png"' in HTML, "original Walid logo missing")
+check('src="/walid-ai-approved-flower.png"' in HTML, "original Walid logo missing")
 check('/others/assets/books.css' in HTML, "book stylesheet missing")
 check(not re.search(r'class="others-(?:sources|next)"', HTML),
       "retired next-reading/source block restored")
@@ -114,7 +114,7 @@ check("নির্দিষ্ট" in HTML and "গুহা" in HTML,
 # Check internal routes and assets that this reader relies on.
 for link in (
     "others/index.html", "others/history/index.html",
-    "islam/quran/al-kahf/index.html", "walid-ai-approved-logo.png",
+    "islam/quran/al-kahf/index.html", "walid-ai-approved-flower.png",
     "others/assets/books.css", "others/assets/reader.js", "walid-legal.css",
     "about-us/index.html", "contact-us/index.html",
     "privacy-policy/index.html", "terms-of-service/index.html",

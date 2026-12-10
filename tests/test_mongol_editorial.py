@@ -118,7 +118,7 @@ class MongolEditorialTests(unittest.TestCase):
     def test_original_branding_seo_footer_and_reader_js_remain(self):
         h = self.html
         self.assertIn('href="https://walid-ai.com/others/history/mongol-empire/"', h)
-        self.assertIn('src="/walid-ai-approved-logo.png"', h)
+        self.assertIn('src="/walid-ai-approved-flower.png"', h)
         self.assertIn('/others/assets/books.css?v=20261122-symbols', h)
         self.assertIn('/others/assets/reader.js?v=20261122-symbols', h)
         self.assertIn('class="others-toc-dialog"', h)

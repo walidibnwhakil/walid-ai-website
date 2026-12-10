@@ -17,8 +17,9 @@ class PwaManifestChecks(unittest.TestCase):
         self.assertEqual(manifest["display"], "standalone")
         icons = manifest["icons"]
         self.assertEqual({i["sizes"] for i in icons}, {"192x192", "512x512"})
+        self.assertEqual({i["purpose"] for i in icons}, {"any", "maskable"})
         for icon in icons:
-            self.assertEqual(icon["purpose"], "any")
+            self.assertIn(icon["purpose"], {"any", "maskable"})
             self.assertEqual(icon["type"], "image/png")
             file = ROOT / icon["src"].lstrip("/")
             data = file.read_bytes()
@@ -31,7 +32,7 @@ class PwaManifestChecks(unittest.TestCase):
         paths = [
             "index.html", "chat/index.html", "pdf/index.html", "image/index.html",
             "games/index.html", "islam/index.html", "others/index.html",
-            "sections/education/index.html", "sports/index.html",
+            "education/index.html", "sports/index.html",
         ]
         for relative in paths:
             with self.subTest(relative=relative):
@@ -40,7 +41,7 @@ class PwaManifestChecks(unittest.TestCase):
                 self.assertIn('href="/walid-ai-approved-flower.png"', html)
                 self.assertIn('src="/pwa.js"', html)
         home = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertIn('src="/walid-ai-approved-logo.png"', home)
+        self.assertIn('src="/walid-ai-approved-flower.png"', home)
         self.assertIn('class="legal-footer"', home)
         self.assertIn('id="pwa-install"', home)
 

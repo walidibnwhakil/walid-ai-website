@@ -182,9 +182,6 @@ def apply_waqf(units):
     if not units: return
     # strip trailing pure-glottal with no vowel after long vowel
     u = units[-1]
-    if u.c in ('Y', 'W') and u.dbl and not u.long and len(units) > 1 and units[-2].v == ('i' if u.c == 'Y' else 'u'):
-        units.pop(); units[-1].long = True; units[-1].small = False
-        return
     if u.tm:
         u.c, u.v, u.long, u.tan, u.dbl = 'হ', None, False, False, False
         return
@@ -196,6 +193,8 @@ def apply_waqf(units):
         u.v, u.long = None, False
     elif u.waqf_long:
         u.long = True
+    elif u.c in ('Y', 'W') and not u.dbl and u.v and not u.small:
+        pass  # هُوَ / هِيَ: keep the vowel so the word stays readable
     elif u.v and (not u.long or u.small):
         u.v, u.long, u.small = None, False, False
     if u.c is None and u.v is None and len(units) > 1 and units[-2].v:
@@ -211,29 +210,37 @@ def render(units, initial=True):
         if u.c is None:  # hamza / ain
             if v is None:
                 out.append('' if k == len(units) - 1 else "'")
+            elif prev is not None and prev.c == 'Y' and prev.v is None and v in ('i', 'u'):
+                out.append('য়' + (LSIGN if u.long else SIGN)[v])
+            elif start and u.dbl:
+                out.append((LIND if u.long else IND)[v])
             else:
                 out.append(("'" if u.dbl else '') + (LIND if u.long else IND)[v])
         elif u.c == 'Y':
-            if v is None:
+            if v is None and u.dbl:
+                out.append('য়্য' if (prev and prev.v == 'i') else 'ইয়্য')
+            elif v is None:
                 out.append('ই')
             elif u.dbl:
-                base = 'য়্য' if (prev and prev.v == 'i') else 'ইয়'
+                base = 'য়্য' if ((prev and prev.v == 'i') or getattr(u, 'after_i', False)) else 'ইয়'
                 out.append(base + (LSIGN if u.long else SIGN)[v])
             elif start or (prev is not None and prev.v is None and prev.c not in ('Y', 'W')):
                 if v == 'u':
                     out.append('ইউ')
                 else:
                     out.append('ইয়' + (LSIGN if u.long else SIGN)[v])
-            elif v == 'u':
+            elif v == 'u' and not (prev is not None and prev.v == 'u'):
                 out.append('ইউ')
             else:
                 out.append('য়' + (LSIGN if u.long else SIGN)[v])
         elif u.c == 'W':
-            if v is None:
+            if v is None and u.dbl:
+                out.append('উ' if (prev and prev.v == 'u') else 'ও')
+            elif v is None:
                 out.append('ও')
             elif u.dbl:
                 pre = 'উ' if (prev and prev.v == 'u') else ''
-                out.append(pre + 'ওয়' + (LSIGN if u.long else SIGN)[v] if v != 'u' else pre + 'উ')
+                out.append(pre + 'ওয়' + (LSIGN if u.long else SIGN)[v] if v != 'u' else 'উ')
             elif v == 'u':
                 out.append('ঊ' if u.long else 'উ')
             elif v == 'i':
@@ -286,6 +293,7 @@ def transliterate(arabic, overrides=None):
         segs.append({'units': units, 'initial': initial, 'join': join, 'lead': lead, 'sep': sep})
 
     for idx, wd in enumerate(words):
+        wd['seg_start'] = len(segs)
         fresh = idx == 0 or words[idx - 1]['stop']
         prevw = None if fresh else words[idx - 1]
         if 'fixed' in wd:
@@ -301,6 +309,8 @@ def transliterate(arabic, overrides=None):
                 last.tan_out = 'নি'
             elif last.iqlab:
                 last.tan_out = 'ম'
+            elif nfirst is not None and nfirst.c == 'Y' and last.v == 'i' and not last.long:
+                last.tan_out = ''; nfirst.dbl = True; nfirst.after_i = True; nxt['joinprev'] = True
             elif nfirst is not None and nfirst.c in ASSIM:
                 last.tan_out = ASSIM[nfirst.c]
             else:
@@ -310,7 +320,12 @@ def transliterate(arabic, overrides=None):
                 follower = units[k + 1] if k + 1 < len(units) else (nfirst if nxt and not nxt['info']['wasl'] else None)
                 if (u.c == 'ন' and k == len(units) - 1 and follower is not None and not follower.dbl
                         and follower.c in ('Y', 'W') and follower is nfirst):
-                    u.c = 'ই' if follower.c == 'Y' else 'ও'; continue
+                    pv = units[k - 1].v if k else None
+                    if follower.c == 'Y' and pv == 'i' and not units[k - 1].long:
+                        u.c = ''; follower.dbl = True; follower.after_i = True; nxt['joinprev'] = True
+                    else:
+                        u.c = 'ই' if follower.c == 'Y' else 'ও'
+                    continue
                 if follower is not None and follower.dbl and follower.c:
                     tgt = follower.c
                     u.c = {'Y': 'ই', 'W': 'ও'}.get(tgt, tgt); u.assim = True
@@ -359,6 +374,9 @@ def transliterate(arabic, overrides=None):
             add([u0], True); add(units[1:], True)
         else:
             add(units, True)
+    for wd in words:
+        if wd.get('joinprev') and wd['seg_start'] < len(segs):
+            segs[wd['seg_start']]['join'] = True
     out = ''
     for idx, s in enumerate(segs):
         text = s['fixed'] if 'fixed' in s else s['lead'] + render(s['units'], s['initial']) + s['sep']
@@ -377,4 +395,4 @@ def verse_text(arabic, overrides=None):
             parts.append(' '.join(cur)); cur = []
     if cur: parts.append(' '.join(cur))
     text = '। '.join(t for t in (transliterate(p, overrides) for p in parts) if t) + '।'
-    return text.replace('ইয়াআইয়ু', 'ইয়া আইয়ু')
+    return text.replace('ইয়াআইয়ু', 'ইয়া আইয়ু').replace('আইইয়ি', 'আইয়্যি')

@@ -91,6 +91,9 @@ OCR_ENGINE_PATH = None
 _GOOGLE_TOKEN_CACHE = {}
 _CHAT_REQUESTS = {}
 _CHAT_REQUESTS_LOCK = threading.Lock()
+REACTIONS_PATH = DATA_DIR / "answer_reactions.jsonl"
+_REACTIONS_LOCK = threading.Lock()
+_REACTION_REQUESTS = {}
 _FLIGHTS = {}
 _FLIGHT_LOCK = threading.Lock()
 _PDF_INDEX_THREAD = None
@@ -259,7 +262,12 @@ def small_talk_answer(question):
     if normalized in normalized_greetings:
         if normalized in {"hi", "hey", "hello", "howareyou"}:
             return "Hi! How are you? What would you like to talk about with Walid AI?"
-        return "আমি ভালো আছি, ধন্যবাদ! তুমি কেমন আছো? Walid AI-কে কী জানতে চাও?"
+        if normalized in {
+            "tumikemonaso", "tumikmnaso", "tumikemonacho", "tumikmnacho",
+            "kemonaso", "kmnaso", "kemonacho", "kmnacho",
+        }:
+            return "আমি ভালো আছি, ধন্যবাদ! তুমি কেমন আছো?"
+        return "ওয়া আলাইকুমুস সালাম! আজকে কী নিয়ে কথা বলতে চাও?"
     return None
 
 
@@ -626,6 +634,41 @@ def find_dataset_answer(question, answers):
     ):
         return None
     return best_answer
+
+
+def record_answer_reaction(question, answer, reaction, role):
+    """Append one like/dislike (or its removal) and keep the file small."""
+    row = {
+        "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "reaction": reaction,
+        "role": role,
+        "question": question.strip()[:500],
+        "answer": answer.strip()[:1500],
+    }
+    with _REACTIONS_LOCK:
+        with REACTIONS_PATH.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+        if REACTIONS_PATH.stat().st_size > 2_000_000:
+            lines = REACTIONS_PATH.read_text(encoding="utf-8").splitlines()[-2000:]
+            REACTIONS_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def recent_answer_reactions(limit=100):
+    """Latest reaction per answer, newest first, without removed reactions."""
+    with _REACTIONS_LOCK:
+        if not REACTIONS_PATH.exists():
+            return []
+        lines = REACTIONS_PATH.read_text(encoding="utf-8").splitlines()
+    latest = {}
+    for line in lines:
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        latest[(row.get("question"), row.get("answer"))] = row
+    rows = [row for row in latest.values() if row.get("reaction") in {"like", "dislike"}]
+    rows.sort(key=lambda row: row.get("at", ""), reverse=True)
+    return rows[:limit]
 
 
 def save_dataset_answer(question, answer):
@@ -1444,7 +1487,7 @@ class WalidAIHandler(BaseHTTPRequestHandler):
                 "remaining": max(0, limit - used),
             })
             return
-        if self.path in {"/api/admin/metrics", "/api/admin/help"}:
+        if self.path in {"/api/admin/metrics", "/api/admin/help", "/api/admin/reactions"}:
             if not self.require_authorized():
                 return
             if self.authenticated_user.get("role") != "admin":
@@ -1452,6 +1495,9 @@ class WalidAIHandler(BaseHTTPRequestHandler):
                 return
             if self.path == "/api/admin/help":
                 self.send_json(200, {"reports": []})
+                return
+            if self.path == "/api/admin/reactions":
+                self.send_json(200, {"reactions": recent_answer_reactions()})
                 return
             usage = dict(_GEMINI_USAGE)
             questions = usage.get("questions") or {}
@@ -1580,9 +1626,46 @@ class WalidAIHandler(BaseHTTPRequestHandler):
                 except ValueError as error:
                     self.send_json(400, {"error": str(error)})
             return
-        if self.path == "/api/chat":
+        if self.path in {"/api/chat", "/api/reaction"}:
             self.authenticated_user = self.authenticate() or {"role": "guest"}
         elif not self.require_authorized():
+            return
+        if self.path == "/api/reaction":
+            try:
+                length = min(int(self.headers.get("Content-Length", "0")), 20000)
+                data = json.loads(self.rfile.read(length))
+            except (ValueError, json.JSONDecodeError):
+                self.send_json(400, {"error": "Reaction could not be read."})
+                return
+            question = data.get("question", "") if isinstance(data, dict) else ""
+            answer = data.get("answer", "") if isinstance(data, dict) else ""
+            reaction = data.get("reaction", "") if isinstance(data, dict) else ""
+            if (
+                not isinstance(question, str) or not question.strip()
+                or not isinstance(answer, str) or not answer.strip()
+                or reaction not in {"like", "dislike", "none"}
+            ):
+                self.send_json(400, {"error": "Reaction needs a question, an answer and a type."})
+                return
+            user = self.authenticated_user
+            key = user.get("user_id") or user.get("memory_id") or self.headers.get("CF-Connecting-IP", "").strip() or self.client_address[0]
+            with _CHAT_REQUESTS_LOCK:
+                now = time.time()
+                recent = [stamp for stamp in _REACTION_REQUESTS.get(key, []) if now - stamp < 60]
+                if len(recent) >= 20:
+                    _REACTION_REQUESTS[key] = recent
+                    self.send_json(429, {"error": "Too many reactions. Try again shortly."})
+                    return
+                recent.append(now)
+                _REACTION_REQUESTS[key] = recent
+                if len(_REACTION_REQUESTS) > 5000:
+                    _REACTION_REQUESTS.clear()
+            try:
+                record_answer_reaction(question, answer, reaction, user.get("role", "guest"))
+            except OSError:
+                self.send_json(500, {"error": "Reaction could not be saved."})
+                return
+            self.send_json(200, {"saved": True})
             return
         if self.path == "/api/feedback":
             if self.authenticated_user["role"] != "admin":

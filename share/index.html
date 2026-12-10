@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>Shared chat | Walid AI</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{color-scheme:light;--ink:#1b1c1f;--muted:#6c7179;--line:#e6e4dc;--brand:#146c54}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.7 "Times New Roman",Times,serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:760px;margin:0 auto;padding:14px 18px;border-bottom:1px solid var(--line)}
+header a{color:var(--ink);text-decoration:none;font-weight:700;font-size:1.1rem}
+header a.cta{font-weight:600;font-size:.9rem;color:var(--brand)}
+main{max-width:760px;margin:0 auto;padding:18px 18px 60px}
+h1{font-size:1.35rem;font-weight:600;margin:6px 0 2px;line-height:1.3}
+.meta{color:var(--muted);font-size:.85rem;margin:0 0 18px}
+.msg{margin:12px 0;overflow-wrap:anywhere}
+.msg .txt{white-space:pre-wrap}
+.msg .md-p{margin:0 0 12px}.msg .md-h{margin:16px 0 6px;font-weight:700}.msg .md-ul{margin:0 0 12px;padding-left:22px}.msg .md-ul li{margin:5px 0}.msg .md-ul li.md-sub{margin-left:18px;list-style:circle}.msg .md-ol{margin:0 0 12px}.msg .md-ol-item{display:flex;gap:8px;margin:5px 0}.msg .md-n{flex:none;font-weight:700}.msg strong{font-weight:700}.msg code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#f1f1f1;padding:1px 5px;border-radius:5px}.msg .txt>:last-child{margin-bottom:0}
+.msg.user{margin-left:auto;max-width:85%;width:fit-content;padding:9px 13px;border-radius:16px;background:#f2f1ec}
+.sent-attachments{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-bottom:8px}
+.attachment-tile{position:relative;width:96px;height:96px;border-radius:14px;overflow:hidden;background:#f3f3f1;border:1px solid #e4e4e4}
+.attachment-tile-media{width:100%;height:100%}
+.attachment-tile-media img{width:100%;height:100%;object-fit:cover;display:block}
+.attachment-tile-doc{display:flex;align-items:center;justify-content:center;height:100%;padding:6px;box-sizing:border-box;font-size:13px;font-weight:700;color:#2d6a4f;background:#e9efe9;word-break:break-all;text-align:center}
+.attachment-tile-badge{position:absolute;left:6px;bottom:6px;background:#26342b;color:#fff;font-size:10px;padding:2px 5px;border-radius:6px}
+.cards{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.cards a{display:flex;justify-content:space-between;gap:8px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;font-size:.95rem}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;font-size:.92rem;white-space:normal}
+th,td{padding:6px 10px;border:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f6f5f0;font-weight:600}
+.note{padding:40px 0;text-align:center;color:var(--muted)}
+footer{max-width:760px;margin:0 auto;padding:0 18px 40px;color:var(--muted);font-size:.85rem;text-align:center}
+</style>
+</head>
+<body>
+<header><a href="/" style="text-decoration:none"><span class="walid-mark" role="img" aria-label="Walid AI" style="display:inline-block!important;vertical-align:baseline;width:auto!important;height:auto!important;max-width:none!important;margin:0;padding:0;font:700 24px/1 Georgia,'Times New Roman',Times,serif;color:#14532d;text-decoration:none;letter-spacing:0;white-space:nowrap">Walid<img src="/walid-ai-approved-flower.png" alt="" width="22" height="24" style="display:inline-block!important;height:1em!important;width:auto!important;max-width:none!important;min-width:0!important;margin:0 0 0 .08em!important;vertical-align:-.14em!important;padding:0!important"></span></a><a class="cta" href="/chat/">Start your own chat</a></header>
+<main id="main"><p class="note" id="note">Loading…</p></main>
+<footer>This is a read-only copy of a conversation shared from Walid AI.</footer>
+<script src="/backend-config.js"></script>
+<script>
+(function(){
+  var main=document.getElementById("main"),note=document.getElementById("note");
+  var api=String(window.WALID_AI_API||"").replace(/\/$/,"");
+  var id=new URLSearchParams(location.search).get("id")||"";
+  function fail(text){note.textContent=text}
+  function cells(line){return line.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(function(c){return c.trim().replace(/\\\|/g,"|")})}
+  function addText(div,lines){
+    var text=lines.join("\n").replace(/^\n+|\n+$/g,"");
+    if(!text)return;
+    var span=document.createElement("div");span.className="txt";
+    if(/(^|\n)[ \t]*(#{1,6}[ \t]+\S|[-*•][ \t]+\S|[\d\u09E6-\u09EF]{1,2}[.)][ \t]+\S)/.test(text)||/\*\*[^*\n]+\*\*/.test(text)){markdown(span,text)}else{span.textContent=text}
+    div.append(span);
+  }
+  function inline(parent,text){
+    var re=/\*\*([^*\n]+?)\*\*|`([^`\n]+)`/g,last=0,m;
+    while((m=re.exec(text))){
+      if(m.index>last)parent.append(text.slice(last,m.index));
+      var el=document.createElement(m[1]!==undefined?"strong":"code");el.textContent=m[1]!==undefined?m[1]:m[2];parent.append(el);last=re.lastIndex;
+    }
+    if(last<text.length)parent.append(text.slice(last));
+  }
+  function markdown(root,text){
+    var para=[],list=null,m;
+    function flush(){if(!para.length)return;var p=document.createElement("p");p.className="md-p";para.forEach(function(l,k){if(k)p.append(document.createElement("br"));inline(p,l)});root.append(p);para=[]}
+    text.split(/\r?\n/).forEach(function(raw){
+      var line=raw.replace(/\s+$/,"");
+      if(!line.trim()){flush();list=null;return}
+      if((m=line.match(/^[ \t]{0,3}#{1,6}[ \t]+(.+)$/))){flush();list=null;var h=document.createElement("div");h.className="md-h";inline(h,m[1].replace(/\*\*/g,""));root.append(h)}
+      else if((m=line.match(/^([ \t]*)[-*•][ \t]+(.+)$/))){flush();if(!list||list.className!=="md-ul"){list=document.createElement("ul");list.className="md-ul";root.append(list)}var li=document.createElement("li");if(m[1].length>=2)li.className="md-sub";inline(li,m[2]);list.append(li)}
+      else if((m=line.match(/^[ \t]{0,3}([\d\u09E6-\u09EF]{1,2}[.)])[ \t]+(.+)$/))){flush();if(!list||list.className!=="md-ol"){list=document.createElement("div");list.className="md-ol";root.append(list)}var row=document.createElement("div");row.className="md-ol-item";var n=document.createElement("span");n.className="md-n";n.textContent=m[1];var b=document.createElement("span");inline(b,m[2]);row.append(n,b);list.append(row)}
+      else{list=null;para.push(line.trim())}
+    });
+    flush();
+  }
+  function renderText(div,text,plain){
+    if(plain){addText(div,[text]);return}
+    var lines=text.split(/\r?\n/),buffer=[],i=0;
+    while(i<lines.length){
+      if(lines[i].indexOf("|")>=0&&i+1<lines.length&&/^\s*\|?\s*:?-{3,}/.test(lines[i+1])){
+        var j=i+2;while(j<lines.length&&lines[j].indexOf("|")>=0)j++;
+        addText(div,buffer);buffer=[];
+        var wrap=document.createElement("div");wrap.className="tablewrap";
+        var table=document.createElement("table"),thead=document.createElement("thead"),hr=document.createElement("tr");
+        cells(lines[i]).forEach(function(v){var th=document.createElement("th");th.textContent=v;hr.append(th)});
+        thead.append(hr);table.append(thead);
+        var tbody=document.createElement("tbody");
+        for(var k=i+2;k<j;k++){var tr=document.createElement("tr");cells(lines[k]).forEach(function(v){var td=document.createElement("td");td.textContent=v;tr.append(td)});tbody.append(tr)}
+        table.append(tbody);wrap.append(table);div.append(wrap);i=j;
+      }else{buffer.push(lines[i]);i++}
+    }
+    addText(div,buffer);
+  }
+  if(!/^[A-Za-z0-9_-]{8,32}$/.test(id)){fail("This link is not valid.");return}
+  fetch(api+"/api/share/"+encodeURIComponent(id)).then(function(r){
+    return r.json().then(function(d){return {ok:r.ok,d:d}});
+  }).then(function(x){
+    if(!x.ok||!x.d||!Array.isArray(x.d.messages)){fail((x.d&&x.d.error)||"This shared chat could not be loaded.");return}
+    document.title=(x.d.title||"Shared chat")+" | Walid AI";
+    main.textContent="";
+    var h=document.createElement("h1");h.textContent=x.d.title||"Shared chat";main.append(h);
+    var m=document.createElement("p");m.className="meta";m.textContent=x.d.created?"Shared on "+x.d.created.slice(0,10):"";main.append(m);
+    x.d.messages.forEach(function(item){
+      var div=document.createElement("div");div.className="msg "+(item.kind==="user"?"user":"ai");
+      if(Array.isArray(item.attachments)&&item.attachments.length){
+        var row=document.createElement("div");row.className="sent-attachments";
+        item.attachments.forEach(function(a){
+          var tile=document.createElement("div");tile.className="attachment-tile";tile.title=String(a.name||"");
+          var media=document.createElement("div");media.className="attachment-tile-media";
+          if(String(a.thumb||"").indexOf("data:image/jpeg;base64,")===0){var img=document.createElement("img");img.src=a.thumb;img.alt=String(a.name||"");media.append(img)}
+          else{var doc=document.createElement("div");doc.className="attachment-tile-doc";doc.textContent=String(a.name||"ফাইল").slice(0,18);media.append(doc)}
+          tile.append(media);
+          if(a.type==="application/pdf"){var badge=document.createElement("span");badge.className="attachment-tile-badge";badge.textContent="PDF";tile.append(badge)}
+          row.append(tile);
+        });
+        div.append(row);
+      }
+      renderText(div,String(item.text||""),item.kind==="user");
+      if(Array.isArray(item.links)&&item.links.length){
+        var wrap=document.createElement("div");wrap.className="cards";
+        item.links.forEach(function(l){
+          var p=String(l&&l.path||"");
+          if(!/^\/[A-Za-z0-9_\-.\/#=]*$/.test(p)||p.indexOf("//")===0)return;
+          var a=document.createElement("a");a.href=p;a.target="_blank";a.rel="noopener";
+          var t=document.createElement("span");t.textContent=String(l.title||"");a.append(t,document.createTextNode("→"));wrap.append(a);
+        });
+        div.append(wrap);
+      }
+      main.append(div);
+    });
+  }).catch(function(){fail("This shared chat could not be loaded. Try again shortly.")});
+})();
+</script>
+</body>
+</html>

@@ -45,7 +45,7 @@ require("এই অধ্যায়ে" not in content and "এই অধ্য�
 require("href=\"https://walid-ai.com/others/history/roman-empire/\"" in content,
         "canonical URL changed")
 require(content.count('class="legal-footer"') == 1, "book must use exactly one shared footer")
-require('/walid-ai-approved-logo.png' in content, "approved logo absent")
+require('/walid-ai-approved-flower.png' in content, "approved logo absent")
 require('/others/assets/books.css' in content and '/others/assets/reader.js' in content,
         "shared typography or chapter navigation lost")
 require('class="others-sources"' not in content and 'class="others-next"' not in content,

@@ -733,7 +733,7 @@ def football_codes():
     return codes
 
 
-FICTION_PACKED = ["male", "female", "from_cartoon", "from_comics", "from_film", "from_game", "from_anime", "from_novel",
+FICTION_PACKED = ["male", "from_cartoon", "from_comics", "from_film", "from_game", "from_anime", "from_novel",
                   "from_bengali_lit", "superhero", "talks", "detective_role"]
 
 

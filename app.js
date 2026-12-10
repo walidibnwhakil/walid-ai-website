@@ -1214,6 +1214,16 @@
       const row = bubble.querySelector(".answer-actions"); if (row) row.append(panel); else bubble.append(panel);
     }
     // Every persisted message owns one position. Regeneration replaces that position.
+    function openChatImage(src, type) {
+      // Open a blank tab first so the browser does not block it, then load the image into it.
+      const win = window.open("", "_blank");
+      if (!win) return;
+      fetch(src).then(response => response.blob()).then(blob => {
+        const url = URL.createObjectURL(blob.type ? blob : new Blob([blob], { type: type || "image/jpeg" }));
+        win.location.href = url;
+      }).catch(() => win.close());
+    }
+
     function addMessage(kind, text, source = "", meta = {}) {
       const isTurn = ["user", "ai"].includes(kind);
       const index = Number.isInteger(meta.messageIndex) ? meta.messageIndex : chatMessages.length;
@@ -1238,6 +1248,10 @@
             media.textContent = item.type === "application/pdf" ? "PDF" : item.type.includes("wordprocessingml") ? "DOCX" : item.type === "text/csv" ? "CSV" : item.type === "text/markdown" ? "MD" : "TXT";
           }
           tile.append(media); row.append(tile);
+          if (item.data || item.thumb) {
+            tile.style.cursor = "pointer";
+            tile.addEventListener("click", () => openChatImage(item.data || item.thumb, item.type));
+          }
         });
         bubble.append(row);
       }

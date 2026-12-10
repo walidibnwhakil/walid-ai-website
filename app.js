@@ -1210,6 +1210,22 @@
       if (isTurn) bubble.dataset.messageIndex = String(index);
       const body = document.createElement("span"); body.className = "message-body";
       if (kind === "ai") renderAnswerContent(body, String(text || ""), weatherLike); else body.textContent = String(text || "");
+      if (kind === "user" && Array.isArray(meta.attachments) && meta.attachments.length) {
+        // Sent-message previews are shown only for this session; they are not saved with the chat.
+        const row = document.createElement("div"); row.className = "sent-attachments";
+        meta.attachments.forEach(item => {
+          const tile = document.createElement("div"); tile.className = "attachment-tile"; tile.title = item.name;
+          const media = document.createElement("div"); media.className = "attachment-tile-media";
+          if (String(item.type).startsWith("image/")) {
+            const img = document.createElement("img"); img.src = item.data; img.alt = item.name; media.append(img);
+          } else {
+            media.classList.add("attachment-tile-doc");
+            media.textContent = item.type === "application/pdf" ? "PDF" : item.type.includes("wordprocessingml") ? "DOCX" : item.type === "text/csv" ? "CSV" : item.type === "text/markdown" ? "MD" : "TXT";
+          }
+          tile.append(media); row.append(tile);
+        });
+        bubble.append(row);
+      }
       bubble.append(body);
       const old = isTurn ? chat.querySelector(`[data-message-index="${index}"]`) : null;
       if (old && !restoringChat) old.replaceWith(bubble); else chat.append(bubble);
@@ -1874,7 +1890,7 @@
       const pastChats = pastChatSnippets(question);
       const answerIndex = turn.answerIndex;
       if (operation) { chatMessages = turn.messages; redrawMessages(); }
-      else addMessage("user", question);
+      else addMessage("user", question, "", { attachments: pendingUploads.slice() });
       chat.classList.add("chat-busy");
       const filesToSend = pendingUploads.slice();
       input.value = "";

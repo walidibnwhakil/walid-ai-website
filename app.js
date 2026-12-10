@@ -2239,6 +2239,8 @@
     }
 
     function resizeComposer() {
+      // Text on its own row while typing or with files attached; one row when empty.
+      input.closest("form")?.classList.toggle("typing", !!input.value.trim() || pendingUploads.length > 0);
       input.style.height = "42px";
       const nextHeight = Math.min(input.scrollHeight, 140);
       input.style.height = nextHeight + "px";

@@ -1,6 +1,37 @@
 
     "use strict";
 
+    // Full attachment files are kept in this browser's IndexedDB so history can open them later.
+    const chatFiles = (() => {
+      const open = () => new Promise((resolve, reject) => {
+        const req = indexedDB.open("walid-chat-files", 1);
+        req.onupgradeneeded = () => req.result.createObjectStore("files");
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      return {
+        newId: () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2),
+        save: async (id, dataUrl) => {
+          const db = await open();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction("files", "readwrite");
+            tx.objectStore("files").put(dataUrl, id);
+            tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+          });
+          db.close();
+        },
+        load: async (id) => {
+          const db = await open();
+          const value = await new Promise((resolve, reject) => {
+            const req = db.transaction("files", "readonly").objectStore("files").get(id);
+            req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error);
+          });
+          db.close();
+          return value || "";
+        }
+      };
+    })();
+
     const chatIcons = {
       copy: '<rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8"/>',
       edit: '<path d="M12 20h9"/><path d="m16 3 5 5L8 21H3v-5Z"/>',
@@ -728,7 +759,9 @@
             type = "image/jpeg";
           }
           const thumb = type.startsWith("image/") ? await makeChatThumb(dataUrl) : "";
-          pendingUploads.push({ name: file.name, type, data: dataUrl, thumb });
+          const fid = chatFiles.newId();
+          chatFiles.save(fid, dataUrl).catch(() => {});
+          pendingUploads.push({ name: file.name, type, data: dataUrl, thumb, fid });
         } catch { addMessage("error", file.name + ": ফাইলটি পড়া যায়নি।"); }
       }
       fileInput.value = "";
@@ -1237,11 +1270,14 @@
       const row = bubble.querySelector(".answer-actions"); if (row) row.append(panel); else bubble.append(panel);
     }
     // Every persisted message owns one position. Regeneration replaces that position.
-    function openChatImage(src, type) {
-      // Open a blank tab first so the browser does not block it, then load the image into it.
+    function openChatImage(getSrc, type) {
+      // Open a blank tab first so the browser does not block it, then load the file into it.
       const win = window.open("", "_blank");
       if (!win) return;
-      fetch(src).then(response => response.blob()).then(blob => {
+      Promise.resolve().then(getSrc).then(src => {
+        if (!src) throw new Error("missing");
+        return fetch(src).then(response => response.blob());
+      }).then(blob => {
         const url = URL.createObjectURL(blob.type ? blob : new Blob([blob], { type: type || "image/jpeg" }));
         win.location.href = url;
       }).catch(() => win.close());
@@ -1271,9 +1307,11 @@
             media.textContent = item.type === "application/pdf" ? "PDF" : item.type.includes("wordprocessingml") ? "DOCX" : item.type === "text/csv" ? "CSV" : item.type === "text/markdown" ? "MD" : "TXT";
           }
           tile.append(media); row.append(tile);
-          if (item.data || item.thumb) {
+          if (item.data || item.fid || item.thumb) {
             tile.style.cursor = "pointer";
-            tile.addEventListener("click", () => openChatImage(item.data || item.thumb, item.type));
+            tile.addEventListener("click", () => openChatImage(() => item.data
+              ? item.data
+              : (item.fid ? chatFiles.load(item.fid).then(value => value || item.thumb || "") : (item.thumb || "")), item.type));
           }
         });
         bubble.append(row);
@@ -1282,7 +1320,7 @@
       const old = isTurn ? chat.querySelector(`[data-message-index="${index}"]`) : null;
       if (old && !restoringChat) old.replaceWith(bubble); else chat.append(bubble);
       if (isTurn && !restoringChat) {
-        chatMessages[index] = { kind, text: String(text || ""), source, sources: ChatUI.normalizeSources(meta.sources), seconds: meta.seconds ?? null, answeringMode: meta.answeringMode || "", links: cleanLinkCards(meta.links), attachments: (Array.isArray(meta.attachments) ? meta.attachments : []).slice(0, 3).map(a => ({ name: a.name, type: a.type, thumb: a.thumb || "" })) };
+        chatMessages[index] = { kind, text: String(text || ""), source, sources: ChatUI.normalizeSources(meta.sources), seconds: meta.seconds ?? null, answeringMode: meta.answeringMode || "", links: cleanLinkCards(meta.links), attachments: (Array.isArray(meta.attachments) ? meta.attachments : []).slice(0, 3).map(a => ({ name: a.name, type: a.type, thumb: a.thumb || "", fid: a.fid || "" })) };
         dismissWelcome(); void persistConversation();
       }
       const currentText = () => String(chatMessages[index]?.text || "");

@@ -3724,7 +3724,16 @@ export function decide(state) {
       const qi = pool.qIndex.get(result.qid);
       if (qi != null && new Set(state.alive.map(i => factBit(pool, i, qi))).size === 1) {
         const pick = topTwo(state).best;
-        if (pick >= 0 && state.alive.includes(pick)) return { type: "guess", index: pick };
+        if (pick >= 0 && state.alive.includes(pick)) {
+          // First form the hypothesis, then check it: up to three questions about what is known of this
+          // one person; only then name them (a wrong guess is removed and the next hypothesis is checked).
+          const conf = state._confirm && state._confirm.leader === pick ? state._confirm : (state._confirm = { leader: pick, n: 0 });
+          if (conf.n < 3) {
+            const qid = chooseConfirmationQuestion(state, pick);
+            if (qid) { conf.n++; return { type: "ask", qid }; }
+          }
+          return { type: "guess", index: pick };
+        }
       }
     }
     return result;

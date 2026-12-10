@@ -1215,8 +1215,12 @@
       };
       add(chatT("মেসেজ কপি", "Copy message"), "copy", async () => { try { await navigator.clipboard.writeText(String(chatMessages[index]?.text || "")); } catch {} });
       add(chatT("লেখা নির্বাচন", "Select text"), "select", () => {
+        // Message text is not selectable on touch screens by default (so holding a message only opens this menu); choosing "Select text" turns selection on until the next tap elsewhere.
+        bubble.classList.add("text-selectable");
         const body = bubble.querySelector(".message-body"); const range = document.createRange(); range.selectNodeContents(body);
         const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
+        const stopSelecting = event => { if (event.target.closest(".msg.user") === bubble) return; bubble.classList.remove("text-selectable"); document.removeEventListener("pointerdown", stopSelecting, true); };
+        document.addEventListener("pointerdown", stopSelecting, true);
       });
       if (bubble.classList.contains("latest-question") && !chatSending) add(chatT("সম্পাদনা", "Edit"), "edit", () => startMessageEdit(bubble, index));
       document.body.append(menu);

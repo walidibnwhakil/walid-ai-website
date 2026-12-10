@@ -112,9 +112,20 @@ function regionBit(pool, index, members) {
     else if (bit === 1) nos += 1;
   }
   if (yes) return 2;
+  // People from a country outside the 24 packed ones carry it as an extension fact (xc_from_ch ...):
+  // that still decides the continent.
+  const ext = REGION_EXT[members[0]];
+  if (ext) for (const code of ext) if (extBit(pool.ids[index], "xc_from_" + code) === 2) return 2;
   if (present > 0 && nos === present) return 1;
   return 0;
 }
+const REGION_EXT = (() => {
+  const eu = ["nl", "pt", "se", "no", "pl", "ua", "be", "ch", "gr", "ie", "at", "dk", "hr"];
+  const as = ["np", "lk", "af", "ir", "iq", "il", "ae", "qa", "my", "th", "ph", "vn", "sg", "mm"];
+  const af = ["ke", "gh", "et", "ma", "sn", "cm", "dz"];
+  const na = ["jm", "cu"], sa = ["co", "cl", "uy", "pe"], oc = ["nz"];
+  return { from_gb: eu, from_bd: as, from_ng: af, from_us: na, from_br: sa, from_au: oc };
+})();
 
 // The real casebook is the one that already contains Fakhrul. Small test
 // pools keep the attributes they were built with.
@@ -333,6 +344,8 @@ function hardFacts() {
     // missing facts or an ambiguous ex must NOT receive
     // HARD_MISSING scores. Keep these likelihoods soft.
     ...PRIMARY_JOBS.map((job) => [job]),
+    ...["xc_tennis","xc_basketball","xc_boxer","xc_wrestler","xc_mma","xc_racing","xc_swimmer","xc_track","xc_chess"].map((id) => [id]),
+    ...["np","lk","af","ir","iq","il","ae","qa","my","th","ph","vn","sg","mm","nl","pt","se","no","pl","ua","be","ch","gr","ie","at","dk","hr","ke","gh","et","ma","sn","cm","dz","co","cl","uy","pe","jm","cu","nz"].map((c) => ["xc_from_" + c]),
     ["played_barcelona"],
     ["ballon_dor"],
     ["zia_family"],
@@ -3642,7 +3655,7 @@ function lastResortGuess(state, best) {
   // A person who answered every question and left only a few candidates deserves a best
   // guess (a wrong guess is removed and the round goes on) rather than a silent defeat.
   if (state.category === "character" && state.alive.length > 0 &&
-      state.alive.length <= 6 && state.guesses < 3 && state.answers.length >= 10) {
+      state.alive.length <= 12 && state.guesses < 3 && state.answers.length >= 10) {
     const pick = state.alive.includes(best) ? best : topTwo(state).best;
     if (pick >= 0 && state.alive.includes(pick)) return { type: "guess", index: pick };
   }
@@ -3715,6 +3728,25 @@ export function decide(state) {
         state.answers.slice(-3).every(row => row.value === "unknown")) {
       const pick = topTwo(state).best;
       if (pick >= 0 && state.alive.includes(pick)) return { type: "guess", index: pick };
+    }
+    // A person left with a handful of candidates and a question that every one of them answers the same
+    // way cannot learn anything from it: name the most likely one instead of asking until the game ends.
+    if (result?.type === "ask" && state.category === "character" && state.guesses < 3 &&
+        state.alive.length > 0 && state.alive.length <= 10 && state.answers.length >= 12) {
+      const qi = pool.qIndex.get(result.qid);
+      if (qi != null && new Set(state.alive.map(i => factBit(pool, i, qi))).size === 1) {
+        const pick = topTwo(state).best;
+        if (pick >= 0 && state.alive.includes(pick)) {
+          // First form the hypothesis, then check it: up to three questions about what is known of this
+          // one person; only then name them (a wrong guess is removed and the next hypothesis is checked).
+          const conf = state._confirm && state._confirm.leader === pick ? state._confirm : (state._confirm = { leader: pick, n: 0 });
+          if (conf.n < 3) {
+            const qid = chooseConfirmationQuestion(state, pick);
+            if (qid) { conf.n++; return { type: "ask", qid }; }
+          }
+          return { type: "guess", index: pick };
+        }
+      }
     }
     return result;
   } finally { if (!outer) fbMemo = null; }

@@ -60,7 +60,7 @@ jobs:
           key: riddlex-ext-cache-${{ github.run_id }}
           restore-keys: riddlex-ext-cache-
       - name: Resolve and verify Wikidata ids (stops on any wrong id)
-        run: python knowledge/ext/wd_fetch.py resolve --out knowledge/ext/cache/resolved.json --pins knowledge/ext/pins.json
+        run: python knowledge/ext/wd_fetch.py resolve --out knowledge/ext/cache/resolved.json --pins knowledge/ext/pins.json --scopes "${{ inputs.scopes }}"
       - name: Add the plain everyday animals and objects the database lacks
         run: python knowledge/ext/build_common.py --kb kb
       - name: Build extension shards

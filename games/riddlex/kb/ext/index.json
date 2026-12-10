@@ -1,6 +1,6 @@
 {
  "version": 1,
- "built": "2026-12-07",
+ "built": "2026-12-10",
  "scopes": {
   "object": {
    "curated_entities": 904,
@@ -1413,7 +1413,7 @@
    "crc": 2285977204
   },
   "person": {
-   "curated_entities": 272,
+   "curated_entities": 293,
    "questions": [
     "xc_lawyer",
     "xc_judge",
@@ -1557,6 +1557,12 @@
     "xc_cr_mi",
     "xc_cr_rcb",
     "xc_cr_kkr",
+    "xc_cr_batter",
+    "xc_cr_bowler",
+    "xc_cr_keeper",
+    "xc_cr_allrounder",
+    "xc_cr_captain",
+    "xc_cr_wc_winner",
     "actor",
     "singer",
     "politician",
@@ -1594,8 +1600,8 @@
     "from_ar",
     "from_za"
    ],
-   "records": 19906,
-   "entities": 19906,
+   "records": 19937,
+   "entities": 19937,
    "filled_unknown": 74,
    "conflicts": 4491,
    "conflicts_applied": false,
@@ -1872,11 +1878,32 @@
     "Q182314": 1500,
     "Q188632": 1500,
     "c-cristiano-ronaldo": 1500,
-    "c-sergio-ramos": 1500
+    "c-sergio-ramos": 1500,
+    "c-sachin": 1500,
+    "Q213854": 1500,
+    "c-dhoni": 1500,
+    "Q266104": 1500,
+    "Q3345580": 1500,
+    "c-mashrafe": 1500,
+    "c-babar-azam": 1500,
+    "Q3348174": 1500,
+    "c-chris-gayle": 1500,
+    "c-younis-khan": 1500,
+    "c-liton-das": 1500,
+    "c-mehidy-hasan-miraz": 1500,
+    "Q363271": 1500,
+    "c-shoriful-islam": 1500,
+    "c-rubel-hossain": 1500,
+    "Q555240": 1500,
+    "Q312781": 1500,
+    "Q3520045": 1500,
+    "Q558189": 1500,
+    "Q470772": 1500,
+    "Q2532395": 1500
    },
    "shard": "people-x.bin",
-   "bytes": 975670,
-   "crc": 881510920
+   "bytes": 997375,
+   "crc": 1109910340
   }
  },
  "questions": {
@@ -2221,6 +2248,12 @@
    "xc_cr_mi",
    "xc_cr_rcb",
    "xc_cr_kkr",
+   "xc_cr_batter",
+   "xc_cr_bowler",
+   "xc_cr_keeper",
+   "xc_cr_allrounder",
+   "xc_cr_captain",
+   "xc_cr_wc_winner",
    "actor",
    "singer",
    "politician",

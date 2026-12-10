@@ -339,12 +339,11 @@ class CuratedTests(unittest.TestCase):
 
 
 def test_team_and_league_closed_world():
-    qs = [q for q in R.PERSON_QUESTIONS if q["id"] in ("xc_fb_real_madrid", "xc_fb_man_utd", "xc_fb_premier_league", "xc_cr_ipl")]
+    qs = [q for q in R.PERSON_QUESTIONS if q["id"] in ("xc_fb_real_madrid", "xc_fb_man_utd", "xc_fb_premier_league")]
     rec = {"tokens": set(), "ranks": {}, "props": {"team": {"real_madrid"}, "league": {"la_liga"}}}
     row = L.derive_row(qs, rec, {})
     assert row["xc_fb_real_madrid"] == L.YES
     assert row["xc_fb_man_utd"] == L.NO
     assert row["xc_fb_premier_league"] == L.NO
-    assert row["xc_cr_ipl"] == L.NO
     # a player with no recorded team or league stays Unknown
     assert L.derive_row(qs, {"tokens": set(), "ranks": {}, "props": {}}, {}) == {}

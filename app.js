@@ -1971,8 +1971,10 @@
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
 
-      const question = input.value.trim();
-      if (!question || chatSending || quotaBlocked) return;
+      const typed = input.value.trim();
+      if ((!typed && !pendingUploads.length) || chatSending || quotaBlocked) return;
+      // A file can be sent on its own; the instruction below tells the model what to do with it.
+      const question = typed || "Read the attached file(s). If there is a question or a problem in them, answer it or solve it step by step. Otherwise describe what they contain in full.";
 
       if (!API) {
         addMessage("error", languageSelect.value === "bn" ? "Walid AI API সেটআপ পাওয়া যায়নি।" : "Walid AI API is not configured.");
@@ -1993,7 +1995,7 @@
       const pastChats = pastChatSnippets(question);
       const answerIndex = turn.answerIndex;
       if (operation) { chatMessages = turn.messages; redrawMessages(); }
-      else addMessage("user", question, "", { attachments: pendingUploads.slice() });
+      else addMessage("user", typed, "", { attachments: pendingUploads.slice() });
       chat.classList.add("chat-busy");
       const filesToSend = pendingUploads.slice();
       input.value = "";

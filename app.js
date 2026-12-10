@@ -275,7 +275,7 @@
       info.textContent = chatT("লিংক তৈরি হচ্ছে…", "Creating link…"); actions.append(close);
       const source = record.id === currentConversationId && chatMessages.length ? chatMessages : (record.messages || []);
       fetch(API + "/api/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-        title: record.title || "", messages: source.map((item) => ({ kind: item.kind === "user" ? "user" : "ai", text: String(item.text || ""), links: cleanLinkCards(item.links) }))
+        title: record.title || "", messages: source.map((item) => ({ kind: item.kind === "user" ? "user" : "ai", text: String(item.text || ""), links: cleanLinkCards(item.links), attachments: Array.isArray(item.attachments) ? item.attachments : [] }))
       }) }).then(async (response) => {
         const data = await response.json().catch(() => ({}));
         if (!response.ok || !data.id) throw new Error(data.error || "share failed");

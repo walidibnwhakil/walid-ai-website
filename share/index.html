@@ -21,6 +21,12 @@ h1{font-size:1.35rem;font-weight:600;margin:6px 0 2px;line-height:1.3}
 .msg .txt{white-space:pre-wrap}
 .msg .md-p{margin:0 0 12px}.msg .md-h{margin:16px 0 6px;font-weight:700}.msg .md-ul{margin:0 0 12px;padding-left:22px}.msg .md-ul li{margin:5px 0}.msg .md-ul li.md-sub{margin-left:18px;list-style:circle}.msg .md-ol{margin:0 0 12px}.msg .md-ol-item{display:flex;gap:8px;margin:5px 0}.msg .md-n{flex:none;font-weight:700}.msg strong{font-weight:700}.msg code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#f1f1f1;padding:1px 5px;border-radius:5px}.msg .txt>:last-child{margin-bottom:0}
 .msg.user{margin-left:auto;max-width:85%;width:fit-content;padding:9px 13px;border-radius:16px;background:#f2f1ec}
+.sent-attachments{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-bottom:8px}
+.attachment-tile{position:relative;width:96px;height:96px;border-radius:14px;overflow:hidden;background:#f3f3f1;border:1px solid #e4e4e4}
+.attachment-tile-media{width:100%;height:100%}
+.attachment-tile-media img{width:100%;height:100%;object-fit:cover;display:block}
+.attachment-tile-doc{display:flex;align-items:center;justify-content:center;height:100%;padding:6px;box-sizing:border-box;font-size:13px;font-weight:700;color:#2d6a4f;background:#e9efe9;word-break:break-all;text-align:center}
+.attachment-tile-badge{position:absolute;left:6px;bottom:6px;background:#26342b;color:#fff;font-size:10px;padding:2px 5px;border-radius:6px}
 .cards{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .cards a{display:flex;justify-content:space-between;gap:8px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;font-size:.95rem}
 .tablewrap{overflow-x:auto;margin:8px 0}
@@ -100,6 +106,19 @@ footer{max-width:760px;margin:0 auto;padding:0 18px 40px;color:var(--muted);font
     var m=document.createElement("p");m.className="meta";m.textContent=x.d.created?"Shared on "+x.d.created.slice(0,10):"";main.append(m);
     x.d.messages.forEach(function(item){
       var div=document.createElement("div");div.className="msg "+(item.kind==="user"?"user":"ai");
+      if(Array.isArray(item.attachments)&&item.attachments.length){
+        var row=document.createElement("div");row.className="sent-attachments";
+        item.attachments.forEach(function(a){
+          var tile=document.createElement("div");tile.className="attachment-tile";tile.title=String(a.name||"");
+          var media=document.createElement("div");media.className="attachment-tile-media";
+          if(String(a.thumb||"").indexOf("data:image/jpeg;base64,")===0){var img=document.createElement("img");img.src=a.thumb;img.alt=String(a.name||"");media.append(img)}
+          else{var doc=document.createElement("div");doc.className="attachment-tile-doc";doc.textContent=String(a.name||"ফাইল").slice(0,18);media.append(doc)}
+          tile.append(media);
+          if(a.type==="application/pdf"){var badge=document.createElement("span");badge.className="attachment-tile-badge";badge.textContent="PDF";tile.append(badge)}
+          row.append(tile);
+        });
+        div.append(row);
+      }
       renderText(div,String(item.text||""),item.kind==="user");
       if(Array.isArray(item.links)&&item.links.length){
         var wrap=document.createElement("div");wrap.className="cards";

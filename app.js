@@ -685,6 +685,22 @@
           return;
         }
       }
+      const shrinkChatImage = (dataUrl) => new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale)); canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          let out = canvas.toDataURL("image/jpeg", 0.8);
+          if (out.length > 700000) out = canvas.toDataURL("image/jpeg", 0.6);
+          resolve(out);
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
       const makeChatThumb = (dataUrl) => new Promise(resolve => {
         const img = new Image();
         img.onload = () => {
@@ -699,13 +715,20 @@
       });
       for (const file of files) {
         if (pendingUploads.length >= 5) { addMessage("error", languageSelect.value === "bn" ? "একটি বার্তায় সর্বোচ্চ ৫টি ফাইল যোগ করা যাবে।" : "You can attach up to 5 files to one message."); break; }
-        if (file.size > 5 * 1024 * 1024) { addMessage("error", languageSelect.value === "bn" ? `${file.name}: ফাইলটি ৫ MB-এর বেশি।` : `${file.name}: files must be 5 MB or smaller.`); continue; }
+        const sizeLimit = file.type.startsWith("image/") ? 25 : 5;
+        if (file.size > sizeLimit * 1024 * 1024) { addMessage("error", languageSelect.value === "bn" ? `${file.name}: ফাইলটি ${sizeLimit} MB-এর বেশি।` : `${file.name}: files must be ${sizeLimit} MB or smaller.`); continue; }
         if (!/^(image\/(png|jpeg|webp|gif)|application\/pdf|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document|text\/(plain|markdown|csv))$/i.test(file.type)) { addMessage("error", languageSelect.value === "bn" ? `${file.name}: এই ফাইলের ধরন সমর্থিত নয়।` : `${file.name}: this file type is not supported.`); continue; }
         try {
           const data = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); });
-          const dataUrl = "data:" + file.type + ";base64," + String(data).split(",").pop();
-          const thumb = file.type.startsWith("image/") ? await makeChatThumb(dataUrl) : "";
-          pendingUploads.push({ name: file.name, type: file.type, data: dataUrl, thumb });
+          let dataUrl = "data:" + file.type + ";base64," + String(data).split(",").pop();
+          let type = file.type;
+          if (file.type.startsWith("image/")) {
+            // Phone photos are often larger than the server accepts; shrink them before upload.
+            dataUrl = await shrinkChatImage(dataUrl);
+            type = "image/jpeg";
+          }
+          const thumb = type.startsWith("image/") ? await makeChatThumb(dataUrl) : "";
+          pendingUploads.push({ name: file.name, type, data: dataUrl, thumb });
         } catch { addMessage("error", file.name + ": ফাইলটি পড়া যায়নি।"); }
       }
       fileInput.value = "";

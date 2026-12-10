@@ -23,7 +23,7 @@
 
 # Harry Potter world
 hp hero kid | Harry Potter{+male +costume -weapon}, Ron Weasley{+male}, Draco Malfoy{+male -good +villain}, Neville Longbottom{+male}, Cedric Diggory{+male}
-hp hero kid | Hermione Granger{-male}, Ginny Weasley{-male}, Luna Lovegood{-male}
+hp hero kid | Hermione Granger{+female -male}, Ginny Weasley{+female -male}, Luna Lovegood{+female -male}
 hp hero adult | Albus Dumbledore{+male}, Sirius Black{+male}, Remus Lupin{+male}, Minerva McGonagall{-male}, Severus Snape{+male}
 hp bad adult | Lord Voldemort{+male}, Dolores Umbridge{-male}, Bellatrix Lestrange{-male}
 hp | Rubeus Hagrid{+male +good -young -human}
@@ -51,6 +51,8 @@ beast | SpongeBob SquarePants{+male +good +talks +from_cartoon -powers -magic}
 # Anime
 human hero | Goku{+male +powers -magic +from_anime +weapon -young}, Naruto Uzumaki{+male +powers +magic +from_anime +young +costume}, Monkey D. Luffy{+male +powers -magic +from_anime +young +weapon}, Sasuke Uchiha{+male +powers +magic +from_anime +young +weapon}, Kakashi Hatake{+male +powers +magic +from_anime +costume -young}, Sakura Haruno{-male +powers +magic +from_anime +young}, Itachi Uchiha{+male +powers +magic +from_anime +weapon}, Ash Ketchum{+male -powers -magic +from_anime +young}
 kid hero | Nobita{+male -powers -magic +from_anime +from_cartoon +human}
+kid | Shizuka{+female -male +from_anime +from_cartoon +human}
+kid | Meena{+female -male +from_cartoon +human}
 robot hero | Doraemon{+male +powers -magic +from_anime +talks}
 
 # Lord of the Rings / Hobbit

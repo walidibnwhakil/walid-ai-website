@@ -1751,7 +1751,9 @@
       let budget = 12000;
       const kept = [];
       for (let index = recent.length - 1; index >= 0 && budget > 0; index -= 1) {
-        const limit = recent.length - 1 - index < 8 ? 800 : 240;
+        // Keep answers in full for recent turns so follow-up questions still know
+        // what an attached file contained.
+        const limit = recent.length - 1 - index < 8 ? 2000 : 400;
         let text = String(recent[index].text || "").replace(/\s+/g, " ").trim().slice(0, limit);
         if (!text) continue;
         text = text.slice(0, budget);

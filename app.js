@@ -1974,7 +1974,11 @@
       const typed = input.value.trim();
       if ((!typed && !pendingUploads.length) || chatSending || quotaBlocked) return;
       // A file can be sent on its own; the instruction below tells the model what to do with it.
-      const question = typed || "Read the attached file(s). If there is a question or a problem in them, answer it or solve it step by step. Otherwise describe what they contain in full.";
+      // The reply language follows the instruction's language, so use the interface language.
+      const fileInstruction = languageSelect.value === "bn"
+        ? "ফাইলটি পড়ো। এতে কোনো প্রশ্ন বা গণিত সমস্যা থাকলে উত্তর দাও বা ধাপে ধাপে সমাধান করো। না থাকলে পুরোটা বিস্তারিত বর্ণনা করো।"
+        : "Read the attached file(s). If there is a question or a problem in them, answer it or solve it step by step. Otherwise describe what they contain in full.";
+      const question = typed || fileInstruction;
 
       if (!API) {
         addMessage("error", languageSelect.value === "bn" ? "Walid AI API সেটআপ পাওয়া যায়নি।" : "Walid AI API is not configured.");

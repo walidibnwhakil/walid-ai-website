@@ -1974,10 +1974,8 @@
       const typed = input.value.trim();
       if ((!typed && !pendingUploads.length) || chatSending || quotaBlocked) return;
       // A file can be sent on its own; the instruction below tells the model what to do with it.
-      // A file sent without text has no language of its own, so the instruction is in Bangla.
-      // The language setting only changes the interface, not the reply language.
-      const fileInstruction = "ফাইলটি পড়ো। এতে কোনো প্রশ্ন বা গণিত সমস্যা থাকলে উত্তর দাও বা ধাপে ধাপে সমাধান করো। না থাকলে পুরোটা বিস্তারিত বর্ণনা করো।";
-      const question = typed || fileInstruction;
+      // A file sent without text: the server reads the file and replies in the file's own language.
+      const question = typed || "__FILE_ONLY__";
 
       if (!API) {
         addMessage("error", languageSelect.value === "bn" ? "Walid AI API সেটআপ পাওয়া যায়নি।" : "Walid AI API is not configured.");

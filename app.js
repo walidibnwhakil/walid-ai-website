@@ -1640,7 +1640,17 @@
       const { body } = ChatUI.splitAnswer(text);
       if (renderTimeCard(node, body)) return;
       const table = parseMarkdownTable(body);
-      if (table && weather && renderWeatherCard(node, body.slice(0, body.indexOf("|")).trim(), table)) return;
+      if (table && weather) {
+        // A leading sentence without a temperature (e.g. the first-rain-day line) is shown under the card, not inside it.
+        const fullPrefix = body.slice(0, body.indexOf("|")).trim();
+        const paragraphs = fullPrefix.split(/\n\s*\n/);
+        const hasLead = paragraphs.length > 1 && !/°\s*C/.test(paragraphs[0]) && /°\s*C/.test(paragraphs.slice(1).join(" "));
+        const cardPrefix = hasLead ? paragraphs.slice(1).join("\n\n") : fullPrefix;
+        if (renderWeatherCard(node, cardPrefix, table)) {
+          if (hasLead) { const summary = document.createElement("p"); summary.className = "wx-summary"; summary.textContent = paragraphs[0].trim(); node.append(summary); }
+          return;
+        }
+      }
       if (table) {
         const wrapper = document.createElement("div"); wrapper.className = "answer-table-wrap answer-details";
         const element = document.createElement("table"); element.className = "answer-table";

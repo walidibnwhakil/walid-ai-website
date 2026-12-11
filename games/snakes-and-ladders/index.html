@@ -40,6 +40,25 @@
       @media (max-height:480px) and (min-aspect-ratio:1/1) {
         #menu .menu-utility-row .menu-pill { font-size:clamp(12px,2vw,18px); }
       }
+/* menu buttons: equal height, icon+label grouped */
+@media (max-aspect-ratio:4/5){
+#menu .menu-panel{--pill-gap:clamp(5px,1.2vh,12px);--pill-h:clamp(44px,calc((0.48 * (100dvh - 22px) - 44px - 5 * var(--pill-gap)) / 5),72px)}
+#menu .menu-panel>.menu-pill,#menu .menu-utility-row{flex:none;height:var(--pill-h);min-height:0;max-height:none}
+#menu .menu-utility-row .menu-pill{height:100%;min-height:0}
+}
+#menu .menu-utility-row .menu-pill{justify-content:center;gap:clamp(8px,2.4vw,14px);padding-inline:8px}
+#menu .menu-utility-row .menu-symbol{width:auto;flex:none}
+#menu .menu-utility-row .menu-symbol svg{width:clamp(22px,6vw,30px);max-width:none}
+#menu .menu-utility-row .menu-pill>span:last-child{flex:0 1 auto}
+#menu #start,#menu #friends-mode,#menu #bot-mode{display:flex;justify-content:center;align-items:center;gap:clamp(8px,2.4vw,14px);padding-inline:12px}
+#menu #start .menu-symbol{width:auto;flex:none}
+#menu #friends-mode .menu-symbol,#menu #bot-mode .menu-symbol{flex:none}
+#menu #start>span:last-child,#menu #friends-mode>span.mode-label,#menu #bot-mode>span.mode-label{flex:0 1 auto;min-width:0;text-align:left;white-space:nowrap}
+@media (max-aspect-ratio:4/5){
+#menu #start .menu-symbol,#menu #friends-mode .menu-symbol,#menu #bot-mode .menu-symbol{width:auto;height:auto}
+#menu #start .menu-symbol svg,#menu #friends-mode .menu-symbol svg,#menu #bot-mode .menu-symbol svg{width:clamp(24px,6.4vw,34px);height:clamp(24px,6.4vw,34px);max-width:none}
+}
+
     </style>
 </head>
   <body>

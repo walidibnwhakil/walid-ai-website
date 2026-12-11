@@ -3186,8 +3186,11 @@ body:not(.playing) .icon-control {
     flex: 1;
     max-height: 72px;
     padding: 6px 14px;
-    font-size: clamp(23px, 4.8vh, 35px);
+    font-size: clamp(21px, min(4.8vh, 7.2vw), 35px);
     border-width: 2px;
+  }
+  #menu .menu-pill > span:last-child {
+    white-space: nowrap;
   }
   #menu .local-picker {
     display: flex;

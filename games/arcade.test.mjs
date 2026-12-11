@@ -14,20 +14,20 @@ test("Ludo needs a six to leave the yard and grants another roll", () => {
 });
 
 test("Ludo captures on regular squares and protects safe squares", () => {
-  const state = {...newLudo(), pieces: [[0,-1,-1,-1], [28,34,-1,-1]]};
+  const state = {...newLudo(), pieces: [[0,-1,-1,-1], [15,34,-1,-1]]};
   const captured=moveLudo(rollLudo(state, 2), 0);
   assert.deepEqual(captured.pieces[1], [-1,34,-1,-1]);
   assert.equal(captured.turn,0,"a capture earns an extra roll");
-  const safe = {...state, pieces: [[7,-1,-1,-1], [34,-1,-1,-1]]};
+  const safe = {...state, pieces: [[7,-1,-1,-1], [21,-1,-1,-1]]};
   const protectedMove=moveLudo(rollLudo(safe, 1), 0);
-  assert.equal(protectedMove.pieces[1][0], 34);
+  assert.equal(protectedMove.pieces[1][0], 21);
   assert.equal(protectedMove.turn,1,"safe squares do not count as captures");
 });
 
 test("Ludo rejects overshoots and ends when the fourth token gets home", () => {
-  const state = {...newLudo(), pieces: [[55,57,57,57], [-1,-1,-1,-1]]};
-  assert.equal(rollLudo(state, 3).turn, 1);
-  const won = moveLudo(rollLudo(state, 2), 0);
+  const state = {...newLudo(), pieces: [[55,56,56,56], [-1,-1,-1,-1]]};
+  assert.equal(rollLudo(state, 2).turn, 1);
+  const won = moveLudo(rollLudo(state, 1), 0);
   assert.equal(won.winner, 0);
   assert.equal(rollLudo(won, 6), won);
 });
@@ -41,7 +41,7 @@ test("Ludo supports three and four players with turn wrap and multi-rival captur
   assert.equal(moveLudo(rollLudo(three,1),0).turn,0);
   const four = {...newLudo(4),turn:3,pieces:[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[0,-1,-1,-1]]};
   assert.equal(moveLudo(rollLudo(four,1),0).turn,0);
-  const rivals = {...newLudo(3),pieces:[[0,-1,-1,-1],[27,-1,-1,-1],[40,-1,-1,-1]]};
+  const rivals = {...newLudo(3),pieces:[[0,-1,-1,-1],[14,-1,-1,-1],[40,-1,-1,-1]]};
   const moved = moveLudo(rollLudo(rivals,1),0);
   assert.equal(moved.pieces[1][0],-1);
   assert.equal(moved.pieces[2][0],-1);

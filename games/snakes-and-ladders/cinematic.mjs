@@ -21,6 +21,7 @@ export function createCinematic(host, prefix) {
     done = null,
     rig = null,
     mesh = null,
+    snakeLayer = null,
     board = null,
     menu = null,
     mode = "",
@@ -44,6 +45,9 @@ export function createCinematic(host, prefix) {
     shade.style.opacity = "0";
     mesh?.destroy();
     mesh = null;
+    snakeLayer?.remove();
+    snakeLayer = null;
+    menu?.style.removeProperty("opacity");
     rig?.style.removeProperty("transform");
     rig?.style.removeProperty("transform-origin");
     menu?.style.removeProperty("mask-image");
@@ -107,11 +111,18 @@ export function createCinematic(host, prefix) {
     if (kind === "exit") document.body.classList.add("returning");
     if (kind === "defeat") document.body.classList.add("defeat-camera");
     menu.hidden = false;
-    mesh = createEntryMesh(rig, quality);
+    if (kind === "enter") {
+      // A real-looking cobra rises from below, takes the Play Now button, and the camera dives into its open mouth.
+      snakeLayer = document.createElement("div");
+      snakeLayer.className = "rise-snake";
+      snakeLayer.innerHTML =
+        '<img class="rise-closed" alt="" src="assets/cobra-front-closed.webp"><img class="rise-open" alt="" src="assets/cobra-front-open.webp">';
+      scene.append(snakeLayer);
+    } else mesh = createEntryMesh(rig, quality);
     const begin = performance.now(),
       duration =
         kind === "enter"
-          ? 4600
+          ? 6600
           : kind === "defeat"
             ? 5400
             : fromDefeat
@@ -138,10 +149,90 @@ export function createCinematic(host, prefix) {
     if (kind !== "enter") {
       prepare();
     }
+    // Natural size of the cobra pictures and where the mouth sits inside them.
+    const SNAKE = { w: 768, h: 1024, mx: 400, my: 470, hole: [95, 105] };
+    function renderRising(p) {
+      const W = innerWidth,
+        H = innerHeight,
+        cx = startButton.x + startButton.width / 2,
+        cy = startButton.y + startButton.height / 2,
+        // Big enough that the bottom edge of the picture always stays below the screen, so the body never seems to end.
+        rest = Math.max(
+          Math.min((0.95 * W) / 760, (0.8 * H) / 624),
+          ((H - Math.min(cy, H / 2)) / (SNAKE.h - SNAKE.my)) * 1.04,
+        ),
+        big = Math.hypot(W, H) / 2 / (SNAKE.hole[0] * 0.8);
+      const rise = ease(0, 0.22, p),
+        reach = ease(0.22, 0.38, p),
+        center = ease(0.46, 0.6, p),
+        dive = ease(0.6, 0.94, p),
+        open = ease(0.27, 0.35, p);
+      const sway = Math.sin(p * 17) * 0.045 * W * (1 - ease(0.2, 0.5, p));
+      let x = W / 2 + sway,
+        y = mix(H + 420 * rest, 0.7 * H, rise);
+      x = mix(x, cx, reach);
+      y = mix(y, cy, reach);
+      x = mix(x, W / 2, center);
+      y = mix(y, H / 2, center);
+      const gulp = 1 + 0.05 * Math.sin(Math.PI * ease(0.44, 0.52, p));
+      let s = rest * mix(1, 1.08, reach) * gulp;
+      s = Math.exp(mix(Math.log(s), Math.log(big), dive));
+      const tx = x - s * SNAKE.mx,
+        ty = y - s * SNAKE.my;
+      const closed = snakeLayer.firstElementChild,
+        opened = snakeLayer.lastElementChild;
+      const place = `translate(${tx}px,${ty}px) scale(${s})`;
+      closed.style.transform = place;
+      opened.style.transform = place;
+      closed.style.opacity = String(1 - open);
+      opened.style.opacity = String(open);
+      // The throat opens up as we dive in, so the board can be seen through it.
+      const hole = ease(0.64, 0.76, p),
+        mask = `radial-gradient(ellipse ${SNAKE.hole[0] * hole}px ${SNAKE.hole[1] * hole}px at ${SNAKE.mx}px ${SNAKE.my}px, transparent 88%, #000 100%)`;
+      opened.style.maskImage = hole > 0.001 ? mask : "none";
+      opened.style.webkitMaskImage = opened.style.maskImage;
+      menu.style.setProperty("opacity", String(1 - ease(0.55, 0.66, p)), "important");
+      // Play Now is pulled into the open mouth.
+      const pull = ease(0.34, 0.47, p);
+      play.style.opacity = String(p < 0.47 ? 1 : 0);
+      play.style.left = `${mix(cx, x, pull)}px`;
+      play.style.top = `${mix(cy, y, pull)}px`;
+      play.style.width = `${startButton.width}px`;
+      play.style.transform = `translate(-50%,-50%) scale(${mix(1, 0.05, pull)}) rotate(${mix(0, 20, pull)}deg)`;
+      shade.style.opacity = String(ease(0.66, 0.92, p) * 0.8);
+      shade.style.background = `radial-gradient(ellipse at ${x}px ${y}px, transparent 16%, #24060666 48%, #090000e8 90%)`;
+      if (p >= 0.12) prepare();
+      if (prepared && natural) {
+        document.body.classList.add("arriving");
+        const focus = ease(0.68, 0.98, p),
+          size = mix(0.2, 1, focus);
+        playing.style.setProperty("--arrival-scale", String(size));
+        playing.style.setProperty("--arrival-blur", `${16 * (1 - focus)}px`);
+        playing.style.setProperty("--arrival-opacity", String(ease(0.68, 0.9, p)));
+        playing.style.setProperty("--arrival-brightness", String(mix(0.12, 1, focus)));
+        playing.style.setProperty("--arrival-x", `${(x - natural.x - natural.width / 2) * (1 - focus)}px`);
+        playing.style.setProperty("--arrival-y", `${(y - natural.y - natural.height / 2) * (1 - focus)}px`);
+      }
+      host.dataset.mode = "enter";
+      host.dataset.scale = s.toFixed(3);
+      host.dataset.gape = open.toFixed(3);
+      host.dataset.serpentSource = "assets/cobra-front-open.webp";
+      host.dataset.phase =
+        p < 0.22 ? "approach" : p < 0.47 ? "open-mouth" : p < 0.62 ? "enter-mouth" : p < 0.96 ? "board-focus" : "reveal";
+    }
     function render(now) {
       if (!active) return;
       const p = clamp((now - begin) / duration);
       last = p;
+      if (kind === "enter") {
+        renderRising(p);
+        if (p >= 1) {
+          complete();
+          return;
+        }
+        raf = requestAnimationFrame(render);
+        return;
+      }
       let q =
         kind === "enter"
           ? p

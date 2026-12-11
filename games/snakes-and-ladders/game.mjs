@@ -14,7 +14,7 @@ import {
 import { createJungleLife } from "./jungle-life.mjs?v=20261109-fast";
 import { createCavernEyes } from "./cavern-eyes.mjs?v=20261109-fast";
 import { createFireworks } from "./fireworks.mjs?v=20261109-fast";
-import { createCinematic } from "./cinematic.mjs?v=20261109-fast";
+import { createCinematic } from "./cinematic.mjs?v=20261211-cobra";
 import { createMenuScene } from "./menu-scene.mjs?v=20261109-fast";
 import { createLava } from "./lava.mjs?v=20261109-fast";
 import {

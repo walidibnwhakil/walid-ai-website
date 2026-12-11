@@ -4936,3 +4936,20 @@ body:not(.playing) main,
     column-gap: 6px;
   }
 }
+
+.rise-snake {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.rise-snake img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 768px;
+  height: 1024px;
+  max-width: none;
+  transform-origin: 0 0;
+  will-change: transform;
+}

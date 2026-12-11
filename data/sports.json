@@ -1,13 +1,125 @@
 {
   "kind": "sports",
-  "updatedAt": "2026-12-11T00:32:44.168726+00:00",
+  "updatedAt": "2026-12-11T15:39:20.032850+00:00",
   "status": "ok",
   "items": [
     {
-      "title": "Professional footballers face 'double the risk' of motor neurone disease",
-      "url": "https://www.bbc.co.uk/news/articles/c6782k9gx8e5o?at_medium=RSS&at_campaign=rss",
+      "title": "Women’s World Cup 2027 draw – live updates",
+      "url": "https://www.theguardian.com/football/live/2026/dec/11/womens-world-cup-2027-draw-live-updates",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-11T15:35:07+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Coventry compiling Manchester United delay dossier; Women’s World Cup draw: football news – live",
+      "url": "https://www.theguardian.com/football/live/2026/dec/11/womens-world-cup-draw-premier-league-latest-and-more-football-news-live",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-11T15:26:50+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Man Utd 'on a race to believe' - Pochettino",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cmly797zdpy9o?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
-      "publishedAt": "2026-12-11T00:18:04+00:00",
+      "publishedAt": "2026-12-11T14:49:35+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Football Daily | The kind of upwardly mobile humiliation most Mackems can get behind",
+      "url": "https://www.theguardian.com/football/2026/dec/11/football-daily-email-sunderland-milan",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-11T14:20:07+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Hundreds of head-injury claims thrown out of landmark rugby court case",
+      "url": "https://www.bbc.co.uk/sport/articles/c699e2zm99ryo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-11T12:58:42+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Fifa hopefuls should ‘reassess’ human rights risk of Saudi World Cup, warns trade union",
+      "url": "https://www.theguardian.com/football/2026/dec/11/fifa-hopefuls-should-reassess-human-rights-risk-of-saudi-world-cup-says-trade-union",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-11T12:00:04+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "The Championship title race is extremely tight. Who will be promoted to the Premier League?",
+      "url": "https://www.theguardian.com/football/2026/dec/11/championship-title-race-premier-league-wolves-middlesbrough-west-brom-stoke-promoted",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-11T11:34:03+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "There is fire in my belly to get better - Kildunne",
+      "url": "https://www.bbc.co.uk/sport/rugby-union/articles/ck792y8289xgo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-11T11:18:31+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Cummins takes stunning catch but New Zealand lead Australia",
+      "url": "https://www.bbc.co.uk/sport/cricket/articles/c8wy50zxv9veo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-11T10:55:50+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Growing rage with soccer’s technocrats allows the real disruptors off the hook | Aaron Timms",
+      "url": "https://www.theguardian.com/football/2026/dec/11/growing-rage-with-soccers-technocrats-allows-the-real-disruptors-off-the-hook",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-11T10:00:02+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "207? 77? 42? Calculating how many points Man City could be deducted",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cw7725yz0pvzo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-11T09:48:36+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "England, Spain and Kaka - what to expect from Women's World Cup draw",
+      "url": "https://www.bbc.co.uk/sport/football/articles/cmd71pzd7x1yo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-11T09:31:57+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "When the world stopped for Cardiff's first Battle of Britain",
+      "url": "https://www.bbc.co.uk/sport/boxing/articles/ckn9041w0q0wo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-11T08:47:39+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "‘It is a huge honour’: Alexia Putellas tops the Guardian’s 100 best female footballers list for 2026",
+      "url": "https://www.theguardian.com/football/2026/dec/11/alexia-putellas-top-100-female-footballers-for-2026-interview",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-11T08:00:10+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Ryan Gauld: ‘It would be terrible to imagine Vancouver without an MLS team’",
+      "url": "https://www.theguardian.com/football/2026/dec/11/ryan-gauld-it-would-be-terrible-to-imagine-vancouver-without-an-mls-team",
+      "source": "The Guardian Football",
+      "publishedAt": "2026-12-11T08:00:10+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Have Newcastle made a mistake letting Woltemade go?",
+      "url": "https://www.bbc.co.uk/sport/football/articles/c6kgvpdy1jd9o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-11T07:45:43+00:00",
+      "category": "Sports"
+    },
+    {
+      "title": "Why this year's World Darts Championship could be wide open",
+      "url": "https://www.bbc.co.uk/sport/darts/articles/cjx2r1v53994o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC Sport",
+      "publishedAt": "2026-12-11T06:34:19+00:00",
       "category": "Sports"
     },
     {
@@ -18,17 +130,10 @@
       "category": "Sports"
     },
     {
-      "title": "Could Fury-AJ superfight signal new era for boxing?",
+      "title": "What Fury-AJ superfight tells us about future of boxing",
       "url": "https://www.bbc.co.uk/sport/boxing/articles/cw62p18q0mzjo?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
       "publishedAt": "2026-12-11T00:00:15+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "San Siro day out turns into nightmare, but Sunderland 'still growing'",
-      "url": "https://www.bbc.co.uk/sport/football/articles/cxr5gjzg5jp6o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-10T23:55:41+00:00",
       "category": "Sports"
     },
     {
@@ -39,38 +144,10 @@
       "category": "Sports"
     },
     {
-      "title": "Khelif considered quitting boxing after Olympic gender row",
-      "url": "https://www.bbc.co.uk/sport/boxing/articles/cqe85jnz0054o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-10T22:30:49+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Ex-UFC fighters charged with match-fixing",
-      "url": "https://www.bbc.co.uk/sport/mixed-martial-arts/articles/c3vg2qd49488o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-10T22:28:56+00:00",
-      "category": "Sports"
-    },
-    {
       "title": "Hürzeler admits Brighton ‘threw the win away’ after Diop double rescues Monaco",
       "url": "https://www.theguardian.com/football/2026/dec/10/brighton-monaco-conference-league-match-report",
       "source": "The Guardian Football",
       "publishedAt": "2026-12-10T22:13:24+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Will Celtic take Europa League chance after another late winner?",
-      "url": "https://www.bbc.co.uk/sport/football/articles/c5vg2lk8km4eo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-10T22:11:50+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Sunderland’s special San Siro night turns sour in first half against Milan",
-      "url": "https://www.theguardian.com/football/2026/dec/10/milan-sunderland-europa-league-match-report",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-10T21:59:34+00:00",
       "category": "Sports"
     },
     {
@@ -85,83 +162,6 @@
       "url": "https://www.bbc.co.uk/sport/football/articles/c6kgvyp91vwwo?at_medium=RSS&at_campaign=rss",
       "source": "BBC Sport",
       "publishedAt": "2026-12-10T17:35:20+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Sherrock had £36 in 'normal' account and £501,000 in another",
-      "url": "https://www.bbc.co.uk/sport/darts/articles/crgqxjn2xg0lo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-10T16:28:06+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Mourinho returns to haunt Arsenal as unlikely renaissance reaches new peak",
-      "url": "https://www.theguardian.com/football/2026/dec/10/jose-mourinho-returns-haunt-arsenal",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-10T15:56:05+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "McLaren to use new footage in £7.7m appeal",
-      "url": "https://www.bbc.co.uk/sport/formula1/articles/c68082p21rzdo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-10T15:45:56+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Fury v Joshua - heavyweight title fight predictions",
-      "url": "https://www.bbc.co.uk/sport/boxing/articles/c6n4kql8x759o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-10T15:41:39+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Champions League review: Mbappé magic, Turkish theatrics and Bayern’s catastrophe",
-      "url": "https://www.theguardian.com/football/2026/dec/10/champions-league-review-kylian-mbappe-real-madrid-bayern-munich-porto-liverpool",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-10T14:30:29+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Leah Williamson relishing England’s World Cup 2027 trip and backroom boost",
-      "url": "https://www.theguardian.com/football/2026/dec/10/leah-williamson-world-cup-2027-draw-ionesses-brazil",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-10T12:00:28+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Five forgotten Premier League players who should make a move in January",
-      "url": "https://www.theguardian.com/football/who-scored-blog/2026/dec/10/forgotten-premier-league-players-move-january-transfer-window",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-10T12:00:27+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "The infantilising of women’s football fanbases is damaging the game’s growth | Suzanne Wrack",
-      "url": "https://www.theguardian.com/football/2026/dec/10/the-infantilising-of-womens-football-fanbases-is-damaging-the-growth-of-game",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-10T10:55:09+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "Fifa peace prize will not be awarded this year with future uncertain after Trump backlash",
-      "url": "https://www.theguardian.com/football/2026/dec/10/fifa-peace-prize-will-not-be-awarded-this-year-with-future-uncertain-after-trump-backlash",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-10T08:00:23+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "The 100 best female footballers in the world 2026 – Nos 100-11",
-      "url": "https://www.theguardian.com/football/ng-interactive/2026/dec/08/the-100-best-female-footballers-in-the-world-2026",
-      "source": "The Guardian Football",
-      "publishedAt": "2026-12-10T07:54:56+00:00",
-      "category": "Sports"
-    },
-    {
-      "title": "5 Live Boxing with Steve Bunce",
-      "url": "https://www.bbc.co.uk/sounds/play/p0psdyf9?at_medium=RSS&at_campaign=rss",
-      "source": "BBC Sport",
-      "publishedAt": "2026-12-10T00:17:00+00:00",
       "category": "Sports"
     },
     {
@@ -194,7 +194,7 @@
       "label": "Football",
       "coverage": "available",
       "source": "ESPN",
-      "fetchedAt": "2026-12-11T00:32:44.168735+00:00",
+      "fetchedAt": "2026-12-11T15:39:20.032858+00:00",
       "matches": [
         {
           "id": "espn-401912567",
@@ -1996,12 +1996,12 @@
           "status": "finished",
           "clock": null,
           "goalScorers": [
-            "Yannick Agnero 5'",
+            "Nathan Zohoré 5' (OG)",
             "Lenny Joseph 37'",
             "Toon Raemaekers 56' (OG)"
           ],
           "homeScorers": [
-            "Yannick Agnero 5'",
+            "Nathan Zohoré 5' (OG)",
             "Toon Raemaekers 56' (OG)"
           ],
           "awayScorers": [
@@ -2125,12 +2125,12 @@
           "goalScorers": [
             "Jorge Aguirre 43'",
             "Malik Abubakari 67'",
-            "Takefusa Kubo 73'",
+            "Lucas Paes 73' (OG)",
             "Takefusa Kubo 75'",
             "Orri Óskarsson 86'"
           ],
           "homeScorers": [
-            "Takefusa Kubo 73'",
+            "Lucas Paes 73' (OG)",
             "Takefusa Kubo 75'",
             "Orri Óskarsson 86'"
           ],
@@ -4106,7 +4106,7 @@
       "label": "Cricket",
       "coverage": "available",
       "source": "CricketData",
-      "fetchedAt": "2026-12-11T00:32:44.168735+00:00",
+      "fetchedAt": "2026-12-11T15:39:20.032858+00:00",
       "matches": [
         {
           "id": "a1616248-e31a-4011-bb0e-e188f8c48e30",
@@ -4150,16 +4150,29 @@
           "homeLogo": "https://g.cricapi.com/iapi/4217-638101636632423042.webp?w=48",
           "awayLogo": null,
           "stage": "1st Match",
-          "homeScore": null,
-          "awayScore": null,
-          "innings": [],
-          "winner": null,
-          "resultText": null,
+          "homeScore": 139,
+          "awayScore": 53,
+          "innings": [
+            {
+              "team": "Pakistan Women U19 Inning 1",
+              "runs": 139,
+              "wickets": 7,
+              "overs": 20
+            },
+            {
+              "team": "Thailand Women U19 Inning 1",
+              "runs": 53,
+              "wickets": 8,
+              "overs": 20
+            }
+          ],
+          "winner": "Pakistan Women U19",
+          "resultText": "Pakistan Women U19 won by 86 runs",
           "competition": "Group A, ACC Womens U19 Asia Cup 2026",
           "matchType": "t20",
           "startTime": "2026-12-11T04:30:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "finished",
           "source": "CricketData",
           "homeFlag": "pk",
           "awayFlag": "th"
@@ -4171,16 +4184,30 @@
           "homeLogo": "https://g.cricapi.com/iapi/3831-638101641377822973.webp?w=48",
           "awayLogo": "https://g.cricapi.com/iapi/4214-638101637765122984.png?w=48",
           "stage": "2nd Match",
-          "homeScore": null,
-          "awayScore": null,
-          "innings": [],
-          "winner": null,
-          "resultText": null,
+          "homeScore": 59,
+          "awayScore": 54,
+          "innings": [
+            {
+              "team": "indonesia women u19 Inning 1",
+              "runs": 54,
+              "wickets": 10,
+              "overs": 19.4
+            },
+            {
+              "team": "India Women U19 Inning 1",
+              "runs": 59,
+              "wickets": 1,
+              "overs": 5.3,
+              "teamInferred": true
+            }
+          ],
+          "winner": "India Women U19",
+          "resultText": "India Women U19 won by 9 wkts",
           "competition": "Group A, ACC Womens U19 Asia Cup 2026",
           "matchType": "t20",
           "startTime": "2026-12-11T09:00:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "finished",
           "source": "CricketData",
           "homeFlag": "in",
           "awayFlag": "id"
@@ -4201,7 +4228,7 @@
           "matchType": "t20",
           "startTime": "2026-12-11T10:00:00Z",
           "finishedAt": null,
-          "status": "scheduled",
+          "status": "abandoned",
           "source": "CricketData",
           "homeFlag": "sg",
           "awayFlag": "uz"

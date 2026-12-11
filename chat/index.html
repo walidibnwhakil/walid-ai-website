@@ -231,9 +231,6 @@
     .history-note { margin:-4px 9px 8px; color:#8a948e; font-size:.72rem; }
     .history-title { margin:24px 9px 9px; color:#78847d; font-size:.74rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
     .history-list { flex:1; min-height:0; overflow:auto; }
-    /* Keep the greeting hidden until the page script has chosen the real one, so the plain placeholder never flashes. */
-    html:not(.greeting-ready) #welcomeTitle { opacity:0; animation:welcome-title-show 0s 2.5s forwards; }
-    @keyframes welcome-title-show { to { opacity:1; } }
     @font-face { font-family:"Walid Bengali"; src:url("/fonts/NotoSansBengali-Regular.ttf") format("truetype"); font-display:swap; unicode-range:U+0980-09FF,U+200C-200D,U+0964-0965; }
     .history-item, html[data-ui-language] body .history-item { font-family:"Walid Bengali","Times New Roman",Times,serif !important; }
     .history-item { width:100%; margin:2px 0; padding:9px 10px; overflow:hidden; border:0; border-radius:9px; background:transparent; color:#38443d; text-align:left; text-overflow:ellipsis; white-space:nowrap; }
@@ -1288,7 +1285,7 @@
     <section class="main">
       <section class="welcome">
         <img class="welcome-brand" src="/walid-ai-approved-flower.png" alt="Walid AI">
-        <h1 id="welcomeTitle">Hi, what's on your mind today?</h1>
+        <h1 id="welcomeTitle">&nbsp;</h1>
         <p id="privateNote" class="private-note" hidden></p>
       </section>
 
@@ -1489,7 +1486,7 @@
   <script>
     (()=>{const vv=window.visualViewport;if(!vv||!matchMedia('(max-width: 650px)').matches)return;const root=document.documentElement;let raf=0;const fit=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{root.style.setProperty('--vvh',Math.round(vv.height)+'px');if(vv.offsetTop>0||window.scrollY>0)window.scrollTo(0,0);});};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);window.addEventListener('orientationchange',fit);document.addEventListener('focusin',()=>setTimeout(fit,120));document.addEventListener('focusout',()=>setTimeout(fit,120));fit();})();
     (()=>{if(!matchMedia('(max-width: 650px)').matches)return;let startX=0,startY=0,reloaded=false;document.addEventListener('touchstart',event=>{if(event.touches.length!==1)return;startX=event.touches[0].clientX;startY=event.touches[0].clientY;reloaded=false},{passive:true});document.addEventListener('touchmove',event=>{if(reloaded||event.touches.length!==1)return;const chat=document.getElementById('chat');if(chat&&(chat.contains(event.target)||chat.scrollTop>0))return;if(event.target.closest&&event.target.closest('#form,.composer'))return;const dx=event.touches[0].clientX-startX,dy=event.touches[0].clientY-startY;if(startY<100&&dy>120&&Math.abs(dx)<70){reloaded=true;location.reload()}},{passive:true})})();
-  </script>  <script src="/chat-ui.js?v=20261208o" defer></script><script src="/app.js?v=20261211h" defer></script>
+  </script>  <script src="/chat-ui.js?v=20261208o" defer></script><script src="/app.js?v=20261211i" defer></script>
 <script src="/usage.js?v=20261109-2"></script><footer class="legal-footer"><nav aria-label="Site information"><a href="/about-us/">About Us</a><span aria-hidden="true">·</span><a href="/contact-us/">Contact Us</a><span aria-hidden="true">·</span><a href="/privacy-policy/">Privacy Policy</a><span aria-hidden="true">·</span><a href="/terms-of-service/">Terms of Service</a></nav><p>© 2026 Walid AI. All rights reserved.</p></footer>
 </body>
 </html>

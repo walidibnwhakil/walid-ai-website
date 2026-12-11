@@ -667,7 +667,6 @@
       document.getElementById("settingsTermsLink").textContent = text.termsOfService;
       try { applySettingsText(lang); } catch {}
       document.getElementById("welcomeTitle").textContent = welcomeGreeting(lang);
-      document.documentElement.classList.add("greeting-ready");
       input.setAttribute("aria-label", lang === "bn" ? "প্রশ্ন লিখুন" : "Ask a question");
       document.getElementById("attachBtn").setAttribute("aria-label", lang === "bn" ? "ফাইল বা ছবি যোগ করুন" : "Add files or photos");
       document.getElementById("attachBtn").title = lang === "bn" ? "ফাইল বা ছবি যোগ করুন" : "Add files or photos";

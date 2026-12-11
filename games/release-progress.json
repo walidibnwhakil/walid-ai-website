@@ -4,7 +4,6 @@
   "releases": [
     {"game":"ludo","url":"https://walid-ai.com/games/ludo/","state":"released","redesign":"touch-first-addendum-pr-12-merge-48928b0","liveVerification":"HTTP 200; Chromium 390/1280 verified dotted die, launch and direct token movement, board fit and no page errors"},
     {"game":"chess","url":"https://walid-ai.com/games/chess/","state":"released","redesign":"released-pr-11-merge-bf8d21c","liveVerification":"Chromium at 320/1280: wood theme, bot/friend, capture, history, checkmate and no overflow/errors"},
-    {"game":"football-penalty","url":"https://walid-ai.com/games/penalty/","state":"released","redesign":"pending"},
     {"game":"tic-tac-toe","url":"https://walid-ai.com/games/tic-tac-toe/","state":"released","redesign":"released-pr-6-merge-cbcc572","liveVerification":"HTTP 200; Chromium 320/1280 passed CSS, bot, friend, line, overflow and page-error checks"},
     {"game":"snake","url":"https://walid-ai.com/games/snake/","state":"released","redesign":"touch-first-redesign-pr-14-merge-5c114fd","liveVerification":"HTTP 200; Chromium 390/1280 verified swipe/keyboard, pause, no overflow and no page errors"},
     {"game":"2048","url":"https://walid-ai.com/games/2048/","state":"released","redesign":"released-pr-7-merge-93db437","liveVerification":"HTTP 200; Chromium 320 touch and 1280 keyboard passed neon CSS, merge, best score, overflow and page-error checks"},

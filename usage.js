@@ -13,7 +13,7 @@ const id=()=>crypto.randomUUID?.()||'event-'+Date.now().toString(36)+'-'+Math.ra
 const toolFeature=t=>toolMap[t]?'tool_'+toolMap[t]:null;
 if(window.top!==window){let lastSignal=0;for(const name of ['pointerdown','keydown','scroll'])addEventListener(name,()=>{if(Date.now()-lastSignal>5000){lastSignal=Date.now();parent.postMessage({type:'walid-usage-activity'},location.origin)}},{passive:true});window.WalidUsage={tool(event,tool){const feature=toolFeature(tool);if(feature)parent.postMessage({type:'walid-usage-tool',event,feature},location.origin)}};return}
 let visitor;try{visitor=localStorage.getItem('walidGuestId');if(!visitor){visitor=id();localStorage.setItem('walidGuestId',visitor)}}catch{return}
-const path=location.pathname,game=path.match(/^\/games\/(riddlex|ludo|chess|penalty|tic-tac-toe|snakes-and-ladders|2048|snake)(?:\/|$)/)?.[1];
+const path=location.pathname,game=path.match(/^\/games\/(riddlex|ludo|chess|tic-tac-toe|snakes-and-ladders|2048|snake)(?:\/|$)/)?.[1];
 const pdfTool=path.match(/^\/(?:pdf|tools)\/([^/]+)(?:\/|$)/)?.[1],imageTool=path.match(/^\/image\/([^/]+)(?:\/|$)/)?.[1];
 const featureForPath=()=>{
   if(path==='/tool-workspace.html')return toolFeature(new URLSearchParams(location.search).get('tool'))||'tools';
@@ -75,8 +75,7 @@ if(/^\/sections\/education\/?(?:index\.html)?$/.test(path)){
     }
   });
 }
-let penaltyStarted=false;
-if(game){const selectors={'ludo':'#start-game','riddlex':'#play, #new','chess':'#start','tic-tac-toe':'#start','snakes-and-ladders':'#start','2048':'#start, [data-action="restart"]','penalty':'#restart'};document.addEventListener('click',e=>{if(e.target.closest(selectors[game]||'[data-usage-start]')){event('game_start');penaltyStarted=game==='penalty'}else if(game==='penalty'&&!penaltyStarted&&e.target.closest('#actions button')){penaltyStarted=true;event('game_start')}})}
+if(game){const selectors={'ludo':'#start-game','riddlex':'#play, #new','chess':'#start','tic-tac-toe':'#start','snakes-and-ladders':'#start','2048':'#start, [data-action="restart"]'};document.addEventListener('click',e=>{if(e.target.closest(selectors[game]||'[data-usage-start]'))event('game_start')})}
 addEventListener('hashchange',()=>{if(path==='/zip.html'){heartbeat();feature='tool_'+(location.hash.includes('extract')?'extract_zip':'create_zip')}});
 (async()=>{try{const cached=JSON.parse(sessionStorage.getItem('walidUsageRegion')||'null');if(cached&&Date.now()-cached.time<86400000){country=cached.country;division=cached.division}else{const response=await fetch('https://get.geojs.io/v1/ip/geo.json',{credentials:'omit',signal:AbortSignal.timeout(2500)});if(response.ok){const data=await response.json();country=/^[A-Z]{2}$/.test(data.country_code)?data.country_code:'Unknown';division=country==='BD'?String(data.region||'Unknown').replace(/ Division$/i,''):'Unknown';sessionStorage.setItem('walidUsageRegion',JSON.stringify({country,division,time:Date.now()}))}}}catch{}event('page_view')})();
 })();

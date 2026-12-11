@@ -232,21 +232,6 @@ const base = process.env.GAMES_BASE_URL || "http://127.0.0.1:8126";
   }
   await guarded(t, false, "Tic Tac Toe finished unprotected");
   await t.close();
-  const f = await page("penalty");
-  await guarded(f, false, "Penalty ready unprotected");
-  await f.locator("#actions button").nth(2).click();
-  await guarded(f, true, "Penalty shootout protected");
-  for (let i = 0; i < 5; i++) {
-    await f.locator('#board[data-phase="save"]').waitFor();
-    await f.locator("#actions button").nth(0).click();
-    if (i < 4) {
-      await f.locator('#board[data-phase="shoot"]').waitFor();
-      await f.locator("#actions button").nth(2).click();
-    }
-  }
-  await f.locator('#board[data-phase="end"]').waitFor();
-  await guarded(f, false, "Penalty result unprotected");
-  await f.close();
   const s = await page("snakes-and-ladders");
   await guarded(s, false, "Serpent menu unprotected");
   await s.click("#start");

@@ -330,6 +330,7 @@
     }
 
     function drawHistory(records) {
+      scheduleTitleBackfill(records);
       lastHistoryRecords = records;
       historyList.replaceChildren();
       const sorted = records.filter(matchesHistorySearch).slice().sort((a,b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || 0) - (a.updatedAt || 0));
@@ -392,6 +393,45 @@
     function restoreGuestConversation() {
       // Every visit starts with a fresh chat; older chats stay in the sidebar.
       drawHistory(guestRecords().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)));
+    }
+
+    // Chats saved before AI titles existed still show their first message. Name them once, one at a time, newest first.
+    let titleBackfillStarted = false;
+    function scheduleTitleBackfill(records) {
+      if (titleBackfillStarted || privateChat || !API || !Array.isArray(records)) return;
+      const waiting = records.filter((item) => item && !item.customTitle && !item.autoTitle
+        && item.messages && item.messages.some((m) => m.kind === "user") && item.messages.some((m) => m.kind === "ai"));
+      if (!waiting.length) return;
+      titleBackfillStarted = true;
+      const queue = waiting.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 15).map((item) => item.id);
+      const owner = historyOwner;
+      (async () => {
+        await new Promise((resolve) => setTimeout(resolve, 4000));
+        for (const id of queue) {
+          if (historyOwner !== owner) return;
+          const list = historyOwner ? localAccountRecords(historyOwner) : guestRecords();
+          const record = list.find((item) => item.id === id);
+          if (!record || record.customTitle || record.autoTitle) continue;
+          const firstUser = record.messages.find((m) => m.kind === "user");
+          const firstAnswer = record.messages.find((m) => m.kind === "ai");
+          if (!firstUser || !firstAnswer) continue;
+          const source = String(firstUser.text || "").slice(0, 200);
+          try {
+            const headers = { "Content-Type": "application/json" };
+            try { const token = await getAuthorizationToken(); if (token) headers.Authorization = "Bearer " + token; } catch {}
+            const files = (Array.isArray(firstUser.attachments) ? firstUser.attachments : []).map((item) => String(item && item.name || "")).filter(Boolean).slice(0, 3);
+            const response = await fetch(API + "/api/title", { method: "POST", headers, body: JSON.stringify({
+              question: String(firstUser.text || "").replace("__FILE_ONLY__", "").slice(0, 500),
+              answer: ChatUI.plainAnswer(String(firstAnswer.text || "")).slice(0, 1500), files }) });
+            if (response.ok) {
+              const title = String((await response.json()).title || "").trim().slice(0, 72);
+              const latest = (historyOwner ? localAccountRecords(historyOwner) : guestRecords()).find((item) => item.id === id);
+              if (title && latest && !latest.customTitle && !latest.autoTitle) await patchRecord(latest, { title, autoTitle: true, titleSource: source });
+            }
+          } catch {}
+          await new Promise((resolve) => setTimeout(resolve, 7000)); // server allows 10 titles a minute
+        }
+      })();
     }
 
     // Name a chat from the gist of its first exchange (like Claude or ChatGPT) instead of cutting its first message.

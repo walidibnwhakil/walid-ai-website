@@ -568,8 +568,25 @@
       firebaseConfig.appId
     );
 
-    setProfile("Guest");
-    restoreGuestConversation();
+    // A returning signed-in person sees their own saved chats and nickname at once; the sign-in check (which can wait on a sleeping server) only confirms it.
+    let lastAccount = null;
+    try { lastAccount = JSON.parse(localStorage.getItem("walidLastAccount") || "null"); } catch {}
+    if (lastAccount && lastAccount.uid && firebaseReady) {
+      historyOwner = String(lastAccount.uid);
+      setProfile(lastAccount.name || "User");
+      drawHistory(localAccountRecords(historyOwner).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)));
+    } else {
+      setProfile("Guest");
+      restoreGuestConversation();
+    }
+    // The saved account turned out not to be signed in any more: go back to the guest view.
+    function dropCachedAccount() {
+      if (!historyOwner || authorizedUid || lastFirebaseUid) return;
+      try { localStorage.removeItem("walidLastAccount"); } catch {}
+      historyOwner = "";
+      setProfile("Guest");
+      restoreGuestConversation();
+    }
     const welcomeLines = {
       en: {
         morning: ["Early bird, welcome", "Rise and shine", "Morning, sunshine", "A fresh morning awaits", "Good morning, early riser"],
@@ -650,6 +667,7 @@
       document.getElementById("settingsTermsLink").textContent = text.termsOfService;
       try { applySettingsText(lang); } catch {}
       document.getElementById("welcomeTitle").textContent = welcomeGreeting(lang);
+      document.documentElement.classList.add("greeting-ready");
       input.setAttribute("aria-label", lang === "bn" ? "প্রশ্ন লিখুন" : "Ask a question");
       document.getElementById("attachBtn").setAttribute("aria-label", lang === "bn" ? "ফাইল বা ছবি যোগ করুন" : "Add files or photos");
       document.getElementById("attachBtn").title = lang === "bn" ? "ফাইল বা ছবি যোগ করুন" : "Add files or photos";
@@ -1014,6 +1032,7 @@
         }
         if (!current()) return;
         setProfile(user.displayName || user.email, IS_ADMIN);
+        try { localStorage.setItem("walidLastAccount", JSON.stringify({ uid: user.uid, name: user.displayName || user.email || "" })); } catch {}
         if (needsHistory) {
           const records = (await loadAccountRecords(false)).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
           if (!current()) return;
@@ -1066,7 +1085,7 @@
           } else if (lastFirebaseUid) {
             authGeneration++; lastFirebaseUid = ""; clearTimeout(authRetryTimer);
             resetAccountSession();
-          } else { setProfile("Guest"); }
+          } else { if (historyOwner && !authorizedUid) dropCachedAccount(); else setProfile("Guest"); }
         });
 
         if (firebaseAuth.isSignInWithEmailLink(window.location.href)) {
@@ -1095,7 +1114,7 @@
           }
         }
       } catch (error) {
-        authStateReady = true; setProfile("Guest");
+        authStateReady = true; if (historyOwner && !authorizedUid) dropCachedAccount(); else setProfile("Guest");
         emailButton.disabled = true;
         loginStatus.textContent = "ইমেইল প্রবেশ সেটআপ করা যায়নি।";
       }
@@ -1186,6 +1205,7 @@
       authorizedUid = "";
       authorizingUid = "";
       historyOwner = "";
+      try { localStorage.removeItem("walidLastAccount"); } catch {}
 
       sessionStorage.removeItem("walidToken");
       

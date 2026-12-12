@@ -1,55 +1,111 @@
 {
   "kind": "news",
-  "updatedAt": "2026-12-11T15:39:19.609443+00:00",
+  "updatedAt": "2026-12-12T08:07:12.621647+00:00",
   "status": "ok",
   "items": [
+    {
+      "title": "Sai Pallavi surprises with Tk 30b box office earnings, leaving Rashmika Mandanna behind",
+      "url": "https://en.prothomalo.com/entertainment/movies/1y7cvcyjo4",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-12T07:40:39+00:00",
+      "category": "Technology"
+    },
+    {
+      "title": "Modi kicks off trip to repair Canada ties, boost trade with Toronto mega rally",
+      "url": "https://en.prothomalo.com/international/tfuo9rva8y",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-12T07:40:30+00:00",
+      "category": "Technology"
+    },
+    {
+      "title": "Rain likely in parts of Bangladesh today",
+      "url": "https://en.prothomalo.com/environment/climate-change/g6dfjofjd4",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-12T07:04:23+00:00",
+      "category": "Bangladesh"
+    },
+    {
+      "title": "Russia hits Ukraine buses, killing 25, as Putin agrees to holiday truce",
+      "url": "https://en.prothomalo.com/international/europe/7d6fgy64qf",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-12T06:52:33+00:00",
+      "category": "Technology"
+    },
+    {
+      "title": "Ukraine and Russia signal support for Trump-backed Christmas and New Year ceasefires",
+      "url": "https://www.bbc.co.uk/news/articles/c6y80m73jd1go?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-12T06:02:14+00:00",
+      "category": "Technology"
+    },
+    {
+      "title": "Unable to study herself, Pratima Rani sends daughter to BUET",
+      "url": "https://en.prothomalo.com/bangladesh/local-news/bk6lrodyhe",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-12T05:28:28+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Govt job: Health ministry clears recruitment of 12,297 staff for family planning directorate",
+      "url": "https://en.prothomalo.com/youth/employment/k9pf0xxuqf",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-12T05:27:01+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Assistant teacher recruitment: Initiative to appoint 50,000 after promoting 36,000",
+      "url": "https://en.prothomalo.com/youth/employment/pmcv8mg4u2",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-12T05:07:28+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Senate passes funding bill to avert US government shutdown",
+      "url": "https://www.bbc.co.uk/news/articles/cwj0538ngd21o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-12T03:54:14+00:00",
+      "category": "World"
+    },
+    {
+      "title": "‘I have no one left’: Stove fires wipe out entire families",
+      "url": "https://en.prothomalo.com/bangladesh/pen889crqb",
+      "source": "Prothom Alo English",
+      "publishedAt": "2026-12-12T02:35:31+00:00",
+      "category": "World"
+    },
+    {
+      "title": "One person killed in 'targeted attack on Muslim community' at Milwaukee mosque",
+      "url": "https://www.bbc.co.uk/news/articles/cq4gnd3v81dro?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-12T01:25:30+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Zelensky condemns 'insane' Russian strike on bus as attacks kill 29 in Ukraine",
+      "url": "https://www.bbc.co.uk/news/articles/cm782y0v445do?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-11T22:21:56+00:00",
+      "category": "Technology"
+    },
+    {
+      "title": "Harry, Meghan and ex-PMs' passports appear to have been exposed in breach",
+      "url": "https://www.bbc.co.uk/news/articles/c3n0lvylpgevo?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-11T20:56:01+00:00",
+      "category": "World"
+    },
+    {
+      "title": "Cyclone lashes Maldives after triggering floods in Sri Lanka",
+      "url": "https://www.bbc.co.uk/news/articles/cw8082m5ydx7o?at_medium=RSS&at_campaign=rss",
+      "source": "BBC World",
+      "publishedAt": "2026-12-11T17:03:26+00:00",
+      "category": "World"
+    },
     {
       "title": "Children allowed to keep gold jewellery worth €28,000 found in German woods",
       "url": "https://www.bbc.co.uk/news/articles/c6z745dg4q7go?at_medium=RSS&at_campaign=rss",
       "source": "BBC World",
       "publishedAt": "2026-12-11T15:11:21+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Car bomb kills three senior Ukrainian military figures in centre of Kyiv",
-      "url": "https://www.bbc.co.uk/news/articles/cm782y0v445do?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-11T14:22:47+00:00",
-      "category": "Technology"
-    },
-    {
-      "title": "Those who recruited Razakars became leading freedom fighters, Jamaat ended up in trouble: Shafiqur Rahman",
-      "url": "https://en.prothomalo.com/bangladesh/politics/8bhf3k4ubt",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-11T13:49:44+00:00",
-      "category": "World"
-    },
-    {
-      "title": "US warns China's expanding arsenal poses 'evolving challenge' to stability",
-      "url": "https://en.prothomalo.com/international/0t954f56g0",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-11T13:14:27+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Two masked youths fire 16 shots in just 12 seconds, killing Swechchhashebok Dal leader",
-      "url": "https://en.prothomalo.com/bangladesh/l8sdf8cxu5",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-11T13:03:22+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Tourists discouraged from visiting several Bandarban destinations over security concerns",
-      "url": "https://en.prothomalo.com/video/vjxakk30y0",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-11T12:55:11+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Astronomers spot two supermassive black holes in close proximity",
-      "url": "https://en.prothomalo.com/science-technology/science/utco3ok4wf",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-11T12:46:07+00:00",
       "category": "World"
     },
     {
@@ -67,52 +123,10 @@
       "category": "World"
     },
     {
-      "title": "TOP SHOTS (11 December 2026)",
-      "url": "https://en.prothomalo.com/photo/e63jvo5rn0",
-      "source": "Prothom Alo English",
-      "publishedAt": "2026-12-11T11:31:57+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Huang testimony angers US lawmakers despite vow to overhaul Nvidia's chip sales",
-      "url": "https://www.bbc.co.uk/news/articles/cmglr31p7w87o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-11T11:15:53+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Eritreans flee to the mountains as military call-up intensifies",
-      "url": "https://www.bbc.co.uk/news/articles/cm894225d17zo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-11T08:02:42+00:00",
-      "category": "Technology"
-    },
-    {
-      "title": "Cyclone lashes Maldives after triggering floods in Sri Lanka",
-      "url": "https://www.bbc.co.uk/news/articles/cw8082m5ydx7o?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-11T04:17:38+00:00",
-      "category": "World"
-    },
-    {
       "title": "India-Bangladesh water treaty set to expire with no deal in sight",
       "url": "https://www.bbc.co.uk/news/articles/cm62p1xjx365o?at_medium=RSS&at_campaign=rss",
       "source": "BBC World",
       "publishedAt": "2026-12-11T00:42:04+00:00",
-      "category": "Bangladesh"
-    },
-    {
-      "title": "'We don't need cowardly public figures': China celebrities urged to condemn killing of New York chef",
-      "url": "https://www.bbc.co.uk/news/articles/c8vg2e9znv1go?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-10T23:43:05+00:00",
-      "category": "World"
-    },
-    {
-      "title": "Men posing as hockey players for US visas admit never playing hockey, Pakistan police say",
-      "url": "https://www.bbc.co.uk/news/articles/cmwy50qyqydzo?at_medium=RSS&at_campaign=rss",
-      "source": "BBC World",
-      "publishedAt": "2026-12-10T22:23:13+00:00",
       "category": "Bangladesh"
     },
     {
